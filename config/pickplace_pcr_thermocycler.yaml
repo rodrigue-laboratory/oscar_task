@@ -1,0 +1,188 @@
+# Describes config for building pick and place tasks pair-wise queries
+profiler_config:
+  parameters:
+    # Total planning attempts
+    max_solutions: 1
+    timeout: 0
+
+    # Planning group and link names
+    arm_group_name: "eef_gripper"
+    eef_name: "gripper"
+    hand_group_name: "gripper"
+    hand_frame: "robotiq_2f140_tcp"
+
+    # Gripper gap
+    hand_joint_name: "robotiq_2f140_left_outer_knuckle_joint"
+    hand_open_joint_pos: 0.130    # gap pos converted to joint pos in node
+    hand_close_joint_pos: 0.123
+
+    # Scene frames
+    world_frame: "world"
+    table_reference_frame: "newport_tabletop"
+    object_reference_frame: "thermocycler"
+    surface_link: "pcr_adapter"
+
+    # Collision object for picking
+    object_name: "pcr"
+    object_dimensions: [0.12375, 0.082, 0.0205] # [length, width, height]
+
+    # excluding `object_name`
+    attached_object_names:
+      - pcr_lid
+
+    # Gripper grasp frame transform [x,y,z,r,p,y] wrt. gripper tcp frame
+    # added object offset 0.0205-0.00075-0.008
+    # x offset changed at runtime to compensate gripperrevolute joint
+    grasp_frame_transform: [0.01175, 0, 0, 0, -1.5707, 0]
+
+    # Place pose [x,y,z,r,p,y]
+    #place_pose: [-0.0825, 0, 0.173, 0, 0, 0] # 0.17066  -> original
+    place_pose: [-0.085, -0.001, 0.162, 0, 0, 0] # 0.17066
+    place_surface_offset: 0.0000 # place offset from table
+
+    # Valid distance range when approaching an object for picking
+    approach_object_min_dist: 0.001
+    approach_object_max_dist: 0.15
+
+    # Valid height range when lifting an object after pick
+    lift_object_min_dist: 0.003
+    lift_object_max_dist: 0.2
+
+  # Resource moveit_config (robot)
+  robot:
+    name: ur3
+    resources:
+      urdf: package://mimik_ur3_setup_description/urdf/mimik_ur3_lab_mobile.xacro
+      srdf: package://mimik_ur3_lab_mobile_moveit_config/config/mimik_ur3_station_portable.srdf
+      kinematics: package://mimik_ur3_lab_mobile_moveit_config/config/kinematics.yaml
+      joint_limits: package://mimik_ur3_lab_mobile_moveit_config/config/joint_limits.yaml
+    parameters:
+      # ready state
+      robot_state:
+        joint_state:
+          header:
+            frame_id: ur3_base_link
+          name: [ur3_shoulder_pan_joint, ur3_shoulder_lift_joint, ur3_elbow_joint, ur3_wrist_1_joint, ur3_wrist_2_joint, ur3_wrist_3_joint]
+          position: [0, -1.5707, 0, -1.5707, 0, 0]
+
+  scene:
+    name: simple-shelf
+    resource: package://mimik_task_space/config/protocol_alpha.scene.yaml
+
+  collision_detectors:
+    - FCL
+
+  planning_pipelines:
+    - name: ompl
+      resource: package://mimik_ur3_lab_mobile_moveit_config/config/ompl_planning.yaml
+
+  # Configure solvers/planners that will be used in tasks
+  solvers:
+    - name: solver1
+      type: sampling                        # sampling, cartesian, joint_interpolation
+      pipeline: ompl
+      planner: RRT
+      goal_joint_tolerance: 1.0e-5          # tolerance for reaching joint goals
+      goal_position_tolerance: 1.0e-4       # tolerance for reaching position goals
+      goal_orientation_tolerance: 1.0e-4    # tolerance for reaching orientation goals
+      max_velocity_scaling_factor: 0.1
+      max_acceleration_scaling_factor: 0.1
+
+    - name: solver2
+      type: sampling
+      pipeline: ompl
+      planner: RRTConnect
+
+    - name: solver3
+      type: cartesian
+      step_size: 0.01                       # step size between consecutive waypoints
+      jump_threshold: 1.5                   # acceptable fraction of mean joint motion per step
+      min_fraction: 1.0                     # fraction of motion required for success
+      max_velocity_scaling_factor: 0.1
+      max_acceleration_scaling_factor: 0.1
+
+    - name: solver4
+      type: joint_interpolation
+      max_step: 0.1                         # max joint step
+      max_velocity_scaling_factor: 0.1
+      max_acceleration_scaling_factor: 0.1
+
+  # Configure path constraints following the moveit_msgs/Constraints Message
+  path_constraints:
+    - name: pc
+      path_constraint:
+        orientation_constraints:
+          - header:
+              frame_id: newport_tabletop
+            link_name: pcr
+            orientation: [0,0,0,1]
+            absolute_x_axis_tolerance: 0.2
+            absolute_y_axis_tolerance: 0.2
+            absolute_z_axis_tolerance: 6.28318530718
+            weight: 1
+            parameterization: 0
+
+  # Create tasks and set parameters for each stages (planner, timeout, path_constraint)
+  tasks:
+    - name: pick_n_place
+      solver: solver1             # global planner for all stages of this taks
+      timeout: 5.0                # global timeout for all stages of this task
+      #path_constraint: pc
+      
+      # uncomment stages to override global parameters
+      stages:
+        pre_open_hand:
+          properties:
+            - name: controller_name
+              value: robotiq_2f140
+            - name: controller_goal
+              type: control_msgs::GripperCommand
+              value: {max_effort: 100}
+        move_to_pick:
+          solver: solver2
+          timeout: 5.0
+          properties:
+            - name: controller_name
+              value: pos_joint_traj_controller
+
+        approach_object:
+          solver: solver3
+          properties:
+            - name: controller_name
+              value: pos_joint_traj_controller
+        close_hand:
+          properties:
+            - name: controller_name
+              value: robotiq_2f140
+            - name: controller_goal
+              type: control_msgs::GripperCommand
+              value: {max_effort: 100}
+        lift_object:
+          solver: solver3
+          properties:
+            - name: controller_name
+              value: pos_joint_traj_controller
+        move_to_place:
+          solver: solver2
+          timeout: 5.0
+          path_constraint: pc
+          properties:
+            - name: controller_name
+              value: pos_joint_traj_controller
+        lower_object:
+          solver: solver3
+          properties:
+            - name: controller_name
+              value: pos_joint_traj_controller
+        post_open_hand:
+          properties:
+            - name: controller_name
+              value: robotiq_2f140
+            - name: controller_goal
+              type: control_msgs::GripperCommand
+              value: {max_effort: 100}
+        retreat:
+          solver: solver3
+          properties:
+            - name: controller_name
+              value: pos_joint_traj_controller

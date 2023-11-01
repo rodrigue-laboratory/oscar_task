@@ -13,7 +13,8 @@
 
   <depend>roscpp</depend>
   <depend>robotiq_ft_sensor</depend>
-  <depend>cartesian_controller_base</depend>
 
+  <depend>robotiq_2f_gripper_control</depend>
+  <depend>cartesian_controller_base</depend>
 
 </package>
