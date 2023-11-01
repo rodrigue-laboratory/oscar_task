@@ -145,7 +145,7 @@ int main(int argc, char** argv)
   target_wrench.wrench.torque.z = 0.0;
 
   ctrl_wrench_pub.publish(target_wrench);
-  ros::Duration(3.0).sleep();
+  ros::Duration(2.0).sleep();
 
   // 2- Retract
   target_wrench.header.stamp = ros::Time::now();
@@ -171,7 +171,58 @@ int main(int argc, char** argv)
   target_wrench.wrench.torque.z = 0.0;
 
   ctrl_wrench_pub.publish(target_wrench);
-  ros::Duration(4.0).sleep();
+  ros::Duration(1.5).sleep();
+
+  // // move to the right
+  // target_wrench.header.stamp = ros::Time::now();
+  // target_wrench.wrench.force.x = 0.0;
+  // target_wrench.wrench.force.y = 0.0;
+  // target_wrench.wrench.force.z = 5.0;
+
+  // target_wrench.wrench.torque.x = 0.0;
+  // target_wrench.wrench.torque.y = 0.0;
+  // target_wrench.wrench.torque.z = 0.0;
+
+  // ctrl_wrench_pub.publish(target_wrench);
+  // ros::Duration(2).sleep();
+
+  // move forward
+  // target_wrench.header.stamp = ros::Time::now();
+  // target_wrench.wrench.force.x = 8.0;
+  // target_wrench.wrench.force.y = 5.0;
+  // target_wrench.wrench.force.z = 0.0;
+
+  // target_wrench.wrench.torque.x = 0.0;
+  // target_wrench.wrench.torque.y = 0.0;
+  // target_wrench.wrench.torque.z = 0.0;
+
+  // ctrl_wrench_pub.publish(target_wrench);
+  // ros::Duration(5).sleep();
+
+  // // 4- Stop
+  // target_wrench.header.stamp = ros::Time::now();
+  // target_wrench.wrench.force.x = 0.0;
+  // target_wrench.wrench.force.y = 0.0;
+  // target_wrench.wrench.force.z = 0.0;
+
+  // target_wrench.wrench.torque.x = 0.0;
+  // target_wrench.wrench.torque.y = 0.0;
+  // target_wrench.wrench.torque.z = 0.0;
+
+  // ctrl_wrench_pub.publish(target_wrench);
+
+  // stop controller
+  switch_ctrl.request.start_controllers = {};
+  switch_ctrl.request.stop_controllers = { cartesian_ctrl_name };
+  switch_ctrl.request.timeout = 1.0;
+  switch_ctrl.request.strictness = switch_ctrl.request.STRICT;
+
+  if (!ctrl_manager_client.call(switch_ctrl) || !switch_ctrl.response.ok)
+  {
+    ROS_ERROR("Failed to stop the %s controller '%s'", CONTROLLER_TYPE_STR,
+              switch_ctrl.request.stop_controllers[0].c_str());
+    return 0;
+  }
 
   ROS_INFO("Waiting for shutdown");
   ros::waitForShutdown();
