@@ -16,5 +16,6 @@
 
   <depend>robotiq_2f_gripper_control</depend>
   <depend>cartesian_controller_base</depend>
+  <depend>moveit_benchmark_suite_mtc</depend>
 
 </package>

@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="visualize" default="" doc="turns on and off visualization with rviz (bool type)"/>
+
+  <!-- By default, we are not in debug mode -->
+  <arg name="debug" default="false" />
+  <arg unless="$(arg debug)" name="launch_prefix" value="" />
+  <arg     if="$(arg debug)" name="launch_prefix" value="gdb --args" />
+
+
+
+  <include file="$(dirname)/pickplace.launch.inc" pass_all_args="true">
+    <arg name="node_type" value="circ_open_thermocycler" />
+    <arg name="config_file" value="$(dirname)/../config/circ_open_thermocycler.yaml" />
+  </include>
+
+</launch>
