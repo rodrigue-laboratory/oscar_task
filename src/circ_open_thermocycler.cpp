@@ -199,6 +199,7 @@ int main(int argc, char** argv)
     stage_forward_ptr_ = fixed_state.get();  // Forward current_state on to grasp pose generator
 
     t.add(std::move(fixed_state));
+    t.setProperty("group", ARM_GROUP_NAME);
     t.setProperty("eef", "gripper");
   }
   moveit_msgs::RobotState hand_open_pose_;
@@ -227,8 +228,8 @@ int main(int argc, char** argv)
   }
 
   auto parallel_container = std::make_unique<Alternatives>("Alternatives graps container");
-  t.properties().exposeTo(parallel_container->properties(), { "eef" });
-  parallel_container->properties().configureInitFrom(Stage::PARENT, { "eef" });
+  t.properties().exposeTo(parallel_container->properties(), { "eef", "group" });
+  parallel_container->properties().configureInitFrom(Stage::PARENT, { "eef", "group" });
 
   for (std::size_t i = 0; i < 10; ++i)
   {
