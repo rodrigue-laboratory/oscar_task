@@ -173,7 +173,7 @@ int main(int argc, char** argv)
   auto task = pick_place_task->getTask();
 
   moveit_task_constructor_msgs::Solution solution_msg;
-  task->solutions().front()->fillMessage(solution_msg);
+  task->solutions().front()->toMsg(solution_msg);
 
   // solution->fillMessage(solution_msg, &task->introspection());
 
