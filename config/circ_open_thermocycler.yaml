@@ -1,6 +1,6 @@
 robot:
   resources:
-    urdf: package://mimik_ur3_setup_description/urdf/mimik_ur3_lab_mobile.urdf
+    urdf: package://mimik_ur3_setup_description/urdf/mimik_ur3_lab_mobile.xacro
     srdf: package://mimik_ur3_lab_mobile_moveit_config/config/mimik_ur3_station_portable.srdf
     kinematics: package://mimik_ur3_lab_mobile_moveit_config/config/kinematics.yaml
     joint_limits: package://mimik_ur3_lab_mobile_moveit_config/config/joint_limits.yaml
