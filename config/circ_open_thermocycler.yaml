@@ -42,10 +42,11 @@ path_constraints:
   name: "center"
   position_constraints:
     - header:
-        frame_id: "tabletop"
+        frame_id: "newport_tabletop"
       link_name: "robotiq_2f140_tcp"
       constraint_region:
         primitive_poses:
-          - position: [-0.28223, -0.23781, 0.28258]
+          - position: [-0.28223, -0.23781, 0.21908] # wrt. newport_tabletop
+            # position: [-0.28223, -0.23781, 0.28258] # wrt tabletop
             orientation: [0, 0, 0, 1]
       weight: 1.0
