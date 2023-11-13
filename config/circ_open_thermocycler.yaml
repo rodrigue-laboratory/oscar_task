@@ -48,3 +48,4 @@ path_constraints:
         primitive_poses:
           - position: [-0.28223, -0.23781, 0.28258]
             orientation: [0, 0, 0, 1]
+      weight: 1.0
