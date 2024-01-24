@@ -26,8 +26,8 @@ set(CMAKE_CXX_STANDARD 14)
 
 include_directories(${catkin_INCLUDE_DIRS})
 
-add_executable(open_lid_biorad_t100 src/open_lid_biorad_t100.cpp)
-target_link_libraries(open_lid_biorad_t100 ${catkin_LIBRARIES})
+add_executable(open_1st_lid_biorad_t100 src/open_1st_lid_biorad_t100.cpp)
+target_link_libraries(open_1st_lid_biorad_t100 ${catkin_LIBRARIES})
 
 add_executable(close_lid_biorad_t100 src/close_lid_biorad_t100.cpp)
 target_link_libraries(close_lid_biorad_t100 ${catkin_LIBRARIES})
@@ -45,7 +45,7 @@ target_link_libraries(dispence_1ul_to_empty_well ${catkin_LIBRARIES})
 target_compile_features(dispence_1ul_to_empty_well PRIVATE cxx_std_17)
 
 install(TARGETS
-  open_lid_biorad_t100
+  open_1st_lid_biorad_t100
   close_lid_biorad_t100
   pickplace_pcr_thermocycler
   circ_open_thermocycler
