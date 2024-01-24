@@ -7,15 +7,19 @@ find_package(catkin REQUIRED
   robotiq_2f_gripper_control
   cartesian_controller_base
   moveit_benchmark_suite_mtc
+  ros_robotic_tools
+  task_space_feedback
 )
 
 catkin_package(
   CATKIN_DEPENDS
     roscpp
     robotiq_ft_sensor
-  robotiq_2f_gripper_control
+    robotiq_2f_gripper_control
     cartesian_controller_base
     moveit_benchmark_suite_mtc
+    ros_robotic_tools
+    task_space_feedback
 )
 
 set(CMAKE_CXX_STANDARD 14)
@@ -36,11 +40,16 @@ add_executable(circ_open_thermocycler src/circ_open_thermocycler.cpp)
 target_link_libraries(circ_open_thermocycler ${catkin_LIBRARIES})
 target_compile_features(circ_open_thermocycler PRIVATE cxx_std_17)
 
+add_executable(dispence_1ul_to_empty_well src/dispense_1uL_to_empty_well.cpp)
+target_link_libraries(dispence_1ul_to_empty_well ${catkin_LIBRARIES})
+target_compile_features(dispence_1ul_to_empty_well PRIVATE cxx_std_17)
+
 install(TARGETS
   open_lid_biorad_t100
   close_lid_biorad_t100
   pickplace_pcr_thermocycler
   circ_open_thermocycler
+  dispence_1ul_to_empty_well
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
