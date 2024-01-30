@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 2.8.3)
 project(mimik_task_space)
 
+set(CMAKE_CXX_STANDARD 17)
+
 find_package(catkin REQUIRED
   roscpp
   robotiq_ft_sensor
@@ -12,6 +14,10 @@ find_package(catkin REQUIRED
 )
 
 catkin_package(
+  LIBRARIES
+    ${PROJECT_NAME}
+  INCLUDE_DIRS
+    include
   CATKIN_DEPENDS
     roscpp
     robotiq_ft_sensor
@@ -22,9 +28,19 @@ catkin_package(
     task_space_feedback
 )
 
-set(CMAKE_CXX_STANDARD 14)
 
-include_directories(${catkin_INCLUDE_DIRS})
+include_directories(
+  include
+  ${catkin_INCLUDE_DIRS}
+)
+
+add_library(${PROJECT_NAME}
+  src/mtc/biorad/mtc_thermal_cycler_t100.cpp
+  src/mtc/robotiq/mtc_gripper_2f140.cpp
+)
+
+
+
 
 add_executable(open_1st_lid_biorad_t100 src/open_1st_lid_biorad_t100.cpp)
 target_link_libraries(open_1st_lid_biorad_t100 ${catkin_LIBRARIES})
@@ -40,11 +56,17 @@ add_executable(circ_open_thermocycler src/circ_open_thermocycler.cpp)
 target_link_libraries(circ_open_thermocycler ${catkin_LIBRARIES})
 target_compile_features(circ_open_thermocycler PRIVATE cxx_std_17)
 
+add_executable(open_lid_biorad_t100 src/open_lid_biorad_t100.cpp)
+target_link_libraries(open_lid_biorad_t100 ${catkin_LIBRARIES} ${PROJECT_NAME})
+target_compile_features(open_lid_biorad_t100 PRIVATE cxx_std_17)
+
 add_executable(dispence_1ul_to_empty_well src/dispense_1uL_to_empty_well.cpp)
 target_link_libraries(dispence_1ul_to_empty_well ${catkin_LIBRARIES})
 target_compile_features(dispence_1ul_to_empty_well PRIVATE cxx_std_17)
 
 install(TARGETS
+  ${PROJECT_NAME}
+  open_lid_biorad_t100
   open_1st_lid_biorad_t100
   close_lid_biorad_t100
   pickplace_pcr_thermocycler

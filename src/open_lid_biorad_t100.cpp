@@ -1,0 +1,463 @@
+/*********************************************************************
+ * Software License Agreement (BSD License)
+ *
+ *  Copyright (c) 2021, Captain Yoshi
+ *  All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions
+ *  are met:
+ *
+ *   * Redistributions of source code must retain the above copyright
+ *     notice, this list of conditions and the following disclaimer.
+ *   * Redistributions in binary form must reproduce the above
+ *     copyright notice, this list of conditions and the following
+ *     disclaimer in the documentation and/or other materials provided
+ *     with the distribution.
+ *   * Neither the name of the copyright holder nor the names of its
+ *     contributors may be used to endorse or promote products derived
+ *     from this software without specific prior written permission.
+ *
+ *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ *  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ *  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ *  FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ *  COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+ *  INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+ *  BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ *  CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+ *  LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+ *  ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ *  POSSIBILITY OF SUCH DAMAGE.
+ *********************************************************************/
+
+/* Author: Captain Yoshi
+   Desc: Pick and place task -> pcr to thermalcycler
+*/
+
+// ROS
+#include <ros/ros.h>
+
+// Robotiq
+#include <robotiq_2f_gripper_control/utils.h>
+
+// MBS
+#include <moveit_benchmark_suite/mtc/pickplace_builder.h>
+#include <moveit_benchmark_suite/mtc/pickplace_profiler.h>
+#include <moveit_benchmark_suite/tools/rviz_visualization.h>
+
+#include <moveit_benchmark_suite/utils.h>
+
+#include <actionlib/client/simple_action_client.h>
+
+#include <control_msgs/GripperCommandGoal.h>
+#include <control_msgs/GripperCommandAction.h>
+
+#include <controller_manager_msgs/SwitchController.h>
+#include <controller_manager_msgs/ListControllers.h>
+
+#include <moveit_benchmark_suite/io.h>
+#include <moveit_benchmark_suite/planning.h>
+
+#include <mimik_task_space/mtc/robotiq/mtc_gripper_2f140.h>
+#include <mimik_task_space/mtc/biorad/mtc_thermal_cycler_t100.h>
+
+constexpr char CONFIG_PARAMETER[] = "config_file";
+constexpr char VISUALIZE_PARAMETER[] = "visualize";
+constexpr char ARM_GROUP_NAME[] = "eef_gripper";
+
+// Controller
+constexpr char POS_JOINT_TRAJ_CONTROLLER_NAME[] = "pos_joint_traj_controller";
+constexpr char GRIPPER_CONTROLLER_NAME[] = "gripper_controller";
+
+// Action client
+constexpr char MTC_ACTION_CLIENT_NAME[] = "execute_task_solution";
+constexpr char GRIPPER_ACTION_CLIENT_NAME[] = "robotiq_2f140";
+
+struct RobotPositionControllerParams
+{
+  std::string controller_name;
+  std::shared_ptr<actionlib::SimpleActionClient<moveit_task_constructor_msgs::ExecuteTaskSolutionAction>> ac;
+  moveit_task_constructor_msgs::ExecuteTaskSolutionGoal goal;
+};
+
+struct GripperControllerParams
+{
+  std::string name;
+  std::shared_ptr<actionlib::SimpleActionClient<control_msgs::GripperCommandAction>> ac;
+  control_msgs::GripperCommandGoal goal;
+};
+
+using ControllerVariant = std::variant<RobotPositionControllerParams, GripperControllerParams>;
+
+// helper type for the visitor #4
+template <class... Ts>
+struct overloaded : Ts...
+{
+  using Ts::operator()...;
+};
+// explicit deduction guide (not needed as of C++20)
+template <class... Ts>
+overloaded(Ts...) -> overloaded<Ts...>;
+
+template <typename T>
+bool getPropertyValue(const moveit::task_constructor::Stage& stage, const std::string name, T& value)
+{
+  bool success = false;
+  uint32_t id = stage.introspectionId();
+
+  try
+  {
+    value = stage.properties().get<T>(name);
+    success = true;
+  }
+  catch (moveit::task_constructor::Property::undefined& e)
+  {
+    ROS_WARN_STREAM("Undefined property `" << e.name() << "` in stage: " << stage.name() << "( id = " << id << ")");
+  }
+  catch (moveit::task_constructor::Property::undeclared& e)
+  {
+    ROS_WARN_STREAM("Undeclared property `" << e.name() << "` in stage: " << stage.name() << " (id = " << id << ")");
+  }
+  catch (boost::bad_any_cast&)
+  {
+    ROS_WARN_STREAM("Bad anycast `" << name << "` in stage: " << stage.name() << " (id = " << id << ")");
+  }
+
+  return success;
+}
+
+void execute_task(ros::ServiceClient& ctrl_switch_service, std::set<std::string>& runing_controllers_set,
+                  const std::vector<ControllerVariant>& controller_variants);
+
+int main(int argc, char** argv)
+{
+  ros::init(argc, argv, "open_lid_biorad_t100");
+  ros::NodeHandle nh, pnh("~");
+
+  // Handle Task introspection requests from RViz & feedback during execution
+  ros::AsyncSpinner spinner(1);
+  spinner.start();
+
+  // Clients
+  ros::ServiceClient ctrl_switch_service =
+      nh.serviceClient<controller_manager_msgs::SwitchController>("/controller_manager/switch_controller");
+  ros::ServiceClient ctrl_list_service =
+      nh.serviceClient<controller_manager_msgs::ListControllers>("/controller_manager/list_controllers");
+
+  std::shared_ptr<actionlib::SimpleActionClient<moveit_task_constructor_msgs::ExecuteTaskSolutionAction>> robot_pos_ac;
+  robot_pos_ac =
+      std::make_shared<actionlib::SimpleActionClient<moveit_task_constructor_msgs::ExecuteTaskSolutionAction>>(
+          MTC_ACTION_CLIENT_NAME);
+
+  std::shared_ptr<actionlib::SimpleActionClient<control_msgs::GripperCommandAction>> gripper_ac;
+  gripper_ac =
+      std::make_shared<actionlib::SimpleActionClient<control_msgs::GripperCommandAction>>(GRIPPER_ACTION_CLIENT_NAME);
+
+  // Get config
+  std::string filename;
+  bool visualize;
+  pnh.getParam(CONFIG_PARAMETER, filename);
+  pnh.getParam(VISUALIZE_PARAMETER, visualize);
+
+  // MTC task
+  using namespace moveit::task_constructor;
+
+  moveit::task_constructor::Stage* stage_forward_ptr_ = nullptr;
+
+  // Construct Task
+  // --------------
+  Task t;
+  t.stages()->setName("Alpha1-Protocol");
+
+  t.loadRobotModel();
+  t.setProperty("group", ARM_GROUP_NAME);
+  t.setProperty("eef", "gripper");
+
+  auto scene = std::make_shared<moveit_benchmark_suite::Scene>(t.getRobotModel());
+
+  auto& state = scene->getCurrentState();
+
+  state.setToDefaultValues("eef_gripper", "alpha1_protocol");
+  scene->setName("alpha1-protocol");
+
+  if (!scene->fromYAMLFile(filename))
+    return -18;
+
+  std::vector<moveit_msgs::CollisionObject> lids;
+  lids.emplace_back();
+  lids.emplace_back();
+  lids.emplace_back();
+
+  scene->getScene()->getCollisionObjectMsg(lids[0], "thermal_cycler_lid_closed");
+  scene->getScene()->getCollisionObjectMsg(lids[1], "thermal_cycler_lid1_open");
+  scene->getScene()->getCollisionObjectMsg(lids[2], "thermal_cycler_lid2_open");
+
+  scene->removeCollisionObject("thermal_cycler_lid1_open");
+  scene->removeCollisionObject("thermal_cycler_lid2_open");
+
+  auto cartesian_interpolation = std::make_shared<solvers::CartesianPath>();
+
+  // Current State
+  {
+    auto current_state = std::make_unique<stages::CurrentState>("current state");
+
+    t.add(std::move(current_state));
+  }
+
+  {  // Add collision objects
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("Add World");
+
+    std::vector<moveit_msgs::CollisionObject> collision_objs;
+    scene->getScene()->getCollisionObjectMsgs(collision_objs);
+
+    for (const auto& obj : collision_objs)
+      stage->addObject(obj);
+
+    t.add(std::move(stage));
+  }
+
+  // Fixed state
+  // {
+  //   auto fixed_state = std::make_unique<stages::FixedState>("fixed state");
+
+  //   fixed_state->setIgnoreCollisions(true);
+  //   fixed_state->setState(scene->getScene());
+  //   stage_forward_ptr_ = fixed_state.get();  // Forward current_state on to grasp pose generator
+
+  //   t.add(std::move(fixed_state));
+  // }
+
+  mtc::robotiq::gripper_2f140::closeGripper(t, GRIPPER_CONTROLLER_NAME);
+  // mtc::robotiq::gripper_2f140::openGripper(t, GRIPPER_CONTROLLER_NAME);
+  mtc::biorad::thermal_cycler_t100::openLid(t, "thermal_cycler", lids, POS_JOINT_TRAJ_CONTROLLER_NAME);
+
+  // Populate Stage ID
+  // -----------------
+  t.compute_stage_id();
+
+  // Plan
+  // ----
+  try
+  {
+    t.plan(5);
+  }
+  catch (moveit::task_constructor::InitStageException e)
+  {
+    ROS_ERROR_STREAM(e);
+  }
+
+  moveit_benchmark_suite::waitForKeyPress();
+
+  // Prepare controllers
+  // -------------------
+  std::vector<ControllerVariant> controller_variants;
+
+  moveit_task_constructor_msgs::Solution solution_msg;
+
+  std::cout << "solutions number = " << t.solutions().size() << std::endl;
+
+  // t.solutions().front()->toMsg(solution_msg, &t.introspection());  // introspection needed to populate message
+
+  //
+  t.solutions().front()->appendTo(solution_msg, &t.introspection());
+
+  std::cout << "Sub Solutions" << std::endl;
+  std::cout << "-------------" << std::endl;
+
+  std::cout << "task_id = " << solution_msg.task_id << std::endl;
+
+  for (const auto& sub_solution : solution_msg.sub_solution)
+  {
+    std::cout << "id = " << sub_solution.info.id << std::endl;
+    std::cout << "stage_id = " << sub_solution.info.stage_id << std::endl;
+  }
+  std::cout << "-------------" << std::endl;
+
+  planning_scene::PlanningScene start_scene(t.getRobotModel());
+  start_scene.setPlanningSceneMsg(solution_msg.start_scene);
+
+  for (const auto& sub_traj : solution_msg.sub_trajectory)
+  {
+    const std::string controller_name_property = "controller_name";
+    uint32_t id = sub_traj.info.id;
+    uint32_t stage_id = sub_traj.info.stage_id;
+
+    std::cout << "==========" << std::endl;
+    std::cout << "id: " << id << std::endl;
+    std::cout << "stage_id: " << stage_id << std::endl;
+
+    const Stage* stage = t.stages(stage_id - 1);
+
+    if (!stage)
+      continue;
+
+    std::cout << "stage_name: " << stage->name() << std::endl;
+
+    std::string controller_name;
+    if (!getPropertyValue<std::string>(*stage, controller_name_property, controller_name))
+    {
+      continue;
+    }
+
+    std::cout << "controller_name: " << controller_name << std::endl;
+
+    // Create full scene for this subtrajectory
+    start_scene.setPlanningSceneDiffMsg(sub_traj.scene_diff);
+
+    moveit_msgs::PlanningScene scene_msg;
+    start_scene.getPlanningSceneMsg(scene_msg);
+
+    start_scene.clearDiffs();  // remove diff, sub_trajectory is wrt. the start state
+
+    // Fill Controllers Parameters
+    if (controller_name.compare(POS_JOINT_TRAJ_CONTROLLER_NAME) == 0)
+    {
+      RobotPositionControllerParams params;
+      params.ac = robot_pos_ac;
+      params.controller_name = controller_name;
+      params.goal.solution.task_id = solution_msg.task_id;
+      params.goal.solution.start_scene = scene_msg;
+      params.goal.solution.sub_trajectory.push_back(sub_traj);
+
+      controller_variants.push_back(params);
+    }
+    else if (controller_name.compare(GRIPPER_CONTROLLER_NAME) == 0)
+    {
+      GripperControllerParams params;
+      params.ac = gripper_ac;
+
+      if (!getPropertyValue<control_msgs::GripperCommand>(*stage, "controller_goal", params.goal.command))
+        return -1;
+
+      controller_variants.push_back(params);
+    }
+    else
+    {
+      ROS_ERROR_STREAM("Controller " << controller_name << " is not handeled");
+      return -1;
+    }
+  }
+
+  // Run Controllers
+  // ---------------
+
+  // get current active controllers
+  controller_manager_msgs::ListControllers ctrl_list_msg;
+  if (!ctrl_list_service.call(ctrl_list_msg))
+  {
+    ROS_FATAL("Cannot list controllers");
+    return 0;
+  }
+
+  std::set<std::string> ctrl_running_set;
+  controller_manager_msgs::SwitchController ctrl_switch_msg;
+
+  for (const auto& ctrl : ctrl_list_msg.response.controller)
+  {
+    if (ctrl.state.compare("running") == 0)
+      ctrl_running_set.insert(ctrl.name);
+  }
+
+  execute_task(ctrl_switch_service, ctrl_running_set, controller_variants);
+
+  ros::waitForShutdown();
+}
+
+void execute_task(ros::ServiceClient& ctrl_switch_service, std::set<std::string>& runing_controllers_set,
+                  const std::vector<ControllerVariant>& controller_variants)
+{
+  controller_manager_msgs::SwitchController ctrl_switch_msg;
+  std::string prev_controller_name = "";
+
+  // visitor
+  auto execute_ctrl = overloaded{
+    // Robot Position Control
+    [&](RobotPositionControllerParams& params) {
+      //
+      std::cout << "name: " << params.controller_name << std::endl;
+      std::cout << "waypoints: "
+                << params.goal.solution.sub_trajectory.front().trajectory.joint_trajectory.points.size() << std::endl;
+
+      // start controller if inactive
+      if (runing_controllers_set.find(params.controller_name) == runing_controllers_set.end())
+      {
+        std::cout << "switching controllers..." << std::endl;
+        ctrl_switch_msg.request.start_controllers = { params.controller_name };
+
+        if (!prev_controller_name.empty())
+          ctrl_switch_msg.request.stop_controllers = { prev_controller_name };
+        ctrl_switch_msg.request.strictness = ctrl_switch_msg.request.STRICT;
+
+        if (!ctrl_switch_service.call(ctrl_switch_msg))
+        {
+          ROS_FATAL("Cannot switch controllers");
+          return false;
+        }
+
+        for (const auto& run : ctrl_switch_msg.request.stop_controllers)
+        {
+          runing_controllers_set.erase(run);
+        }
+        for (const auto& run : ctrl_switch_msg.request.start_controllers)
+        {
+          runing_controllers_set.insert(run);
+        }
+
+        prev_controller_name = params.controller_name;
+      }
+
+      std::cout << "waiting for action lib server" << std::endl;
+      params.ac->waitForServer();
+      std::cout << "sending goal" << std::endl;
+      params.ac->sendGoal(params.goal);
+      params.ac->waitForResult();
+
+      if (params.ac->getState() != actionlib::SimpleClientGoalState::StateEnum::SUCCEEDED)
+      {
+        ROS_FATAL_STREAM(params.ac->getState().toString());
+        return false;
+      }
+      return true;
+    },
+    // Gripper
+    // -------
+    [](GripperControllerParams& params) {
+      //
+      std::cout << "name: " << params.name << std::endl;
+      std::cout << "goal:\n" << params.goal << std::endl;
+      std::cout << "target_position: " << params.goal.command.position << std::endl;
+
+      std::cout << "waiting for action lib server" << std::endl;
+      params.ac->waitForServer();
+      std::cout << "sending goal" << std::endl;
+      params.ac->sendGoal(params.goal);
+      params.ac->waitForResult();
+
+      if (params.ac->getState() != actionlib::SimpleClientGoalState::StateEnum::SUCCEEDED)
+      {
+        ROS_FATAL_STREAM(params.ac->getState().toString());
+        return false;
+      }
+      return true;
+    },
+    [](auto) {
+      ROS_ERROR("Type not know to visitor");
+      return false;
+    },
+  };
+
+  std::size_t ctr = 0;
+  for (auto v : controller_variants)
+  {
+    ++ctr;
+    std::cout << "==================" << std::endl;
+    std::cout << "Execute controller " << ctr << " (PRESS ENTER)" << std::endl;
+    moveit_benchmark_suite::waitForKeyPress();
+
+    auto success = std::visit(execute_ctrl, v);
+    if (!success)
+      return;
+  }
+}

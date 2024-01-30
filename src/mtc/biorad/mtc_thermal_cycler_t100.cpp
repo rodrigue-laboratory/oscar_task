@@ -1,0 +1,245 @@
+#include <mimik_task_space/mtc/biorad/mtc_thermal_cycler_t100.h>
+#include <mimik_task_space/mtc/robotiq/mtc_gripper_2f140.h>
+
+// moveit_task_constructor
+#include <moveit/task_constructor/solvers/pipeline_planner.h>
+#include <moveit/task_constructor/stages/move_to.h>
+#include <moveit/task_constructor/stages/move_relative.h>
+#include <moveit/task_constructor/stages/modify_planning_scene.h>
+
+#include <moveit/task_constructor/solvers/pipeline_planner.h>
+
+namespace mtc {
+namespace biorad {
+namespace thermal_cycler_t100 {
+
+constexpr char ARM_GROUP_NAME[] = "eef_gripper";
+constexpr char CONTROLLER_NAME_PROPERTY[] = "controller_name";
+
+constexpr char GRIPPER_EEF_LINK[] = "robotiq_2f140_tcp";
+
+constexpr char LID_CLOSED_MESH_RESOURCE[] = "package://mimik_description/meshes/biorad/thermal_cycler_t100/collision/"
+                                            "lid_closed_620.stl";
+constexpr char LID_OPEN1_MESH_RESOURCE[] = "package://mimik_description/meshes/biorad/thermal_cycler_t100/"
+                                           "collision/lid1_open_1k.stl";
+constexpr char LID_OPEN2_MESH_RESOURCE[] = "package://mimik_description/meshes/biorad/thermal_cycler_t100/"
+                                           "collision/lid2_open_1k.stl";
+
+void openLid(moveit::task_constructor::Task& task, const std::string& collision_object_name,
+             const std::vector<moveit_msgs::CollisionObject>& lids, const std::string& controller_name)
+{
+  if (lids.size() != 3)
+    throw std::runtime_error("Needs 3 Collision Objects representing different states of the thermal cycler lid");
+
+  // TODO check that the gripper is closed
+
+  // Prepare the planners
+  auto pilz_planner_ptp =
+      std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
+  pilz_planner_ptp->setPlannerId("PTP");
+  pilz_planner_ptp->setProperty("max_velocity_scaling_factor", 0.1);
+  pilz_planner_ptp->setProperty("max_acceleration_scaling_factor", 0.25);
+
+  auto pilz_planner_lin =
+      std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
+  pilz_planner_lin->setPlannerId("LIN");
+  pilz_planner_lin->setProperty("max_velocity_scaling_factor", 0.1);
+  pilz_planner_lin->setProperty("max_acceleration_scaling_factor", 0.25);
+
+  auto pilz_planner_circ =
+      std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
+  pilz_planner_circ->setPlannerId("CIRC");
+  pilz_planner_circ->setProperty("max_velocity_scaling_factor", 0.05);
+  pilz_planner_circ->setProperty("max_acceleration_scaling_factor", 0.25);
+
+  // Open Lid as a sequence
+  auto open = std::make_unique<moveit::task_constructor::SerialContainer>("open lid task");
+
+  // Move to Approach Pre-Open 1st Lid
+  {
+    geometry_msgs::PoseStamped goal;
+    goal.header.frame_id = collision_object_name;
+    goal.pose.position.x = -0.09748;
+    goal.pose.position.y = 0.0;
+    goal.pose.position.z = 0.2;
+    goal.pose.orientation.x = 0.6830775088585139;
+    goal.pose.orientation.y = 0.18297246393824848;
+    goal.pose.orientation.z = -0.18301542640870094;
+    goal.pose.orientation.w = 0.6829579401606336;
+
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("Approach Pre-Open", pilz_planner_ptp);
+    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    stage->setGroup(ARM_GROUP_NAME);
+    stage->setGoal(goal);
+    // stage->setPathConstraints(path_constraints);
+
+    open->add(std::move(stage));
+  }
+
+  // Allow collision: fingert_tip -> thermal_cycler
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
+        "allow collision (newport_base, thermal_cycler)");
+    stage->allowCollisions("thermal_cycler", "robotiq_2f140_right_fingertip", true);
+    stage->allowCollisions("thermal_cycler", "robotiq_2f140_right_fingertip_pad", true);
+    stage->allowCollisions("thermal_cycler", "robotiq_2f140_left_fingertip", true);
+    stage->allowCollisions("thermal_cycler", "robotiq_2f140_left_fingertip_pad", true);
+
+    stage->allowCollisions("thermal_cycler_lid_closed", "robotiq_2f140_right_fingertip", true);
+    stage->allowCollisions("thermal_cycler_lid_closed", "robotiq_2f140_right_fingertip_pad", true);
+    stage->allowCollisions("thermal_cycler_lid_closed", "robotiq_2f140_left_fingertip", true);
+    stage->allowCollisions("thermal_cycler_lid_closed", "robotiq_2f140_left_fingertip_pad", true);
+
+    open->add(std::move(stage));
+  }
+
+  // Move to Pre-Open 1st Lid
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
+        "Pre-Open (x + 0.06) wrt. the " + collision_object_name, pilz_planner_lin);
+    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    stage->setGroup(ARM_GROUP_NAME);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = collision_object_name;
+    direction.vector.x = 0.06;
+
+    stage->setProperty("yolo", direction);
+
+    stage->setDirection(direction);
+
+    open->add(std::move(stage));
+  }
+
+  // Move to Open1
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
+        "Open 1st Lid (z + 0.1) wrt. " + collision_object_name, pilz_planner_lin);
+    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    stage->setGroup(ARM_GROUP_NAME);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = collision_object_name;
+    direction.vector.z = 0.1;
+    stage->setDirection(direction);
+
+    open->add(std::move(stage));
+  }
+
+  // Planning Scene Lid: Closed -> Open1
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("Update Mesh: Lid -> Open1");
+
+    stage->removeObject(lids[0].id);
+
+    auto lid_open1 = lids[1];
+    lid_open1.operation = lid_open1.ADD;
+
+    stage->addObject(lid_open1);
+
+    open->add(std::move(stage));
+  }
+
+  // Allow collision: fingert_tip -> lid1_open
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
+        "allow collision (newport_base, thermal_cycler)");
+    stage->allowCollisions("thermal_cycler", "robotiq_2f140_right_fingertip", false);
+    stage->allowCollisions("thermal_cycler", "robotiq_2f140_right_fingertip_pad", false);
+    stage->allowCollisions("thermal_cycler", "robotiq_2f140_left_fingertip", false);
+    stage->allowCollisions("thermal_cycler", "robotiq_2f140_left_fingertip_pad", false);
+
+    stage->allowCollisions("thermal_cycler_lid1_open", "robotiq_2f140_right_fingertip", true);
+    stage->allowCollisions("thermal_cycler_lid1_open", "robotiq_2f140_right_fingertip_pad", true);
+    stage->allowCollisions("thermal_cycler_lid1_open", "robotiq_2f140_left_fingertip", true);
+    stage->allowCollisions("thermal_cycler_lid1_open", "robotiq_2f140_left_fingertip_pad", true);
+
+    open->add(std::move(stage));
+  }
+
+  // Move to Pre-Open2
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
+        "Pre-Open2 (x + 0.045) wrt. " + collision_object_name, pilz_planner_lin);
+    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    stage->setGroup(ARM_GROUP_NAME);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = collision_object_name;
+    direction.vector.x = 0.045;
+    stage->setDirection(direction);
+
+    open->add(std::move(stage));
+  }
+
+  // Open 2nd Lid
+  {
+    geometry_msgs::PoseStamped goal;
+    goal.header.frame_id = collision_object_name;
+    goal.pose.position.x = 0.2821;
+    goal.pose.position.y = 0.0;
+    goal.pose.position.z = 0.369;
+    goal.pose.orientation.x = 0.6830775088585139;
+    goal.pose.orientation.y = 0.18297246393824848;
+    goal.pose.orientation.z = -0.18301542640870094;
+    goal.pose.orientation.w = 0.6829579401606336;
+
+    // position of the center point
+    moveit_msgs::Constraints path_constraints;
+    path_constraints.name = "center";
+    path_constraints.position_constraints.emplace_back();
+
+    auto& pc = path_constraints.position_constraints.front();
+    pc.header.frame_id = collision_object_name;
+    pc.link_name = GRIPPER_EEF_LINK;
+    pc.weight = 1.0;
+    pc.constraint_region.primitive_poses.emplace_back();
+    pc.constraint_region.primitive_poses.front().position.x = 0.172;
+    pc.constraint_region.primitive_poses.front().position.y = 0.0;
+    pc.constraint_region.primitive_poses.front().position.z = 0.2263;
+
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("Open 2nd Lid (CIRC)", pilz_planner_circ);
+    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    stage->setGroup(ARM_GROUP_NAME);
+    stage->setGoal(goal);
+    stage->setPathConstraints(path_constraints);
+
+    open->add(std::move(stage));
+  }
+
+  // Move to Post-Open2
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
+        "Post-Open2 (z + 0.03) wrt. " + collision_object_name, pilz_planner_lin);
+    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    stage->setGroup(ARM_GROUP_NAME);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = collision_object_name;
+    // direction.vector.z = 0.03;
+    direction.vector.z = 0.07;
+    stage->setDirection(direction);
+
+    open->add(std::move(stage));
+  }
+
+  // Planning Scene Lid: Open1 -> Open2
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("Update Mesh: Lid -> Open2");
+
+    stage->removeObject(lids[1].id);
+
+    auto lid_open2 = lids[2];
+    lid_open2.operation = lid_open2.ADD;
+
+    stage->addObject(lid_open2);
+
+    open->add(std::move(stage));
+  }
+
+  task.add(std::move(open));
+}
+
+}  // namespace thermal_cycler_t100
+}  // namespace biorad
+}  // namespace mtc
