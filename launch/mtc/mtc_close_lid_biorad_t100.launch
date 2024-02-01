@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<launch>
+
+  <arg name="simulation" default="true" doc="run in simulation or for real robot setup" />
+  <arg name="rviz_config" value="$(find mimik_task_space)/etc/close_lid_biorad_t100.rviz" doc="path to the RViz configuration" />
+
+  <include file="$(find mimik_task_space)/launch/mtc/mtc_rviz.launch">
+    <arg name="simulation" value="$(arg simulation)" />
+    <arg name="rviz_config" value="$(arg rviz_config)" />
+  </include>
+</launch>

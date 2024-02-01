@@ -1,23 +1,16 @@
 <?xml version="1.0"?>
 <launch>
-  <arg name="visualize" default="" doc="turns on and off visualization with rviz (bool type)"/>
+  <arg name="simulation" default="true" doc="turns on (simulation) an off (real robot)"/>
+  <arg name="config_file" value="$(dirname)/../config/alpha1_protocol.scene.yaml" />
 
   <!-- By default, we are not in debug mode -->
   <arg name="debug" default="false" />
   <arg unless="$(arg debug)" name="launch_prefix" value="" />
   <arg     if="$(arg debug)" name="launch_prefix" value="gdb --args" />
 
-  <arg name="config_file" value="$(dirname)/../config/alpha1_protocol.scene.yaml" />
-
   <node name="open_lid_biorad_t100" pkg="mimik_task_space" type="open_lid_biorad_t100" output="screen" required="true" launch-prefix="$(arg launch_prefix)" >
-
     <rosparam command="load" file="$(arg config_file)"/>
-    <param name="visualize" value="$(arg visualize)"/>
+    <param name="simulation" value="$(arg simulation)"/>
     <param name="config_file" value="$(arg config_file)"/>
-
-    <!-- <param name="execute" value="false" /> -->
   </node>
-
-
-
 </launch>
