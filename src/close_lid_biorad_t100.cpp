@@ -135,7 +135,7 @@ void execute_task(ros::ServiceClient& ctrl_switch_service, std::set<std::string>
 
 int main(int argc, char** argv)
 {
-  ros::init(argc, argv, "open_lid_biorad_t100");
+  ros::init(argc, argv, "close_lid_biorad_t100");
   ros::NodeHandle nh, pnh("~");
 
   // Handle Task introspection requests from RViz & feedback during execution
