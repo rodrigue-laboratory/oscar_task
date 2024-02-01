@@ -262,6 +262,7 @@ int main(int argc, char** argv)
   catch (moveit::task_constructor::InitStageException e)
   {
     ROS_ERROR_STREAM(e);
+    return 0;
   }
 
   moveit_benchmark_suite::waitForKeyPress();
