@@ -345,76 +345,76 @@ void execute_pickplace(const std::vector<ControllerVariant>& controller_list, ro
 void fill_controller_list(const moveit_task_constructor_msgs::Solution& solution,
                           std::vector<ControllerVariant>& controller_var)
 {
-  std::shared_ptr<actionlib::SimpleActionClient<moveit_task_constructor_msgs::ExecuteTaskSolutionAction>> robot_ac;
-  std::shared_ptr<actionlib::SimpleActionClient<control_msgs::GripperCommandAction>> gripper_ac;
+  // std::shared_ptr<actionlib::SimpleActionClient<moveit_task_constructor_msgs::ExecuteTaskSolutionAction>> robot_ac;
+  // std::shared_ptr<actionlib::SimpleActionClient<control_msgs::GripperCommandAction>> gripper_ac;
 
-  for (const auto& sub_traj : solution.sub_trajectory)
-  {
-    auto properties = sub_traj.info.properties;
-    std::size_t index = 0;
+  // for (const auto& sub_traj : solution.sub_trajectory)
+  // {
+  //   auto properties = sub_traj.info.properties;
+  //   std::size_t index = 0;
 
-    if (!getPropertyNameIndex(properties, "controller_name", index))
-    {
-      // continue if no trajectory
-      if (sub_traj.trajectory.joint_trajectory.points.empty())
-        continue;
+  //   if (!getPropertyNameIndex(properties, "controller_name", index))
+  //   {
+  //     // continue if no trajectory
+  //     if (sub_traj.trajectory.joint_trajectory.points.empty())
+  //       continue;
 
-      ROS_ERROR("Planning with trajectories not used");
-      return;
-    }
+  //     ROS_ERROR("Planning with trajectories not used");
+  //     return;
+  //   }
 
-    std::string controller_name = properties[index].value;
+  //   std::string controller_name = properties[index].value;
 
-    if (controller_name.compare(ROBOT_POSITION_CONTROLLER_NAME) == 0)
-    {
-      RobotPositionController ctrl;
-      if (!robot_ac)
-        robot_ac =
-            std::make_shared<actionlib::SimpleActionClient<moveit_task_constructor_msgs::ExecuteTaskSolutionAction>>(
-                "execute_task_solution");
+  //   if (controller_name.compare(ROBOT_POSITION_CONTROLLER_NAME) == 0)
+  //   {
+  //     RobotPositionController ctrl;
+  //     if (!robot_ac)
+  //       robot_ac =
+  //           std::make_shared<actionlib::SimpleActionClient<moveit_task_constructor_msgs::ExecuteTaskSolutionAction>>(
+  //               "execute_task_solution");
 
-      ctrl.name = controller_name;
-      ctrl.ac = robot_ac;
+  //     ctrl.name = controller_name;
+  //     ctrl.ac = robot_ac;
 
-      // fill goal
-      ctrl.goal.solution = solution;
-      ctrl.goal.solution.sub_trajectory.clear();
-      ctrl.goal.solution.sub_trajectory.push_back(sub_traj);
+  //     // fill goal
+  //     ctrl.goal.solution = solution;
+  //     ctrl.goal.solution.sub_trajectory.clear();
+  //     ctrl.goal.solution.sub_trajectory.push_back(sub_traj);
 
-      // std::cout << sub_traj.trajectory.joint_trajectory << std::endl;
+  //     // std::cout << sub_traj.trajectory.joint_trajectory << std::endl;
 
-      controller_var.push_back(ctrl);
-    }
-    else if (controller_name.compare(GRIPPER_POSITION_CONTROLLER_NAME) == 0)
-    {
-      GripperPositionController ctrl;
-      if (!gripper_ac)
-        gripper_ac =
-            std::make_shared<actionlib::SimpleActionClient<control_msgs::GripperCommandAction>>(controller_name);
+  //     controller_var.push_back(ctrl);
+  //   }
+  //   else if (controller_name.compare(GRIPPER_POSITION_CONTROLLER_NAME) == 0)
+  //   {
+  //     GripperPositionController ctrl;
+  //     if (!gripper_ac)
+  //       gripper_ac =
+  //           std::make_shared<actionlib::SimpleActionClient<control_msgs::GripperCommandAction>>(controller_name);
 
-      ctrl.name = controller_name;
-      ctrl.ac = gripper_ac;
+  //     ctrl.name = controller_name;
+  //     ctrl.ac = gripper_ac;
 
-      // fill goal
-      if (getPropertyNameIndex(properties, "controller_goal", index))
-      {
-        auto buf = properties[index].value;
+  //     // fill goal
+  //     if (getPropertyNameIndex(properties, "controller_goal", index))
+  //     {
+  //       auto buf = properties[index].value;
 
-        auto substr = ryml::to_substr(buf);
-        ryml::Tree tree = ryml::parse_in_place(substr);
-        ryml::NodeRef node = tree.rootref();
+  //       auto substr = ryml::to_substr(buf);
+  //       ryml::Tree tree = ryml::parse_in_place(substr);
+  //       ryml::NodeRef node = tree.rootref();
 
-        control_msgs::GripperCommand gc;
-        node >> ctrl.goal.command;
-      }
-      ctrl.goal.command.position = sub_traj.trajectory.joint_trajectory.points.back().positions.front();
+  //       control_msgs::GripperCommand gc;
+  //       node >> ctrl.goal.command;
+  //     }
+  //     ctrl.goal.command.position = sub_traj.trajectory.joint_trajectory.points.back().positions.front();
 
-      controller_var.push_back(ctrl);
-    }
-    else
-    {
-      ROS_WARN("unknown controller name: %s", controller_name.c_str());
-      return;
-    }
-  }
+  //     controller_var.push_back(ctrl);
+  //   }
+  //   else
+  //   {
+  //     ROS_WARN("unknown controller name: %s", controller_name.c_str());
+  //     return;
+  //   }
+  // }
 }
