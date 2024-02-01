@@ -424,7 +424,10 @@ void execute_task(ros::ServiceClient& ctrl_switch_service, std::set<std::string>
       //
       std::cout << "name: " << params.name << std::endl;
       std::cout << "goal:\n" << params.goal << std::endl;
-      std::cout << "target_position: " << params.goal.command.position << std::endl;
+      std::cout << "gap_size = " << params.goal.command.gap_size << std::endl;
+      std::cout << "gap_size_offset = " << params.goal.command.gap_size_offset << std::endl;
+      std::cout << "speed = " << params.goal.command.speed << std::endl;
+      std::cout << "effort_scaling = " << params.goal.command.effort_scaling << std::endl;
 
       std::cout << "waiting for action lib server" << std::endl;
       params.ac->waitForServer();
