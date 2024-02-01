@@ -9,7 +9,7 @@
 // robotiq_2f_gripper_control
 #include <robotiq_2f_gripper_control/utils.h>
 
-#include <control_msgs/GripperCommand.h>
+#include <control_msgs/Robotiq2fGripperCommand.h>
 #include <moveit_msgs/RobotState.h>
 
 namespace mtc {
@@ -18,8 +18,17 @@ namespace gripper_2f140 {
 
 constexpr char actuated_joint_name[] = "robotiq_2f140_left_outer_knuckle_joint";
 
-void moveTo(moveit::task_constructor::Task& task, const std::string& stage_name,
-            const moveit_msgs::RobotState& robot_state, const std::string& controller_name)
+constexpr double MIN_SPEED = 0.030;  // [m/s]
+constexpr double MAX_SPEED = 0.250;  // [m/s]
+
+constexpr double MIN_GAP_SIZE = 0.0;    // [m]
+constexpr double MAX_GAP_SIZE = 0.140;  // [m]
+
+namespace {
+
+void fillTask(moveit::task_constructor::Task& task, const std::string& stage_name,
+              const moveit_msgs::RobotState& robot_state, const std::string& controller_name, double gap_size,
+              double gap_size_offset, double speed, double effort_scaling)
 {
   auto joint_interpolation = std::make_shared<moveit::task_constructor::solvers::JointInterpolationPlanner>();
 
@@ -28,20 +37,33 @@ void moveTo(moveit::task_constructor::Task& task, const std::string& stage_name,
   stage->setGoal(robot_state);
 
   // Set controller parameters into the PropertyMap
-  control_msgs::GripperCommand controller_goal;
-  controller_goal.max_effort = 100;
-  controller_goal.position = robot_state.joint_state.position.front();
+  control_msgs::Robotiq2fGripperCommand controller_goal;
+  controller_goal.gap_size = gap_size;
+  controller_goal.gap_size_offset = gap_size_offset;
+  controller_goal.speed = speed;
+  controller_goal.effort_scaling = effort_scaling;
 
   stage->setProperty("controller_name", controller_name);
   stage->setProperty("controller_goal", controller_goal);
 
-  // stage_forward_ptr_ = stage.get();  // Forward current_state on to grasp pose generator
   task.add(std::move(stage));
 }
 
-void moveToGap(moveit::task_constructor::Task& task, double gap, const std::string& controller_name)
+}  // namespace
+
+void moveToJoint(moveit::task_constructor::Task& task, const std::string& stage_name,
+                 const moveit_msgs::RobotState& robot_state, const std::string& controller_name, double speed,
+                 double effort_scaling)
 {
-  double joint_position = Robotiq2f140::gap_to_joint_pos(gap);
+  double gap_size = Robotiq2f140::joint_pos_to_gap(robot_state.joint_state.position.front());
+
+  fillTask(task, stage_name, robot_state, controller_name, gap_size, 0.0, speed, effort_scaling);
+}
+
+void moveToGap(moveit::task_constructor::Task& task, const std::string& stage_name, const std::string& controller_name,
+               double gap_size, double gap_size_offset, double speed, double effort_scaling)
+{
+  double joint_position = Robotiq2f140::gap_to_joint_pos(gap_size);
 
   moveit_msgs::RobotState robot_state;
   {  // Open Hand
@@ -52,35 +74,20 @@ void moveToGap(moveit::task_constructor::Task& task, double gap, const std::stri
     robot_state.joint_state.position[0] = joint_position;
   }
 
-  moveTo(task, "moveToGap " + std::to_string(gap), robot_state, controller_name);
+  fillTask(task, "moveToGap " + std::to_string(gap_size), robot_state, controller_name, gap_size, gap_size_offset,
+           speed, effort_scaling);
 }
 
-void closeGripper(moveit::task_constructor::Task& task, const std::string& controller_name)
+void closeGripper(moveit::task_constructor::Task& task, const std::string& controller_name, double speed,
+                  double effort_scaling)
 {
-  moveit_msgs::RobotState robot_state;
-  {  // Open Hand
-    robot_state.is_diff = true;
-    robot_state.joint_state.name.resize(1);
-    robot_state.joint_state.name[0] = actuated_joint_name;
-    robot_state.joint_state.position.resize(1);
-    robot_state.joint_state.position[0] = 0.792;
-  }
-
-  moveTo(task, "close gripper", robot_state, controller_name);
+  moveToGap(task, "close gripper", controller_name, MIN_GAP_SIZE, 0.0, speed, effort_scaling);
 }
 
-void openGripper(moveit::task_constructor::Task& task, const std::string& controller_name)
+void openGripper(moveit::task_constructor::Task& task, const std::string& controller_name, double speed,
+                 double effort_scaling)
 {
-  moveit_msgs::RobotState robot_state;
-  {  // Open Hand
-    robot_state.is_diff = true;
-    robot_state.joint_state.name.resize(1);
-    robot_state.joint_state.position.resize(1);
-    robot_state.joint_state.name[0] = actuated_joint_name;
-    robot_state.joint_state.position[0] = 0.0;
-  }
-
-  moveTo(task, "open gripper", robot_state, controller_name);
+  moveToGap(task, "open gripper", controller_name, MAX_GAP_SIZE, 0.0, speed, effort_scaling);
 }
 
 }  // namespace gripper_2f140
