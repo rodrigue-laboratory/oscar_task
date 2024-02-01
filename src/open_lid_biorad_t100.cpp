@@ -258,10 +258,7 @@ int main(int argc, char** argv)
 
   std::cout << "solutions number = " << t.solutions().size() << std::endl;
 
-  // t.solutions().front()->toMsg(solution_msg, &t.introspection());  // introspection needed to populate message
-
-  //
-  t.solutions().front()->appendTo(solution_msg, &t.introspection());
+  t.solutions().front()->toMsg(solution_msg, &t.introspection());  // introspection needed to populate message
 
   std::cout << "Sub Solutions" << std::endl;
   std::cout << "-------------" << std::endl;
