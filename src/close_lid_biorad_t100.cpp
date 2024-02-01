@@ -64,7 +64,7 @@
 #include <mimik_task_space/mtc/biorad/mtc_thermal_cycler_t100.h>
 
 constexpr char CONFIG_PARAMETER[] = "config_file";
-constexpr char VISUALIZE_PARAMETER[] = "visualize";
+constexpr char SIMULATION_PARAMETER[] = "simulation";
 constexpr char ARM_GROUP_NAME[] = "eef_gripper";
 
 // Controller
@@ -159,9 +159,9 @@ int main(int argc, char** argv)
 
   // Get config
   std::string filename;
-  bool visualize;
+  bool simulation;
   pnh.getParam(CONFIG_PARAMETER, filename);
-  pnh.getParam(VISUALIZE_PARAMETER, visualize);
+  pnh.getParam(SIMULATION_PARAMETER, simulation);
 
   // MTC task
   using namespace moveit::task_constructor;
@@ -210,35 +210,40 @@ int main(int argc, char** argv)
 
   auto cartesian_interpolation = std::make_shared<solvers::CartesianPath>();
 
-  // Current State
+  if (simulation)
   {
-    auto current_state = std::make_unique<stages::CurrentState>("current state");
+    // Fixed state
+    {
+      auto fixed_state = std::make_unique<stages::FixedState>("fixed state");
 
-    t.add(std::move(current_state));
+      fixed_state->setIgnoreCollisions(true);
+      fixed_state->setState(scene->getScene());
+      stage_forward_ptr_ = fixed_state.get();  // Forward current_state on to grasp pose generator
+
+      t.add(std::move(fixed_state));
+    }
   }
+  else
+  {
+    // Current State
+    {
+      auto current_state = std::make_unique<stages::CurrentState>("current state");
 
-  {  // Add collision objects
-    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("Add World");
+      t.add(std::move(current_state));
+    }
 
-    std::vector<moveit_msgs::CollisionObject> collision_objs;
-    scene->getScene()->getCollisionObjectMsgs(collision_objs);
+    {  // Add collision objects
+      auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("Add World");
 
-    for (const auto& obj : collision_objs)
-      stage->addObject(obj);
+      std::vector<moveit_msgs::CollisionObject> collision_objs;
+      scene->getScene()->getCollisionObjectMsgs(collision_objs);
 
-    t.add(std::move(stage));
+      for (const auto& obj : collision_objs)
+        stage->addObject(obj);
+
+      t.add(std::move(stage));
+    }
   }
-
-  // Fixed state
-  // {
-  //   auto fixed_state = std::make_unique<stages::FixedState>("fixed state");
-
-  //   fixed_state->setIgnoreCollisions(true);
-  //   fixed_state->setState(scene->getScene());
-  //   stage_forward_ptr_ = fixed_state.get();  // Forward current_state on to grasp pose generator
-
-  //   t.add(std::move(fixed_state));
-  // }
 
   mtc::robotiq::gripper_2f140::closeGripper(t, GRIPPER_CONTROLLER_NAME, 0.25, 1.0);
 
