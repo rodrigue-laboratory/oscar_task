@@ -45,8 +45,8 @@ add_library(${PROJECT_NAME}
 add_executable(open_1st_lid_biorad_t100 src/open_1st_lid_biorad_t100.cpp)
 target_link_libraries(open_1st_lid_biorad_t100 ${catkin_LIBRARIES})
 
-add_executable(close_lid_biorad_t100 src/close_lid_biorad_t100.cpp)
-target_link_libraries(close_lid_biorad_t100 ${catkin_LIBRARIES})
+add_executable(close_1st_lid_biorad_t100 src/close_1st_lid_biorad_t100.cpp)
+target_link_libraries(close_1st_lid_biorad_t100 ${catkin_LIBRARIES})
 
 add_executable(pickplace_pcr_thermocycler src/pickplace_pcr_thermocycler.cpp)
 target_link_libraries(pickplace_pcr_thermocycler ${catkin_LIBRARIES})
@@ -68,7 +68,7 @@ install(TARGETS
   ${PROJECT_NAME}
   open_lid_biorad_t100
   open_1st_lid_biorad_t100
-  close_lid_biorad_t100
+  close_1st_lid_biorad_t100
   pickplace_pcr_thermocycler
   circ_open_thermocycler
   dispence_1ul_to_empty_well
