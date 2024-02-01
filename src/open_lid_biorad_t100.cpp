@@ -181,8 +181,15 @@ int main(int argc, char** argv)
 
   auto& state = scene->getCurrentState();
 
-  state.setToDefaultValues("eef_gripper", "alpha1_protocol");
-  scene->setName("alpha1-protocol");
+  // set valid start state for simulation
+  std::map<std::string, double> positions = {
+    { "ur3_elbow_joint", -0.86027279 },       { "ur3_shoulder_lift_joint", -1.84498755 },
+    { "ur3_shoulder_pan_joint", -1.7373007 }, { "ur3_wrist_1_joint", 5.05552071 },
+    { "ur3_wrist_2_joint", 1.689479 },        { "ur3_wrist_3_joint", 4.59492832 }
+  };
+
+  for (const auto& position : positions)
+    state.setJointPositions(position.first, &position.second);
 
   if (!scene->fromYAMLFile(filename))
     return -18;
