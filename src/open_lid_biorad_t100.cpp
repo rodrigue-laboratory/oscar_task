@@ -232,7 +232,7 @@ int main(int argc, char** argv)
   // }
 
   mtc::robotiq::gripper_2f140::closeGripper(t, GRIPPER_CONTROLLER_NAME, 0.25, 1.0);
-  // mtc::robotiq::gripper_2f140::openGripper(t, GRIPPER_CONTROLLER_NAME);
+
   mtc::biorad::thermal_cycler_t100::openLid(t, "thermal_cycler", lids, POS_JOINT_TRAJ_CONTROLLER_NAME);
 
   // Populate Stage ID
