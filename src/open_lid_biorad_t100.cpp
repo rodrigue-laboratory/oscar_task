@@ -447,8 +447,8 @@ void execute_task(ros::ServiceClient& ctrl_switch_service, std::set<std::string>
       std::cout << "------" << std::endl;
       std::cout << "gap_size     = " << result->gap_size << std::endl;
       std::cout << "effort       = " << result->effort << std::endl;
-      std::cout << "reached_goal = " << result->reached_goal << std::endl;
-      std::cout << "stalled      = " << result->stalled << std::endl;
+      std::cout << "reached_goal = " << static_cast<bool>(result->reached_goal) << std::endl;
+      std::cout << "stalled      = " << static_cast<bool>(result->stalled) << std::endl;
 
       // We should detect a grasped object
       if (params.goal.command.gap_size_offset)
