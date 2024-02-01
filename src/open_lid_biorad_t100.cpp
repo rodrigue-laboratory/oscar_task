@@ -440,6 +440,35 @@ void execute_task(ros::ServiceClient& ctrl_switch_service, std::set<std::string>
         ROS_FATAL_STREAM(params.ac->getState().toString());
         return false;
       }
+
+      // Validate position
+      auto result = params.ac->getResult();
+      std::cout << "result" << std::endl;
+      std::cout << "------" << std::endl;
+      std::cout << "gap_size     = " << result->gap_size << std::endl;
+      std::cout << "effort       = " << result->effort << std::endl;
+      std::cout << "reached_goal = " << result->reached_goal << std::endl;
+      std::cout << "stalled      = " << result->stalled << std::endl;
+
+      // We should detect a grasped object
+      if (params.goal.command.gap_size_offset)
+      {
+        if (!result->stalled)
+        {
+          ROS_ERROR("Gripper should have detected a grasped object");
+          return false;
+        }
+      }
+
+      // Validate end position
+      if (!result->reached_goal)
+      {
+        double gap_error = params.goal.command.gap_size - result->gap_size;
+        ROS_ERROR_STREAM("Target gap size is " << params.goal.command.gap_size << ". Current is " << result->gap_size
+                                               << ". Error is " << gap_error << ".");
+        return false;
+      }
+
       return true;
     },
     [](auto) {
