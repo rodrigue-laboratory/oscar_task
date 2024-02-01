@@ -51,8 +51,8 @@
 
 #include <actionlib/client/simple_action_client.h>
 
-#include <control_msgs/GripperCommandGoal.h>
-#include <control_msgs/GripperCommandAction.h>
+#include <control_msgs/Robotiq2fGripperCommandGoal.h>
+#include <control_msgs/Robotiq2fGripperCommandAction.h>
 
 #include <controller_manager_msgs/SwitchController.h>
 #include <controller_manager_msgs/ListControllers.h>
@@ -85,8 +85,8 @@ struct RobotPositionControllerParams
 struct GripperControllerParams
 {
   std::string name;
-  std::shared_ptr<actionlib::SimpleActionClient<control_msgs::GripperCommandAction>> ac;
-  control_msgs::GripperCommandGoal goal;
+  std::shared_ptr<actionlib::SimpleActionClient<control_msgs::Robotiq2fGripperCommandAction>> ac;
+  control_msgs::Robotiq2fGripperCommandGoal goal;
 };
 
 using ControllerVariant = std::variant<RobotPositionControllerParams, GripperControllerParams>;
@@ -151,9 +151,9 @@ int main(int argc, char** argv)
       std::make_shared<actionlib::SimpleActionClient<moveit_task_constructor_msgs::ExecuteTaskSolutionAction>>(
           MTC_ACTION_CLIENT_NAME);
 
-  std::shared_ptr<actionlib::SimpleActionClient<control_msgs::GripperCommandAction>> gripper_ac;
-  gripper_ac =
-      std::make_shared<actionlib::SimpleActionClient<control_msgs::GripperCommandAction>>(GRIPPER_ACTION_CLIENT_NAME);
+  std::shared_ptr<actionlib::SimpleActionClient<control_msgs::Robotiq2fGripperCommandAction>> gripper_ac;
+  gripper_ac = std::make_shared<actionlib::SimpleActionClient<control_msgs::Robotiq2fGripperCommandAction>>(
+      GRIPPER_ACTION_SERVER_NAME);
 
   // Get config
   std::string filename;
@@ -328,7 +328,7 @@ int main(int argc, char** argv)
       GripperControllerParams params;
       params.ac = gripper_ac;
 
-      if (!getPropertyValue<control_msgs::GripperCommand>(*stage, "controller_goal", params.goal.command))
+      if (!getPropertyValue<control_msgs::Robotiq2fGripperCommand>(*stage, "controller_goal", params.goal.command))
         return -1;
 
       controller_variants.push_back(params);
