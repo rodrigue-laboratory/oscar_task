@@ -77,6 +77,7 @@ constexpr char GRIPPER_ACTION_SERVER_NAME[] = "/robotiq/gripper";
 
 struct RobotPositionControllerParams
 {
+  std::string stage_name;
   std::string controller_name;
   std::shared_ptr<actionlib::SimpleActionClient<moveit_task_constructor_msgs::ExecuteTaskSolutionAction>> ac;
   moveit_task_constructor_msgs::ExecuteTaskSolutionGoal goal;
@@ -84,7 +85,8 @@ struct RobotPositionControllerParams
 
 struct GripperControllerParams
 {
-  std::string name;
+  std::string stage_name;
+  std::string controller_name;
   std::shared_ptr<actionlib::SimpleActionClient<control_msgs::Robotiq2fGripperCommandAction>> ac;
   control_msgs::Robotiq2fGripperCommandGoal goal;
 };
@@ -290,7 +292,8 @@ int main(int argc, char** argv)
     if (!stage)
       continue;
 
-    std::cout << "stage_name: " << stage->name() << std::endl;
+    std::string stage_name = stage->name();
+    std::cout << "stage_name: " << stage_name << std::endl;
 
     std::string controller_name;
     if (!getPropertyValue<std::string>(*stage, controller_name_property, controller_name))
@@ -313,6 +316,7 @@ int main(int argc, char** argv)
     {
       RobotPositionControllerParams params;
       params.ac = robot_pos_ac;
+      params.stage_name = stage_name;
       params.controller_name = controller_name;
       params.goal.solution.task_id = solution_msg.task_id;
       params.goal.solution.start_scene = scene_msg;
@@ -324,6 +328,8 @@ int main(int argc, char** argv)
     {
       GripperControllerParams params;
       params.ac = gripper_ac;
+      params.controller_name = controller_name;
+      params.stage_name = stage_name;
 
       if (!getPropertyValue<control_msgs::Robotiq2fGripperCommand>(*stage, "controller_goal", params.goal.command))
         return -1;
@@ -369,11 +375,26 @@ void execute_task(ros::ServiceClient& ctrl_switch_service, std::set<std::string>
   std::string prev_controller_name = "";
 
   // visitor
-  auto execute_ctrl = overloaded{
+  auto print_info = overloaded{
     // Robot Position Control
     [&](RobotPositionControllerParams& params) {
       //
-      std::cout << "name: " << params.controller_name << std::endl;
+      std::cout << "stage_name: " << params.stage_name << std::endl;
+      std::cout << "controller_name: " << params.controller_name << std::endl;
+    },
+    // Gripper
+    [](GripperControllerParams& params) {
+      //
+      std::cout << "stage_name: " << params.stage_name << std::endl;
+      std::cout << "controller_name: " << params.controller_name << std::endl;
+    },
+    [](auto) {},
+  };
+
+  // visitor
+  auto execute_ctrl = overloaded{
+    // Robot Position Control
+    [&](RobotPositionControllerParams& params) {
       std::cout << "waypoints: "
                 << params.goal.solution.sub_trajectory.front().trajectory.joint_trajectory.points.size() << std::endl;
 
@@ -421,8 +442,6 @@ void execute_task(ros::ServiceClient& ctrl_switch_service, std::set<std::string>
     // Gripper
     // -------
     [](GripperControllerParams& params) {
-      //
-      std::cout << "name: " << params.name << std::endl;
       std::cout << "goal:\n" << params.goal << std::endl;
       std::cout << "gap_size = " << params.goal.command.gap_size << std::endl;
       std::cout << "gap_size_offset = " << params.goal.command.gap_size_offset << std::endl;
@@ -483,6 +502,8 @@ void execute_task(ros::ServiceClient& ctrl_switch_service, std::set<std::string>
     ++ctr;
     std::cout << "==================" << std::endl;
     std::cout << "Execute controller " << ctr << " (PRESS ENTER)" << std::endl;
+
+    std::visit(print_info, v);
     moveit_benchmark_suite::waitForKeyPress();
 
     auto success = std::visit(execute_ctrl, v);

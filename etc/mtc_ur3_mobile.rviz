@@ -9,7 +9,6 @@ Panels:
         - /PlanningScene1
         - /PlanningScene1/Scene Geometry1
         - /Motion Planning Tasks1
-        - /Motion Planning Tasks1/Status1
         - /Motion Planning Tasks1/Robot1
         - /Motion Planning Tasks1/Robot1/Links1
         - /Motion Planning Tasks1/Robot1/Links1/robotiq_2f140_tcp1
@@ -33,7 +32,7 @@ Panels:
     Name: Motion Planning Tasks
     Tasks View:
       property_splitter:
-        - 889
+        - 1016
         - 0
       solution_sorting:
         column: 1
@@ -43,10 +42,10 @@ Panels:
         - 325
       solutions_view_columns:
         - 57
-        - 58
-        - 208
+        - 61
+        - 205
       tasks_view_columns:
-        - 212
+        - 198
         - 57
         - 57
         - 57
@@ -96,198 +95,6 @@ Visualization Manager:
           Expand Link Details: false
           Expand Tree: false
           Link Tree Style: Links in Alphabetic Order
-          dual_gripper_coupling_robotside:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          dual_gripper_coupling_toolside_left:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-          dual_gripper_coupling_toolside_right:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-          newport_base:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          newport_tabletop:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-          pipette_base:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          pipette_tcp:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-          robotiq_2f140_base_link:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          robotiq_2f140_left_fingertip:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          robotiq_2f140_left_fingertip_pad:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          robotiq_2f140_left_inner_finger:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          robotiq_2f140_left_inner_knuckle:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          robotiq_2f140_left_outer_finger:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          robotiq_2f140_left_outer_knuckle:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          robotiq_2f140_right_fingertip:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          robotiq_2f140_right_fingertip_pad:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          robotiq_2f140_right_inner_finger:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          robotiq_2f140_right_inner_knuckle:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          robotiq_2f140_right_outer_finger:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          robotiq_2f140_right_outer_knuckle:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          robotiq_2f140_tcp:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-          robotiq_ft300_coupling_robotside:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          robotiq_ft300_coupling_toolside:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-          robotiq_ft300_frame_id:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-          robotiq_ft300_robotside:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          robotiq_ft300_toolside:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-          tabletop:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          ur3_base:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-          ur3_base_link:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-          ur3_base_link_inertia:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          ur3_flange:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-          ur3_forearm_link:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          ur3_mounting_plate_base:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          ur3_mounting_plate_robotside:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-          ur3_shoulder_link:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          ur3_tool0:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-          ur3_upper_arm_link:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          ur3_wrist_1_link:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          ur3_wrist_2_link:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          ur3_wrist_3_link:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          wall:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
         Robot Alpha: 1
         Show Robot Collision: false
         Show Robot Visual: true
@@ -298,8 +105,12 @@ Visualization Manager:
       Loop Animation: false
       Markers:
         All at once?: false
+        Open 1st Lid (z + 0.1) wrt. thermal_cycler: true
+        Pre-Open (x + 0.06) wrt. the thermal_cycler: true
+        Pre-Open2 (x + 0.045) wrt. thermal_cycler: true
         Value: true
-        lift_object: true
+        ik frame: true
+        target frame: true
       Name: Motion Planning Tasks
       Robot:
         Fixed Robot Color: 150; 50; 150
@@ -337,6 +148,10 @@ Visualization Manager:
             Show Trail: false
             Value: true
           pipette_tcp:
+            Alpha: 1
+            Show Axes: false
+            Show Trail: false
+          pipette_tip:
             Alpha: 1
             Show Axes: false
             Show Trail: false
@@ -515,10 +330,10 @@ Visualization Manager:
         Voxel Coloring: Z-Axis
         Voxel Rendering: Occupied Voxels
       Show Trail: false
-      State Display Time: 0.05 s
-      Task Solution Topic: /pickplace/solution
+      State Display Time: REALTIME
+      Task Solution Topic: /open_lid_biorad_t100/solution
       Tasks:
-        pick_n_place: 0
+        Alpha1-Protocol: 1
       Trail Step Size: 1
       Value: true
     - Alpha: 1
@@ -534,7 +349,7 @@ Visualization Manager:
   Global Options:
     Background Color: 48; 48; 48
     Default Light: true
-    Fixed Frame: world
+    Fixed Frame: newport_tabletop
     Frame Rate: 30
   Name: root
   Tools:
@@ -546,7 +361,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz/XYOrbit
-      Distance: 0.8388201594352722
+      Distance: 1.6556823253631592
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
@@ -554,17 +369,17 @@ Visualization Manager:
         Value: false
       Field of View: 0.7853981852531433
       Focal Point:
-        X: 0.012791931629180908
-        Y: -0.342048317193985
-        Z: 1.411885591551254e-06
+        X: -0.027967095375061035
+        Y: 0.251687228679657
+        Z: 1.3820832691635587e-06
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.06479821354150772
+      Pitch: 0.1797981858253479
       Target Frame: panda_link0
-      Yaw: 0.48675981163978577
+      Yaw: 2.026759147644043
     Saved: ~
 Window Geometry:
   Displays:
@@ -578,7 +393,7 @@ Window Geometry:
     collapsed: false
   Motion Planning Tasks - Slider:
     collapsed: false
-  QMainWindow State: 000000ff00000000fd00000002000000000000017700000431fc020000000ffb000000100044006900730070006c006100790073010000003d00000431000000c900fffffffb0000000800480065006c00700000000342000000bb0000006e00fffffffb0000000a00560069006500770073000000026d000000b5000000a400fffffffb0000000c00430061006d00650072006100000002ff000001610000000000000000fb0000001e004d006f00740069006f006e00200050006c0061006e006e0069006e00670100000374000001890000000000000000fb0000002e004d006f00740069006f006e0050006c0061006e006e0069006e00670020002d00200053006c0069006400650072010000026f000000480000000000000000fb0000001c004d006f00740069006f006e0050006c0061006e006e0069006e00670000000294000002410000000000000000fb00000024005200760069007a00560069007300750061006c0054006f006f006c0073004700750069000000027d0000004b0000000000000000fb0000001c004d006f00740069006f006e0050006c0061006e006e0069006e0067010000034f000001fb0000000000000000fb0000001c004d006f00740069006f006e0050006c0061006e006e0069006e0067010000032d000001fb0000000000000000fb00000044004d006f00740069006f006e0050006c0061006e006e0069006e00670020002d0020005400720061006a006500630074006f0072007900200053006c00690064006500720000000000ffffffff0000000000000000fb0000003c005400720061006a006500630074006f007200790020002d0020005400720061006a006500630074006f0072007900200053006c00690064006500720000000000ffffffff0000000000000000fb000000120020002d00200053006c00690064006500720000000000ffffffff0000000000000000fb000000280020002d0020005400720061006a006500630074006f0072007900200053006c00690064006500720000000000ffffffff0000000000000000fb0000001c004d006f00740069006f006e0050006c0061006e006e0069006e0067000000013d000001a6000000000000000000000001000002ca00000431fc0200000002fb0000002a004d006f00740069006f006e00200050006c0061006e006e0069006e00670020005400610073006b0073010000003d000003b2000000e700fffffffb0000003c004d006f00740069006f006e00200050006c0061006e006e0069006e00670020005400610073006b00730020002d00200053006c006900640065007201000003f5000000790000004100ffffff000003330000043100000001000000020000000100000002fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  QMainWindow State: 000000ff00000000fd00000002000000000000017700000431fc020000000ffb000000100044006900730070006c006100790073010000003d00000431000000c900fffffffb0000000800480065006c00700000000342000000bb0000006e00fffffffb0000000a00560069006500770073000000026d000000b5000000a400fffffffb0000000c00430061006d00650072006100000002ff000001610000000000000000fb0000001e004d006f00740069006f006e00200050006c0061006e006e0069006e00670100000374000001890000000000000000fb0000002e004d006f00740069006f006e0050006c0061006e006e0069006e00670020002d00200053006c0069006400650072010000026f000000480000000000000000fb0000001c004d006f00740069006f006e0050006c0061006e006e0069006e00670000000294000002410000000000000000fb00000024005200760069007a00560069007300750061006c0054006f006f006c0073004700750069000000027d0000004b0000000000000000fb0000001c004d006f00740069006f006e0050006c0061006e006e0069006e0067010000034f000001fb0000000000000000fb0000001c004d006f00740069006f006e0050006c0061006e006e0069006e0067010000032d000001fb0000000000000000fb00000044004d006f00740069006f006e0050006c0061006e006e0069006e00670020002d0020005400720061006a006500630074006f0072007900200053006c00690064006500720000000000ffffffff0000000000000000fb0000003c005400720061006a006500630074006f007200790020002d0020005400720061006a006500630074006f0072007900200053006c00690064006500720000000000ffffffff0000000000000000fb000000120020002d00200053006c00690064006500720000000000ffffffff0000000000000000fb000000280020002d0020005400720061006a006500630074006f0072007900200053006c00690064006500720000000000ffffffff0000000000000000fb0000001c004d006f00740069006f006e0050006c0061006e006e0069006e0067000000013d000001a6000000000000000000000001000002ca00000431fc0200000002fb0000002a004d006f00740069006f006e00200050006c0061006e006e0069006e00670020005400610073006b0073010000003d00000431000000e700fffffffb0000003c004d006f00740069006f006e00200050006c0061006e006e0069006e00670020005400610073006b00730020002d00200053006c006900640065007200000003f5000000790000004100ffffff000003330000043100000001000000020000000100000002fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
   Views:
     collapsed: false
   Width: 1920
