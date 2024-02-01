@@ -264,6 +264,7 @@ int main(int argc, char** argv)
     return 0;
   }
 
+  ROS_INFO("Prepare Best Solution (Press ENTER)");
   moveit_benchmark_suite::waitForKeyPress();
 
   // Prepare controllers
