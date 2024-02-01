@@ -10,7 +10,10 @@ namespace thermal_cycler_t100 {
 void openLid(moveit::task_constructor::Task& task, const std::string& collision_object_name,
              const std::vector<moveit_msgs::CollisionObject>& lids, const std::string& controller_name);
 
-}
+void closeLid(moveit::task_constructor::Task& task, const std::string& collision_object_name,
+              const std::vector<moveit_msgs::CollisionObject>& lids, const std::string& controller_name);
+
+}  // namespace thermal_cycler_t100
 }  // namespace biorad
 }  // namespace mtc
 
