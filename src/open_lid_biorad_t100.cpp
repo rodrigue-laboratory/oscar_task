@@ -72,8 +72,8 @@ constexpr char POS_JOINT_TRAJ_CONTROLLER_NAME[] = "pos_joint_traj_controller";
 constexpr char GRIPPER_CONTROLLER_NAME[] = "gripper_controller";
 
 // Action client
-constexpr char MTC_ACTION_CLIENT_NAME[] = "execute_task_solution";
-constexpr char GRIPPER_ACTION_CLIENT_NAME[] = "robotiq_2f140";
+constexpr char MTC_ACTION_SERVER_NAME[] = "execute_task_solution";
+constexpr char GRIPPER_ACTION_SERVER_NAME[] = "/robotiq/gripper";
 
 struct RobotPositionControllerParams
 {
@@ -149,7 +149,7 @@ int main(int argc, char** argv)
   std::shared_ptr<actionlib::SimpleActionClient<moveit_task_constructor_msgs::ExecuteTaskSolutionAction>> robot_pos_ac;
   robot_pos_ac =
       std::make_shared<actionlib::SimpleActionClient<moveit_task_constructor_msgs::ExecuteTaskSolutionAction>>(
-          MTC_ACTION_CLIENT_NAME);
+          MTC_ACTION_SERVER_NAME);
 
   std::shared_ptr<actionlib::SimpleActionClient<control_msgs::Robotiq2fGripperCommandAction>> gripper_ac;
   gripper_ac = std::make_shared<actionlib::SimpleActionClient<control_msgs::Robotiq2fGripperCommandAction>>(
