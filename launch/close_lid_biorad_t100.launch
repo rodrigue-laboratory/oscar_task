@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <launch>
   <arg name="simulation" default="true" doc="turns on (simulation) an off (real robot)"/>
-  <arg name="config_file" value="$(dirname)/../config/alpha1_protocol.scene.yaml" />
+  <arg name="config_file" value="$(dirname)/../config/close_lid_biorad_t100.scene.yaml" />
 
   <!-- By default, we are not in debug mode -->
   <arg name="debug" default="false" />
