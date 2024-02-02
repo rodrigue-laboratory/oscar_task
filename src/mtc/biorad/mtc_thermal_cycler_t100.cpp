@@ -477,13 +477,13 @@ void closeLid(moveit::task_constructor::Task& task, const std::string& collision
   // Retreat
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
-        "Retreat Up (z + 0.05) wrt. " + collision_object_name, pilz_planner_lin);
+        "Retreat Up (z + 0.09) wrt. " + collision_object_name, pilz_planner_lin);
     stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
     stage->setGroup(ARM_GROUP_NAME);
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = collision_object_name;
-    direction.vector.z = 0.05;
+    direction.vector.z = 0.09;
     stage->setDirection(direction);
 
     close->add(std::move(stage));
