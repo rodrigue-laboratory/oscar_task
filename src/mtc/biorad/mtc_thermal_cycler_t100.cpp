@@ -58,7 +58,18 @@ void openLid(moveit::task_constructor::Task& task, const std::string& collision_
   {
     geometry_msgs::PoseStamped goal;
     goal.header.frame_id = collision_object_name;
-    goal.pose.position.x = -0.09748;
+
+    // robotiq_2f140_tcp wrt. the cad (no calibration)
+    // goal.pose.position.x = -0.09748;
+    // goal.pose.position.y = 0.0;
+    // goal.pose.position.z = 0.2;
+    // goal.pose.orientation.x = 0.6830775088585139;
+    // goal.pose.orientation.y = 0.18297246393824848;
+    // goal.pose.orientation.z = -0.18301542640870094;
+    // goal.pose.orientation.w = 0.6829579401606336;
+
+    // robotiq_2f140_tcp wrt. the calibratation
+    goal.pose.position.x = -0.09558;
     goal.pose.position.y = 0.0;
     goal.pose.position.z = 0.2;
     goal.pose.orientation.x = 0.6830775088585139;
@@ -271,9 +282,20 @@ void closeLid(moveit::task_constructor::Task& task, const std::string& collision
   {
     geometry_msgs::PoseStamped goal;
     goal.header.frame_id = collision_object_name;
-    goal.pose.position.x = 0.320;
+
+    // robotiq_2f140_tcp wrt. the cad (no calibration)
+    // goal.pose.position.x = 0.320;
+    // goal.pose.position.y = 0.0;
+    // goal.pose.position.z = 0.3622;
+    // goal.pose.orientation.x = 0.8521443828650116;
+    // goal.pose.orientation.y = 0.0010345749816142449;
+    // goal.pose.orientation.z = -0.523298247472117;
+    // goal.pose.orientation.w = 0.0027972484387657768;
+
+    // robotiq_2f140_tcp wrt. the calibration
+    goal.pose.position.x = -0.03609571304;
     goal.pose.position.y = 0.0;
-    goal.pose.position.z = 0.3622;
+    goal.pose.position.z = 0.3973649;
     goal.pose.orientation.x = 0.8521443828650116;
     goal.pose.orientation.y = 0.0010345749816142449;
     goal.pose.orientation.z = -0.523298247472117;
@@ -320,13 +342,19 @@ void closeLid(moveit::task_constructor::Task& task, const std::string& collision
   {
     geometry_msgs::PoseStamped goal;
     goal.header.frame_id = collision_object_name;
-    goal.pose.position.x = 0.0067;
+    // robotiq_2f140_tcp wrt. the cad (no calibration)
+    // goal.pose.position.x = 0.0067;
+    // goal.pose.position.y = 0.0;
+    // goal.pose.position.z = 0.3226;
+    // goal.pose.orientation.x = 0.7071549058331522;
+    // goal.pose.orientation.y = -6.780490143137863e-05;
+    // goal.pose.orientation.z = -0.7070586442641341;
+    // goal.pose.orientation.w = -9.016632817826499e-05;
+
+    // robotiq_2f140_tcp wrt. the calibration
+    goal.pose.position.x = 0.008855315828432;
     goal.pose.position.y = 0.0;
-    goal.pose.position.z = 0.3226;
-    // goal.pose.orientation.x = -0.5757915244778007;
-    // goal.pose.orientation.y = 3.052468525516217e-05;
-    // goal.pose.orientation.z = 0.8175965490216999;
-    // goal.pose.orientation.w = 4.93516189054022e-05;
+    goal.pose.position.z = 0.320995100917415;
     goal.pose.orientation.x = 0.7071549058331522;
     goal.pose.orientation.y = -6.780490143137863e-05;
     goal.pose.orientation.z = -0.7070586442641341;
