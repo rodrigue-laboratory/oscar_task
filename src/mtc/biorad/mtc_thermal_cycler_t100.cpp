@@ -278,7 +278,7 @@ void closeLid(moveit::task_constructor::Task& task, const std::string& collision
   // Close Lid as a sequence
   auto close = std::make_unique<moveit::task_constructor::SerialContainer>("close lid task");
 
-  // Move to Approach Pre-Close 2nd Lid
+  // Move to Approach1 Pre-Close 2nd Lid
   {
     geometry_msgs::PoseStamped goal;
     goal.header.frame_id = collision_object_name;
@@ -301,10 +301,43 @@ void closeLid(moveit::task_constructor::Task& task, const std::string& collision
     goal.pose.orientation.z = -0.523298247472117;
     goal.pose.orientation.w = 0.0027972484387657768;
 
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("Approach Pre-Open", pilz_planner_ptp);
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveTo>("Approach1 Pre-Close 2nd Lid", pilz_planner_ptp);
     stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
     stage->setGroup(ARM_GROUP_NAME);
     stage->setGoal(goal);
+
+    close->add(std::move(stage));
+  }
+
+  // MoveRelative to Approach2
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
+        "Approach2 Pre-Close 2nd Lid (x + 0.34066) wrt. the " + collision_object_name, pilz_planner_lin);
+    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    stage->setGroup(ARM_GROUP_NAME);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = collision_object_name;
+    direction.vector.x = 0.34066;
+
+    stage->setDirection(direction);
+
+    close->add(std::move(stage));
+  }
+
+  // MoveRelative to Approach3
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
+        "Approach3 Pre-Close 2nd Lid (x + 0.04) wrt. the " + std::string(GRIPPER_EEF_LINK), pilz_planner_lin);
+    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    stage->setGroup(ARM_GROUP_NAME);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = GRIPPER_EEF_LINK;
+    direction.vector.x = 0.04;
+
+    stage->setDirection(direction);
 
     close->add(std::move(stage));
   }
