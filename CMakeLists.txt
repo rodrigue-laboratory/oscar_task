@@ -57,11 +57,11 @@ target_link_libraries(circ_open_thermocycler ${catkin_LIBRARIES})
 target_compile_features(circ_open_thermocycler PRIVATE cxx_std_17)
 
 add_executable(open_lid_biorad_t100 src/open_lid_biorad_t100.cpp)
-target_link_libraries(open_lid_biorad_t100 ${catkin_LIBRARIES} ${PROJECT_NAME})
+target_link_libraries(open_lid_biorad_t100 ${PROJECT_NAME} ${catkin_LIBRARIES})
 target_compile_features(open_lid_biorad_t100 PRIVATE cxx_std_17)
 
 add_executable(close_lid_biorad_t100 src/close_lid_biorad_t100.cpp)
-target_link_libraries(close_lid_biorad_t100 ${catkin_LIBRARIES} ${PROJECT_NAME})
+target_link_libraries(close_lid_biorad_t100 ${PROJECT_NAME} ${catkin_LIBRARIES})
 target_compile_features(close_lid_biorad_t100 PRIVATE cxx_std_17)
 
 add_executable(dispence_1ul_to_empty_well src/dispense_1uL_to_empty_well.cpp)
