@@ -64,6 +64,8 @@
 #include <mimik_task_space/mtc/biorad/mtc_thermal_cycler_t100.h>
 #include <mimik_task_space/mtc/grasp_object.h>
 
+#include <mimik_task_space/mtc/property_helper.h>
+
 constexpr char CONFIG_PARAMETER[] = "config_file";
 constexpr char SIMULATION_PARAMETER[] = "simulation";
 constexpr char ARM_GROUP_NAME[] = "eef_gripper";
@@ -103,33 +105,6 @@ struct overloaded : Ts...
 // explicit deduction guide (not needed as of C++20)
 template <class... Ts>
 overloaded(Ts...) -> overloaded<Ts...>;
-
-template <typename T>
-bool getPropertyValue(const moveit::task_constructor::Stage& stage, const std::string name, T& value)
-{
-  bool success = false;
-  uint32_t id = stage.introspectionId();
-
-  try
-  {
-    value = stage.properties().get<T>(name);
-    success = true;
-  }
-  catch (moveit::task_constructor::Property::undefined& e)
-  {
-    ROS_WARN_STREAM("Undefined property `" << e.name() << "` in stage: " << stage.name() << "( id = " << id << ")");
-  }
-  catch (moveit::task_constructor::Property::undeclared& e)
-  {
-    ROS_WARN_STREAM("Undeclared property `" << e.name() << "` in stage: " << stage.name() << " (id = " << id << ")");
-  }
-  catch (boost::bad_any_cast&)
-  {
-    ROS_WARN_STREAM("Bad anycast `" << name << "` in stage: " << stage.name() << " (id = " << id << ")");
-  }
-
-  return success;
-}
 
 void execute_task(ros::ServiceClient& ctrl_switch_service, std::set<std::string>& runing_controllers_set,
                   const std::vector<ControllerVariant>& controller_variants);
@@ -317,8 +292,6 @@ int main(int argc, char** argv)
   mtc::graspObject(t, "grasp_object", object_name, object_grasp_link, object_grasp_offset, pre_gap_size, gap_size,
                    initial_state_ptr, allow_collision_names, attached_object_names, POS_JOINT_TRAJ_CONTROLLER_NAME);
 
-  // mtc::biorad::thermal_cycler_t100::openLid(t, "thermal_cycler", lids, POS_JOINT_TRAJ_CONTROLLER_NAME);
-
   // Populate Stage ID
   // -----------------
   t.compute_stage_id();
@@ -382,7 +355,7 @@ int main(int argc, char** argv)
     std::cout << "stage_name: " << stage_name << std::endl;
 
     std::string controller_name;
-    if (!getPropertyValue<std::string>(*stage, controller_name_property, controller_name))
+    if (!mtc::getPropertyValue<std::string>(*stage, controller_name_property, controller_name))
     {
       continue;
     }
@@ -417,7 +390,7 @@ int main(int argc, char** argv)
       params.controller_name = controller_name;
       params.stage_name = stage_name;
 
-      if (!getPropertyValue<control_msgs::Robotiq2fGripperCommand>(*stage, "controller_goal", params.goal.command))
+      if (!mtc::getPropertyValue<control_msgs::Robotiq2fGripperCommand>(*stage, "controller_goal", params.goal.command))
         return -1;
 
       controller_variants.push_back(params);
