@@ -38,6 +38,7 @@ add_library(${PROJECT_NAME}
   src/mtc/biorad/mtc_thermal_cycler_t100.cpp
   src/mtc/robotiq/mtc_gripper_2f140.cpp
   src/mtc/grasp_object.cpp
+  src/mtc/controllers.cpp
 )
 
 
