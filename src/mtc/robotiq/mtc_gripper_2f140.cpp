@@ -7,7 +7,7 @@
 #include <moveit/task_constructor/stages/predicate_filter.h>
 
 // robotiq_2f_gripper_control
-#include <robotiq_2f_gripper_control/utils.h>
+#include <robotiq_2f_gripper_control/conversion.h>
 
 #include <control_msgs/Robotiq2fGripperCommand.h>
 #include <moveit_msgs/RobotState.h>

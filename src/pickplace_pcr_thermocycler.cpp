@@ -42,7 +42,7 @@
 #include <ros/ros.h>
 
 // Robotiq
-#include <robotiq_2f_gripper_control/utils.h>
+#include <robotiq_2f_gripper_control/conversion.h>
 
 // MBS
 #include <moveit_benchmark_suite/mtc/pickplace_builder.h>
