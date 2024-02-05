@@ -245,7 +245,9 @@ int main(int argc, char** argv)
     }
   }
 
-  mtc::robotiq::gripper_2f140::closeGripper(t, GRIPPER_CONTROLLER_NAME, 0.25, 1.0);
+  moveit::task_constructor::Stage* initial_state_ptr;
+
+  mtc::robotiq::gripper_2f140::closeGripper(*t.stages(), initial_state_ptr, GRIPPER_CONTROLLER_NAME, 0.25, 1.0);
 
   mtc::biorad::thermal_cycler_t100::closeLid(t, "thermal_cycler", lids, POS_JOINT_TRAJ_CONTROLLER_NAME);
 
