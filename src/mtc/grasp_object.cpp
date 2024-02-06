@@ -72,8 +72,8 @@ void graspObject(moveit::task_constructor::Task& task, const std::string& stage_
   double approach_object_min_dist = 0.01;
   double approach_object_max_dist = 0.05;
 
-  double lift_object_min_dist = 0.04;
-  double lift_object_max_dist = 0.08;
+  double lift_object_min_dist = 0.06;
+  double lift_object_max_dist = 0.1;
 
   // Approach object
   // ---------------
