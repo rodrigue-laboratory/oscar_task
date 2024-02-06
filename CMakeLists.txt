@@ -70,6 +70,10 @@ add_executable(grasp_pcr_from_thermal_cycler src/grasp_pcr_from_thermal_cycler.c
 target_link_libraries(grasp_pcr_from_thermal_cycler ${PROJECT_NAME} ${catkin_LIBRARIES} )
 target_compile_features(grasp_pcr_from_thermal_cycler PRIVATE cxx_std_17)
 
+add_executable(navigate_touchscreen_ui src/navigate_touchscreen_ui.cpp)
+target_link_libraries(navigate_touchscreen_ui ${PROJECT_NAME} ${catkin_LIBRARIES} )
+target_compile_features(navigate_touchscreen_ui PRIVATE cxx_std_17)
+
 add_executable(dispence_1ul_to_empty_well src/dispense_1uL_to_empty_well.cpp)
 target_link_libraries(dispence_1ul_to_empty_well ${catkin_LIBRARIES})
 target_compile_features(dispence_1ul_to_empty_well PRIVATE cxx_std_17)
@@ -79,6 +83,7 @@ install(TARGETS
   open_lid_biorad_t100
   close_lid_biorad_t100
   grasp_pcr_from_thermal_cycler
+  navigate_touchscreen_ui
   open_1st_lid_biorad_t100
   close_1st_lid_biorad_t100
   pickplace_pcr_thermocycler
