@@ -250,6 +250,8 @@ int main(int argc, char** argv)
                    mtc::POS_JOINT_TRAJ_CONTROLLER_NAME);
 
   // Move to screen center
+  double touchscreen_y_rel_offset = 0;
+  double touchscreen_z_rel_offset = 0;
   {
     geometry_msgs::PoseStamped goal;
     goal.header.frame_id = "thermal_cycler/touchscreen";
@@ -285,8 +287,82 @@ int main(int argc, char** argv)
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = "thermal_cycler/touchscreen";
     direction.vector.x = 0;
-    direction.vector.y = -0.01425;
-    direction.vector.z = -0.0026;
+    direction.vector.y = -0.01425 - touchscreen_y_rel_offset;
+    direction.vector.z = -0.0026 - touchscreen_z_rel_offset;
+
+    touchscreen_y_rel_offset = direction.vector.y;
+    touchscreen_z_rel_offset = direction.vector.z;
+
+    stage->setDirection(direction);
+
+    t.add(std::move(stage));
+  }
+
+  // Allow collision: stylus with thermal_cycler
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
+        "allow collision (stylus, thermal_cycler)");
+    stage->allowCollisions("stylus", "thermal_cycler", true);
+
+    t.add(std::move(stage));
+  }
+
+  // Push Incubate Btn
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Push Incubate Btn", pilz_planner_lin);
+    stage->setProperty(CONTROLLER_NAME_PROPERTY, mtc::POS_JOINT_TRAJ_CONTROLLER_NAME);
+    stage->setGroup(ARM_GROUP_NAME);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "thermal_cycler/touchscreen";
+    direction.vector.x = 0.024;
+
+    stage->setDirection(direction);
+
+    t.add(std::move(stage));
+  }
+
+  // Push Run Retreat
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Retreat Incubate Btn", pilz_planner_lin);
+    stage->setProperty(CONTROLLER_NAME_PROPERTY, mtc::POS_JOINT_TRAJ_CONTROLLER_NAME);
+    stage->setGroup(ARM_GROUP_NAME);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "thermal_cycler/touchscreen";
+    direction.vector.x = -0.024;
+
+    stage->setDirection(direction);
+
+    t.add(std::move(stage));
+  }
+
+  // Allow collision: stylus with thermal_cycler
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
+        "allow collision (stylus, thermal_cycler)");
+    stage->allowCollisions("stylus", "thermal_cycler", false);
+
+    t.add(std::move(stage));
+  }
+
+  // Incubate Run Btn
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("MoveRel Pre Run Btn", pilz_planner_lin);
+    stage->setProperty(CONTROLLER_NAME_PROPERTY, mtc::POS_JOINT_TRAJ_CONTROLLER_NAME);
+    stage->setGroup(ARM_GROUP_NAME);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "thermal_cycler/touchscreen";
+    direction.vector.x = 0;
+    direction.vector.y = -0.04675 - touchscreen_y_rel_offset;
+    direction.vector.z = -0.0379 - touchscreen_z_rel_offset;
+
+    touchscreen_y_rel_offset = direction.vector.y;
+    touchscreen_z_rel_offset = direction.vector.z;
 
     stage->setDirection(direction);
 
@@ -310,7 +386,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = "thermal_cycler/touchscreen";
-    direction.vector.x = 0.028;
+    direction.vector.x = 0.024;
 
     stage->setDirection(direction);
 
@@ -325,7 +401,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = "thermal_cycler/touchscreen";
-    direction.vector.x = -0.028;
+    direction.vector.x = -0.024;
 
     stage->setDirection(direction);
 
