@@ -175,7 +175,7 @@ int main(int argc, char** argv)
 
   {  // Move-to pre-grasp
     auto stage = std::make_unique<stages::Connect>(
-        "move to pick", stages::Connect::GroupPlannerVector{ { ARM_GROUP_NAME, pilz_planner_ptp } });
+        "move to pick", stages::Connect::GroupPlannerVector{ { ARM_GROUP_NAME, pilz_planner_lin } });
     stage->setTimeout(5.0);
     stage->properties().configureInitFrom(Stage::PARENT);
 
