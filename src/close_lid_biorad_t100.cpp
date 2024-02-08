@@ -121,7 +121,18 @@ int main(int argc, char** argv)
   scene->removeCollisionObject("thermal_cycler_lid_closed");
   scene->removeCollisionObject("thermal_cycler_lid1_open");
 
-  auto cartesian_interpolation = std::make_shared<solvers::CartesianPath>();
+  // Prepare the planners
+  auto pilz_planner_ptp =
+      std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
+  pilz_planner_ptp->setPlannerId("PTP");
+  pilz_planner_ptp->setProperty("max_velocity_scaling_factor", 0.1);
+  pilz_planner_ptp->setProperty("max_acceleration_scaling_factor", 0.25);
+
+  auto pilz_planner_lin =
+      std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
+  pilz_planner_lin->setPlannerId("LIN");
+  pilz_planner_lin->setProperty("max_velocity_scaling_factor", 0.1);
+  pilz_planner_lin->setProperty("max_acceleration_scaling_factor", 0.25);
 
   if (simulation)
   {
@@ -162,7 +173,19 @@ int main(int argc, char** argv)
 
   mtc::robotiq::gripper_2f140::closeGripper(*t.stages(), initial_state_ptr, mtc::GRIPPER_CONTROLLER_NAME, 0.25, 1.0);
 
-  mtc::biorad::thermal_cycler_t100::closeLid(t, "thermal_cycler", lids, mtc::POS_JOINT_TRAJ_CONTROLLER_NAME);
+  {  // Move-to pre-grasp
+    auto stage = std::make_unique<stages::Connect>(
+        "move to pick", stages::Connect::GroupPlannerVector{ { ARM_GROUP_NAME, pilz_planner_ptp } });
+    stage->setTimeout(5.0);
+    stage->properties().configureInitFrom(Stage::PARENT);
+
+    stage->setProperty("controller_name", mtc::POS_JOINT_TRAJ_CONTROLLER_NAME);
+
+    t.add(std::move(stage));
+  }
+
+  mtc::biorad::thermal_cycler_t100::closeLid(t, initial_state_ptr, "thermal_cycler", lids,
+                                             mtc::POS_JOINT_TRAJ_CONTROLLER_NAME);
 
   // Populate Stage ID
   // -----------------

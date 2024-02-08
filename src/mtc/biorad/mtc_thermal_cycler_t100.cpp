@@ -5,6 +5,8 @@
 #include <moveit/task_constructor/stages/move_to.h>
 #include <moveit/task_constructor/stages/move_relative.h>
 #include <moveit/task_constructor/stages/modify_planning_scene.h>
+#include <moveit/task_constructor/stages/compute_ik.h>
+#include <moveit/task_constructor/stages/generate_pose.h>
 
 #include <moveit/task_constructor/solvers/pipeline_planner.h>
 
@@ -248,8 +250,9 @@ void openLid(moveit::task_constructor::Task& task, const std::string& collision_
   task.add(std::move(open));
 }
 
-void closeLid(moveit::task_constructor::Task& task, const std::string& collision_object_name,
-              const std::vector<moveit_msgs::CollisionObject>& lids, const std::string& controller_name)
+void closeLid(moveit::task_constructor::Task& task, moveit::task_constructor::Stage* initial_state_ptr,
+              const std::string& collision_object_name, const std::vector<moveit_msgs::CollisionObject>& lids,
+              const std::string& controller_name)
 {
   if (lids.size() != 3)
     throw std::runtime_error("Needs 3 Collision Objects representing different states of the thermal cycler lid");
@@ -277,21 +280,17 @@ void closeLid(moveit::task_constructor::Task& task, const std::string& collision
 
   // Close Lid as a sequence
   auto close = std::make_unique<moveit::task_constructor::SerialContainer>("close lid task");
+  close->setProperty("eef", "gripper");
+  close->setProperty("group", ARM_GROUP_NAME);
 
-  // Move to Approach1 Pre-Close 2nd Lid
   {
+    // Sample poses
+    auto stage = std::make_unique<moveit::task_constructor::stages::GeneratePose>("Generate Pose");
+    stage->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT);
+    stage->properties().set("marker_ns", "grasp_pose");
+
     geometry_msgs::PoseStamped goal;
     goal.header.frame_id = collision_object_name;
-
-    // robotiq_2f140_tcp wrt. the cad (no calibration)
-    // goal.pose.position.x = 0.320;
-    // goal.pose.position.y = 0.0;
-    // goal.pose.position.z = 0.3622;
-    // goal.pose.orientation.x = 0.8521443828650116;
-    // goal.pose.orientation.y = 0.0010345749816142449;
-    // goal.pose.orientation.z = -0.523298247472117;
-    // goal.pose.orientation.w = 0.0027972484387657768;
-
     // robotiq_2f140_tcp wrt. the calibration
     goal.pose.position.x = -0.03609571304;
     goal.pose.position.y = 0.0;
@@ -301,13 +300,21 @@ void closeLid(moveit::task_constructor::Task& task, const std::string& collision
     goal.pose.orientation.z = -0.523298247472117;
     goal.pose.orientation.w = 0.0027972484387657768;
 
-    auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveTo>("Approach1 Pre-Close 2nd Lid", pilz_planner_ptp);
-    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
-    stage->setGroup(ARM_GROUP_NAME);
-    stage->setGoal(goal);
+    stage->setPose(goal);
 
-    close->add(std::move(stage));
+    stage->setMonitoredStage(initial_state_ptr);  // hook into successful initial-phase solutions
+
+    // Compute IK
+    auto wrapper = std::make_unique<moveit::task_constructor::stages::ComputeIK>("Pose IK", std::move(stage));
+    wrapper->setMaxIKSolutions(16);
+    wrapper->setMinSolutionDistance(1.0);
+    wrapper->setTimeout(1);
+    wrapper->setIKFrame(GRIPPER_EEF_LINK);
+
+    wrapper->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT, { "eef", "group" });
+    wrapper->properties().configureInitFrom(moveit::task_constructor::Stage::INTERFACE, { "target_pose" });
+
+    close->insert(std::move(wrapper));
   }
 
   // MoveRelative to Approach2
