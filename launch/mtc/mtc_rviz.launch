@@ -6,11 +6,10 @@
 
 
   <group if="$(arg simulation)">
-    <param name="move_group/capabilities" value="move_group/ExecuteTaskSolutionCapability" />
-
     <include file="$(find mimik_ur3_lab_mobile_moveit_config)/launch/demo.launch">
       <arg name="use_rviz" value="false"/>
     </include>
+    <param name="move_group/capabilities" value="move_group/ExecuteTaskSolutionCapability" />
   </group>
 
   <group unless="$(arg simulation)">
