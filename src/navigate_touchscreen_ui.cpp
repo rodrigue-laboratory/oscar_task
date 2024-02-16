@@ -448,6 +448,24 @@ int main(int argc, char** argv)
     return 0;
   }
 
+  if (simulation)
+  {
+    // Execute in simulation
+    ROS_INFO("Executing solution trajectory (Press ENTER)");
+    moveit_benchmark_suite::waitForKeyPress();
+
+    moveit_msgs::MoveItErrorCodes execute_result;
+
+    execute_result = t.execute(*t.solutions().back());
+
+    if (execute_result.val != moveit_msgs::MoveItErrorCodes::SUCCESS)
+      ROS_ERROR_STREAM("Task execution failed and returned: " << execute_result.val);
+
+    ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+    ros::waitForShutdown();
+    return 0;
+  }
+
   ROS_INFO("Prepare Best Solution (Press ENTER)");
   moveit_benchmark_suite::waitForKeyPress();
 
