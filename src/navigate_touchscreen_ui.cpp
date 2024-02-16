@@ -436,7 +436,11 @@ int main(int argc, char** argv)
   // ----
   try
   {
-    t.plan(5);
+    if (!t.plan(5))
+    {
+      ROS_WARN("Plan failed");
+      return 0;
+    }
   }
   catch (moveit::task_constructor::InitStageException e)
   {
