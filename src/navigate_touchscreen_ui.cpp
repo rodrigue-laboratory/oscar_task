@@ -187,7 +187,7 @@ int main(int argc, char** argv)
 
   {  // Move-to pre-grasp
     auto stage = std::make_unique<stages::Connect>(
-        "move to pick", stages::Connect::GroupPlannerVector{ { ARM_GROUP_NAME, pilz_planner_ptp } });
+        "move to pick", stages::Connect::GroupPlannerVector{ { ARM_GROUP_NAME, pilz_planner_lin } });
     stage->setTimeout(5.0);
     stage->properties().configureInitFrom(Stage::PARENT);
 
@@ -265,7 +265,7 @@ int main(int argc, char** argv)
     goal.pose.orientation.z = 0;
     goal.pose.orientation.w = 0.7071068;
 
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("Approach Pre-Open", pilz_planner_ptp);
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("Approach Pre-Open", pilz_planner_lin);
     stage->setProperty(CONTROLLER_NAME_PROPERTY, mtc::POS_JOINT_TRAJ_CONTROLLER_NAME);
     stage->setGroup(ARM_GROUP_NAME);
     stage->setGoal(goal);
