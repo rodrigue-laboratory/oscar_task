@@ -40,6 +40,7 @@ add_library(${PROJECT_NAME}
   src/mtc/grasp_object.cpp
   src/mtc/controllers.cpp
   src/mtc/property_passthrough.cpp
+  src/mtc/mimik/pipette_p200.cpp
 )
 
 
