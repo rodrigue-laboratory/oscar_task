@@ -39,6 +39,7 @@ add_library(${PROJECT_NAME}
   src/mtc/robotiq/mtc_gripper_2f140.cpp
   src/mtc/grasp_object.cpp
   src/mtc/controllers.cpp
+  src/mtc/property_passthrough.cpp
 )
 
 
