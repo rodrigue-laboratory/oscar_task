@@ -44,8 +44,8 @@ void fillTask(moveit::task_constructor::ContainerBase& task, moveit::task_constr
   controller_goal.speed = speed;
   controller_goal.effort_scaling = effort_scaling;
 
-  stage->setProperty("controller_name", controller_name);
-  stage->setProperty("controller_goal", controller_goal);
+  stage->properties().set("controller_name", controller_name);
+  stage->properties().set("controller_goal", controller_goal);
 
   stage_ptr = stage.get();
 
