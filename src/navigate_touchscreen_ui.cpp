@@ -196,7 +196,7 @@ int main(int argc, char** argv)
     t.add(std::move(stage));
   }
 
-  std::string object_name = "stylus/grasp_from_top";
+  std::string object_name = "stylus/head/top";
   // std::string object_grasp_link = "pcr/parallel_planes_center";
   std::string object_grasp_link = "robotiq_2f140_tcp";
   // Eigen::Isometry3d object_grasp_offset;
@@ -214,8 +214,8 @@ int main(int argc, char** argv)
   Eigen::Quaterniond q;
 
   // ROS convention: Fixed axis roll, pitch, yaw about X, Y, Z axes respectively
-  q = Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitZ()) * Eigen::AngleAxisd(M_PI_2, Eigen::Vector3d::UnitY()) *
-      Eigen::AngleAxisd(M_PI_2, Eigen::Vector3d::UnitX());
+  q = Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitZ()) * Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitY()) *
+      Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitX());
 
   std::cout << "x = " << q.x() << std::endl;
   std::cout << "y = " << q.y() << std::endl;
@@ -229,7 +229,7 @@ int main(int argc, char** argv)
 
   Eigen::Isometry3d object_grasp_offset = Eigen::Isometry3d(q);
 
-  object_grasp_offset.translation() = Eigen::Vector3d(0, 0, -(0.02 + tcp_frame_offset));  // wrt. the object frame
+  object_grasp_offset.translation() = Eigen::Vector3d((0.02 + tcp_frame_offset), 0, 0);  // wrt. the object frame
 
   object_grasp_offset = object_grasp_offset.inverse();
 
@@ -270,7 +270,7 @@ int main(int argc, char** argv)
     stage->setGroup(ARM_GROUP_NAME);
     stage->setGoal(goal);
 
-    stage->setIKFrame("stylus/tip");
+    stage->setIKFrame("stylus/tip/insert/into");
 
     // stage->setPathConstraints(path_constraints);
 

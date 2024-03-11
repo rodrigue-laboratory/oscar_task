@@ -52,27 +52,39 @@ world:
         - resource: package://mimik_description/meshes/mimik/stylus_adapter/collision/adapter_28k.stl
         # - resource: package://mimik_description/meshes/mimik/stylus_adapter/collision/adapter_p24.stl
       subframe_names:
-        - "stylus_insertion"
+        - "enclosure/insert/into"
+        - "enclosure/insert/from"
       subframe_poses:
-        - position: [0, 0, 0.01]
-          orientation: [0, 0, 0, 1]
+        - position: [0.0, 0.0, 0.01]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.01]
+          orientation: [0, 0.7071068, 0, 0.7071068]
 
     - id: stylus
       header:
-        frame_id: stylus_adapter/stylus_insertion
+        frame_id: stylus_adapter/enclosure/insert/from
       pose:
         position: [0, 0, 0]
-        orientation: [0, 0, 0, 1]
+        orientation: [0, -0.7071068, 0, 0.7071068]
       meshes:
         - resource: package://mimik_description/meshes/mimik/stylus_robot_tool/collision/stylus_213k.stl
         # - resource: package://mimik_description/meshes/mimik/stylus_robot_tool/collision/stylus_p24.stl
       subframe_names:
-        - "tip"
-        - "grasp_from_top"
+        - "tip/insert/into" # towards
+        - "tip/insert/from" # inwards
+        - "head/top"
+        - "max_compression_spring"
+        - "default_compression_spring"
       subframe_poses:
         - position: [0, 0, 0]
           orientation: [0, 0.7071068, 0, 0.7071068] # Set the X axis towards
+        - position: [0, 0, 0]
+          orientation: [0, -0.7071068, 0, 0.7071068] # Set the X axis towards
         - position: [0, 0, 0.085]
-          orientation: [0, 0, 0, 1] #
+          orientation: [0, 0.7071068, 0, 0.7071068] # Set the X axis towards
+        - position: [0, 0, 0.013]
+          orientation: [0, -0.7071068, 0, 0.7071068] # Set the X axis towards
+        - position: [0, 0, 0]
+          orientation: [0, -0.7071068, 0, 0.7071068] # Set the X axis towards
         # - position: [0, 0, 0.085]
         #   orientation: [0, 0.7071068, 0, 0.7071068] # RY = 90 deg, X towards grasping point

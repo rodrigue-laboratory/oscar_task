@@ -87,7 +87,7 @@ void graspObject(moveit::task_constructor::Task& task, const std::string& stage_
     // Set hand forward direction
     geometry_msgs::Vector3Stamped vec;
     vec.header.frame_id = object_name;
-    vec.vector.z = -1.0;
+    vec.vector.x = 1.0;
     stage->setDirection(vec);
 
     stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
@@ -176,7 +176,7 @@ void graspObject(moveit::task_constructor::Task& task, const std::string& stage_
     // Set upward direction
     geometry_msgs::Vector3Stamped vec;
     vec.header.frame_id = object_name;
-    vec.vector.z = 1.0;
+    vec.vector.x = -1.0;
     stage->setDirection(vec);
 
     stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
