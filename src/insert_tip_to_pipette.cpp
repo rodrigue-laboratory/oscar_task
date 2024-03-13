@@ -212,7 +212,9 @@ int main(int argc, char** argv)
   std::string insertion_offset_link = "pipette_tcp";
   std::string controller_name = mtc::POS_JOINT_TRAJ_CONTROLLER_NAME;
 
-  std::set<std::string> attached_object_names{};
+  std::vector<std::pair<std::string, std::string>> attached_object_names{
+
+  };
 
   std::vector<std::pair<std::string, std::string>> allow_collision_names{
 

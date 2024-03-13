@@ -231,7 +231,7 @@ int main(int argc, char** argv)
   };
 
   mtc::graspObject(t, "grasp_object", object_name, object_grasp_link, object_grasp_offset, pre_gap_size, gap_size,
-                   initial_state_ptr, allow_collision_names, attached_object_names,
+                   initial_state_ptr, 2 * M_PI / 2, allow_collision_names, attached_object_names,
                    mtc::POS_JOINT_TRAJ_CONTROLLER_NAME);
 
   // Populate Stage ID
