@@ -142,12 +142,13 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
     // stage->setPreGraspPose(pregrasp_state);
 
     // Compute IK
-    auto wrapper = std::make_unique<moveit::task_constructor::stages::ComputeIK>("grasp pose IK", std::move(stage));
+    auto wrapper = std::make_unique<moveit::task_constructor::stages::ComputeIK>("insert pose IK", std::move(stage));
     wrapper->setMaxIKSolutions(1);
     wrapper->setMinSolutionDistance(1.0);
 
-    // Eigen::Isometry3d pose;
-    // pose.translation() = Eigen::Vector3d(0, 0, -0.00585);
+    // object is attached to robot, allow collision
+    if (!jmg.hasLinkModel(from_object_token))
+      wrapper->setIgnoreCollisions(true);
 
     wrapper->setIKFrame(pre_insertion_offset, insertion_offset_link);
 
