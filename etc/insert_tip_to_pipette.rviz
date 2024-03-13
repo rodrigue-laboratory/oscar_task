@@ -42,13 +42,13 @@ Panels:
         - 325
       solutions_view_columns:
         - 57
-        - 61
-        - 205
-      tasks_view_columns:
+        - 58
         - 208
+      tasks_view_columns:
+        - 212
         - 57
         - 57
-        - 61
+        - 57
 Preferences:
   PromptSaveOnExit: true
 Toolbars:
@@ -105,17 +105,10 @@ Visualization Manager:
       Loop Animation: false
       Markers:
         All at once?: false
-        MoveRel Pre Incubate button: true
-        MoveRel Pre Run Btn: true
-        Push Incubate Btn: true
-        Push Run Btn: true
-        Retreat Incubate Btn: true
-        Retreat Run Btn: true
+        Insert object: true
         Value: true
         approach_object: true
-        ik frame: true
         lift_object: true
-        target frame: true
       Name: Motion Planning Tasks
       Robot:
         Fixed Robot Color: 150; 50; 150
@@ -125,6 +118,37 @@ Visualization Manager:
           Expand Link Details: false
           Expand Tree: false
           Link Tree Style: Links in Alphabetic Order
+          camera_adapter_camera:
+            Alpha: 1
+            Show Axes: false
+            Show Trail: false
+          camera_adapter_robotside:
+            Alpha: 1
+            Show Axes: false
+            Show Trail: false
+            Value: true
+          camera_adapter_toolside:
+            Alpha: 1
+            Show Axes: false
+            Show Trail: false
+          camera_bottom_screw_frame:
+            Alpha: 1
+            Show Axes: false
+            Show Trail: false
+          camera_color_optical_frame:
+            Alpha: 1
+            Show Axes: false
+            Show Trail: false
+          camera_link:
+            Alpha: 1
+            Show Axes: false
+            Show Trail: false
+            Value: true
+          camera_usb_plug_link:
+            Alpha: 1
+            Show Axes: false
+            Show Trail: false
+            Value: true
           dual_gripper_coupling_robotside:
             Alpha: 1
             Show Axes: false
@@ -340,9 +364,9 @@ Visualization Manager:
         Voxel Rendering: Occupied Voxels
       Show Trail: false
       State Display Time: REALTIME
-      Task Solution Topic: /navigate_touchscreen_ui/solution
+      Task Solution Topic: /insert_tip_to_pipette/solution
       Tasks:
-        Alpha1-Protocol: 5
+        Alpha1-Protocol: 1
       Trail Step Size: 1
       Value: true
     - Alpha: 1
@@ -370,7 +394,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz/XYOrbit
-      Distance: 1.6556823253631592
+      Distance: 1.6834253072738647
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
@@ -378,17 +402,17 @@ Visualization Manager:
         Value: false
       Field of View: 0.7853981852531433
       Focal Point:
-        X: 0.044896602630615234
-        Y: 0.16792267560958862
-        Z: 1.2628739796127775e-06
+        X: 0.17749446630477905
+        Y: 0.03714180737733841
+        Z: 1.4342373333420255e-06
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.27979809045791626
+      Pitch: 0.0747980922460556
       Target Frame: panda_link0
-      Yaw: 4.356768608093262
+      Yaw: 2.9617650508880615
     Saved: ~
 Window Geometry:
   Displays:
