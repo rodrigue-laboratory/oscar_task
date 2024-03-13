@@ -439,12 +439,18 @@ int main(int argc, char** argv)
     if (!t.plan(5))
     {
       ROS_WARN("Plan failed");
+
+      ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+      ros::waitForShutdown();
       return 0;
     }
   }
   catch (moveit::task_constructor::InitStageException e)
   {
     ROS_ERROR_STREAM(e);
+
+    ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+    ros::waitForShutdown();
     return 0;
   }
 
