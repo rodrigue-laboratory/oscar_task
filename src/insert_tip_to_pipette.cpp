@@ -214,6 +214,7 @@ int main(int argc, char** argv)
   double pre_insert_distance = 0.01;
 
   std::vector<std::pair<std::string, std::string>> attached_object_names{
+    { "tip_A1", from_object },
 
   };
 
