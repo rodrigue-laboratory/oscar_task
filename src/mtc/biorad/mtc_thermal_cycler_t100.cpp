@@ -306,7 +306,7 @@ void closeLid(moveit::task_constructor::Task& task, moveit::task_constructor::St
 
     // Compute IK
     auto wrapper = std::make_unique<moveit::task_constructor::stages::ComputeIK>("Pose IK", std::move(stage));
-    wrapper->setMaxIKSolutions(16);
+    wrapper->setMaxIKSolutions(1);
     wrapper->setMinSolutionDistance(1.0);
     wrapper->setTimeout(1);
     wrapper->setIKFrame(GRIPPER_EEF_LINK);

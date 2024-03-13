@@ -122,7 +122,7 @@ void graspObject(moveit::task_constructor::Task& task, const std::string& stage_
 
     // Compute IK
     auto wrapper = std::make_unique<moveit::task_constructor::stages::ComputeIK>("grasp pose IK", std::move(stage));
-    wrapper->setMaxIKSolutions(8);
+    wrapper->setMaxIKSolutions(1.0);
     wrapper->setMinSolutionDistance(1.0);
 
     // Eigen::Isometry3d pose;
