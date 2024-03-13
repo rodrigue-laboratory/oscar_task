@@ -80,6 +80,10 @@ add_executable(insert_tip_to_pipette src/insert_tip_to_pipette.cpp)
 target_link_libraries(insert_tip_to_pipette ${PROJECT_NAME} ${catkin_LIBRARIES} )
 target_compile_features(insert_tip_to_pipette PRIVATE cxx_std_17)
 
+add_executable(grasp_ungrasp_stylus src/grasp_ungrasp_stylus.cpp)
+target_link_libraries(grasp_ungrasp_stylus ${PROJECT_NAME} ${catkin_LIBRARIES} )
+target_compile_features(grasp_ungrasp_stylus PRIVATE cxx_std_17)
+
 add_executable(dispence_1ul_to_empty_well src/dispense_1uL_to_empty_well.cpp)
 target_link_libraries(dispence_1ul_to_empty_well ${catkin_LIBRARIES})
 target_compile_features(dispence_1ul_to_empty_well PRIVATE cxx_std_17)
@@ -91,6 +95,7 @@ install(TARGETS
   grasp_pcr_from_thermal_cycler
   navigate_touchscreen_ui
   insert_tip_to_pipette
+  grasp_ungrasp_stylus
   open_1st_lid_biorad_t100
   close_1st_lid_biorad_t100
   pickplace_pcr_thermocycler
