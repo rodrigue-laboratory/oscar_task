@@ -61,6 +61,9 @@
 
 #include <mimik_task_space/mtc/controllers.h>
 
+#include <moveit/task_constructor/stages/generate_insertion_pose.h>
+#include <moveit/task_constructor/stages/noop.h>
+
 constexpr char CONFIG_PARAMETER[] = "config_file";
 constexpr char SIMULATION_PARAMETER[] = "simulation";
 constexpr char ARM_GROUP_NAME[] = "eef_gripper";
@@ -177,11 +180,11 @@ int main(int argc, char** argv)
   pilz_planner_lin->setProperty("max_velocity_scaling_factor", 0.1);
   pilz_planner_lin->setProperty("max_acceleration_scaling_factor", 0.25);
 
-  moveit::task_constructor::Stage* initial_state_ptr;
+  moveit::task_constructor::Stage* monitoring_stage_ptr;
 
   double pre_gap_size = 0.05;
 
-  mtc::robotiq::gripper_2f140::moveToGap(*t.stages(), initial_state_ptr,
+  mtc::robotiq::gripper_2f140::moveToGap(*t.stages(), monitoring_stage_ptr,
                                          "gripper MoveToGap" + std::to_string(pre_gap_size),
                                          mtc::GRIPPER_CONTROLLER_NAME, pre_gap_size, 0.0, 0.25, 1.0);
 
@@ -214,8 +217,10 @@ int main(int argc, char** argv)
   Eigen::Quaterniond q;
 
   // ROS convention: Fixed axis roll, pitch, yaw about X, Y, Z axes respectively
-  q = Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitZ()) * Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitY()) *
-      Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitX());
+  // q = Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitZ()) * Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitY()) *
+  //     Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitX());
+  q = Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitX()) * Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitY()) *
+      Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitZ());
 
   std::cout << "x = " << q.x() << std::endl;
   std::cout << "y = " << q.y() << std::endl;
@@ -246,36 +251,66 @@ int main(int argc, char** argv)
   };
 
   mtc::graspObject(t, "grasp_object", object_name, object_grasp_link, object_grasp_offset, pre_gap_size, gap_size,
-                   initial_state_ptr, allow_collision_names, attached_object_names,
+                   monitoring_stage_ptr, 2 * M_PI / 4, allow_collision_names, attached_object_names,
                    mtc::POS_JOINT_TRAJ_CONTROLLER_NAME);
+
+  {
+    auto stage = std::make_unique<stages::NoOp>("monitoring stage");
+
+    monitoring_stage_ptr = stage.get();
+
+    t.add(std::move(stage));
+  }
+
+  {  // Move-to pre-grasp
+    auto stage = std::make_unique<stages::Connect>(
+        "move to touchscreen", stages::Connect::GroupPlannerVector{ { ARM_GROUP_NAME, pilz_planner_lin } });
+    stage->setTimeout(5.0);
+    stage->properties().configureInitFrom(Stage::PARENT);
+
+    stage->setProperty("controller_name", mtc::POS_JOINT_TRAJ_CONTROLLER_NAME);
+
+    t.add(std::move(stage));
+  }
+
+  // Generate Insertion Pose
+  // -------------------
+  {
+    // Sample grasp pose
+    auto stage = std::make_unique<moveit::task_constructor::stages::GenerateInsertionPose>("generate insertion pose");
+    stage->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT);
+    stage->properties().set("marker_ns", "grasp_pose");
+
+    stage->setObject("thermal_cycler/touchscreen");
+    stage->setObjectOffset([] {
+      geometry_msgs::Pose pose;
+      pose.position.x = -0.02;
+      Eigen::Isometry3d offset;
+      return pose;
+    }());
+
+    stage->setAngleDelta(2 * M_PI / 8.0);
+    stage->setMonitoredStage(monitoring_stage_ptr);  // hook into successful initial-phase solutions
+    stage->setRotationAxis(Eigen::Vector3d::UnitX());
+
+    // Compute IK
+    auto wrapper = std::make_unique<moveit::task_constructor::stages::ComputeIK>("grasp pose IK", std::move(stage));
+    wrapper->setMaxIKSolutions(1);
+    wrapper->setMinSolutionDistance(1.0);
+
+    // Eigen::Isometry3d pose;
+    // pose.translation() = Eigen::Vector3d(0, 0, -0.00585);
+
+    wrapper->setIKFrame("stylus/tip/insert/into");
+
+    wrapper->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT, { "eef", "group" });
+    wrapper->properties().configureInitFrom(moveit::task_constructor::Stage::INTERFACE, { "target_pose" });
+    t.add(std::move(wrapper));
+  }
 
   // Move to screen center
   double touchscreen_y_rel_offset = 0;
   double touchscreen_z_rel_offset = 0;
-  {
-    geometry_msgs::PoseStamped goal;
-    goal.header.frame_id = "thermal_cycler/touchscreen";
-
-    // robotiq_2f140_tcp wrt. the calibratation
-    goal.pose.position.x = -0.02;
-    goal.pose.position.y = 0.0;
-    goal.pose.position.z = 0;
-    goal.pose.orientation.x = 0.7071068;
-    goal.pose.orientation.y = 0;
-    goal.pose.orientation.z = 0;
-    goal.pose.orientation.w = 0.7071068;
-
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("Approach Pre-Open", pilz_planner_lin);
-    stage->setProperty(CONTROLLER_NAME_PROPERTY, mtc::POS_JOINT_TRAJ_CONTROLLER_NAME);
-    stage->setGroup(ARM_GROUP_NAME);
-    stage->setGoal(goal);
-
-    stage->setIKFrame("stylus/tip/insert/into");
-
-    // stage->setPathConstraints(path_constraints);
-
-    t.add(std::move(stage));
-  }
 
   // Move Relative to Incubate
   {
