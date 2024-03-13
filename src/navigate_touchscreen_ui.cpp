@@ -289,7 +289,7 @@ int main(int argc, char** argv)
       return pose;
     }());
 
-    stage->setAngleDelta(2 * M_PI / 8.0);
+    stage->setAngleDelta(2 * M_PI / 4.0);
     stage->setMonitoredStage(monitoring_stage_ptr);  // hook into successful initial-phase solutions
     stage->setRotationAxis(Eigen::Vector3d::UnitX());
 
