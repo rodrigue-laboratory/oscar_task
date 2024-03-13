@@ -1,5 +1,5 @@
-#ifndef GRASP_OBJECT_H_
-#define GRASP_OBJECT_H_
+#ifndef INSERT_OBJECT_H_
+#define INSERT_OBJECT_H_
 
 #include <moveit/task_constructor/task.h>
 
@@ -24,4 +24,4 @@ void insertObject(
 
 }  // namespace mtc
 
-#endif  // GRASP_OBJECT_H_
+#endif  // INSERT_OBJECT_H_
