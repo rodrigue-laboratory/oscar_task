@@ -117,6 +117,7 @@ void graspObject(moveit::task_constructor::Task& task, const std::string& stage_
     stage->setPreGraspPose(pregrasp_state);
     stage->setObject(object_name);
     stage->setAngleDelta(angle_delta);
+    stage->setRotationAxis(Eigen::Vector3d::UnitX());
     stage->setMonitoredStage(initial_state_ptr);  // hook into successful initial-phase solutions
 
     // Compute IK
