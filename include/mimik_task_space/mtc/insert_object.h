@@ -19,7 +19,7 @@ void insertObject(
     const Eigen::Isometry3d& insertion_offset,                                //
     double angle_delta,                                                       //
     std::vector<std::pair<std::string, std::string>>& allow_collision_names,  //
-    std::set<std::string>& attached_object_names,                             //
+    std::vector<std::pair<std::string, std::string>>& attached_object_names,  //
     const std::string& controller_name);
 
 }  // namespace mtc

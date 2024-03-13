@@ -29,7 +29,8 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
                   const std::string& eef_name, const std::string& insertion_offset_link,
                   const Eigen::Isometry3d& insertion_offset, double angle_delta,
                   std::vector<std::pair<std::string, std::string>>& allow_collision_names,
-                  std::set<std::string>& attached_object_names, const std::string& controller_name)
+                  std::vector<std::pair<std::string, std::string>>& attached_object_names,
+                  const std::string& controller_name)
 
 {
   // Remove subframe delimiter
@@ -189,23 +190,21 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
   }
 
   //
-  if (release_sequence_ptr)
-  {
-    serial->insert(std::move(release_sequence_ptr));
-  }
 
   // Attach Objects
   // --------------
 
   if (release_sequence_ptr)
   {
+    serial->insert(std::move(release_sequence_ptr));
+
     // Detach object
     auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("detach object");
 
-    stage->detachObject(from_object_token, insertion_offset_link);
+    // stage->detachObject(from_object_token, jmg);
 
-    for (const auto& name : attached_object_names)
-      stage->detachObject(name, insertion_offset_link);
+    for (const auto& pair : attached_object_names)
+      stage->detachObject(pair.first, pair.second);
 
     serial->insert(std::move(stage));
   }
@@ -214,10 +213,10 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
     // Attach object to link
     auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("attach object");
 
-    stage->attachObject(to_object_token, from_object_name);
+    // stage->attachObject(to_object_token, from_object_name);
 
-    for (const auto& name : attached_object_names)
-      stage->attachObject(name, from_object_name);
+    for (const auto& pair : attached_object_names)
+      stage->attachObject(pair.first, pair.second);
 
     serial->insert(std::move(stage));
   }
