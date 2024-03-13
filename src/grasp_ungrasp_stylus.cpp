@@ -281,6 +281,7 @@ int main(int argc, char** argv)
     std::string eef_name = "gripper";
     std::string insertion_offset_link = "stylus/tip/insert/into";
     std::string controller_name = mtc::POS_JOINT_TRAJ_CONTROLLER_NAME;
+    double pre_insert_distance = 0.015;
 
     std::vector<std::pair<std::string, std::string>> attached_object_names{
 
@@ -303,8 +304,8 @@ int main(int argc, char** argv)
 
     mtc::insertObject(*t.stages(), monitoring_stage_ptr, std::move(release_sequence), *jmg, "insert object",
                       from_object, into_object, group_name, eef_name, insertion_offset_link,
-                      Eigen::Isometry3d::Identity(), 2 * M_PI / 4, allow_collision_names, attached_object_names,
-                      controller_name);
+                      Eigen::Isometry3d::Identity(), 2 * M_PI / 4, pre_insert_distance, allow_collision_names,
+                      attached_object_names, controller_name);
   }
   // Populate Stage ID
   // -----------------

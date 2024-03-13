@@ -18,6 +18,7 @@ void insertObject(
     const std::string& insertion_offset_link,                                 //
     const Eigen::Isometry3d& insertion_offset,                                //
     double angle_delta,                                                       //
+    double pre_insert_distance,                                               //
     std::vector<std::pair<std::string, std::string>>& allow_collision_names,  //
     std::vector<std::pair<std::string, std::string>>& attached_object_names,  //
     const std::string& controller_name);

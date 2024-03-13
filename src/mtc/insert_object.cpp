@@ -27,7 +27,7 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
                   const moveit::core::JointModelGroup& jmg, const std::string& stage_name,
                   const std::string& from_object_name, const std::string& to_object_name, const std::string& group_name,
                   const std::string& eef_name, const std::string& insertion_offset_link,
-                  const Eigen::Isometry3d& insertion_offset, double angle_delta,
+                  const Eigen::Isometry3d& insertion_offset, double angle_delta, double pre_insert_distance,
                   std::vector<std::pair<std::string, std::string>>& allow_collision_names,
                   std::vector<std::pair<std::string, std::string>>& attached_object_names,
                   const std::string& controller_name)
@@ -69,10 +69,8 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
   double lift_object_min_dist = 0.06;
   double lift_object_max_dist = 0.1;
 
-  double x_offset_pre_insert = 0.010;
-
   Eigen::Isometry3d pre_insertion_offset = insertion_offset;
-  pre_insertion_offset.translate(Eigen::Vector3d(x_offset_pre_insert, 0, 0));
+  pre_insertion_offset.translate(Eigen::Vector3d(pre_insert_distance, 0, 0));
 
   /////////////////////////////////////////////////////////////////////////////////
   // Check
@@ -184,7 +182,7 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = insertion_offset_link;
-    direction.vector.x = x_offset_pre_insert;
+    direction.vector.x = pre_insert_distance;
     stage->setDirection(direction);
 
     serial->insert(std::move(stage));

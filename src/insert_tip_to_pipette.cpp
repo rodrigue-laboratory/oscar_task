@@ -211,6 +211,7 @@ int main(int argc, char** argv)
   std::string eef_name = "pipette";
   std::string insertion_offset_link = "pipette_tcp";
   std::string controller_name = mtc::POS_JOINT_TRAJ_CONTROLLER_NAME;
+  double pre_insert_distance = 0.01;
 
   std::vector<std::pair<std::string, std::string>> attached_object_names{
 
@@ -235,8 +236,8 @@ int main(int argc, char** argv)
   auto jmg = state.getJointModelGroup(group_name);
 
   mtc::insertObject(*t.stages(), monitoring_stage_ptr, nullptr, *jmg, "insert object", from_object, into_object,
-                    group_name, eef_name, insertion_offset_link, insertion_offset, 2 * M_PI / 8, allow_collision_names,
-                    attached_object_names, controller_name);
+                    group_name, eef_name, insertion_offset_link, insertion_offset, 2 * M_PI / 8, pre_insert_distance,
+                    allow_collision_names, attached_object_names, controller_name);
 
   // Populate Stage ID
   // -----------------
