@@ -33,38 +33,21 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
                   const std::string& controller_name)
 
 {
-  // Remove subframe delimiter
+  // Remove subframe delimiter, if any
   std::string delimiter = "/";
 
   std::string from_object_token = from_object_name.substr(0, from_object_name.find(delimiter));
   std::string to_object_token = to_object_name.substr(0, to_object_name.find(delimiter));
 
-  ROS_ERROR_STREAM(from_object_token);
-  ROS_ERROR_STREAM(to_object_token);
-
-  // Prepare the planners
+  // Solvers TODO expose eventually
   auto pilz_planner_lin =
       std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
   pilz_planner_lin->setPlannerId("LIN");
   pilz_planner_lin->setProperty("max_velocity_scaling_factor", 0.1);
   pilz_planner_lin->setProperty("max_acceleration_scaling_factor", 0.25);
 
-  // Serial Container
-  auto serial = std::make_unique<moveit::task_constructor::SerialContainer>(stage_name);
-
-  serial->setProperty("eef", eef_name);
-  serial->setProperty("group", group_name);
-
-  // t.properties().exposeTo(grasp->properties(), { "eef", "hand", "group", "ik_frame" });
-  // grasp->properties().configureInitFrom(Stage::PARENT, { "eef", "hand", "group", "ik_frame" });
-
-  // # Planning group and link names
-  // arm_group_name: "panda_arm"
-  // eef_name: "hand"
-  // hand_group_name: "hand"
-  // hand_frame: "panda_link8"
-  double approach_object_min_dist = 0.01;
-  double approach_object_max_dist = 0.05;
+  double approach_object_min_dist = 0.09;
+  double approach_object_max_dist = 0.1;
 
   double lift_object_min_dist = 0.06;
   double lift_object_max_dist = 0.1;
@@ -72,13 +55,22 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
   Eigen::Isometry3d pre_insertion_offset = insertion_offset;
   pre_insertion_offset.translate(Eigen::Vector3d(pre_insert_distance, 0, 0));
 
-  /////////////////////////////////////////////////////////////////////////////////
-  // Check
+  /**
+   * Serial Container
+   */
+  auto sc = std::make_unique<moveit::task_constructor::SerialContainer>(stage_name);
 
+  sc->setProperty("eef", eef_name);
+  sc->setProperty("group", group_name);
+
+  /**
+   * Assertion
+   *
+   * Parameter `from_object_name` MUST be a robot link or an attached collision object.
+   */
   {
-    auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>("no-op");
+    auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>("assertion");
 
-    // If object_name is a robot link skip the filter, otherwise verify that the collision object is attached to the robot
     auto applicability_filter = std::make_unique<stages::PredicateFilter>("applicability test", std::move(stage));
     applicability_filter->setPredicate([from_object_name](const SolutionBase& s, std::string& comment) {
       // Object is a robot link
@@ -86,7 +78,7 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
         return true;
 
       // Object is an attached collision object
-      if (!s.start()->scene()->getCurrentState().hasAttachedBody(from_object_name))
+      if (s.start()->scene()->getCurrentState().hasAttachedBody(from_object_name))
         return true;
 
       char msg[100];
@@ -96,11 +88,13 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
       comment = msg;
       return false;
     });
-    serial->insert(std::move(applicability_filter));
+
+    sc->insert(std::move(applicability_filter));
   }
 
-  // Approach object
-  // ---------------
+  /**
+   * Move To Approach
+   */
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("approach object", pilz_planner_lin);
     stage->properties().set("marker_ns", "approach_object");
@@ -118,13 +112,14 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
 
     stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
 
-    serial->insert(std::move(stage));
+    sc->insert(std::move(stage));
   }
 
-  // Generate Insertion Pose
-  // -------------------
+  /**
+   * Generate Insertion Poses
+   */
   {
-    // Sample grasp pose
+    // Sample insertion pose
     auto stage = std::make_unique<moveit::task_constructor::stages::GenerateInsertionPose>("generate insertion pose");
     stage->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT);
     stage->properties().set("marker_ns", "grasp_pose");
@@ -133,11 +128,6 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
     stage->setAngleDelta(angle_delta);
     stage->setMonitoredStage(monitoring_stage_ptr);  // hook into successful initial-phase solutions
     stage->setRotationAxis(Eigen::Vector3d::UnitX());
-
-    moveit_msgs::RobotState pregrasp_state;
-    pregrasp_state.is_diff = true;
-
-    // stage->setPreGraspPose(pregrasp_state);
 
     // Compute IK
     auto wrapper = std::make_unique<moveit::task_constructor::stages::ComputeIK>("insert pose IK", std::move(stage));
@@ -152,12 +142,12 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
 
     wrapper->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT, { "eef", "group" });
     wrapper->properties().configureInitFrom(moveit::task_constructor::Stage::INTERFACE, { "target_pose" });
-    serial->insert(std::move(wrapper));
+    sc->insert(std::move(wrapper));
   }
 
-  // Allow Collision (hand object)
-  // -----------------------------
-
+  /**
+   * Allow Collision (Pre-Insert)
+   */
   {
     auto stage =
         std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("allow collision (pre-insert)");
@@ -167,14 +157,14 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
     else
       stage->allowCollisions(from_object_token, to_object_token, true);
 
-    // for (const auto& pair : allow_collision_names)
-    //   stage->allowCollisions(pair.first, pair.second, true);
-
-    serial->insert(std::move(stage));
+    sc->insert(std::move(stage));
   }
 
+  /**
+   * Move To Insertion
+   */
   {
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Insert object", pilz_planner_lin);
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("insert object", pilz_planner_lin);
     stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
     stage->setGroup(group_name);
 
@@ -185,57 +175,58 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
     direction.vector.x = pre_insert_distance;
     stage->setDirection(direction);
 
-    serial->insert(std::move(stage));
+    sc->insert(std::move(stage));
   }
 
-  //
-
-  // Attach Objects
-  // --------------
-
+  /**
+   * Release Sequence + Detach Object
+   */
   if (release_sequence_ptr)
   {
-    serial->insert(std::move(release_sequence_ptr));
+    // Release sequence
+    sc->insert(std::move(release_sequence_ptr));
 
     // Detach object
     auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("detach object");
 
-    // stage->detachObject(from_object_token, jmg);
-
     for (const auto& pair : attached_object_names)
       stage->detachObject(pair.first, pair.second);
 
-    serial->insert(std::move(stage));
+    sc->insert(std::move(stage));
   }
+  /**
+   * Attach Object
+   *
+   * If a release sequence has NOT been given.
+   */
   else
   {
-    // Attach object to link
     auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("attach object");
-
-    // stage->attachObject(to_object_token, from_object_name);
 
     for (const auto& pair : attached_object_names)
       stage->attachObject(pair.first, pair.second);
 
-    serial->insert(std::move(stage));
+    sc->insert(std::move(stage));
   }
 
+  /**
+   * Allow Collision (Pre-Lift)
+   */
+  if (!release_sequence_ptr)
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("allow collision (pre-lift)");
 
-    if (!release_sequence_ptr)
-    {
-      for (const auto& pair : allow_collision_names)
-        stage->allowCollisions(pair.first, pair.second, true);
-    }
+    for (const auto& pair : allow_collision_names)
+      stage->allowCollisions(pair.first, pair.second, true);
 
-    serial->insert(std::move(stage));
+    sc->insert(std::move(stage));
   }
 
-  // Lift object
-  // -----------
+  /**
+   * Lift Up
+   */
   {
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("lift object", pilz_planner_lin);
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("lift up", pilz_planner_lin);
     stage->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT, { "group" });
     stage->setMinMaxDistance(lift_object_min_dist, lift_object_max_dist);
     stage->setIKFrame("robotiq_2f140_tcp");
@@ -249,9 +240,12 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
 
     stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
 
-    serial->insert(std::move(stage));
+    sc->insert(std::move(stage));
   }
 
+  /**
+   * Disallow Collision
+   */
   {
     auto stage =
         std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("disallow collision (post-lift)");
@@ -265,10 +259,10 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
     if (release_sequence_ptr && jmg.hasLinkModel(from_object_token))
       stage->allowCollisions(to_object_token, jmg, false);
 
-    serial->insert(std::move(stage));
+    sc->insert(std::move(stage));
   }
 
-  mtc_container.add(std::move(serial));
+  mtc_container.add(std::move(sc));
 }
 
 }  // namespace mtc
