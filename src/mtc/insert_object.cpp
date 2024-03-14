@@ -72,22 +72,23 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
     auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>("assertion");
 
     auto applicability_filter = std::make_unique<stages::PredicateFilter>("applicability test", std::move(stage));
-    applicability_filter->setPredicate([from_object_name](const SolutionBase& s, std::string& comment) {
-      // Object is a robot link
-      if (s.start()->scene()->getCurrentState().getLinkModel(from_object_name))
-        return true;
+    applicability_filter->setPredicate(
+        [from_object_name, from_object_token](const SolutionBase& s, std::string& comment) {
+          // Object is a robot link
+          if (s.start()->scene()->getCurrentState().getLinkModel(from_object_token))
+            return true;
 
-      // Object is an attached collision object
-      if (s.start()->scene()->getCurrentState().hasAttachedBody(from_object_name))
-        return true;
+          // Object is an attached collision object
+          if (s.start()->scene()->getCurrentState().hasAttachedBody(from_object_token))
+            return true;
 
-      char msg[100];
-      snprintf(msg, sizeof(msg), "'%s' object must be either a robot link or an attached collision object",
-               from_object_name.c_str());
+          char msg[100];
+          snprintf(msg, sizeof(msg), "'%s' object must be either a robot link or an attached collision object",
+                   from_object_name.c_str());
 
-      comment = msg;
-      return false;
-    });
+          comment = msg;
+          return false;
+        });
 
     sc->insert(std::move(applicability_filter));
   }
