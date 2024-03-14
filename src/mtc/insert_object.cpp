@@ -99,7 +99,6 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("approach object", pilz_planner_lin);
     stage->properties().set("marker_ns", "approach_object");
-    stage->properties().set("link", "pipette_tcp");
     stage->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT, { "group" });
     stage->setMinMaxDistance(approach_object_min_dist, approach_object_max_dist);
 
