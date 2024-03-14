@@ -135,8 +135,8 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
     wrapper->setMinSolutionDistance(1.0);
 
     // object is attached to robot, allow collision
-    if (!jmg.hasLinkModel(from_object_token))
-      wrapper->setIgnoreCollisions(true);
+    // if (!jmg.hasLinkModel(from_object_token))
+    //   wrapper->setIgnoreCollisions(true);
 
     wrapper->setIKFrame(pre_insertion_offset, insertion_offset_link);
 
