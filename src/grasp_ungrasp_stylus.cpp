@@ -129,67 +129,76 @@ int main(int argc, char** argv)
 
   auto cartesian_interpolation = std::make_shared<solvers::CartesianPath>();
 
+  /**
+   * Fixed State
+   */
   if (simulation)
   {
-    // Fixed state
-    {
-      auto fixed_state = std::make_unique<stages::FixedState>("fixed state");
+    auto fixed_state = std::make_unique<stages::FixedState>("fixed state");
 
-      fixed_state->setIgnoreCollisions(true);
-      fixed_state->setState(scene->getScene());
-      stage_forward_ptr_ = fixed_state.get();  // Forward current_state on to grasp pose generator
+    fixed_state->setIgnoreCollisions(true);
+    fixed_state->setState(scene->getScene());
+    stage_forward_ptr_ = fixed_state.get();  // Forward current_state on to grasp pose generator
 
-      t.add(std::move(fixed_state));
-    }
+    t.add(std::move(fixed_state));
   }
-
+  /**
+   * Current State + Add Collision Objects
+   */
   else
   {
-    // Current State
-    {
-      auto current_state = std::make_unique<stages::CurrentState>("current state");
+    /// Current State
+    auto current_state = std::make_unique<stages::CurrentState>("current state");
 
-      t.add(std::move(current_state));
-    }
+    t.add(std::move(current_state));
 
-    {  // Add collision objects
-      auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("Add World");
+    /// Add collision objects
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("Add World");
 
-      std::vector<moveit_msgs::CollisionObject> collision_objs;
-      scene->getScene()->getCollisionObjectMsgs(collision_objs);
+    std::vector<moveit_msgs::CollisionObject> collision_objs;
+    scene->getScene()->getCollisionObjectMsgs(collision_objs);
 
-      for (const auto& obj : collision_objs)
-        stage->addObject(obj);
+    for (const auto& obj : collision_objs)
+      stage->addObject(obj);
 
-      t.add(std::move(stage));
-    }
+    t.add(std::move(stage));
   }
 
   // Construct MTC Task
   // ------------------
+  moveit::task_constructor::Stage* monitoring_stage_ptr;
 
-  // Prepare the planners
-  auto pilz_planner_ptp =
-      std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
-  pilz_planner_ptp->setPlannerId("PTP");
-  pilz_planner_ptp->setProperty("max_velocity_scaling_factor", 0.1);
-  pilz_planner_ptp->setProperty("max_acceleration_scaling_factor", 0.25);
-
+  // Solvers
   auto pilz_planner_lin =
       std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
   pilz_planner_lin->setPlannerId("LIN");
   pilz_planner_lin->setProperty("max_velocity_scaling_factor", 0.1);
   pilz_planner_lin->setProperty("max_acceleration_scaling_factor", 0.25);
 
-  moveit::task_constructor::Stage* monitoring_stage_ptr;
-
+  /**
+   * Move Gripper to Gap
+   */
   double pre_gap_size = 0.05;
+  {
+    mtc::robotiq::gripper_2f140::moveToGap(*t.stages(), "gripper MoveToGap" + std::to_string(pre_gap_size),
+                                           mtc::GRIPPER_CONTROLLER_NAME, pre_gap_size, 0.0, 0.25, 1.0);
+  }
 
-  mtc::robotiq::gripper_2f140::moveToGap(*t.stages(), monitoring_stage_ptr,
-                                         "gripper MoveToGap" + std::to_string(pre_gap_size),
-                                         mtc::GRIPPER_CONTROLLER_NAME, pre_gap_size, 0.0, 0.25, 1.0);
+  /**
+   * Monitoring stage
+   */
+  {
+    auto stage = std::make_unique<stages::NoOp>("monitoring stage");
 
-  {  // Move-to pre-grasp
+    monitoring_stage_ptr = stage.get();
+
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Move to Pre-Grasp
+   */
+  {
     auto stage = std::make_unique<stages::Connect>(
         "move to pick", stages::Connect::GroupPlannerVector{ { ARM_GROUP_NAME, pilz_planner_lin } });
     stage->setTimeout(5.0);
@@ -200,61 +209,70 @@ int main(int argc, char** argv)
     t.add(std::move(stage));
   }
 
-  std::string object_name = "stylus/head/top";
-  // std::string object_grasp_link = "pcr/parallel_planes_center";
-  std::string object_grasp_link = "robotiq_2f140_tcp";
-  // Eigen::Isometry3d object_grasp_offset;
+  /**
+   * Grasp Stylus
+   */
+  {
+    std::string from_object = "robotiq_2f140_tcp";
+    std::string to_object = "stylus/head/top";
+    std::string group_name = "eef_gripper";
+    std::string eef_name = "gripper";
+    std::string controller_name = mtc::POS_JOINT_TRAJ_CONTROLLER_NAME;
 
-  tf2::Quaternion quat;
+    double angle_delta = 2 * M_PI / 4.0;
+    double approach_min_distance = 0.01;
+    double approach_max_distance = 0.05;
+    double retreat_min_distance = 0.06;
+    double retreat_max_distance = 0.1;
+    double gap_size = 0.03;  // when object is grasped
+    double gap_size_offset = 0.02;
+    double tcp_frame_offset = Robotiq2f140::compute_tcp_frame_offset(gap_size);  // eef -x axis
 
-  // tf2::toMsg<typename A, typename B>(const A &a)
+    auto jmg = state.getJointModelGroup(group_name);
 
-  quat.setRPY(M_PI / 2, -M_PI / 2, M_PI);
-  std::cout << "x = " << quat.getX() << std::endl;
-  std::cout << "y = " << quat.getY() << std::endl;
-  std::cout << "z = " << quat.getZ() << std::endl;
-  std::cout << "w = " << quat.getW() << std::endl;
+    auto object_offset = Eigen::Isometry3d::Identity();
+    object_offset.translation() = Eigen::Vector3d(0.02 - tcp_frame_offset, 0, 0);
 
-  Eigen::Quaterniond q;
+    mtc::NamePairs attached_object_names{
+      { "stylus", from_object },
 
-  // ROS convention: Fixed axis roll, pitch, yaw about X, Y, Z axes respectively
-  // q = Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitZ()) * Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitY()) *
-  //     Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitX());
-  q = Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitX()) * Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitY()) *
-      Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitZ());
+    };
+    mtc::NamePairs allow_collision_names{
+      { "robotiq_2f140_right_fingertip_pad", "stylus" },
+      { "robotiq_2f140_left_fingertip_pad", "stylus" },
+    };
 
-  std::cout << "x = " << q.x() << std::endl;
-  std::cout << "y = " << q.y() << std::endl;
-  std::cout << "z = " << q.z() << std::endl;
-  std::cout << "w = " << q.w() << std::endl;
+    auto move_approach_cb = [controller_name](PropertyMap& p) { p.set(CONTROLLER_NAME_PROPERTY, controller_name); };
+    auto move_retreat_cb = [controller_name](PropertyMap& p) { p.set(CONTROLLER_NAME_PROPERTY, controller_name); };
 
-  double gap_size = 0.03;
-  double tcp_frame_offset = Robotiq2f140::compute_tcp_frame_offset(gap_size);  // eef -x axis
+    auto grasp_object = std::make_unique<moveit::task_constructor::SerialContainer>("");
+    mtc::robotiq::gripper_2f140::moveToGap(*grasp_object, "grasping object", mtc::GRIPPER_CONTROLLER_NAME, gap_size,
+                                           gap_size_offset, 0.25, 1.0);
 
-  std::cout << "tcp frame offset = " << tcp_frame_offset << std::endl;
+    mtc::graspObject(*t.stages(),              //
+                     monitoring_stage_ptr,     //
+                     pilz_planner_lin,         //
+                     "grasp stylus",           //
+                     group_name,               //
+                     eef_name,                 //
+                     from_object,              //
+                     to_object,                //
+                     object_offset,            //
+                     angle_delta,              //
+                     approach_min_distance,    //
+                     approach_max_distance,    //
+                     retreat_min_distance,     //
+                     retreat_max_distance,     //
+                     allow_collision_names,    //
+                     attached_object_names,    //
+                     std::move(grasp_object),  //
+                     move_approach_cb,         //
+                     move_retreat_cb);         //
+  }
 
-  Eigen::Isometry3d object_grasp_offset = Eigen::Isometry3d(q);
-
-  object_grasp_offset.translation() = Eigen::Vector3d((0.02 + tcp_frame_offset), 0, 0);  // wrt. the object frame
-
-  object_grasp_offset = object_grasp_offset.inverse();
-
-  std::string attached_object_name = "stylus";
-  std::set<std::string> attached_object_names{
-
-    attached_object_name
-  };
-
-  std::vector<std::pair<std::string, std::string>> allow_collision_names{
-
-    { "robotiq_2f140_right_fingertip_pad", attached_object_name },
-    { "robotiq_2f140_left_fingertip_pad", attached_object_name },
-  };
-
-  mtc::graspObject(t, "grasp_object", object_name, object_grasp_link, object_grasp_offset, pre_gap_size, gap_size,
-                   monitoring_stage_ptr, 2 * M_PI / 4, allow_collision_names, attached_object_names,
-                   mtc::POS_JOINT_TRAJ_CONTROLLER_NAME);
-
+  /**
+   * Monitoring stage
+   */
   {
     auto stage = std::make_unique<stages::NoOp>("monitoring stage");
 
@@ -263,9 +281,12 @@ int main(int argc, char** argv)
     t.add(std::move(stage));
   }
 
-  {  // Move-to pre-grasp
+  /**
+   * Move to Pre-Insert Stylus
+   */
+  {
     auto stage = std::make_unique<stages::Connect>(
-        "move to insert", stages::Connect::GroupPlannerVector{ { ARM_GROUP_NAME, pilz_planner_lin } });
+        "move to pre-insert stylus", stages::Connect::GroupPlannerVector{ { ARM_GROUP_NAME, pilz_planner_lin } });
     stage->setTimeout(5.0);
     stage->properties().configureInitFrom(Stage::PARENT);
 
@@ -274,39 +295,62 @@ int main(int argc, char** argv)
     t.add(std::move(stage));
   }
 
+  /**
+   * Insert Stylus to Enclosure
+   */
   {
     std::string from_object = "stylus/tip/insert/into";  // link
-    std::string into_object = "stylus_adapter/enclosure/insert/from";
+    std::string to_object = "stylus_adapter/enclosure/insert/from";
     std::string group_name = "eef_gripper";
     std::string eef_name = "gripper";
-    std::string insertion_offset_link = "stylus/tip/insert/into";
     std::string controller_name = mtc::POS_JOINT_TRAJ_CONTROLLER_NAME;
+
+    double angle_delta = 2 * M_PI;
     double pre_insert_distance = 0.015;
-
-    std::vector<std::pair<std::string, std::string>> attached_object_names{
-
-      { "stylus", object_grasp_link },
-    };
-
-    std::vector<std::pair<std::string, std::string>> allow_collision_names{
-
-      // { "stylus", object_grasp_link },
-      // { "tip_rack_adapter", "tip_A1" },
-    };
+    double approach_min_distance = 0.06;
+    double approach_max_distance = 0.1;
+    double retreat_min_distance = 0.06;
+    double retreat_max_distance = 0.1;
 
     auto jmg = state.getJointModelGroup(group_name);
+    auto object_offset = Eigen::Isometry3d::Identity();
 
-    auto release_sequence = std::make_unique<moveit::task_constructor::SerialContainer>("");
+    mtc::NamePairs detach_object_names{
+      { "stylus", "robotiq_2f140_tcp" },
+    };
+    mtc::NamePairs allow_collision_names{};
 
-    moveit::task_constructor::Stage* not_used = nullptr;
+    auto move_pre_approach_cb = [controller_name](PropertyMap& p) { p.set(CONTROLLER_NAME_PROPERTY, controller_name); };
+    auto move_approach_cb = [controller_name](PropertyMap& p) { p.set(CONTROLLER_NAME_PROPERTY, controller_name); };
+    auto move_retreat_cb = [controller_name](PropertyMap& p) { p.set(CONTROLLER_NAME_PROPERTY, controller_name); };
 
-    mtc::robotiq::gripper_2f140::openGripper(*release_sequence, not_used, mtc::GRIPPER_CONTROLLER_NAME, 0.25, 1.0);
+    auto release_object = std::make_unique<moveit::task_constructor::SerialContainer>("");
+    mtc::robotiq::gripper_2f140::openGripper(*release_object, mtc::GRIPPER_CONTROLLER_NAME, 0.25, 1.0);
 
-    mtc::insertObject(*t.stages(), monitoring_stage_ptr, std::move(release_sequence), *jmg, "insert object",
-                      from_object, into_object, group_name, eef_name, insertion_offset_link,
-                      Eigen::Isometry3d::Identity(), 2 * M_PI, pre_insert_distance, allow_collision_names,
-                      attached_object_names, controller_name);
+    mtc::insertObject(*t.stages(),                //
+                      monitoring_stage_ptr,       //
+                      pilz_planner_lin,           //
+                      "insert object",            //
+                      *jmg,                       //
+                      group_name,                 //
+                      eef_name,                   //
+                      from_object,                //
+                      to_object,                  //
+                      object_offset,              //
+                      angle_delta,                //
+                      pre_insert_distance,        //
+                      approach_min_distance,      //
+                      approach_max_distance,      //
+                      retreat_min_distance,       //
+                      retreat_max_distance,       //
+                      allow_collision_names,      //
+                      detach_object_names,        //
+                      std::move(release_object),  //
+                      move_pre_approach_cb,       //
+                      move_approach_cb,           //
+                      move_retreat_cb);           //
   }
+
   // Populate Stage ID
   // -----------------
   t.compute_stage_id();
