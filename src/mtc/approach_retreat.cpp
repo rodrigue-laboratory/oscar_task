@@ -24,7 +24,6 @@ constexpr char CONTROLLER_NAME_PROPERTY[] = "controller_name";
 
 void approach(moveit::task_constructor::ContainerBase& container,                     //
               moveit::task_constructor::Stage* monitoring_stage_ptr,                  //
-              moveit::task_constructor::Stage::pointer&& pre_approach_container_ptr,  //
               moveit::task_constructor::solvers::PlannerInterfacePtr solver,          //
               const std::string& stage_name,                                          //
               const std::string& group_name,                                          //
@@ -36,8 +35,9 @@ void approach(moveit::task_constructor::ContainerBase& container,               
               double pre_approach_distance,                                           //
               double approach_min_distance,                                           //
               double approach_max_distance,                                           //
-              const StagePropertyCallback& move_to_pre_approach_cb,                   //
-              const StagePropertyCallback& move_to_approach_cb)                       //
+              moveit::task_constructor::Stage::pointer&& pre_approach_container_ptr,  //
+              const StagePropertyCallback& move_pre_approach_cb,                      //
+              const StagePropertyCallback& move_approach_cb)                          //
 {
   // Remove subframe delimiter, if any
   std::string delimiter = "/";
@@ -95,8 +95,8 @@ void approach(moveit::task_constructor::ContainerBase& container,               
     vec.vector.x = 1.0;
     stage->setDirection(vec);
 
-    if (move_to_pre_approach_cb)
-      move_to_pre_approach_cb(stage->properties());
+    if (move_pre_approach_cb)
+      move_pre_approach_cb(stage->properties());
 
     container.insert(std::move(stage));
   }
@@ -160,8 +160,8 @@ void approach(moveit::task_constructor::ContainerBase& container,               
     direction.vector.x = pre_approach_distance;
     stage->setDirection(direction);
 
-    if (move_to_approach_cb)
-      move_to_approach_cb(stage->properties());
+    if (move_approach_cb)
+      move_approach_cb(stage->properties());
 
     container.insert(std::move(stage));
   }
@@ -173,7 +173,7 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
              const std::string& ik_frame,                                    //
              double retreat_min_distance,                                    //
              double retreat_max_distance,                                    //
-             const StagePropertyCallback& move_to_retreat_cb)                //
+             const StagePropertyCallback& move_retreat_cb)                   //
 {
   /**
    * Lift Up
@@ -191,8 +191,8 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
     vec.vector.x = -1.0;
     stage->setDirection(vec);
 
-    if (move_to_retreat_cb)
-      move_to_retreat_cb(stage->properties());
+    if (move_retreat_cb)
+      move_retreat_cb(stage->properties());
 
     container.insert(std::move(stage));
   }

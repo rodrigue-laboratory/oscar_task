@@ -15,7 +15,6 @@ namespace mtc {
  *
  * @param container                  The task construction which will be inserted into.
  * @param monitoring_stage_ptr       Hook into successful initial-phase solutions.
- * @param pre_approach_container_ptr Optional container inserted before the move to approach stage.
  * @param solver                     Planner interface used for the task.
  * @param stage_name                 Name given to the container task.
  * @param group_name                 Name of planning group.
@@ -27,12 +26,12 @@ namespace mtc {
  * @param pre_approach_distance      Offset distance wrt. `object_offset`. Upwards the X axis.
  * @param approach_min_distance      Minimum distance to move.
  * @param approach_max_distance      Maximum distance to move.
- * @param move_to_pre_approach_cb    Callback for adding/modyfing this stage properties.
- * @param move_to_approach_cb        Callback for adding/modyfing this stage properties.
+ * @param pre_approach_container_ptr Optional container inserted before the move to approach stage.
+ * @param move_pre_approach_cb       Callback for adding/modyfing this stage properties.
+ * @param move_approach_cb           Callback for adding/modyfing this stage properties.
  */
 void approach(moveit::task_constructor::ContainerBase& container,                     //
               moveit::task_constructor::Stage* monitoring_stage_ptr,                  //
-              moveit::task_constructor::Stage::pointer&& pre_approach_container_ptr,  //
               moveit::task_constructor::solvers::PlannerInterfacePtr solver,          //
               const std::string& stage_name,                                          //
               const std::string& group_name,                                          //
@@ -44,8 +43,9 @@ void approach(moveit::task_constructor::ContainerBase& container,               
               double pre_approach_distance,                                           //
               double approach_min_distance,                                           //
               double approach_max_distance,                                           //
-              const StagePropertyCallback& move_to_pre_approach_cb = nullptr,         //
-              const StagePropertyCallback& move_to_approach_cb = nullptr);            //
+              moveit::task_constructor::Stage::pointer&& pre_approach_container_ptr,  //
+              const StagePropertyCallback& move_pre_approach_cb = nullptr,            //
+              const StagePropertyCallback& move_approach_cb = nullptr);               //
 
 /**
  * @brief Fill the MTC container with the Retreat stage
@@ -58,7 +58,7 @@ void approach(moveit::task_constructor::ContainerBase& container,               
  * @param ik_frame             Robot link, attached collision object/subframe.
  * @param retreat_min_distance Minimum distance to move.
  * @param retreat_max_distance Maximum distance to move.
- * @param move_to_retreat_cb   Callback for adding/modyfing this stage properties.
+ * @param move_retreat_cb      Callback for adding/modyfing this stage properties.
  */
 void retreat(moveit::task_constructor::ContainerBase& container,             //
              moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
@@ -66,7 +66,7 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
              const std::string& ik_frame,                                    //
              double retreat_min_distance,                                    //
              double retreat_max_distance,                                    //
-             const StagePropertyCallback& move_to_retreat_cb = nullptr);     //
+             const StagePropertyCallback& move_retreat_cb = nullptr);        //
 
 void approachRetreat(moveit::task_constructor::ContainerBase& mtc_container,  //
                      moveit::task_constructor::Stage* monitoring_stage_ptr,   //
