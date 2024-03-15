@@ -167,4 +167,35 @@ void approach(moveit::task_constructor::ContainerBase& container,               
   }
 }
 
+void retreat(moveit::task_constructor::ContainerBase& container,             //
+             moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+             const std::string& from_object,                                 //
+             const std::string& ik_frame,                                    //
+             double retreat_min_distance,                                    //
+             double retreat_max_distance,                                    //
+             const StagePropertyCallback& move_to_retreat_cb)                //
+{
+  /**
+   * Lift Up
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("lift up", solver);
+    stage->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT, { "group" });
+    stage->setMinMaxDistance(retreat_min_distance, retreat_max_distance);
+    stage->setIKFrame(ik_frame);
+    stage->properties().set("marker_ns", "lift_object");
+
+    // Set upward direction
+    geometry_msgs::Vector3Stamped vec;
+    vec.header.frame_id = from_object;
+    vec.vector.x = -1.0;
+    stage->setDirection(vec);
+
+    if (move_to_retreat_cb)
+      move_to_retreat_cb(stage->properties());
+
+    container.insert(std::move(stage));
+  }
+}
+
 }  // namespace mtc
