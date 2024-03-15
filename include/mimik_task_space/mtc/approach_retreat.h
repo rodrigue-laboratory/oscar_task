@@ -4,9 +4,9 @@
 #include <moveit/task_constructor/task.h>
 #include <moveit/task_constructor/solvers/planner_interface.h>
 
-namespace mtc {
+#include <mimik_task_space/mtc/utils.h>
 
-using StagePropertyCallback = std::function<void(moveit::task_constructor::PropertyMap&)>;
+namespace mtc {
 
 /**
  * @brief Fill the MTC container with the Approach stage/container sequence/s
