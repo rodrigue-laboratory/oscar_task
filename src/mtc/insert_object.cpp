@@ -45,6 +45,8 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
                   const StagePropertyCallback& move_approach_cb,                  //
                   const StagePropertyCallback& move_retreat_cb)                   //
 {
+  bool release_object = (release_object_ptr) ? true : false;
+
   // Remove subframe delimiter, if any
   std::string delimiter = "/";
 
@@ -94,7 +96,7 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
   /**
    * Release Object + Detach Object
    */
-  if (release_object_ptr)
+  if (release_object)
   {
     /// Release sequence
     sc->insert(std::move(release_object_ptr));
@@ -125,7 +127,7 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
   /**
    * Allow Collision (Pre-Lift)
    */
-  if (!release_object_ptr)
+  if (!release_object)
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("allow collision (pre-lift)");
 
@@ -155,13 +157,13 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
     auto stage =
         std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("disallow collision (post-lift)");
 
-    if (!release_object_ptr)
+    if (!release_object)
     {
       for (const auto& pair : allow_collision_names)
         stage->allowCollisions(pair.first, pair.second, false);
     }
 
-    if (release_object_ptr && jmg.hasLinkModel(from_object_token))
+    if (release_object && jmg.hasLinkModel(from_object_token))
       stage->allowCollisions(to_object_token, jmg, false);
 
     sc->insert(std::move(stage));
