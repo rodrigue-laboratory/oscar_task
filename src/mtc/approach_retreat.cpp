@@ -95,7 +95,8 @@ void approach(moveit::task_constructor::ContainerBase& container,               
     vec.vector.x = 1.0;
     stage->setDirection(vec);
 
-    move_to_pre_approach_cb(stage->properties());
+    if (move_to_pre_approach_cb)
+      move_to_pre_approach_cb(stage->properties());
 
     container.insert(std::move(stage));
   }
@@ -159,7 +160,8 @@ void approach(moveit::task_constructor::ContainerBase& container,               
     direction.vector.x = pre_approach_distance;
     stage->setDirection(direction);
 
-    move_to_approach_cb(stage->properties());
+    if (move_to_approach_cb)
+      move_to_approach_cb(stage->properties());
 
     container.insert(std::move(stage));
   }
