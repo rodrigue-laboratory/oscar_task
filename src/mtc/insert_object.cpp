@@ -16,6 +16,8 @@
 
 #include <moveit/planning_scene/planning_scene.h>
 
+#include <mimik_task_space/mtc/approach_retreat.h>
+
 using namespace moveit::task_constructor;
 
 namespace mtc {
@@ -52,9 +54,6 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
   double lift_object_min_dist = 0.06;
   double lift_object_max_dist = 0.1;
 
-  Eigen::Isometry3d pre_insertion_offset = insertion_offset;
-  pre_insertion_offset.translate(Eigen::Vector3d(pre_insert_distance, 0, 0));
-
   /**
    * Serial Container
    */
@@ -64,118 +63,41 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
   sc->setProperty("group", group_name);
 
   /**
-   * Assertion
-   *
-   * Parameter `from_object_name` MUST be a robot link or an attached collision object.
+   * Approach Task
    */
   {
-    auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>("assertion");
-
-    auto applicability_filter = std::make_unique<stages::PredicateFilter>("applicability test", std::move(stage));
-    applicability_filter->setPredicate(
-        [from_object_name, from_object_token](const SolutionBase& s, std::string& comment) {
-          // Object is a robot link
-          if (s.start()->scene()->getCurrentState().getLinkModel(from_object_token))
-            return true;
-
-          // Object is an attached collision object
-          if (s.start()->scene()->getCurrentState().hasAttachedBody(from_object_token))
-            return true;
-
-          char msg[100];
-          snprintf(msg, sizeof(msg), "'%s' object must be either a robot link or an attached collision object",
-                   from_object_name.c_str());
-
-          comment = msg;
-          return false;
-        });
-
-    sc->insert(std::move(applicability_filter));
-  }
-
-  /**
-   * Move To Approach
-   */
-  {
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("approach object", pilz_planner_lin);
-    stage->properties().set("marker_ns", "approach_object");
-    stage->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT, { "group" });
-    stage->setMinMaxDistance(approach_object_min_dist, approach_object_max_dist);
-
-    stage->setIKFrame(Eigen::Isometry3d::Identity(), insertion_offset_link);
-
-    // Set hand forward direction
-    geometry_msgs::Vector3Stamped vec;
-    vec.header.frame_id = to_object_name;
-    vec.vector.x = 1.0;
-    stage->setDirection(vec);
-
-    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
-
-    sc->insert(std::move(stage));
-  }
-
-  /**
-   * Generate Insertion Poses
-   */
-  {
-    // Sample insertion pose
-    auto stage = std::make_unique<moveit::task_constructor::stages::GenerateInsertionPose>("generate insertion pose");
-    stage->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT);
-    stage->properties().set("marker_ns", "grasp_pose");
-
-    stage->setObject(to_object_name);
-    stage->setAngleDelta(angle_delta);
-    stage->setMonitoredStage(monitoring_stage_ptr);  // hook into successful initial-phase solutions
-    stage->setRotationAxis(Eigen::Vector3d::UnitX());
-
-    // Compute IK
-    auto wrapper = std::make_unique<moveit::task_constructor::stages::ComputeIK>("insert pose IK", std::move(stage));
-    wrapper->setMaxIKSolutions(1);
-    wrapper->setMinSolutionDistance(1.0);
-
-    // object is attached to robot, allow collision
-    // if (!jmg.hasLinkModel(from_object_token))
-    //   wrapper->setIgnoreCollisions(true);
-
-    wrapper->setIKFrame(pre_insertion_offset, insertion_offset_link);
-
-    wrapper->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT, { "eef", "group" });
-    wrapper->properties().configureInitFrom(moveit::task_constructor::Stage::INTERFACE, { "target_pose" });
-    sc->insert(std::move(wrapper));
-  }
-
-  /**
-   * Allow Collision (Pre-Insert)
-   */
-  {
+    /**
+     * Allow Collision (Pre-Insert)
+     */
     auto stage =
         std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("allow collision (pre-insert)");
+    {
+      if (jmg.hasLinkModel(from_object_token))
+        stage->allowCollisions(to_object_token, jmg, true);
+      else
+        stage->allowCollisions(from_object_token, to_object_token, true);
+    }
 
-    if (jmg.hasLinkModel(from_object_token))
-      stage->allowCollisions(to_object_token, jmg, true);
-    else
-      stage->allowCollisions(from_object_token, to_object_token, true);
+    auto pre_approach_property_cb = [controller_name](PropertyMap& p) {
+      p.set(CONTROLLER_NAME_PROPERTY, controller_name);
+    };
 
-    sc->insert(std::move(stage));
-  }
-
-  /**
-   * Move To Insertion
-   */
-  {
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("insert object", pilz_planner_lin);
-    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
-    stage->setGroup(group_name);
-
-    stage->setIKFrame(Eigen::Isometry3d::Identity(), insertion_offset_link);
-
-    geometry_msgs::Vector3Stamped direction;
-    direction.header.frame_id = insertion_offset_link;
-    direction.vector.x = pre_insert_distance;
-    stage->setDirection(direction);
-
-    sc->insert(std::move(stage));
+    mtc::approach(*sc.get(),                      //
+                  monitoring_stage_ptr,           //
+                  std::move(stage),               //
+                  pilz_planner_lin,               //
+                  stage_name,                     //
+                  group_name,                     //
+                  eef_name,                       //
+                  from_object_name,               //
+                  to_object_name,                 //
+                  Eigen::Isometry3d::Identity(),  //
+                  angle_delta,                    //
+                  pre_insert_distance,            //
+                  approach_object_min_dist,       //
+                  approach_object_max_dist,       //
+                  pre_approach_property_cb,       //
+                  pre_approach_property_cb);      //
   }
 
   /**
