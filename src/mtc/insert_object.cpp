@@ -141,10 +141,17 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
    * Retreat
    */
   {
+    std::string ik_frame;
+    if (release_object && !attached_object_names.empty())
+      // Object is not attached anymore
+      ik_frame = attached_object_names.begin()->second;
+    else
+      ik_frame = from_object;
+
     mtc::retreat(*sc.get(),             //
                  solver,                //
+                 ik_frame,              //
                  to_object,             //
-                 from_object,           //
                  retreat_min_distance,  //
                  retreat_max_distance,  //
                  move_retreat_cb);      //
