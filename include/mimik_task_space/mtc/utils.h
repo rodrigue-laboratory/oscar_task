@@ -12,5 +12,7 @@ namespace mtc {
  */
 using StagePropertyCallback = std::function<void(moveit::task_constructor::PropertyMap&)>;
 
+using NamePairs = std::vector<std::pair<std::string, std::string>>;
+
 }  // namespace mtc
 #endif  // UTILS_H_
