@@ -60,6 +60,7 @@
 #include <mimik_task_space/mtc/insert_object.h>
 
 #include <mimik_task_space/mtc/controllers.h>
+#include <mimik_task_space/mtc/utils.h>
 
 constexpr char CONFIG_PARAMETER[] = "config_file";
 constexpr char SIMULATION_PARAMETER[] = "simulation";
@@ -170,7 +171,7 @@ int main(int argc, char** argv)
   // Construct MTC Task
   // ------------------
 
-  // Prepare the planners
+  // Solvers
   auto pilz_planner_ptp =
       std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
   pilz_planner_ptp->setPlannerId("PTP");
@@ -183,49 +184,12 @@ int main(int argc, char** argv)
   pilz_planner_lin->setProperty("max_velocity_scaling_factor", 0.1);
   pilz_planner_lin->setProperty("max_acceleration_scaling_factor", 0.25);
 
-  Eigen::Quaterniond q;
-
-  // ROS convention: Fixed axis roll, pitch, yaw about X, Y, Z axes respectively
-  q = Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitZ()) * Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitY()) *
-      Eigen::AngleAxisd(0.0, Eigen::Vector3d::UnitX());
-
-  std::cout << "x = " << q.x() << std::endl;
-  std::cout << "y = " << q.y() << std::endl;
-  std::cout << "z = " << q.z() << std::endl;
-  std::cout << "w = " << q.w() << std::endl;
-
-  double gap_size = 0.03;
-  double tcp_frame_offset = Robotiq2f140::compute_tcp_frame_offset(gap_size);  // eef -x axis
-
-  std::cout << "tcp frame offset = " << tcp_frame_offset << std::endl;
-
-  Eigen::Isometry3d insertion_offset = Eigen::Isometry3d(q);
-
-  insertion_offset.translation() = Eigen::Vector3d(0, 0, 0);  // wrt. the object frame
-
-  insertion_offset = insertion_offset.inverse();
-
-  std::string from_object = "pipette_tcp";  // link
-  std::string into_object = "tip_A1/head/top/insert/from";
-  std::string group_name = "eef_pipette";
-  std::string eef_name = "pipette";
-  std::string insertion_offset_link = "pipette_tcp";
-  std::string controller_name = mtc::POS_JOINT_TRAJ_CONTROLLER_NAME;
-  double pre_insert_distance = 0.01;
-
-  std::vector<std::pair<std::string, std::string>> attached_object_names{
-    { "tip_A1", from_object },
-
-  };
-
-  std::vector<std::pair<std::string, std::string>> allow_collision_names{
-
-    { "tip_rack", "tip_A1" },
-    { "tip_rack_adapter", "tip_A1" },
-  };
-  {  // Move-to pre-grasp
+  /**
+   * Move to Pre-Insert
+   */
+  {
     auto stage = std::make_unique<stages::Connect>(
-        "move to", stages::Connect::GroupPlannerVector{ { ARM_GROUP_NAME, pilz_planner_lin } });
+        "move to pre-insert", stages::Connect::GroupPlannerVector{ { ARM_GROUP_NAME, pilz_planner_lin } });
     stage->setTimeout(5.0);
     stage->properties().configureInitFrom(Stage::PARENT);
 
@@ -234,11 +198,62 @@ int main(int argc, char** argv)
     t.add(std::move(stage));
   }
 
-  auto jmg = state.getJointModelGroup(group_name);
+  /**
+   * Insert Tip to Pipette
+   */
+  {
+    std::string from_object = "pipette_tcp";
+    std::string to_object = "tip_A1/head/top/insert/from";
+    std::string group_name = "eef_pipette";
+    std::string eef_name = "pipette";
+    std::string insertion_offset_link = "pipette_tcp";
+    std::string controller_name = mtc::POS_JOINT_TRAJ_CONTROLLER_NAME;
 
-  mtc::insertObject(*t.stages(), monitoring_stage_ptr, nullptr, *jmg, "insert object", from_object, into_object,
-                    group_name, eef_name, insertion_offset_link, insertion_offset, 2 * M_PI / 8, pre_insert_distance,
-                    allow_collision_names, attached_object_names, controller_name);
+    double angle_delta = 2 * M_PI / 8.0;
+    double pre_insert_distance = 0.01;
+    double approach_min_distance = 0.06;
+    double approach_max_distance = 0.1;
+    double retreat_min_distance = 0.06;
+    double retreat_max_distance = 0.1;
+
+    auto jmg = state.getJointModelGroup(group_name);
+    auto object_offset = Eigen::Isometry3d::Identity();
+
+    mtc::NamePairs attached_object_names{
+      { "tip_A1", from_object },
+    };
+    mtc::NamePairs allow_collision_names{
+      { "tip_rack", "tip_A1" },
+      { "tip_rack_adapter", "tip_A1" },
+    };
+
+    auto move_pre_approach_cb = [controller_name](PropertyMap& p) { p.set(CONTROLLER_NAME_PROPERTY, controller_name); };
+    auto move_approach_cb = [controller_name](PropertyMap& p) { p.set(CONTROLLER_NAME_PROPERTY, controller_name); };
+    auto move_retreat_cb = [controller_name](PropertyMap& p) { p.set(CONTROLLER_NAME_PROPERTY, controller_name); };
+
+    mtc::insertObject(*t.stages(),            //
+                      monitoring_stage_ptr,   //
+                      pilz_planner_lin,       //
+                      "insert object",        //
+                      *jmg,                   //
+                      group_name,             //
+                      eef_name,               //
+                      from_object,            //
+                      to_object,              //
+                      object_offset,          //
+                      angle_delta,            //
+                      pre_insert_distance,    //
+                      approach_min_distance,  //
+                      approach_max_distance,  //
+                      retreat_min_distance,   //
+                      retreat_max_distance,   //
+                      allow_collision_names,  //
+                      attached_object_names,  //
+                      nullptr,                //
+                      move_pre_approach_cb,   //
+                      move_approach_cb,       //
+                      move_retreat_cb);       //
+  }
 
   // Populate Stage ID
   // -----------------
