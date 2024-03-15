@@ -151,7 +151,7 @@ void insertObject(ContainerBase& mtc_container, moveit::task_constructor::Stage*
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("lift up", pilz_planner_lin);
     stage->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT, { "group" });
     stage->setMinMaxDistance(lift_object_min_dist, lift_object_max_dist);
-    stage->setIKFrame("robotiq_2f140_tcp");
+    stage->setIKFrame(from_object_name);
     stage->properties().set("marker_ns", "lift_object");
 
     // Set upward direction
