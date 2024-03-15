@@ -198,4 +198,68 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
   }
 }
 
+void approachRetreat(moveit::task_constructor::ContainerBase& container,                     //
+                     moveit::task_constructor::Stage* monitoring_stage_ptr,                  //
+                     moveit::task_constructor::solvers::PlannerInterfacePtr solver,          //
+                     const std::string& stage_name,                                          //
+                     const std::string& group_name,                                          //
+                     const std::string& eef_name,                                            //
+                     const std::string& from_object,                                         //
+                     const std::string& to_object,                                           //
+                     const Eigen::Isometry3d& object_offset,                                 //
+                     double angle_delta,                                                     //
+                     double pre_approach_distance,                                           //
+                     double approach_min_distance,                                           //
+                     double approach_max_distance,                                           //
+                     double retreat_min_distance,                                            //
+                     double retreat_max_distance,                                            //
+                     moveit::task_constructor::Stage::pointer&& pre_approach_container_ptr,  //
+                     moveit::task_constructor::Stage::pointer&& pre_retreat_container_ptr,   //
+                     const StagePropertyCallback& move_pre_approach_cb,                      //
+                     const StagePropertyCallback& move_approach_cb,                          //
+                     const StagePropertyCallback& move_retreat_cb)                           //
+{
+  /**
+   * Approach
+   */
+  {
+    mtc::approach(container,                              //
+                  monitoring_stage_ptr,                   //
+                  solver,                                 //
+                  stage_name,                             //
+                  group_name,                             //
+                  eef_name,                               //
+                  from_object,                            //
+                  to_object,                              //
+                  object_offset,                          //
+                  angle_delta,                            //
+                  pre_approach_distance,                  //
+                  approach_min_distance,                  //
+                  approach_max_distance,                  //
+                  std::move(pre_approach_container_ptr),  //
+                  move_pre_approach_cb,                   //
+                  move_approach_cb);                      //
+  }
+
+  /**
+   * Pre-Retreat
+   */
+  {
+    container.insert(std::move(pre_retreat_container_ptr));
+  }
+
+  /**
+   * Retreat
+   */
+  {
+    mtc::retreat(container,             //
+                 solver,                //
+                 to_object,             //
+                 from_object,           //
+                 retreat_min_distance,  //
+                 retreat_max_distance,  //
+                 move_retreat_cb);      //
+  }
+}
+
 }  // namespace mtc
