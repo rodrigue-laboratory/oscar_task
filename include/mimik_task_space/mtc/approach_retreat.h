@@ -44,8 +44,8 @@ void approach(moveit::task_constructor::ContainerBase& container,               
               double pre_approach_distance,                                           //
               double approach_min_distance,                                           //
               double approach_max_distance,                                           //
-              const StagePropertyCallback& move_to_pre_approach_cb,                   //
-              const StagePropertyCallback& move_to_approach_cb);                      //
+              const StagePropertyCallback& move_to_pre_approach_cb = nullptr,         //
+              const StagePropertyCallback& move_to_approach_cb = nullptr);            //
 
 void retreat(moveit::task_constructor::ContainerBase& mtc_container,  //
              moveit::task_constructor::Stage* monitoring_stage_ptr,   //
