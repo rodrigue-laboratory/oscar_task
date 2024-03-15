@@ -304,7 +304,7 @@ int main(int argc, char** argv)
 
     mtc::insertObject(*t.stages(), monitoring_stage_ptr, std::move(release_sequence), *jmg, "insert object",
                       from_object, into_object, group_name, eef_name, insertion_offset_link,
-                      Eigen::Isometry3d::Identity(), 2 * M_PI / 4, pre_insert_distance, allow_collision_names,
+                      Eigen::Isometry3d::Identity(), 2 * M_PI, pre_insert_distance, allow_collision_names,
                       attached_object_names, controller_name);
   }
   // Populate Stage ID
