@@ -206,7 +206,6 @@ int main(int argc, char** argv)
     std::string to_object = "tip_A1/head/top/insert/from";
     std::string group_name = "eef_pipette";
     std::string eef_name = "pipette";
-    std::string insertion_offset_link = "pipette_tcp";
     std::string controller_name = mtc::POS_JOINT_TRAJ_CONTROLLER_NAME;
 
     double angle_delta = 2 * M_PI / 8.0;
