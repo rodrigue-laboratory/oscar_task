@@ -231,7 +231,7 @@ int main(int argc, char** argv)
     auto jmg = state.getJointModelGroup(group_name);
 
     auto object_offset = Eigen::Isometry3d::Identity();
-    object_offset.translation() = Eigen::Vector3d(0.02 - tcp_frame_offset, 0, 0);
+    object_offset.translation() = Eigen::Vector3d(tcp_frame_offset + 0.025, 0, 0);
 
     mtc::NamePairs attached_object_names{
       { "stylus", from_object },
