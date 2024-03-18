@@ -333,8 +333,7 @@ int main(int argc, char** argv)
       stage.properties().set(CONTROLLER_NAME_PROPERTY, controller_name);
     };
 
-    auto release_object = std::make_unique<moveit::task_constructor::SerialContainer>("");
-    mtc::robotiq::gripper_2f140::openGripper(*release_object, mtc::GRIPPER_CONTROLLER_NAME, 0.25, 1.0);
+    auto release_object = mtc::robotiq::gripper_2f140::openGripper(mtc::GRIPPER_CONTROLLER_NAME, 0.25, 1.0);
 
     mtc::insertObject(*t.stages(),                //
                       monitoring_stage_ptr,       //
