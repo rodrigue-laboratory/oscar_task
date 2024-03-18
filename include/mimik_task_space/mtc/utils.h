@@ -21,5 +21,17 @@ using pointer = moveit::task_constructor::Stage::pointer;
  */
 using StageCallback = std::function<void(moveit::task_constructor::Stage&)>;
 
+/*
+ *
+ */
+StageCallback stageCallbackInsertCustom(moveit::task_constructor::Stage::pointer&& stage_ptr, int before,
+                                        const StageCallback& chain_callback = nullptr);
+
+StageCallback stageCallbackInsertBefore(moveit::task_constructor::Stage::pointer&& stage_ptr,
+                                        const StageCallback& chain_callback = nullptr);
+
+StageCallback stageCallbackInsertAfter(moveit::task_constructor::Stage::pointer&& stage_ptr,
+                                       const StageCallback& chain_callback = nullptr);
+
 }  // namespace mtc
 #endif  // UTILS_H_

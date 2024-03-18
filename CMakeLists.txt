@@ -42,6 +42,7 @@ add_library(${PROJECT_NAME}
   src/mtc/mimik/pipette_p200.cpp
   src/mtc/insert_object.cpp
   src/mtc/approach_retreat.cpp
+  src/mtc/utils.cpp
 )
 
 
