@@ -41,9 +41,9 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
                   NamePairs& allow_collision_names,                               //
                   NamePairs& attached_object_names,                               //
                   moveit::task_constructor::Stage::pointer&& release_object_ptr,  //
-                  const StagePropertyCallback& move_pre_approach_cb,              //
-                  const StagePropertyCallback& move_approach_cb,                  //
-                  const StagePropertyCallback& move_retreat_cb)                   //
+                  const StageCallback& pre_approach_stage_cb,                     //
+                  const StageCallback& approach_stage_cb,                         //
+                  const StageCallback& retreat_stage_cb)                          //
 {
   bool release_object = (release_object_ptr) ? true : false;
 
@@ -88,9 +88,8 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
                   pre_approach_distance,  //
                   approach_min_distance,  //
                   approach_max_distance,  //
-                  std::move(stage),       //
-                  move_pre_approach_cb,   //
-                  move_approach_cb);      //
+                  pre_approach_stage_cb,  //
+                  approach_stage_cb);     //
   }
 
   /**
@@ -154,7 +153,7 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
                  to_object,             //
                  retreat_min_distance,  //
                  retreat_max_distance,  //
-                 move_retreat_cb);      //
+                 retreat_stage_cb);     //
   }
 
   /**

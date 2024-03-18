@@ -242,32 +242,35 @@ int main(int argc, char** argv)
       { "robotiq_2f140_left_fingertip_pad", "stylus" },
     };
 
-    auto move_approach_cb = [controller_name](PropertyMap& p) { p.set(CONTROLLER_NAME_PROPERTY, controller_name); };
-    auto move_retreat_cb = [controller_name](PropertyMap& p) { p.set(CONTROLLER_NAME_PROPERTY, controller_name); };
+    auto approach_stage_cb = [controller_name](Stage& stage) {
+      stage.properties().set(CONTROLLER_NAME_PROPERTY, controller_name);
+    };
+    auto retreat_stage_cb = [controller_name](Stage& stage) {
+      stage.properties().set(CONTROLLER_NAME_PROPERTY, controller_name);
+    };
 
-    auto grasp_object = std::make_unique<moveit::task_constructor::SerialContainer>("");
-    mtc::robotiq::gripper_2f140::moveToGap(*grasp_object, "grasping object", mtc::GRIPPER_CONTROLLER_NAME, gap_size,
-                                           gap_size_offset, 0.25, 1.0);
+    auto grasp_stage = mtc::robotiq::gripper_2f140::moveToGap("grasping object", mtc::GRIPPER_CONTROLLER_NAME, gap_size,
+                                                              gap_size_offset, 0.25, 1.0);
 
-    mtc::graspObject(*t.stages(),              //
-                     monitoring_stage_ptr,     //
-                     pilz_planner_lin,         //
-                     "grasp stylus",           //
-                     group_name,               //
-                     eef_name,                 //
-                     from_object,              //
-                     to_object,                //
-                     object_offset,            //
-                     angle_delta,              //
-                     approach_min_distance,    //
-                     approach_max_distance,    //
-                     retreat_min_distance,     //
-                     retreat_max_distance,     //
-                     allow_collision_names,    //
-                     attached_object_names,    //
-                     std::move(grasp_object),  //
-                     move_approach_cb,         //
-                     move_retreat_cb);         //
+    mtc::graspObject(*t.stages(),             //
+                     monitoring_stage_ptr,    //
+                     pilz_planner_lin,        //
+                     "grasp stylus",          //
+                     group_name,              //
+                     eef_name,                //
+                     from_object,             //
+                     to_object,               //
+                     object_offset,           //
+                     angle_delta,             //
+                     approach_min_distance,   //
+                     approach_max_distance,   //
+                     retreat_min_distance,    //
+                     retreat_max_distance,    //
+                     allow_collision_names,   //
+                     attached_object_names,   //
+                     std::move(grasp_stage),  //
+                     approach_stage_cb,       //
+                     retreat_stage_cb);       //
   }
 
   /**
@@ -320,9 +323,15 @@ int main(int argc, char** argv)
     };
     mtc::NamePairs allow_collision_names{};
 
-    auto move_pre_approach_cb = [controller_name](PropertyMap& p) { p.set(CONTROLLER_NAME_PROPERTY, controller_name); };
-    auto move_approach_cb = [controller_name](PropertyMap& p) { p.set(CONTROLLER_NAME_PROPERTY, controller_name); };
-    auto move_retreat_cb = [controller_name](PropertyMap& p) { p.set(CONTROLLER_NAME_PROPERTY, controller_name); };
+    auto pre_approach_stage_cb = [controller_name](Stage& stage) {
+      stage.properties().set(CONTROLLER_NAME_PROPERTY, controller_name);
+    };
+    auto approach_stage_cb = [controller_name](Stage& stage) {
+      stage.properties().set(CONTROLLER_NAME_PROPERTY, controller_name);
+    };
+    auto retreat_stage_cb = [controller_name](Stage& stage) {
+      stage.properties().set(CONTROLLER_NAME_PROPERTY, controller_name);
+    };
 
     auto release_object = std::make_unique<moveit::task_constructor::SerialContainer>("");
     mtc::robotiq::gripper_2f140::openGripper(*release_object, mtc::GRIPPER_CONTROLLER_NAME, 0.25, 1.0);
@@ -346,9 +355,9 @@ int main(int argc, char** argv)
                       allow_collision_names,      //
                       detach_object_names,        //
                       std::move(release_object),  //
-                      move_pre_approach_cb,       //
-                      move_approach_cb,           //
-                      move_retreat_cb);           //
+                      pre_approach_stage_cb,      //
+                      approach_stage_cb,          //
+                      retreat_stage_cb);          //
   }
 
   // Populate Stage ID

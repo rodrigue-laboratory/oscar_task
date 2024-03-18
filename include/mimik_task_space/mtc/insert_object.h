@@ -31,9 +31,9 @@ namespace mtc {
  * @param allow_collision_names      Allow/Disallow collisions pair sequence
  * @param attached_object_names      Attach/Detach object pair sequence, second object MUST be a link or attached object
  * @param release_object_stage_ptr   Optional container inserted before the move to retreat stage.
- * @param move_pre_approach_cb       Callback for adding/modyfing this stage properties.
- * @param move_approach_cb           Callback for adding/modyfing this stage properties.
- * @param move_retreat_cb            Callback for adding/modyfing this stage properties.
+ * @param pre_approach_stage_cb      Callback for adding/modyfing this stage properties.
+ * @param approach_stage_cb          Callback for adding/modyfing this stage properties.
+ * @param retreat_stage_cb           Callback for adding/modyfing this stage properties.
  */
 void insertObject(moveit::task_constructor::ContainerBase& container,                       //
                   moveit::task_constructor::Stage* monitoring_stage_ptr,                    //
@@ -54,9 +54,9 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
                   NamePairs& allow_collision_names,                                         //
                   NamePairs& attached_object_names,                                         //
                   moveit::task_constructor::Stage::pointer&& release_object_ptr = nullptr,  //
-                  const StagePropertyCallback& move_pre_approach_cb = nullptr,              //
-                  const StagePropertyCallback& move_approach_cb = nullptr,                  //
-                  const StagePropertyCallback& move_retreat_cb = nullptr);                  //
+                  const StageCallback& pre_approach_stage_cb = nullptr,                     //
+                  const StageCallback& approach_stage_cb = nullptr,                         //
+                  const StageCallback& retreat_stage_cb = nullptr);                         //
 
 }  // namespace mtc
 

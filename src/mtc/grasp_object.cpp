@@ -32,8 +32,8 @@ void graspObject(moveit::task_constructor::ContainerBase& container,            
                  NamePairs& allow_collision_names,                               //
                  NamePairs& attached_object_names,                               //
                  moveit::task_constructor::Stage::pointer&& grasp_object_ptr,    //
-                 const StagePropertyCallback& move_approach_cb,                  //
-                 const StagePropertyCallback& move_retreat_cb)                   //
+                 const StageCallback& approach_stage_cb,                         //
+                 const StageCallback& retreat_stage_cb)                          //
 {
   /**
    * Serial Container
@@ -58,7 +58,7 @@ void graspObject(moveit::task_constructor::ContainerBase& container,            
                   angle_delta,            //
                   approach_min_distance,  //
                   approach_max_distance,  //
-                  move_approach_cb);      //
+                  approach_stage_cb);     //
   }
 
   /**
@@ -103,7 +103,7 @@ void graspObject(moveit::task_constructor::ContainerBase& container,            
                  object,                //
                  retreat_min_distance,  //
                  retreat_max_distance,  //
-                 move_retreat_cb);      //
+                 retreat_stage_cb);     //
   }
 
   container.add(std::move(sc));

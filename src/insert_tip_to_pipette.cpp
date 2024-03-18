@@ -226,9 +226,15 @@ int main(int argc, char** argv)
       { "tip_rack_adapter", "tip_A1" },
     };
 
-    auto move_pre_approach_cb = [controller_name](PropertyMap& p) { p.set(CONTROLLER_NAME_PROPERTY, controller_name); };
-    auto move_approach_cb = [controller_name](PropertyMap& p) { p.set(CONTROLLER_NAME_PROPERTY, controller_name); };
-    auto move_retreat_cb = [controller_name](PropertyMap& p) { p.set(CONTROLLER_NAME_PROPERTY, controller_name); };
+    auto pre_approach_stage_cb = [controller_name](Stage& stage) {
+      stage.properties().set(CONTROLLER_NAME_PROPERTY, controller_name);
+    };
+    auto approach_stage_cb = [controller_name](Stage& stage) {
+      stage.properties().set(CONTROLLER_NAME_PROPERTY, controller_name);
+    };
+    auto retreat_stage_cb = [controller_name](Stage& stage) {
+      stage.properties().set(CONTROLLER_NAME_PROPERTY, controller_name);
+    };
 
     mtc::insertObject(*t.stages(),            //
                       monitoring_stage_ptr,   //
@@ -249,9 +255,9 @@ int main(int argc, char** argv)
                       allow_collision_names,  //
                       attached_object_names,  //
                       nullptr,                //
-                      move_pre_approach_cb,   //
-                      move_approach_cb,       //
-                      move_retreat_cb);       //
+                      pre_approach_stage_cb,  //
+                      approach_stage_cb,      //
+                      retreat_stage_cb);      //
   }
 
   // Populate Stage ID
