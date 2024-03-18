@@ -1,5 +1,5 @@
-
 #include <mimik_task_space/mtc/insert_object.h>
+#include <mimik_task_space/mtc/utils.h>
 
 // moveit_task_constructor
 #include <moveit/task_constructor/solvers/joint_interpolation.h>
@@ -64,6 +64,7 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
   /**
    * Approach Task
    */
+
   {
     /// Allow Collision (Pre-Insert)
     auto stage =
@@ -75,21 +76,24 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
         stage->allowCollisions(from_object_token, to_object_token, true);
     }
 
-    mtc::approach(*sc.get(),              //
-                  monitoring_stage_ptr,   //
-                  solver,                 //
-                  stage_name,             //
-                  group_name,             //
-                  eef_name,               //
-                  from_object,            //
-                  to_object,              //
-                  object_offset,          //
-                  angle_delta,            //
-                  pre_approach_distance,  //
-                  approach_min_distance,  //
-                  approach_max_distance,  //
-                  pre_approach_stage_cb,  //
-                  approach_stage_cb);     //
+    /// Set stage before approach callback and chain this method callback
+    auto approach_stage_cb_chained = mtc::stageCallbackInsertBefore(std::move(stage), approach_stage_cb);
+
+    mtc::approach(*sc.get(),                   //
+                  monitoring_stage_ptr,        //
+                  solver,                      //
+                  stage_name,                  //
+                  group_name,                  //
+                  eef_name,                    //
+                  from_object,                 //
+                  to_object,                   //
+                  object_offset,               //
+                  angle_delta,                 //
+                  pre_approach_distance,       //
+                  approach_min_distance,       //
+                  approach_max_distance,       //
+                  pre_approach_stage_cb,       //
+                  approach_stage_cb_chained);  //
   }
 
   /**
