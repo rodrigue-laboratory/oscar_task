@@ -77,7 +77,11 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
     }
 
     /// Set stage before approach callback and chain this method callback
-    auto approach_stage_cb_chained = mtc::stageCallbackInsertBefore(std::move(stage), approach_stage_cb);
+    CallbackGenerator cb_generator;
+
+    cb_generator.insertStageBefore(std::move(stage));
+    cb_generator.insertCallback(approach_stage_cb);
+    auto approach_stage_cb_chained = cb_generator.generateCallback();
 
     mtc::approach(*sc.get(),                   //
                   monitoring_stage_ptr,        //
