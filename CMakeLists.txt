@@ -8,10 +8,21 @@ find_package(catkin REQUIRED
   robotiq_ft_sensor
   robotiq_2f_gripper_control
   cartesian_controller_base
+  message_generation
   moveit_benchmark_suite_mtc
   ros_robotic_tools
   task_space_feedback
 )
+
+# ROS messages, services and actions
+add_message_files(DIRECTORY msg FILES
+  PDGains.msg
+  PIDGains.msg
+  CartesianPDGains.msg
+  CartesianPIDGains.msg
+)
+
+generate_messages()
 
 catkin_package(
   LIBRARIES
@@ -26,6 +37,7 @@ catkin_package(
     moveit_benchmark_suite_mtc
     ros_robotic_tools
     task_space_feedback
+    message_runtime
 )
 
 
