@@ -55,6 +55,7 @@ add_library(${PROJECT_NAME}
   src/mtc/insert_object.cpp
   src/mtc/approach_retreat.cpp
   src/mtc/utils.cpp
+  src/mtc/fzi_cartesian_controllers.cpp
 )
 
 
