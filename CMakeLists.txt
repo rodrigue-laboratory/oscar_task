@@ -56,6 +56,7 @@ add_library(${PROJECT_NAME}
   src/mtc/approach_retreat.cpp
   src/mtc/utils.cpp
   src/mtc/fzi_cartesian_controllers.cpp
+  src/mtc/cartesian_feedback.cpp
 )
 
 
