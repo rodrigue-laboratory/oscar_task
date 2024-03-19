@@ -21,6 +21,26 @@ using pointer = moveit::task_constructor::Stage::pointer;
  */
 using StageCallback = std::function<void(moveit::task_constructor::Stage&)>;
 
+class CallbackGenerator
+{
+public:
+  CallbackGenerator();
+
+  /// add callbacks that will affect the stage parameter in the generated callback
+  void insertCallback(const StageCallback& callback);
+
+  /// transform stage into a callback and add to the parent container of the stage that
+  /// will be called. Inserted wrt. the stage parameter called by the generated callback.
+  void insertStageBefore(moveit::task_constructor::Stage::pointer&& stage);
+  void insertStageAfter(moveit::task_constructor::Stage::pointer&& stage);
+
+  // cascade of callbacks, depending of the previous methods used
+  StageCallback generateCallback();
+
+private:
+  StageCallback callback_ = nullptr;
+};
+
 /*
  *
  */

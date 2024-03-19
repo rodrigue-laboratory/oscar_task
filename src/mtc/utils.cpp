@@ -73,10 +73,10 @@ StageCallback stageCallbackInsertCustom(moveit::task_constructor::Stage::pointer
   auto pp_stage = std::make_shared<std::unique_ptr<moveit::task_constructor::Stage>>(std::move(stage_ptr));
 
   return [pp_stage, before, &chain_callback](moveit::task_constructor::Stage& stage) {
-    insertBefore(std::move(*pp_stage), stage, before);
-
     if (chain_callback)
       chain_callback(stage);
+
+    insertBefore(std::move(*pp_stage), stage, before);
   };
 }
 
@@ -90,6 +90,49 @@ StageCallback stageCallbackInsertAfter(moveit::task_constructor::Stage::pointer&
                                        const StageCallback& chain_callback)
 {
   return stageCallbackInsertCustom(std::move(stage_ptr), +1, chain_callback);
+}
+
+CallbackGenerator::CallbackGenerator(){};
+
+void CallbackGenerator::insertCallback(const StageCallback& callback)
+{
+  callback_ = [&callback, callback_ = callback_](moveit::task_constructor::Stage& stage) {
+    // member callback first
+    if (callback_)
+      callback_(stage);
+
+    if (callback)
+      callback(stage);
+  };
+}
+
+void CallbackGenerator::insertStageBefore(moveit::task_constructor::Stage::pointer&& stage_ptr)
+{
+  auto pp_stage = std::make_shared<std::unique_ptr<moveit::task_constructor::Stage>>(std::move(stage_ptr));
+
+  callback_ = [pp_stage, callback_ = callback_](moveit::task_constructor::Stage& stage) {
+    if (callback_)
+      callback_(stage);
+
+    insertBefore(std::move(*pp_stage), stage, 0);
+  };
+}
+
+void CallbackGenerator::insertStageAfter(moveit::task_constructor::Stage::pointer&& stage_ptr)
+{
+  auto pp_stage = std::make_shared<std::unique_ptr<moveit::task_constructor::Stage>>(std::move(stage_ptr));
+
+  callback_ = [pp_stage, callback_ = callback_](moveit::task_constructor::Stage& stage) {
+    insertBefore(std::move(*pp_stage), stage, 1);
+
+    if (callback_)
+      callback_(stage);
+  };
+}
+
+StageCallback CallbackGenerator::generateCallback()
+{
+  return callback_;
 }
 
 }  // namespace mtc
