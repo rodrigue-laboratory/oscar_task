@@ -86,7 +86,8 @@ fziExecuteCartesianForceController(const std::string& controller_name,
                                    const cartesian_controller_base::SpatialPoseConfig& spatial_pose_config,
                                    const geometry_msgs::WrenchStamped& target_wrench)
 {
-  return [&](moveit::task_constructor::Stage& stage) {
+  return [controller_name, cartesian_pd, controller_config, spatial_pose_config,
+          target_wrench](moveit::task_constructor::Stage& stage) {
     auto& p = stage.properties();
 
     fillStageProperty(p, controller_name, cartesian_pd, controller_config, spatial_pose_config, target_wrench);
