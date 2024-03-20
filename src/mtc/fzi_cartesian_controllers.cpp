@@ -90,6 +90,8 @@ fziExecuteCartesianForceController(const std::string& controller_name,
           target_wrench](moveit::task_constructor::Stage& stage) {
     auto& p = stage.properties();
 
+    stage.setName(stage.name() + " (FZI Cartesian Controller)");
+
     fillStageProperty(p, controller_name, cartesian_pd, controller_config, spatial_pose_config, target_wrench);
   };
 }
