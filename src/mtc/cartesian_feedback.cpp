@@ -19,7 +19,7 @@ moveit::task_constructor::Stage::pointer waitUntilCartesianGoalIsReached(const s
                                                                          const geometry_msgs::Wrench& target_wrench,
                                                                          double timeout)
 {
-  auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>("fzi-execute-cartesian-force-controller");
+  auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>("wait until cartesian feedback");
   fillStageProperty(stage->properties(), controller_name, target_wrench, timeout);
 
   return stage;
