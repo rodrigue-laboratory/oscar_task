@@ -68,7 +68,7 @@ constexpr char ARM_GROUP_NAME[] = "eef_gripper";
 
 int main(int argc, char** argv)
 {
-  ros::init(argc, argv, "pickplace_pcr_thermocycler");
+  ros::init(argc, argv, "mimik_demo");
   ros::NodeHandle nh, pnh("~");
 
   // Handle Task introspection requests from RViz & feedback during execution
@@ -124,7 +124,7 @@ int main(int argc, char** argv)
 
   // scene
   auto scene = std::make_shared<moveit_benchmark_suite::Scene>(robot->getModelConst());
-  scene->setName("protocol-alpha");
+  scene->setName("CIRC Open lid - Biorad T100");
 
   scene->getScene()->setCurrentState(*robot->getState());
   scene->setCollisionDetector(cd);

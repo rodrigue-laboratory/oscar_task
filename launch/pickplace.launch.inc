@@ -17,7 +17,7 @@
 
   <!-- Launch benchmark node -->
   <!-- Launch benchmark node -->
-  <node name="pickplace" pkg="mimik_task_space" type="$(arg node_type)" output="screen" required="true" launch-prefix="$(arg launch_prefix)" >
+  <node name="mimik_demo" pkg="mimik_task_space" type="$(arg node_type)" output="screen" required="true" launch-prefix="$(arg launch_prefix)" >
 
     <rosparam command="load" file="$(arg config_file)"/>
     <param name="visualize" value="$(arg visualize)"/>

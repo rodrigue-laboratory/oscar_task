@@ -102,7 +102,7 @@ void fill_controller_list(const moveit_task_constructor_msgs::Solution& solution
 
 int main(int argc, char** argv)
 {
-  ros::init(argc, argv, "pickplace_pcr_thermocycler");
+  ros::init(argc, argv, "mimik_demo");
   ros::NodeHandle nh, pnh("~");
 
   // Handle Task introspection requests from RViz & feedback during execution

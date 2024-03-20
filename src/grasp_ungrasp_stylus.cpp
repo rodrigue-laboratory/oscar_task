@@ -72,7 +72,7 @@ constexpr char CONTROLLER_NAME_PROPERTY[] = "controller_name";
 
 int main(int argc, char** argv)
 {
-  ros::init(argc, argv, "grasp_ungrasp_stylus");
+  ros::init(argc, argv, "mimik_demo");
   ros::NodeHandle nh, pnh("~");
 
   // Handle Task introspection requests from RViz & feedback during execution
@@ -93,7 +93,7 @@ int main(int argc, char** argv)
   // Construct Task
   // --------------
   Task t;
-  t.stages()->setName("Alpha1-Protocol");
+  t.stages()->setName("Grasp and Replace Stylus");
 
   t.loadRobotModel();
   t.setProperty("group", ARM_GROUP_NAME);

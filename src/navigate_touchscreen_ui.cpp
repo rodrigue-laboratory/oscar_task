@@ -71,7 +71,7 @@ constexpr char CONTROLLER_NAME_PROPERTY[] = "controller_name";
 
 int main(int argc, char** argv)
 {
-  ros::init(argc, argv, "navigate_touchscreen_ui");
+  ros::init(argc, argv, "mimik_demo");
   ros::NodeHandle nh, pnh("~");
 
   // Handle Task introspection requests from RViz & feedback during execution
@@ -92,7 +92,7 @@ int main(int argc, char** argv)
   // Construct Task
   // --------------
   Task t;
-  t.stages()->setName("Alpha1-Protocol");
+  t.stages()->setName("Navigate T100 HMI");
 
   t.loadRobotModel();
   t.setProperty("group", ARM_GROUP_NAME);

@@ -358,9 +358,9 @@ Visualization Manager:
         Voxel Rendering: Occupied Voxels
       Show Trail: false
       State Display Time: REALTIME
-      Task Solution Topic: /grasp_ungrasp_stylus/solution
+      Task Solution Topic: /mimik_demo/solution
       Tasks:
-        {}
+        Alpha1-Protocol: 1
       Trail Step Size: 1
       Value: true
     - Alpha: 1
@@ -388,7 +388,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz/XYOrbit
-      Distance: 1.6556823253631592
+      Distance: 1.6834253072738647
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
@@ -396,17 +396,17 @@ Visualization Manager:
         Value: false
       Field of View: 0.7853981852531433
       Focal Point:
-        X: 0.044896602630615234
-        Y: 0.16792267560958862
-        Z: 1.2628739796127775e-06
+        X: 0.17749446630477905
+        Y: 0.03714180737733841
+        Z: 1.4342373333420255e-06
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.27979809045791626
+      Pitch: 0.0747980922460556
       Target Frame: panda_link0
-      Yaw: 4.356768608093262
+      Yaw: 2.9617650508880615
     Saved: ~
 Window Geometry:
   Displays:

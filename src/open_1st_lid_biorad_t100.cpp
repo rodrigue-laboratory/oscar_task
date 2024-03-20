@@ -57,7 +57,7 @@ void reconfigureCallback(ControllerConfig& config, uint32_t level)
 
 int main(int argc, char** argv)
 {
-  ros::init(argc, argv, "open_lid_biorad_t100");
+  ros::init(argc, argv, "mimik_demo");
   ros::AsyncSpinner spinner(1);
   spinner.start();
 

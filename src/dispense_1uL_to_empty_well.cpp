@@ -94,7 +94,7 @@ void reconfigureCallback(ControllerConfig& config, uint32_t level)
 
 int main(int argc, char** argv)
 {
-  ros::init(argc, argv, "dispense_to_empty_well");
+  ros::init(argc, argv, "mimik_demo");
   ros::AsyncSpinner spinner(1);
   spinner.start();
 

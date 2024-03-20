@@ -63,7 +63,7 @@ constexpr char ARM_GROUP_NAME[] = "eef_gripper";
 
 int main(int argc, char** argv)
 {
-  ros::init(argc, argv, "close_lid_biorad_t100");
+  ros::init(argc, argv, "mimik_demo");
   ros::NodeHandle nh, pnh("~");
 
   // Handle Task introspection requests from RViz & feedback during execution
@@ -84,7 +84,7 @@ int main(int argc, char** argv)
   // Construct Task
   // --------------
   Task t;
-  t.stages()->setName("Alpha1-Protocol");
+  t.stages()->setName("Close lid - Biorad T100");
 
   t.loadRobotModel();
   t.setProperty("group", ARM_GROUP_NAME);
