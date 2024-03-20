@@ -57,6 +57,8 @@
 
 #include <mimik_task_space/mtc/controllers.h>
 
+#include <moveit/task_constructor/stages/noop.h>
+
 constexpr char CONFIG_PARAMETER[] = "config_file";
 constexpr char SIMULATION_PARAMETER[] = "simulation";
 constexpr char ARM_GROUP_NAME[] = "eef_gripper";
@@ -169,9 +171,20 @@ int main(int argc, char** argv)
     }
   }
 
-  moveit::task_constructor::Stage* initial_state_ptr;
+  moveit::task_constructor::Stage* monitoring_stage_ptr;
 
-  mtc::robotiq::gripper_2f140::closeGripper(*t.stages(), initial_state_ptr, mtc::GRIPPER_CONTROLLER_NAME, 0.25, 1.0);
+  mtc::robotiq::gripper_2f140::closeGripper(*t.stages(), mtc::GRIPPER_CONTROLLER_NAME, 0.25, 1.0);
+
+  /**
+   * Monitoring stage
+   */
+  {
+    auto stage = std::make_unique<stages::NoOp>("monitoring stage");
+
+    monitoring_stage_ptr = stage.get();
+
+    t.add(std::move(stage));
+  }
 
   {  // Move-to pre-grasp
     auto stage = std::make_unique<stages::Connect>(
@@ -184,7 +197,7 @@ int main(int argc, char** argv)
     t.add(std::move(stage));
   }
 
-  mtc::biorad::thermal_cycler_t100::closeLid(t, initial_state_ptr, "thermal_cycler", lids,
+  mtc::biorad::thermal_cycler_t100::closeLid(t, monitoring_stage_ptr, "thermal_cycler", lids,
                                              mtc::POS_JOINT_TRAJ_CONTROLLER_NAME);
 
   // Populate Stage ID

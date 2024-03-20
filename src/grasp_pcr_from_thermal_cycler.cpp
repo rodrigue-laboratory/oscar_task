@@ -181,8 +181,7 @@ int main(int argc, char** argv)
 
   double pre_gap_size = 0.134;
 
-  mtc::robotiq::gripper_2f140::moveToGap(*t.stages(), initial_state_ptr,
-                                         "gripper MoveToGap" + std::to_string(pre_gap_size),
+  mtc::robotiq::gripper_2f140::moveToGap(*t.stages(), "gripper MoveToGap" + std::to_string(pre_gap_size),
                                          mtc::GRIPPER_CONTROLLER_NAME, pre_gap_size, 0.0, 0.25, 1.0);
 
   {  // Move-to pre-grasp
