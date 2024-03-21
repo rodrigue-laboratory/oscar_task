@@ -26,6 +26,8 @@ public:
 
   const std::vector<ExecuteTaskCallback>& getExecuteCallbacks();
 
+  bool execute(const std::vector<ExecuteTaskCallback>& callbacks);
+
 private:
   std::map<std::string, ControllerBase&> controller_map_;
   std::vector<ExecuteTaskCallback> execute_cb_vec_;

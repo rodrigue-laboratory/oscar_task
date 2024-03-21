@@ -3,6 +3,9 @@
 #include <mimik_task_space/mtc/property_helper.h>
 #include <moveit/planning_scene/planning_scene.h>
 
+// Moveit Benchmark Suite
+#include <moveit_benchmark_suite/utils.h>
+
 namespace controllers {
 
 ExecuteTaskManager::ExecuteTaskManager(){};
@@ -105,6 +108,29 @@ bool ExecuteTaskManager::generateCallbacks(moveit::task_constructor::Task& task)
 const std::vector<ExecuteTaskCallback>& ExecuteTaskManager::getExecuteCallbacks()
 {
   return execute_cb_vec_;
+}
+
+bool ExecuteTaskManager::execute(const std::vector<ExecuteTaskCallback>& callbacks)
+{
+  ros::NodeHandle nh;
+
+  ControllerManager cm(nh);
+  if (!cm.init())
+    return false;
+
+  for (const auto& callback : callbacks)
+  {
+    std::cout << "==================" << std::endl;
+    std::cout << "Execute controller "
+              << " (PRESS ENTER)" << std::endl;
+
+    moveit_benchmark_suite::waitForKeyPress();
+
+    if (!callback(cm))
+      return false;
+  }
+
+  return true;
 }
 
 }  // namespace controllers
