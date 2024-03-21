@@ -24,12 +24,15 @@ void convertCartesianPDGains(const mimik_task_space::CartesianPDGains& pd_gains_
   pd_gains[5].p = pd_gains_msg.rot_z.p;
   pd_gains[5].d = pd_gains_msg.rot_z.d;
 }
+}  // namespace
 
-void fillStageProperty(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_name,
-                       const mimik_task_space::CartesianPDGains& cartesian_pd,
-                       const cartesian_controller_base::CartesianControllerConfig& controller_config,
-                       const cartesian_controller_base::SpatialPoseConfig& spatial_pose_config,
-                       const geometry_msgs::WrenchStamped& target_wrench)
+namespace FillProperty {
+
+void fziExecuteCartesianForceController(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_name,
+                                        const mimik_task_space::CartesianPDGains& cartesian_pd,
+                                        const cartesian_controller_base::CartesianControllerConfig& controller_config,
+                                        const cartesian_controller_base::SpatialPoseConfig& spatial_pose_config,
+                                        const geometry_msgs::WrenchStamped& target_wrench)
 {
   std::array<cartesian_controller_base::PDGainsConfig, 6> pd_gains;
   convertCartesianPDGains(cartesian_pd, pd_gains);
@@ -40,8 +43,7 @@ void fillStageProperty(moveit::task_constructor::PropertyMap& pmap, const std::s
   pmap.set("controller_spatial_pose_config", spatial_pose_config);
   pmap.set("controller_target_wrench", target_wrench);
 }
-
-}  // namespace
+}  // namespace FillProperty
 
 namespace CreateStage {
 
@@ -53,8 +55,8 @@ fziExecuteCartesianForceController(const std::string& stage_name, const std::str
                                    const geometry_msgs::WrenchStamped& target_wrench)
 {
   auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>(stage_name);
-  fillStageProperty(stage->properties(), controller_name, cartesian_pd, controller_config, spatial_pose_config,
-                    target_wrench);
+  FillProperty::fziExecuteCartesianForceController(stage->properties(), controller_name, cartesian_pd,
+                                                   controller_config, spatial_pose_config, target_wrench);
 
   return stage;
 }
@@ -92,7 +94,8 @@ fziExecuteCartesianForceController(const std::string& controller_name,
 
     stage.setName(stage.name() + " (FZI Cartesian Controller)");
 
-    fillStageProperty(p, controller_name, cartesian_pd, controller_config, spatial_pose_config, target_wrench);
+    FillProperty::fziExecuteCartesianForceController(p, controller_name, cartesian_pd, controller_config,
+                                                     spatial_pose_config, target_wrench);
   };
 }
 }  // namespace CreateStageCallback

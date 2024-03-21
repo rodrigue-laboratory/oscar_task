@@ -14,6 +14,16 @@
 
 namespace mtc {
 
+namespace FillProperty {
+
+void fziExecuteCartesianForceController(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_name,
+                                        const mimik_task_space::CartesianPDGains& cartesian_pd,
+                                        const cartesian_controller_base::CartesianControllerConfig& controller_config,
+                                        const cartesian_controller_base::SpatialPoseConfig& spatial_pose_config,
+                                        const geometry_msgs::WrenchStamped& target_wrench);
+
+}
+
 namespace CreateStage {
 
 moveit::task_constructor::Stage::pointer
