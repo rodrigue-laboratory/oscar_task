@@ -1,5 +1,6 @@
 #include <mimik_task_space/mtc/cartesian_feedback.h>
 #include <moveit/task_constructor/stages/noop.h>
+#include <moveit/task_constructor/container.h>
 
 namespace mtc {
 
@@ -15,11 +16,12 @@ void fillStageProperty(moveit::task_constructor::PropertyMap& pmap, const std::s
 
 namespace CreateStage {
 
-moveit::task_constructor::Stage::pointer waitUntilCartesianGoalIsReached(const std::string& controller_name,
+moveit::task_constructor::Stage::pointer waitUntilCartesianGoalIsReached(const std::string& stage_name,
+                                                                         const std::string& controller_name,
                                                                          const geometry_msgs::Wrench& target_wrench,
                                                                          double timeout)
 {
-  auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>("wait until cartesian feedback");
+  auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>(stage_name);
   fillStageProperty(stage->properties(), controller_name, target_wrench, timeout);
 
   return stage;
@@ -29,11 +31,13 @@ moveit::task_constructor::Stage::pointer waitUntilCartesianGoalIsReached(const s
 
 namespace Setup {
 
-void waitUntilCartesianGoalIsReached(moveit::task_constructor::ContainerBase& container,
+void waitUntilCartesianGoalIsReached(moveit::task_constructor::ContainerBase& container, const std::string& stage_name,
                                      const std::string& controller_name, const geometry_msgs::Wrench& target_wrench,
                                      double timeout)
 {
-  auto stage = CreateStage::waitUntilCartesianGoalIsReached(controller_name, target_wrench, timeout);
+  auto stage = CreateStage::waitUntilCartesianGoalIsReached(stage_name, controller_name, target_wrench, timeout);
+
+  container.add(std::move(stage));
 }
 
 }  // namespace Setup

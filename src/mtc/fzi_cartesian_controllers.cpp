@@ -46,13 +46,13 @@ void fillStageProperty(moveit::task_constructor::PropertyMap& pmap, const std::s
 namespace CreateStage {
 
 moveit::task_constructor::Stage::pointer
-fziExecuteCartesianForceController(const std::string& controller_name,
+fziExecuteCartesianForceController(const std::string& stage_name, const std::string& controller_name,
                                    const mimik_task_space::CartesianPDGains& cartesian_pd,
                                    const cartesian_controller_base::CartesianControllerConfig& controller_config,
                                    const cartesian_controller_base::SpatialPoseConfig& spatial_pose_config,
                                    const geometry_msgs::WrenchStamped& target_wrench)
 {
-  auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>("fzi-execute-cartesian-force-controller");
+  auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>(stage_name);
   fillStageProperty(stage->properties(), controller_name, cartesian_pd, controller_config, spatial_pose_config,
                     target_wrench);
 
@@ -64,14 +64,14 @@ fziExecuteCartesianForceController(const std::string& controller_name,
 namespace Setup {
 
 void fziExecuteCartesianForceController(moveit::task_constructor::ContainerBase& container,
-                                        const std::string& controller_name,
+                                        const std::string& stage_name, const std::string& controller_name,
                                         const mimik_task_space::CartesianPDGains& cartesian_pd,
                                         const cartesian_controller_base::CartesianControllerConfig& controller_config,
                                         const cartesian_controller_base::SpatialPoseConfig& spatial_pose_config,
                                         const geometry_msgs::WrenchStamped& target_wrench)
 {
-  auto stage = CreateStage::fziExecuteCartesianForceController(controller_name, cartesian_pd, controller_config,
-                                                               spatial_pose_config, target_wrench);
+  auto stage = CreateStage::fziExecuteCartesianForceController(stage_name, controller_name, cartesian_pd,
+                                                               controller_config, spatial_pose_config, target_wrench);
   container.add(std::move(stage));
 }
 

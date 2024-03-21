@@ -17,7 +17,7 @@ namespace mtc {
 namespace CreateStage {
 
 moveit::task_constructor::Stage::pointer
-fziExecuteCartesianForceController(const std::string& controller_name,
+fziExecuteCartesianForceController(const std::string& stage_name, const std::string& controller_name,
                                    const mimik_task_space::CartesianPDGains& cartesian_pd,
                                    const cartesian_controller_base::CartesianControllerConfig& controller_config,
                                    const cartesian_controller_base::SpatialPoseConfig& spatial_pose_config,
@@ -28,14 +28,11 @@ fziExecuteCartesianForceController(const std::string& controller_name,
 namespace Setup {
 
 void fziExecuteCartesianForceController(moveit::task_constructor::ContainerBase& container,
-                                        const std::string& controller_name,
+                                        const std::string& stage_name, const std::string& controller_name,
                                         const mimik_task_space::CartesianPDGains& cartesian_pd,
                                         const cartesian_controller_base::CartesianControllerConfig& controller_config,
                                         const cartesian_controller_base::SpatialPoseConfig& spatial_pose_config,
                                         const geometry_msgs::WrenchStamped& target_wrench);
-
-void fziExecuteCartesianForceController(moveit::task_constructor::ContainerBase& container,
-                                        const std::string& controller_name);
 
 }  // namespace Setup
 
