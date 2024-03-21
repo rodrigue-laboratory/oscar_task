@@ -77,7 +77,10 @@ StageCallback stageCallbackInsertCustom(moveit::task_constructor::Stage::pointer
     if (chain_callback)
       chain_callback(stage);
 
-    insertBefore(std::move(*pp_stage), stage, before);
+    if (*pp_stage)
+      insertBefore(std::move(*pp_stage), stage, before);
+    else
+      ROS_ERROR("Stage not found");
   };
 }
 
@@ -115,7 +118,10 @@ void CallbackGenerator::insertStageBefore(moveit::task_constructor::Stage::point
     if (callback_)
       callback_(stage);
 
-    insertBefore(std::move(*pp_stage), stage, 0);
+    if (*pp_stage)
+      insertBefore(std::move(*pp_stage), stage, 0);
+    else
+      ROS_ERROR("Stage not found");
   };
 }
 
@@ -124,7 +130,10 @@ void CallbackGenerator::insertStageAfter(moveit::task_constructor::Stage::pointe
   auto pp_stage = std::make_shared<std::unique_ptr<moveit::task_constructor::Stage>>(std::move(stage_ptr));
 
   callback_ = [pp_stage, callback_ = callback_](moveit::task_constructor::Stage& stage) {
-    insertBefore(std::move(*pp_stage), stage, 1);
+    if (*pp_stage)
+      insertBefore(std::move(*pp_stage), stage, 1);
+    else
+      ROS_ERROR("Stage not found");
 
     if (callback_)
       callback_(stage);
