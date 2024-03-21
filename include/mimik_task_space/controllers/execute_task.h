@@ -8,17 +8,10 @@
 #include <moveit/task_constructor/task.h>
 
 // Mimik Task Space
-#include <mimik_task_space/controllers/controller_manager.h>
+#include <mimik_task_space/controllers/controller_base.h>
 
 namespace controllers {
 
-using ExecuteTaskCallback = std::function<bool(ControllerManager& controller_manager)>;
-// using ExecuteTaskCallback = std::function<bool(const ros::ServiceClient& controller_manager_switch)>;
-
-using FillExecuteTaskCallback =
-    std::function<ExecuteTaskCallback(const std::string& task_id, const moveit::task_constructor::Stage* stage_ptr,
-                                      const std::string& controller_name, moveit_msgs::PlanningScene& scene_msg,
-                                      const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory_msg)>;
 /**
  * @brief Creates execution callbacks from an MTC task, based on callbacks added at runtime
  */
@@ -27,14 +20,14 @@ class ExecuteTaskManager
 public:
   ExecuteTaskManager();
 
-  void addCallback(const std::string& name, FillExecuteTaskCallback& callback);
+  void addController(const std::string& name, ControllerBase& controller_base);
 
   bool generateCallbacks(moveit::task_constructor::Task& task);
 
   const std::vector<ExecuteTaskCallback>& getExecuteCallbacks();
 
 private:
-  std::map<std::string, FillExecuteTaskCallback> fill_cb_map_;
+  std::map<std::string, ControllerBase&> controller_map_;
   std::vector<ExecuteTaskCallback> execute_cb_vec_;
 };
 

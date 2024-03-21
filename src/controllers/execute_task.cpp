@@ -7,9 +7,9 @@ namespace controllers {
 
 ExecuteTaskManager::ExecuteTaskManager(){};
 
-void ExecuteTaskManager::addCallback(const std::string& name, FillExecuteTaskCallback& callback)
+void ExecuteTaskManager::addController(const std::string& name, ControllerBase& controller_base)
 {
-  auto pair = fill_cb_map_.insert_or_assign(name, callback);
+  auto pair = controller_map_.insert_or_assign(name, controller_base);
 
   if (!pair.second)
     ROS_WARN("Previous callback was overwritten");
@@ -71,20 +71,24 @@ bool ExecuteTaskManager::generateCallbacks(moveit::task_constructor::Task& task)
     // Create full scene for this subtrajectory
     start_scene.setPlanningSceneDiffMsg(sub_trajectory.scene_diff);
 
-    moveit_msgs::PlanningScene scene_msg;
-    start_scene.getPlanningSceneMsg(scene_msg);
-
     start_scene.clearDiffs();  // remove diff, sub_trajectory is wrt. the start state
 
+    SubTaskSolution sub_solution;
+    sub_solution.task_id = solution_msg.task_id;
+    sub_solution.controller_name = controller_name;
+    sub_solution.stage_ptr = stage;
+    sub_solution.sub_trajectory_msg = sub_trajectory;
+    start_scene.getPlanningSceneMsg(sub_solution.scene_msg);
+
     // fill out execution callback
-    auto it = fill_cb_map_.find(controller_name);
-    if (it == fill_cb_map_.end())
+    auto it = controller_map_.find(controller_name);
+    if (it == controller_map_.end())
     {
-      ROS_ERROR_STREAM("Cannot find " << controller_name << ". Did you forget to add the callback?");
+      ROS_ERROR_STREAM("Cannot find " << controller_name << ". Did you forget to add the controller?");
       return false;
     }
 
-    auto execute_cb = it->second(solution_msg.task_id, stage, controller_name, scene_msg, sub_trajectory);
+    auto execute_cb = it->second.generateCallback(sub_solution);
 
     if (!execute_cb)
     {
