@@ -1,14 +1,27 @@
 #ifndef ROBOTIQ_2F140_GRIPPER_CONTROLLER_H_
 #define ROBOTIQ_2F140_GRIPPER_CONTROLLER_H_
 
+#include <control_msgs/Robotiq2fGripperCommandAction.h>
+
 // Mimik Task Space
 #include <mimik_task_space/controllers/execute_task.h>
 
+#include <mimik_task_space/controllers/controller_base.h>
+
 namespace controllers {
 
-ExecuteTaskCallback robotiq2f140Gripper(const std::string& task_id, const moveit::task_constructor::Stage* stage_ptr,
-                                        const std::string& controller_name, moveit_msgs::PlanningScene& scene_msg,
-                                        const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory_msg);
+class Robotiq2f140Gripper : public ControllerBase
+{
+public:
+  Robotiq2f140Gripper(const std::string& server_name);
+
+  ExecuteTaskCallback generateCallback(const SubTaskSolution& sub_solution) override;
+
+private:
+  const std::string server_name_;
+
+  std::shared_ptr<actionlib::SimpleActionClient<control_msgs::Robotiq2fGripperCommandAction>> action_client_;
+};
 
 }  // namespace controllers
 

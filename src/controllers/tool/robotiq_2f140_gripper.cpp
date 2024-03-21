@@ -8,20 +8,26 @@
 
 namespace controllers {
 
-ExecuteTaskCallback robotiq2f140Gripper(const std::string& task_id, const moveit::task_constructor::Stage* stage_ptr,
-                                        const std::string& controller_name, moveit_msgs::PlanningScene& scene_msg,
-                                        const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory_msg)
+Robotiq2f140Gripper::Robotiq2f140Gripper(const std::string& server_name) : server_name_(server_name), ControllerBase()
 {
-  std::shared_ptr<actionlib::SimpleActionClient<control_msgs::Robotiq2fGripperCommandAction>> action_client;
+  action_client_ =
+      std::make_shared<actionlib::SimpleActionClient<control_msgs::Robotiq2fGripperCommandAction>>(server_name_);
+};
+
+ExecuteTaskCallback Robotiq2f140Gripper::generateCallback(const SubTaskSolution& solution)
+{
+  /**
+   * Prepare Parameters
+   */
   control_msgs::Robotiq2fGripperCommandGoal action_goal;
 
-  if (!mtc::getPropertyValue(*stage_ptr, "controller_action_client", action_client))
-    return nullptr;
-  if (!mtc::getPropertyValue(*stage_ptr, "controller_goal", action_goal.command))
+  if (!mtc::getPropertyValue(*solution.stage_ptr, "controller_goal", action_goal.command))
     return nullptr;
 
-  // Create callback
-  return [action_client, action_goal](ControllerManager& controller_manager) {
+  /**
+   * Create Callback
+   */
+  return [&action_client = action_client_, action_goal](ControllerManager& controller_manager) {
     std::cout << "goal:\n" << action_goal << std::endl;
     std::cout << "gap_size = " << action_goal.command.gap_size << std::endl;
     std::cout << "gap_size_offset = " << action_goal.command.gap_size_offset << std::endl;
