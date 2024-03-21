@@ -57,6 +57,7 @@ add_library(${PROJECT_NAME}
   src/mtc/fzi_cartesian_controllers.cpp
   src/mtc/cartesian_feedback.cpp
   src/mtc/controller_manager.cpp
+  src/mtc/robot_joint_controller.cpp
 
   src/controllers/controller_manager.cpp
   src/controllers/execute_task.cpp
