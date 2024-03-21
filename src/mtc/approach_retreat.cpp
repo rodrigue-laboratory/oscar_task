@@ -90,6 +90,10 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
     approach_stage = stage.get();
 
     container.insert(std::move(stage));
+
+    // Execute callback
+    if (approach_stage_cb)
+      approach_stage_cb(*approach_stage);
   }
 
   /**
@@ -118,14 +122,6 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
     wrapper->properties().configureInitFrom(moveit::task_constructor::Stage::INTERFACE, { "target_pose" });
 
     container.insert(std::move(wrapper));
-  }
-
-  /**
-   * Execute Callbacks
-   */
-  {
-    if (approach_stage_cb)
-      approach_stage_cb(*approach_stage);
   }
 }
 
@@ -203,12 +199,8 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
     approach_stage = stage.get();
 
     container.insert(std::move(stage));
-  }
 
-  /**
-   * Execute Callbacks
-   */
-  {
+    // Execute callback
     if (approach_stage_cb)
       approach_stage_cb(*approach_stage);
   }
@@ -242,12 +234,7 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
     retreat_stage = stage.get();
 
     container.insert(std::move(stage));
-  }
 
-  /**
-   * Execute Callbacks
-   */
-  {
     if (retreat_stage_cb)
       retreat_stage_cb(*retreat_stage);
   }
