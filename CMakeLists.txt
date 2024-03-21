@@ -50,13 +50,18 @@ add_library(${PROJECT_NAME}
   src/mtc/biorad/mtc_thermal_cycler_t100.cpp
   src/mtc/robotiq/mtc_gripper_2f140.cpp
   src/mtc/grasp_object.cpp
-  src/mtc/controllers.cpp
   src/mtc/mimik/pipette_p200.cpp
   src/mtc/insert_object.cpp
   src/mtc/approach_retreat.cpp
   src/mtc/utils.cpp
   src/mtc/fzi_cartesian_controllers.cpp
   src/mtc/cartesian_feedback.cpp
+  src/mtc/controller_manager.cpp
+
+  src/controllers/controller_manager.cpp
+  src/controllers/execute_task.cpp
+  src/controllers/robot/mtc_execute_task_solution.cpp
+  src/controllers/tool/robotiq_2f140_gripper.cpp
 )
 
 
