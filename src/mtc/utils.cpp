@@ -11,7 +11,8 @@ int getStageIndex(moveit::task_constructor::Stage& stage)
   auto parent = stage.parentNonConst();
   if (parent)
   {
-    for (std::size_t i = 0; i < parent->numChildren(); ++i)
+    // do backward iteration (should be the first to match)
+    for (std::size_t i = parent->numChildren(); i--;)
     {
       if (&stage == (*parent)[i])
         return i;
