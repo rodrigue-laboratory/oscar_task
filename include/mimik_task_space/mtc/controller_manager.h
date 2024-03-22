@@ -1,5 +1,5 @@
-#ifndef CONTROLLER_MANAGER_H_
-#define CONTROLLER_MANAGER_H_
+
+#pragma once
 
 #include <mimik_task_space/mtc/utils.h>
 #include <moveit/task_constructor/stage.h>
@@ -25,4 +25,3 @@ namespace CreateStageCallback {
 }
 
 }  // namespace mtc
-#endif  // CONTROLLER_MANAGER_H_
