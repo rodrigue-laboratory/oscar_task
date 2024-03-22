@@ -19,25 +19,41 @@
 
 namespace controllers {
 
+constexpr std::size_t CARTESIAN_SPACE_DIMENSIONS = 6;
+
 class FziExecuteCartesianForceController : public ControllerBase
 {
 public:
   FziExecuteCartesianForceController(ros::NodeHandle& nh, const std::string& controller_name,
-                                     const std::string& ft_sensor_server_name);
+                                     const std::string& ft_sensor_server_name,
+                                     const std::string& task_space_start_server_name,
+                                     const std::string& task_space_stop_server_name,
+                                     const std::string& task_space_get_wrench_server_name);
 
   ExecuteTaskCallback generateCallback(const SubTaskSolution& sub_solution) override;
 
 private:
   const std::string controller_name_;
   const std::string ft_sensor_server_name_;
+  const std::string task_space_start_server_name_;
+  const std::string task_space_stop_server_name_;
+  const std::string task_space_get_wrench_server_name_;
+
+  std::string ctrl_feedback_sensor_wrench_topic_;
+
+  std::shared_ptr<ros::Publisher> publisher_target_wrench_;
 
   std::shared_ptr<ros::ServiceClient> service_client_ft_sensor_;
-  std::shared_ptr<ros::ServiceClient> service_client_controller_taring_;
+  std::shared_ptr<ros::ServiceClient> service_client_controller_tare_gravity_;
+  std::shared_ptr<ros::ServiceClient> service_client_start_feedback_;
+  std::shared_ptr<ros::ServiceClient> service_client_stop_feedback_;
+  std::shared_ptr<ros::ServiceClient> service_client_wrench_feedback_;
 
   std::shared_ptr<dynamic_reconfigure::Client<cartesian_controller_base::CartesianControllerConfig>>
       dyn_reconf_ctrl_config_;
 
-  std::array<std::shared_ptr<dynamic_reconfigure::Client<cartesian_controller_base::PDGainsConfig>>, 6>
+  std::array<std::shared_ptr<dynamic_reconfigure::Client<cartesian_controller_base::PDGainsConfig>>,
+             CARTESIAN_SPACE_DIMENSIONS>
       dyn_reconf_ctrl_cartesian_gains_;
 
   std::shared_ptr<dynamic_reconfigure::Client<cartesian_controller_base::SpatialPoseConfig>> dyn_reconf_ctrl_offset_pose_;
