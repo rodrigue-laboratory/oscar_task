@@ -62,6 +62,7 @@ add_library(${PROJECT_NAME}
   src/controllers/controller_manager.cpp
   src/controllers/execute_task.cpp
   src/controllers/robot/mtc_execute_task_solution.cpp
+  src/controllers/robot/fzi_cartesian_controllers.cpp
   src/controllers/tool/robotiq_2f140_gripper.cpp
 )
 
