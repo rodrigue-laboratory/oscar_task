@@ -55,13 +55,43 @@
 #include <mimik_task_space/mtc/robotiq/mtc_gripper_2f140.h>
 #include <mimik_task_space/mtc/biorad/mtc_thermal_cycler_t100.h>
 
-#include <mimik_task_space/mtc/controllers.h>
-
 #include <moveit/task_constructor/stages/noop.h>
+
+#include <mimik_task_space/controllers/execute_task.h>
+#include <mimik_task_space/controllers/robot/mtc_execute_task_solution.h>
+#include <mimik_task_space/controllers/tool/robotiq_2f140_gripper.h>
 
 constexpr char CONFIG_PARAMETER[] = "config_file";
 constexpr char SIMULATION_PARAMETER[] = "simulation";
 constexpr char ARM_GROUP_NAME[] = "eef_gripper";
+
+// Controllers
+constexpr char ROBOT_JOINT_POSITION_CONTROLLER_NAME[] = "pos_joint_traj_controller";
+constexpr char GRIPPER_CONTROLLER_NAME[] = "gripper_controller";
+
+// Action client
+constexpr char MTC_ACTION_SERVER_NAME[] = "execute_task_solution";
+constexpr char GRIPPER_ACTION_SERVER_NAME[] = "/robotiq/gripper";
+
+/**
+ * Execute task on a real robot
+ */
+void executeTask(moveit::task_constructor::Task& task)
+{
+  // Create controllers
+  controllers::MtcExecuteTaskSolution joint_position_controller(MTC_ACTION_SERVER_NAME);
+  controllers::Robotiq2f140Gripper gripper_controller(GRIPPER_ACTION_SERVER_NAME);
+
+  controllers::ExecuteTaskManager manager;
+  manager.addController(ROBOT_JOINT_POSITION_CONTROLLER_NAME, joint_position_controller);
+  manager.addController(GRIPPER_CONTROLLER_NAME, gripper_controller);
+
+  manager.generateCallbacks(task);
+  auto& callbacks = manager.getExecuteCallbacks();
+
+  // run task
+  manager.execute(callbacks);
+}
 
 int main(int argc, char** argv)
 {
@@ -173,7 +203,7 @@ int main(int argc, char** argv)
 
   moveit::task_constructor::Stage* monitoring_stage_ptr;
 
-  mtc::robotiq::gripper_2f140::closeGripper(*t.stages(), mtc::GRIPPER_CONTROLLER_NAME, 0.25, 1.0);
+  mtc::robotiq::gripper_2f140::closeGripper(*t.stages(), GRIPPER_CONTROLLER_NAME, 0.25, 1.0);
 
   /**
    * Monitoring stage
@@ -192,13 +222,13 @@ int main(int argc, char** argv)
     stage->setTimeout(5.0);
     stage->properties().configureInitFrom(Stage::PARENT);
 
-    stage->setProperty("controller_name", mtc::POS_JOINT_TRAJ_CONTROLLER_NAME);
+    stage->setProperty("controller_name", ROBOT_JOINT_POSITION_CONTROLLER_NAME);
 
     t.add(std::move(stage));
   }
 
   mtc::biorad::thermal_cycler_t100::closeLid(t, monitoring_stage_ptr, "thermal_cycler", lids,
-                                             mtc::POS_JOINT_TRAJ_CONTROLLER_NAME);
+                                             ROBOT_JOINT_POSITION_CONTROLLER_NAME);
 
   // Populate Stage ID
   // -----------------
@@ -219,15 +249,9 @@ int main(int argc, char** argv)
   ROS_INFO("Prepare Best Solution (Press ENTER)");
   moveit_benchmark_suite::waitForKeyPress();
 
-  // Convert solution to controller sequence
-  // ---------------------------------------
-  std::vector<mtc::ControllerVariant> controller_variants;
-  if (!mtc::fill_controller_parameters(t, controller_variants))
-    return 0;
-
-  // Run Controllers
-  // ---------------
-  execute_task(nh, controller_variants);
+  // Run Task
+  // --------
+  executeTask(t);
 
   ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
   ros::waitForShutdown();

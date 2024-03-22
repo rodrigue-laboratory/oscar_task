@@ -4,8 +4,6 @@
 #include <control_msgs/Robotiq2fGripperCommandAction.h>
 
 // Mimik Task Space
-#include <mimik_task_space/controllers/execute_task.h>
-
 #include <mimik_task_space/controllers/controller_base.h>
 
 namespace controllers {

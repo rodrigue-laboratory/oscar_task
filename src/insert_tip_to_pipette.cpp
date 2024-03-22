@@ -59,13 +59,45 @@
 #include <mimik_task_space/mtc/biorad/mtc_thermal_cycler_t100.h>
 #include <mimik_task_space/mtc/insert_object.h>
 
-#include <mimik_task_space/mtc/controllers.h>
 #include <mimik_task_space/mtc/utils.h>
+
+#include <mimik_task_space/mtc/robot_joint_controller.h>
+#include <mimik_task_space/mtc/property_names.h>
+#include <mimik_task_space/controllers/execute_task.h>
+#include <mimik_task_space/controllers/robot/mtc_execute_task_solution.h>
+#include <mimik_task_space/controllers/tool/robotiq_2f140_gripper.h>
 
 constexpr char CONFIG_PARAMETER[] = "config_file";
 constexpr char SIMULATION_PARAMETER[] = "simulation";
 constexpr char ARM_GROUP_NAME[] = "eef_pipette";
-constexpr char CONTROLLER_NAME_PROPERTY[] = "controller_name";
+
+// Controllers
+constexpr char ROBOT_JOINT_POSITION_CONTROLLER_NAME[] = "pos_joint_traj_controller";
+constexpr char GRIPPER_CONTROLLER_NAME[] = "gripper_controller";
+
+// Action client
+constexpr char MTC_ACTION_SERVER_NAME[] = "execute_task_solution";
+constexpr char GRIPPER_ACTION_SERVER_NAME[] = "/robotiq/gripper";
+
+/**
+ * Execute task on a real robot
+ */
+void executeTask(moveit::task_constructor::Task& task)
+{
+  // Create controllers
+  controllers::MtcExecuteTaskSolution joint_position_controller(MTC_ACTION_SERVER_NAME);
+  controllers::Robotiq2f140Gripper gripper_controller(GRIPPER_ACTION_SERVER_NAME);
+
+  controllers::ExecuteTaskManager manager;
+  manager.addController(ROBOT_JOINT_POSITION_CONTROLLER_NAME, joint_position_controller);
+  manager.addController(GRIPPER_CONTROLLER_NAME, gripper_controller);
+
+  manager.generateCallbacks(task);
+  auto& callbacks = manager.getExecuteCallbacks();
+
+  // run task
+  manager.execute(callbacks);
+}
 
 int main(int argc, char** argv)
 {
@@ -193,7 +225,7 @@ int main(int argc, char** argv)
     stage->setTimeout(5.0);
     stage->properties().configureInitFrom(Stage::PARENT);
 
-    stage->setProperty("controller_name", mtc::POS_JOINT_TRAJ_CONTROLLER_NAME);
+    mtc::FillProperty::robotJointController(stage->properties(), ROBOT_JOINT_POSITION_CONTROLLER_NAME);
 
     t.add(std::move(stage));
   }
@@ -206,7 +238,7 @@ int main(int argc, char** argv)
     std::string to_object = "tip_A1/head/top/insert/from";
     std::string group_name = "eef_pipette";
     std::string eef_name = "pipette";
-    std::string controller_name = mtc::POS_JOINT_TRAJ_CONTROLLER_NAME;
+    std::string controller_name = ROBOT_JOINT_POSITION_CONTROLLER_NAME;
 
     double angle_delta = 2 * M_PI / 8.0;
     double pre_insert_distance = 0.01;
@@ -226,15 +258,9 @@ int main(int argc, char** argv)
       { "tip_rack_adapter", "tip_A1" },
     };
 
-    auto pre_approach_stage_cb = [controller_name](Stage& stage) {
-      stage.properties().set(CONTROLLER_NAME_PROPERTY, controller_name);
-    };
-    auto approach_stage_cb = [controller_name](Stage& stage) {
-      stage.properties().set(CONTROLLER_NAME_PROPERTY, controller_name);
-    };
-    auto retreat_stage_cb = [controller_name](Stage& stage) {
-      stage.properties().set(CONTROLLER_NAME_PROPERTY, controller_name);
-    };
+    auto pre_approach_stage_cb = mtc::CreateStageCallback::robotJointController(controller_name);
+    auto approach_stage_cb = mtc::CreateStageCallback::robotJointController(controller_name);
+    auto retreat_stage_cb = mtc::CreateStageCallback::robotJointController(controller_name);
 
     mtc::insertObject(*t.stages(),            //
                       monitoring_stage_ptr,   //
@@ -307,15 +333,9 @@ int main(int argc, char** argv)
   ROS_INFO("Prepare Best Solution (Press ENTER)");
   moveit_benchmark_suite::waitForKeyPress();
 
-  // Convert solution to controller sequence
-  // ---------------------------------------
-  std::vector<mtc::ControllerVariant> controller_variants;
-  if (!mtc::fill_controller_parameters(t, controller_variants))
-    return 0;
-
-  // Run Controllers
-  // ---------------
-  execute_task(nh, controller_variants);
+  // Run Task
+  // --------
+  executeTask(t);
 
   ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
   ros::waitForShutdown();

@@ -60,15 +60,48 @@
 #include <mimik_task_space/mtc/grasp_object.h>
 #include <mimik_task_space/mtc/insert_object.h>
 
-#include <mimik_task_space/mtc/controllers.h>
+#include <mimik_task_space/mtc/property_names.h>
 
 #include <moveit/task_constructor/stages/generate_insertion_pose.h>
 #include <moveit/task_constructor/stages/noop.h>
 
+#include <mimik_task_space/mtc/robot_joint_controller.h>
+
+#include <mimik_task_space/controllers/execute_task.h>
+#include <mimik_task_space/controllers/robot/mtc_execute_task_solution.h>
+#include <mimik_task_space/controllers/tool/robotiq_2f140_gripper.h>
+
 constexpr char CONFIG_PARAMETER[] = "config_file";
 constexpr char SIMULATION_PARAMETER[] = "simulation";
 constexpr char ARM_GROUP_NAME[] = "eef_gripper";
-constexpr char CONTROLLER_NAME_PROPERTY[] = "controller_name";
+
+// Controllers
+constexpr char ROBOT_JOINT_POSITION_CONTROLLER_NAME[] = "pos_joint_traj_controller";
+constexpr char GRIPPER_CONTROLLER_NAME[] = "gripper_controller";
+
+// Action client
+constexpr char MTC_ACTION_SERVER_NAME[] = "execute_task_solution";
+constexpr char GRIPPER_ACTION_SERVER_NAME[] = "/robotiq/gripper";
+
+/**
+ * Execute task on a real robot
+ */
+void executeTask(moveit::task_constructor::Task& task)
+{
+  // Create controllers
+  controllers::MtcExecuteTaskSolution joint_position_controller(MTC_ACTION_SERVER_NAME);
+  controllers::Robotiq2f140Gripper gripper_controller(GRIPPER_ACTION_SERVER_NAME);
+
+  controllers::ExecuteTaskManager manager;
+  manager.addController(ROBOT_JOINT_POSITION_CONTROLLER_NAME, joint_position_controller);
+  manager.addController(GRIPPER_CONTROLLER_NAME, gripper_controller);
+
+  manager.generateCallbacks(task);
+  auto& callbacks = manager.getExecuteCallbacks();
+
+  // run task
+  manager.execute(callbacks);
+}
 
 int main(int argc, char** argv)
 {
@@ -181,7 +214,7 @@ int main(int argc, char** argv)
   double pre_gap_size = 0.05;
   {
     mtc::robotiq::gripper_2f140::moveToGap(*t.stages(), "gripper MoveToGap" + std::to_string(pre_gap_size),
-                                           mtc::GRIPPER_CONTROLLER_NAME, pre_gap_size, 0.0, 0.25, 1.0);
+                                           GRIPPER_CONTROLLER_NAME, pre_gap_size, 0.0, 0.25, 1.0);
   }
 
   /**
@@ -204,7 +237,7 @@ int main(int argc, char** argv)
     stage->setTimeout(5.0);
     stage->properties().configureInitFrom(Stage::PARENT);
 
-    stage->setProperty("controller_name", mtc::POS_JOINT_TRAJ_CONTROLLER_NAME);
+    stage->setProperty(mtc::property_name::CONTROLLER_NAME, ROBOT_JOINT_POSITION_CONTROLLER_NAME);
 
     t.add(std::move(stage));
   }
@@ -217,7 +250,7 @@ int main(int argc, char** argv)
     std::string to_object = "stylus/head/top";
     std::string group_name = "eef_gripper";
     std::string eef_name = "gripper";
-    std::string controller_name = mtc::POS_JOINT_TRAJ_CONTROLLER_NAME;
+    std::string controller_name = ROBOT_JOINT_POSITION_CONTROLLER_NAME;
 
     double angle_delta = 2 * M_PI / 4.0;
     double approach_min_distance = 0.01;
@@ -243,13 +276,13 @@ int main(int argc, char** argv)
     };
 
     auto approach_stage_cb = [controller_name](Stage& stage) {
-      stage.properties().set(CONTROLLER_NAME_PROPERTY, controller_name);
+      stage.properties().set(mtc::property_name::CONTROLLER_NAME, controller_name);
     };
     auto retreat_stage_cb = [controller_name](Stage& stage) {
-      stage.properties().set(CONTROLLER_NAME_PROPERTY, controller_name);
+      stage.properties().set(mtc::property_name::CONTROLLER_NAME, controller_name);
     };
 
-    auto grasp_stage = mtc::robotiq::gripper_2f140::moveToGap("grasping object", mtc::GRIPPER_CONTROLLER_NAME, gap_size,
+    auto grasp_stage = mtc::robotiq::gripper_2f140::moveToGap("grasping object", GRIPPER_CONTROLLER_NAME, gap_size,
                                                               gap_size_offset, 0.25, 1.0);
 
     mtc::graspObject(*t.stages(),             //
@@ -293,7 +326,7 @@ int main(int argc, char** argv)
     stage->setTimeout(5.0);
     stage->properties().configureInitFrom(Stage::PARENT);
 
-    stage->setProperty("controller_name", mtc::POS_JOINT_TRAJ_CONTROLLER_NAME);
+    mtc::FillProperty::robotJointController(stage->properties(), ROBOT_JOINT_POSITION_CONTROLLER_NAME);
 
     t.add(std::move(stage));
   }
@@ -306,7 +339,7 @@ int main(int argc, char** argv)
     std::string to_object = "stylus_adapter/enclosure/insert/from";
     std::string group_name = "eef_gripper";
     std::string eef_name = "gripper";
-    std::string controller_name = mtc::POS_JOINT_TRAJ_CONTROLLER_NAME;
+    std::string controller_name = ROBOT_JOINT_POSITION_CONTROLLER_NAME;
 
     double angle_delta = 2 * M_PI;
     double pre_insert_distance = 0.015;
@@ -324,16 +357,16 @@ int main(int argc, char** argv)
     mtc::NamePairs allow_collision_names{};
 
     auto pre_approach_stage_cb = [controller_name](Stage& stage) {
-      stage.properties().set(CONTROLLER_NAME_PROPERTY, controller_name);
+      stage.properties().set(mtc::property_name::CONTROLLER_NAME, controller_name);
     };
     auto approach_stage_cb = [controller_name](Stage& stage) {
-      stage.properties().set(CONTROLLER_NAME_PROPERTY, controller_name);
+      stage.properties().set(mtc::property_name::CONTROLLER_NAME, controller_name);
     };
     auto retreat_stage_cb = [controller_name](Stage& stage) {
-      stage.properties().set(CONTROLLER_NAME_PROPERTY, controller_name);
+      stage.properties().set(mtc::property_name::CONTROLLER_NAME, controller_name);
     };
 
-    auto release_object = mtc::robotiq::gripper_2f140::openGripper(mtc::GRIPPER_CONTROLLER_NAME, 0.25, 1.0);
+    auto release_object = mtc::robotiq::gripper_2f140::openGripper(GRIPPER_CONTROLLER_NAME, 0.25, 1.0);
 
     mtc::insertObject(*t.stages(),                //
                       monitoring_stage_ptr,       //
@@ -406,15 +439,9 @@ int main(int argc, char** argv)
   ROS_INFO("Prepare Best Solution (Press ENTER)");
   moveit_benchmark_suite::waitForKeyPress();
 
-  // Convert solution to controller sequence
-  // ---------------------------------------
-  std::vector<mtc::ControllerVariant> controller_variants;
-  if (!mtc::fill_controller_parameters(t, controller_variants))
-    return 0;
-
-  // Run Controllers
-  // ---------------
-  execute_task(nh, controller_variants);
+  // Run Task
+  // --------
+  executeTask(t);
 
   ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
   ros::waitForShutdown();
