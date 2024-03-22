@@ -9,6 +9,7 @@
 
 // Mimik Task Space
 #include <mimik_task_space/controllers/controller_base.h>
+#include <mimik_task_space/controllers/execute_task_callback.h>
 
 namespace controllers {
 

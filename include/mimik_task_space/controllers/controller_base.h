@@ -2,14 +2,13 @@
 #define CONTROLLER_BASE_H_
 
 #include <functional>
-#include <mimik_task_space/controllers/controller_manager.h>
 
 #include <moveit/task_constructor/stage.h>
 #include <moveit_msgs/PlanningScene.h>
 
-namespace controllers {
+#include <mimik_task_space/controllers/execute_task_callback.h>
 
-using ExecuteTaskCallback = std::function<bool(ControllerManager& controller_manager)>;
+namespace controllers {
 
 struct SubTaskSolution
 {
@@ -23,7 +22,7 @@ struct SubTaskSolution
 class ControllerBase
 {
 public:
-  ControllerBase() = default;
+  ControllerBase(){};
 
   virtual ExecuteTaskCallback generateCallback(const SubTaskSolution& sub_solution) = 0;
 };
