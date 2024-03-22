@@ -3,6 +3,8 @@
 #include <moveit/task_constructor/stages/noop.h>
 #include <moveit/task_constructor/container.h>
 
+#include <mimik_task_space/mtc/property_names.h>
+
 namespace mtc {
 
 namespace {
@@ -37,11 +39,11 @@ void fziExecuteCartesianForceController(moveit::task_constructor::PropertyMap& p
   std::array<cartesian_controller_base::PDGainsConfig, 6> pd_gains;
   convertCartesianPDGains(cartesian_pd, pd_gains);
 
-  pmap.set("controller_name", controller_name);
-  pmap.set("controller_pd_gains_config", pd_gains);
-  pmap.set("controller_config", controller_config);
-  pmap.set("controller_spatial_pose_config", spatial_pose_config);
-  pmap.set("controller_target_wrench", target_wrench);
+  pmap.set(mtc::property_name::CONTROLLER_NAME, controller_name);
+  pmap.set(mtc::property_name::fzi_cartesian_controllers::CARTESIAN_PD_GAINS, pd_gains);
+  pmap.set(mtc::property_name::fzi_cartesian_controllers::CARTESIAN_CONTROLLER_CONFIG, controller_config);
+  pmap.set(mtc::property_name::fzi_cartesian_controllers::SPATIAL_POSE_CONFIG_CONFIG, spatial_pose_config);
+  pmap.set(mtc::property_name::fzi_cartesian_controllers::TARGET_WRENCH_CONFIG, target_wrench);
 }
 }  // namespace FillProperty
 
