@@ -283,6 +283,18 @@ ExecuteTaskCallback FziExecuteCartesianForceController::generateCallback(const S
       return false;
     }
 
+    // 11- Stop feedback
+    std_srvs::Trigger stop_feedback_trigger_msg;
+    if (!service_client_stop_feedback->call(stop_feedback_trigger_msg) || !stop_feedback_trigger_msg.response.success)
+    {
+      ROS_ERROR("Failed to stop the feedback server '%s'", stop_feedback_trigger_msg.response.message.c_str());
+      return false;
+    }
+
+    return true;
+  };
+}
+
 FziStopCartesianForceController::FziStopCartesianForceController(const std::string& controller_name)
   : controller_name_(controller_name), ControllerBase()
 {
