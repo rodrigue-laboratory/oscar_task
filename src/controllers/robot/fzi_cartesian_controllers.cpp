@@ -283,6 +283,25 @@ ExecuteTaskCallback FziExecuteCartesianForceController::generateCallback(const S
       return false;
     }
 
+FziStopCartesianForceController::FziStopCartesianForceController(const std::string& controller_name)
+  : controller_name_(controller_name), ControllerBase()
+{
+}
+
+ExecuteTaskCallback FziStopCartesianForceController::generateCallback(const SubTaskSolution& solution)
+{
+  /**
+   * Prepare Parameters
+   */
+
+  /**
+   * Create Callback
+   */
+  return [&controller_name = controller_name_](ControllerManager& controller_manager) {
+    // stop force controller
+    if (!controller_manager.stopController(controller_name))
+      return false;
+
     return true;
   };
 }

@@ -58,5 +58,17 @@ private:
 
   std::shared_ptr<dynamic_reconfigure::Client<cartesian_controller_base::SpatialPoseConfig>> dyn_reconf_ctrl_offset_pose_;
 };
+
+class FziStopCartesianForceController : public ControllerBase
+{
+public:
+  FziStopCartesianForceController(const std::string& controller_name);
+
+  ExecuteTaskCallback generateCallback(const SubTaskSolution& sub_solution) override;
+
+private:
+  const std::string controller_name_;
+};
+
 }  // namespace controllers
 #endif  // FZI_CARTESIAN_CONTROLLERS_H_
