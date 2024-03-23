@@ -14,7 +14,6 @@ struct SubTaskSolution
 {
   std::string task_id;
   const moveit::task_constructor::Stage* stage_ptr;
-  std::string controller_name;
   moveit_msgs::PlanningScene scene_msg;
   moveit_task_constructor_msgs::SubTrajectory sub_trajectory_msg;
 };

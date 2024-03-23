@@ -152,7 +152,7 @@ ExecuteTaskCallback FziExecuteCartesianForceController::generateCallback(const S
           &dyn_reconf_config = dyn_reconf_ctrl_config_,                                 //
           &dyn_reconf_gains = dyn_reconf_ctrl_cartesian_gains_,                         //
           &dyn_reconf_offset_pose = dyn_reconf_ctrl_offset_pose_,                       //
-          controller_name = controller_name_,                                           //
+          &controller_name = controller_name_,                                          //
           target_wrench, controller_config, pd_gains, spatial_pose_config,
           &ctrl_feedback_sensor_wrench_topic =
               ctrl_feedback_sensor_wrench_topic_](ControllerManager& controller_manager) mutable {

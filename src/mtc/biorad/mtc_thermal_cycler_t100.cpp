@@ -1,4 +1,5 @@
 #include <mimik_task_space/mtc/biorad/mtc_thermal_cycler_t100.h>
+#include <mimik_task_space/mtc/property_names.h>
 
 // moveit_task_constructor
 #include <moveit/task_constructor/solvers/pipeline_planner.h>
@@ -27,7 +28,7 @@ constexpr char LID_OPEN2_MESH_RESOURCE[] = "package://mimik_description/meshes/b
                                            "collision/lid2_open_1k.stl";
 
 void openLid(moveit::task_constructor::Task& task, const std::string& collision_object_name,
-             const std::vector<moveit_msgs::CollisionObject>& lids, const std::string& controller_name)
+             const std::vector<moveit_msgs::CollisionObject>& lids, const std::string& controller_id)
 {
   if (lids.size() != 3)
     throw std::runtime_error("Needs 3 Collision Objects representing different states of the thermal cycler lid");
@@ -80,7 +81,7 @@ void openLid(moveit::task_constructor::Task& task, const std::string& collision_
     goal.pose.orientation.w = 0.6829579401606336;
 
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("Approach Pre-Open", pilz_planner_ptp);
-    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    stage->setProperty(mtc::property_name::CONTROLLER_ID_NAME, controller_id);
     stage->setGroup(ARM_GROUP_NAME);
     stage->setGoal(goal);
     // stage->setPathConstraints(path_constraints);
@@ -109,7 +110,7 @@ void openLid(moveit::task_constructor::Task& task, const std::string& collision_
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Pre-Open (x + 0.06) wrt. the " + collision_object_name, pilz_planner_lin);
-    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    stage->setProperty(mtc::property_name::CONTROLLER_ID_NAME, controller_id);
     stage->setGroup(ARM_GROUP_NAME);
 
     geometry_msgs::Vector3Stamped direction;
@@ -125,7 +126,7 @@ void openLid(moveit::task_constructor::Task& task, const std::string& collision_
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Open 1st Lid (z + 0.1) wrt. " + collision_object_name, pilz_planner_lin);
-    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    stage->setProperty(mtc::property_name::CONTROLLER_ID_NAME, controller_id);
     stage->setGroup(ARM_GROUP_NAME);
 
     geometry_msgs::Vector3Stamped direction;
@@ -171,7 +172,7 @@ void openLid(moveit::task_constructor::Task& task, const std::string& collision_
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Pre-Open2 (x + 0.045) wrt. " + collision_object_name, pilz_planner_lin);
-    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    stage->setProperty(mtc::property_name::CONTROLLER_ID_NAME, controller_id);
     stage->setGroup(ARM_GROUP_NAME);
 
     geometry_msgs::Vector3Stamped direction;
@@ -209,7 +210,7 @@ void openLid(moveit::task_constructor::Task& task, const std::string& collision_
     pc.constraint_region.primitive_poses.front().position.z = 0.2263;
 
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("Open 2nd Lid (CIRC)", pilz_planner_circ);
-    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    stage->setProperty(mtc::property_name::CONTROLLER_ID_NAME, controller_id);
     stage->setGroup(ARM_GROUP_NAME);
     stage->setGoal(goal);
     stage->setPathConstraints(path_constraints);
@@ -221,7 +222,7 @@ void openLid(moveit::task_constructor::Task& task, const std::string& collision_
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Post-Open2 (z + 0.03) wrt. " + collision_object_name, pilz_planner_lin);
-    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    stage->setProperty(mtc::property_name::CONTROLLER_ID_NAME, controller_id);
     stage->setGroup(ARM_GROUP_NAME);
 
     geometry_msgs::Vector3Stamped direction;
@@ -252,7 +253,7 @@ void openLid(moveit::task_constructor::Task& task, const std::string& collision_
 
 void closeLid(moveit::task_constructor::Task& task, moveit::task_constructor::Stage* initial_state_ptr,
               const std::string& collision_object_name, const std::vector<moveit_msgs::CollisionObject>& lids,
-              const std::string& controller_name)
+              const std::string& controller_id)
 {
   if (lids.size() != 3)
     throw std::runtime_error("Needs 3 Collision Objects representing different states of the thermal cycler lid");
@@ -321,7 +322,7 @@ void closeLid(moveit::task_constructor::Task& task, moveit::task_constructor::St
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Approach2 Pre-Close 2nd Lid (x + 0.34066) wrt. the " + collision_object_name, pilz_planner_lin);
-    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    stage->setProperty(mtc::property_name::CONTROLLER_ID_NAME, controller_id);
     stage->setGroup(ARM_GROUP_NAME);
 
     geometry_msgs::Vector3Stamped direction;
@@ -337,7 +338,7 @@ void closeLid(moveit::task_constructor::Task& task, moveit::task_constructor::St
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Approach3 Pre-Close 2nd Lid (x + 0.04) wrt. the " + std::string(GRIPPER_EEF_LINK), pilz_planner_lin);
-    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    stage->setProperty(mtc::property_name::CONTROLLER_ID_NAME, controller_id);
     stage->setGroup(ARM_GROUP_NAME);
 
     geometry_msgs::Vector3Stamped direction;
@@ -366,7 +367,7 @@ void closeLid(moveit::task_constructor::Task& task, moveit::task_constructor::St
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Close 2nd Lid (x - 0.3133) wrt. the " + collision_object_name, pilz_planner_lin);
-    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    stage->setProperty(mtc::property_name::CONTROLLER_ID_NAME, controller_id);
     stage->setGroup(ARM_GROUP_NAME);
 
     geometry_msgs::Vector3Stamped direction;
@@ -380,34 +381,50 @@ void closeLid(moveit::task_constructor::Task& task, moveit::task_constructor::St
 
   // Move to Pre-Close 1st Lid
   {
-    geometry_msgs::PoseStamped goal;
-    goal.header.frame_id = collision_object_name;
-    // robotiq_2f140_tcp wrt. the cad (no calibration)
-    // goal.pose.position.x = 0.0067;
-    // goal.pose.position.y = 0.0;
-    // goal.pose.position.z = 0.3226;
-    // goal.pose.orientation.x = 0.7071549058331522;
-    // goal.pose.orientation.y = -6.780490143137863e-05;
-    // goal.pose.orientation.z = -0.7070586442641341;
-    // goal.pose.orientation.w = -9.016632817826499e-05;
-
-    // robotiq_2f140_tcp wrt. the calibration
-    goal.pose.position.x = 0.008855315828432;
-    goal.pose.position.y = 0.0;
-    goal.pose.position.z = 0.320995100917415;
-    goal.pose.orientation.x = 0.7071549058331522;
-    goal.pose.orientation.y = -6.780490143137863e-05;
-    goal.pose.orientation.z = -0.7070586442641341;
-    goal.pose.orientation.w = -9.016632817826499e-05;
-
-    auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveTo>("MoveTo Pre-Close 1st Lid", pilz_planner_ptp);
-    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("rz +45°", pilz_planner_lin);
     stage->setGroup(ARM_GROUP_NAME);
-    stage->setGoal(goal);
 
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = collision_object_name;
+    // twist.twist.angular.x = 0.0129333;
+    // twist.twist.angular.y = -0.4693875;
+    // twist.twist.angular.z = 0.0103703;
+    twist.twist.angular.x = 0;
+    twist.twist.angular.y = 0.4693874772014;
+    twist.twist.angular.z = 0;
+    stage->setDirection(twist);
     close->add(std::move(stage));
   }
+
+  // {
+  //   geometry_msgs::PoseStamped goal;
+  //   goal.header.frame_id = collision_object_name;
+  //   // robotiq_2f140_tcp wrt. the cad (no calibration)
+  //   // goal.pose.position.x = 0.0067;
+  //   // goal.pose.position.y = 0.0;
+  //   // goal.pose.position.z = 0.3226;
+  //   // goal.pose.orientation.x = 0.7071549058331522;
+  //   // goal.pose.orientation.y = -6.780490143137863e-05;
+  //   // goal.pose.orientation.z = -0.7070586442641341;
+  //   // goal.pose.orientation.w = -9.016632817826499e-05;
+
+  //   // robotiq_2f140_tcp wrt. the calibration
+  //   goal.pose.position.x = 0.008855315828432;
+  //   goal.pose.position.y = 0.0;
+  //   goal.pose.position.z = 0.320995100917415;
+  //   goal.pose.orientation.x = 0.7071549058331522;
+  //   goal.pose.orientation.y = -6.780490143137863e-05;
+  //   goal.pose.orientation.z = -0.7070586442641341;
+  //   goal.pose.orientation.w = -9.016632817826499e-05;
+
+  //   auto stage =
+  //       std::make_unique<moveit::task_constructor::stages::MoveTo>("MoveTo Pre-Close 1st Lid", pilz_planner_ptp);
+  //   stage->setProperty(CONTROLLER_ID_PROPERTY, controller_id);
+  //   stage->setGroup(ARM_GROUP_NAME);
+  //   stage->setGoal(goal);
+
+  //   close->add(std::move(stage));
+  // }
 
   // Planning Scene Lid: Open2 -> Open1
   {
@@ -439,7 +456,7 @@ void closeLid(moveit::task_constructor::Task& task, moveit::task_constructor::St
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Pre-Close Mid 1st Lid (x - 0.028, z - 0.030) wrt. " + collision_object_name, pilz_planner_lin);
-    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    stage->setProperty(mtc::property_name::CONTROLLER_ID_NAME, controller_id);
     stage->setGroup(ARM_GROUP_NAME);
 
     geometry_msgs::Vector3Stamped direction;
@@ -469,7 +486,7 @@ void closeLid(moveit::task_constructor::Task& task, moveit::task_constructor::St
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Close 2nd Lid (z - 0.06685) wrt. " + collision_object_name, pilz_planner_lin);
-    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    stage->setProperty(mtc::property_name::CONTROLLER_ID_NAME, controller_id);
     stage->setGroup(ARM_GROUP_NAME);
 
     geometry_msgs::Vector3Stamped direction;
@@ -485,7 +502,7 @@ void closeLid(moveit::task_constructor::Task& task, moveit::task_constructor::St
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Retreat Up (z + 0.09) wrt. " + collision_object_name, pilz_planner_lin);
-    stage->setProperty(CONTROLLER_NAME_PROPERTY, controller_name);
+    stage->setProperty(mtc::property_name::CONTROLLER_ID_NAME, controller_id);
     stage->setGroup(ARM_GROUP_NAME);
 
     geometry_msgs::Vector3Stamped direction;

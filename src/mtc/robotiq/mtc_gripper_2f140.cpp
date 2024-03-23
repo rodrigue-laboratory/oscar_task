@@ -1,5 +1,6 @@
 
 #include <mimik_task_space/mtc/robotiq/mtc_gripper_2f140.h>
+#include <mimik_task_space/mtc/property_names.h>
 
 // moveit_task_constructor
 #include <moveit/task_constructor/solvers/joint_interpolation.h>
@@ -27,8 +28,8 @@ constexpr double MAX_GAP_SIZE = 0.140;  // [m]
 namespace {
 
 mtc::Stage::pointer createStage(const std::string& stage_name, const moveit_msgs::RobotState& robot_state,
-                                const std::string& controller_name, double gap_size, double gap_size_offset,
-                                double speed, double effort_scaling)
+                                const std::string& controller_id, double gap_size, double gap_size_offset, double speed,
+                                double effort_scaling)
 {
   auto joint_interpolation = std::make_shared<moveit::task_constructor::solvers::JointInterpolationPlanner>();
 
@@ -43,8 +44,8 @@ mtc::Stage::pointer createStage(const std::string& stage_name, const moveit_msgs
   controller_goal.speed = speed;
   controller_goal.effort_scaling = effort_scaling;
 
-  stage->properties().set("controller_name", controller_name);
-  stage->properties().set("controller_goal", controller_goal);
+  stage->properties().set(mtc::property_name::CONTROLLER_ID_NAME, controller_id);
+  stage->properties().set(mtc::property_name::CONTROLLER_GOAL_NAME, controller_goal);
 
   return stage;
 }
@@ -52,22 +53,22 @@ mtc::Stage::pointer createStage(const std::string& stage_name, const moveit_msgs
 }  // namespace
 
 mtc::Stage::pointer moveToJoint(const std::string& stage_name, const moveit_msgs::RobotState& robot_state,
-                                const std::string& controller_name, double speed, double effort_scaling)
+                                const std::string& controller_id, double speed, double effort_scaling)
 {
   double gap_size = Robotiq2f140::joint_pos_to_gap(robot_state.joint_state.position.front());
 
-  return createStage(stage_name, robot_state, controller_name, gap_size, 0.0, speed, effort_scaling);
+  return createStage(stage_name, robot_state, controller_id, gap_size, 0.0, speed, effort_scaling);
 }
 
 void moveToJoint(moveit::task_constructor::ContainerBase& task, const std::string& stage_name,
-                 const moveit_msgs::RobotState& robot_state, const std::string& controller_name, double speed,
+                 const moveit_msgs::RobotState& robot_state, const std::string& controller_id, double speed,
                  double effort_scaling)
 {
-  auto stage = moveToJoint(stage_name, robot_state, controller_name, speed, effort_scaling);
+  auto stage = moveToJoint(stage_name, robot_state, controller_id, speed, effort_scaling);
   task.add(std::move(stage));
 }
 
-mtc::Stage::pointer moveToGap(const std::string& stage_name, const std::string& controller_name, double gap_size,
+mtc::Stage::pointer moveToGap(const std::string& stage_name, const std::string& controller_id, double gap_size,
                               double gap_size_offset, double speed, double effort_scaling)
 {
   double joint_position = Robotiq2f140::gap_to_joint_pos(gap_size);
@@ -83,41 +84,41 @@ mtc::Stage::pointer moveToGap(const std::string& stage_name, const std::string& 
     robot_state.joint_state.position[0] = joint_position;
   }
 
-  return createStage("moveToGap " + std::to_string(gap_size), robot_state, controller_name, gap_size, gap_size_offset,
+  return createStage("moveToGap " + std::to_string(gap_size), robot_state, controller_id, gap_size, gap_size_offset,
                      speed, effort_scaling);
 }
 
 void moveToGap(moveit::task_constructor::ContainerBase& task, const std::string& stage_name,
-               const std::string& controller_name, double gap_size, double gap_size_offset, double speed,
+               const std::string& controller_id, double gap_size, double gap_size_offset, double speed,
                double effort_scaling)
 {
-  auto stage = moveToGap("moveToGap " + std::to_string(gap_size), controller_name, gap_size, gap_size_offset, speed,
+  auto stage = moveToGap("moveToGap " + std::to_string(gap_size), controller_id, gap_size, gap_size_offset, speed,
                          effort_scaling);
   task.add(std::move(stage));
 }
 
-mtc::Stage::pointer closeGripper(const std::string& controller_name, double speed, double effort_scaling)
+mtc::Stage::pointer closeGripper(const std::string& controller_id, double speed, double effort_scaling)
 {
-  return moveToGap("close gripper", controller_name, MIN_GAP_SIZE, 0.0, speed, effort_scaling);
+  return moveToGap("close gripper", controller_id, MIN_GAP_SIZE, 0.0, speed, effort_scaling);
 }
 
-void closeGripper(moveit::task_constructor::ContainerBase& task, const std::string& controller_name, double speed,
+void closeGripper(moveit::task_constructor::ContainerBase& task, const std::string& controller_id, double speed,
                   double effort_scaling)
 {
-  auto stage = moveToGap("close gripper", controller_name, MIN_GAP_SIZE, 0.0, speed, effort_scaling);
+  auto stage = moveToGap("close gripper", controller_id, MIN_GAP_SIZE, 0.0, speed, effort_scaling);
 
   task.add(std::move(stage));
 }
 
-mtc::Stage::pointer openGripper(const std::string& controller_name, double speed, double effort_scaling)
+mtc::Stage::pointer openGripper(const std::string& controller_id, double speed, double effort_scaling)
 {
-  return moveToGap("open gripper", controller_name, MAX_GAP_SIZE, 0.0, speed, effort_scaling);
+  return moveToGap("open gripper", controller_id, MAX_GAP_SIZE, 0.0, speed, effort_scaling);
 }
 
-void openGripper(moveit::task_constructor::ContainerBase& task, const std::string& controller_name, double speed,
+void openGripper(moveit::task_constructor::ContainerBase& task, const std::string& controller_id, double speed,
                  double effort_scaling)
 {
-  auto stage = moveToGap("open gripper", controller_name, MAX_GAP_SIZE, 0.0, speed, effort_scaling);
+  auto stage = moveToGap("open gripper", controller_id, MAX_GAP_SIZE, 0.0, speed, effort_scaling);
 
   task.add(std::move(stage));
 }

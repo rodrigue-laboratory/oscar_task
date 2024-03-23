@@ -4,8 +4,8 @@
 
 namespace controllers {
 
-MtcExecuteTaskSolution::MtcExecuteTaskSolution(const std::string& server_name)
-  : server_name_(server_name), ControllerBase()
+MtcExecuteTaskSolution::MtcExecuteTaskSolution(const std::string& controller_name, const std::string& server_name)
+  : controller_name_(controller_name), server_name_(server_name), ControllerBase()
 {
   action_client_ =
       std::make_shared<actionlib::SimpleActionClient<moveit_task_constructor_msgs::ExecuteTaskSolutionAction>>(
@@ -26,7 +26,7 @@ ExecuteTaskCallback MtcExecuteTaskSolution::generateCallback(const SubTaskSoluti
    * Create Callback
    */
   return [&action_client = action_client_, action_goal,
-          controller_name = solution.controller_name](ControllerManager& controller_manager) {
+          &controller_name = controller_name_](ControllerManager& controller_manager) {
     std::cout << "waypoints: " << action_goal.solution.sub_trajectory.front().trajectory.joint_trajectory.points.size()
               << std::endl;
 

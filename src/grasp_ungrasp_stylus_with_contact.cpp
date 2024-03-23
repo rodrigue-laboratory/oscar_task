@@ -71,6 +71,7 @@
 #include <mimik_task_space/mtc/property_names.h>
 #include <mimik_task_space/controllers/execute_task.h>
 #include <mimik_task_space/controllers/robot/mtc_execute_task_solution.h>
+#include <mimik_task_space/controllers/robot/fzi_cartesian_controllers.h>
 #include <mimik_task_space/controllers/tool/robotiq_2f140_gripper.h>
 
 constexpr char CONFIG_PARAMETER[] = "config_file";
@@ -80,24 +81,38 @@ constexpr char ARM_GROUP_NAME[] = "eef_gripper";
 // Controllers
 constexpr char ROBOT_JOINT_POSITION_CONTROLLER_NAME[] = "pos_joint_traj_controller";
 constexpr char ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME[] = "gripper_my_cartesian_force_controller";
-constexpr char GRIPPER_CONTROLLER_NAME[] = "gripper_controller";
 
 // Action client
 constexpr char MTC_ACTION_SERVER_NAME[] = "execute_task_solution";
 constexpr char GRIPPER_ACTION_SERVER_NAME[] = "/robotiq/gripper";
 
+// Controller ID's
+constexpr char CTRL_ID_ROBOT_JOINT_POSITION[] = "robot joint position controller";
+constexpr char CTRL_ID_ROBOT_START_CARTESIAN_FORCE[] = "robot start cartesian force controller";
+constexpr char CTRL_ID_ROBOT_STOP_CARTESIAN_FORCE[] = "robot stop cartesian force controller";
+constexpr char CTRL_ID_GRIPPER[] = "gripper controller";
+
 /**
  * Execute task on a real robot
  */
-void executeTask(moveit::task_constructor::Task& task)
+void executeTask(moveit::task_constructor::Task& task, ros::NodeHandle& nh)
 {
-  // Create controllers
-  controllers::MtcExecuteTaskSolution joint_position_controller(MTC_ACTION_SERVER_NAME);
+  controllers::MtcExecuteTaskSolution joint_position_controller(ROBOT_JOINT_POSITION_CONTROLLER_NAME,
+                                                                MTC_ACTION_SERVER_NAME);
+  controllers::FziExecuteCartesianForceController start_cartesian_force_controller(
+      nh, ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME,     //
+      "/robotiq_ft_sensor/robotiq_ft_sensor_acc",    //
+      "/task_space_feedback_server/start_feedback",  //
+      "/task_space_feedback_server/stop_feedback",   //
+      "/task_space_feedback_server/get_wrench_feedback");
+  controllers::FziStopCartesianForceController stop_cartesian_force_controller(ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME);
   controllers::Robotiq2f140Gripper gripper_controller(GRIPPER_ACTION_SERVER_NAME);
 
   controllers::ExecuteTaskManager manager;
-  manager.addController(ROBOT_JOINT_POSITION_CONTROLLER_NAME, joint_position_controller);
-  manager.addController(GRIPPER_CONTROLLER_NAME, gripper_controller);
+  manager.addController(CTRL_ID_ROBOT_JOINT_POSITION, joint_position_controller);
+  manager.addController(CTRL_ID_ROBOT_START_CARTESIAN_FORCE, start_cartesian_force_controller);
+  manager.addController(CTRL_ID_ROBOT_STOP_CARTESIAN_FORCE, stop_cartesian_force_controller);
+  manager.addController(CTRL_ID_GRIPPER, gripper_controller);
 
   manager.generateCallbacks(task);
   auto& callbacks = manager.getExecuteCallbacks();
@@ -120,6 +135,10 @@ int main(int argc, char** argv)
   bool simulation;
   pnh.getParam(CONFIG_PARAMETER, filename);
   pnh.getParam(SIMULATION_PARAMETER, simulation);
+
+  /**
+   * Fill in controllers used for the
+   */
 
   // MTC task
   using namespace moveit::task_constructor;
@@ -217,7 +236,7 @@ int main(int argc, char** argv)
   double pre_gap_size = 0.05;
   {
     mtc::robotiq::gripper_2f140::moveToGap(*t.stages(), "gripper MoveToGap" + std::to_string(pre_gap_size),
-                                           GRIPPER_CONTROLLER_NAME, pre_gap_size, 0.0, 0.25, 1.0);
+                                           CTRL_ID_GRIPPER, pre_gap_size, 0.0, 0.25, 1.0);
   }
 
   /**
@@ -240,7 +259,7 @@ int main(int argc, char** argv)
     stage->setTimeout(5.0);
     stage->properties().configureInitFrom(Stage::PARENT);
 
-    mtc::FillProperty::robotJointController(stage->properties(), ROBOT_JOINT_POSITION_CONTROLLER_NAME);
+    mtc::FillProperty::robotJointController(stage->properties(), CTRL_ID_ROBOT_JOINT_POSITION);
 
     t.add(std::move(stage));
   }
@@ -253,7 +272,6 @@ int main(int argc, char** argv)
     std::string to_object = "stylus/head/top";
     std::string group_name = "eef_gripper";
     std::string eef_name = "gripper";
-    std::string controller_name = ROBOT_JOINT_POSITION_CONTROLLER_NAME;
 
     double angle_delta = 2 * M_PI / 4.0;
     double approach_min_distance = 0.01;
@@ -278,10 +296,10 @@ int main(int argc, char** argv)
       { "robotiq_2f140_left_fingertip_pad", "stylus" },
     };
 
-    auto approach_stage_cb = mtc::CreateStageCallback::robotJointController(controller_name);
-    auto retreat_stage_cb = mtc::CreateStageCallback::robotJointController(controller_name);
+    auto approach_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
+    auto retreat_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
 
-    auto grasp_stage = mtc::robotiq::gripper_2f140::moveToGap("grasping object", GRIPPER_CONTROLLER_NAME, gap_size,
+    auto grasp_stage = mtc::robotiq::gripper_2f140::moveToGap("grasping object", CTRL_ID_GRIPPER, gap_size,
                                                               gap_size_offset, 0.25, 1.0);
 
     mtc::graspObject(*t.stages(),             //
@@ -325,7 +343,7 @@ int main(int argc, char** argv)
     stage->setTimeout(5.0);
     stage->properties().configureInitFrom(Stage::PARENT);
 
-    mtc::FillProperty::robotJointController(stage->properties(), ROBOT_JOINT_POSITION_CONTROLLER_NAME);
+    mtc::FillProperty::robotJointController(stage->properties(), CTRL_ID_ROBOT_JOINT_POSITION);
 
     t.add(std::move(stage));
   }
@@ -338,7 +356,6 @@ int main(int argc, char** argv)
     std::string to_object = "stylus_adapter/enclosure/insert/from";
     std::string group_name = "eef_gripper";
     std::string eef_name = "gripper";
-    std::string controller_name = ROBOT_JOINT_POSITION_CONTROLLER_NAME;
 
     double angle_delta = 2 * M_PI;
     double pre_insert_distance = 0.015;
@@ -356,7 +373,7 @@ int main(int argc, char** argv)
     mtc::NamePairs allow_collision_names{};
 
     // Position Controller
-    auto pre_approach_stage_cb = mtc::CreateStageCallback::robotJointController(controller_name);
+    auto pre_approach_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
 
     /// Compliance controller
     mtc::StageCallback start_force_ctrl_cb;
@@ -395,28 +412,14 @@ int main(int argc, char** argv)
       target_wrench.wrench.torque.z = 0.0;
 
       start_force_ctrl_cb = mtc::CreateStageCallback::fziExecuteCartesianForceController(
-          "fzi-cartesian-force-controller", cartesian_pd_gains, controller_config, pose_config, target_wrench);
-    }
-
-    /// wait until insertion has reached target wrench
-    moveit::task_constructor::Stage::pointer cartesian_feedback_stage;
-    {
-      geometry_msgs::Wrench target_wrench;
-      target_wrench.force.x = 5;
-      double timeout = 5.0;
-
-      cartesian_feedback_stage = mtc::CreateStage::waitUntilCartesianGoalIsReached(
-          "wait until wrench Fx = 5 N", "cartesian-feedback", target_wrench, timeout);
+          CTRL_ID_ROBOT_START_CARTESIAN_FORCE, cartesian_pd_gains, controller_config, pose_config, target_wrench);
     }
 
     /// stop cartesian force controller
     moveit::task_constructor::Stage::pointer stop_force_ctrl_stage;
     {
-      controller_manager_msgs::SwitchController switch_controller;
-      switch_controller.request.stop_controllers = { "fzi-cartesian-force-controller" };
-
-      stop_force_ctrl_stage = mtc::CreateStage::controllerManagerSwitch("stop fzi cartesian controller",
-                                                                        "controller-manager-switch", switch_controller);
+      stop_force_ctrl_stage = mtc::CreateStage::fziStopCartesianForceController("stop cartesian force controller",
+                                                                                CTRL_ID_ROBOT_STOP_CARTESIAN_FORCE);
     }
 
     /// Set cartesian force controller sequence in callback
@@ -424,16 +427,15 @@ int main(int argc, char** argv)
     {
       mtc::CallbackGenerator generator;
       generator.insertCallback(start_force_ctrl_cb);
-      generator.insertStageAfter(std::move(cartesian_feedback_stage));
       generator.insertStageAfter(std::move(stop_force_ctrl_stage));
 
       approach_stage_cb = generator.generateCallback();
     }
 
     /// Position Controller
-    auto retreat_stage_cb = mtc::CreateStageCallback::robotJointController(controller_name);
+    auto retreat_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
 
-    auto release_object = mtc::robotiq::gripper_2f140::openGripper(GRIPPER_CONTROLLER_NAME, 0.25, 1.0);
+    auto release_object = mtc::robotiq::gripper_2f140::openGripper(CTRL_ID_GRIPPER, 0.25, 1.0);
 
     mtc::insertObject(*t.stages(),                //
                       monitoring_stage_ptr,       //
@@ -508,7 +510,7 @@ int main(int argc, char** argv)
 
   // Run Task
   // --------
-  executeTask(t);
+  executeTask(t, nh);
 
   ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
   ros::waitForShutdown();

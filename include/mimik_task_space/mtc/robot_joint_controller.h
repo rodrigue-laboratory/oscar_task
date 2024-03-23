@@ -3,19 +3,17 @@
 
 #include <mimik_task_space/mtc/utils.h>
 
-#include <mimik_task_space/mtc/property_names.h>
-
 namespace mtc {
 
 namespace FillProperty {
 
-void robotJointController(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_name);
+void robotJointController(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id);
 
 }  // namespace FillProperty
 
 namespace CreateStageCallback {
 
-StageCallback robotJointController(const std::string& controller_name);
+StageCallback robotJointController(const std::string& controller_id);
 
 }  // namespace CreateStageCallback
 }  // namespace mtc

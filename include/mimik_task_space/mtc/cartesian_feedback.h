@@ -10,12 +10,12 @@ namespace CreateStage {
 
 /* @brief Wait (blocking) until the target wrench or timeout is reached
  *
- * @param controller_name Name of the controller.
- * @param target_wrench   Wait until desired wrench is reached, skip if target is 0.
- * @param timeout         Timeout in seconds.
+ * @param controller_id Name of the controller.
+ * @param target_wrench Wait until desired wrench is reached, skip if target is 0.
+ * @param timeout       Timeout in seconds.
  */
 moveit::task_constructor::Stage::pointer waitUntilCartesianGoalIsReached(const std::string& stage_name,
-                                                                         const std::string& controller_name,
+                                                                         const std::string& controller_id,
                                                                          const geometry_msgs::Wrench& target_wrench,
                                                                          double timeout);
 
@@ -24,7 +24,7 @@ moveit::task_constructor::Stage::pointer waitUntilCartesianGoalIsReached(const s
 namespace Setup {
 
 void waitUntilCartesianGoalIsReached(moveit::task_constructor::ContainerBase& container, const std::string& stage_name,
-                                     const std::string& controller_name, const geometry_msgs::Wrench& target_wrench,
+                                     const std::string& controller_id, const geometry_msgs::Wrench& target_wrench,
                                      double timeout);
 
 }  // namespace Setup

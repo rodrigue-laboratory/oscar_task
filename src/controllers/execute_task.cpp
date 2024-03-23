@@ -1,4 +1,5 @@
 #include <mimik_task_space/controllers/execute_task.h>
+#include <mimik_task_space/mtc/property_names.h>
 
 #include <mimik_task_space/mtc/property_helper.h>
 #include <moveit/planning_scene/planning_scene.h>
@@ -10,9 +11,9 @@ namespace controllers {
 
 ExecuteTaskManager::ExecuteTaskManager(){};
 
-void ExecuteTaskManager::addController(const std::string& name, ControllerBase& controller_base)
+void ExecuteTaskManager::addController(const std::string& id, ControllerBase& controller_base)
 {
-  auto pair = controller_map_.insert_or_assign(name, controller_base);
+  auto pair = controller_map_.insert_or_assign(id, controller_base);
 
   if (!pair.second)
     ROS_WARN("Previous callback was overwritten");
@@ -47,7 +48,6 @@ bool ExecuteTaskManager::generateCallbacks(moveit::task_constructor::Task& task)
 
   for (const auto& sub_trajectory : solution_msg.sub_trajectory)
   {
-    const std::string controller_name_property = "controller_name";
     uint32_t id = sub_trajectory.info.id;
     uint32_t stage_id = sub_trajectory.info.stage_id;
 
@@ -63,13 +63,13 @@ bool ExecuteTaskManager::generateCallbacks(moveit::task_constructor::Task& task)
     std::string stage_name = stage->name();
     std::cout << "stage_name: " << stage_name << std::endl;
 
-    std::string controller_name;
-    if (!mtc::getPropertyValue<std::string>(*stage, controller_name_property, controller_name))
+    std::string controller_id;
+    if (!mtc::getPropertyValue<std::string>(*stage, mtc::property_name::CONTROLLER_ID_NAME, controller_id))
     {
       continue;
     }
 
-    std::cout << "controller_id: " << controller_name << std::endl;
+    std::cout << "controller_id: " << controller_id << std::endl;
 
     // Create full scene for this subtrajectory
     start_scene.setPlanningSceneDiffMsg(sub_trajectory.scene_diff);
@@ -78,16 +78,15 @@ bool ExecuteTaskManager::generateCallbacks(moveit::task_constructor::Task& task)
 
     SubTaskSolution sub_solution;
     sub_solution.task_id = solution_msg.task_id;
-    sub_solution.controller_name = controller_name;
     sub_solution.stage_ptr = stage;
     sub_solution.sub_trajectory_msg = sub_trajectory;
     start_scene.getPlanningSceneMsg(sub_solution.scene_msg);
 
     // fill out execution callback
-    auto it = controller_map_.find(controller_name);
+    auto it = controller_map_.find(controller_id);
     if (it == controller_map_.end())
     {
-      ROS_ERROR_STREAM("Cannot find " << controller_name << ". Did you forget to add the controller?");
+      ROS_ERROR_STREAM("Cannot find " << controller_id << ". Did you forget to add the controller?");
       return false;
     }
 

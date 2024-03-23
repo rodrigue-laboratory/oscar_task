@@ -5,7 +5,7 @@ namespace mtc {
 
 namespace property_name {
 
-constexpr char CONTROLLER_NAME[] = "controller_name";
+constexpr char CONTROLLER_ID_NAME[] = "controller_id";
 constexpr char CONTROLLER_GOAL_NAME[] = "controller_goal";
 
 }  // namespace property_name

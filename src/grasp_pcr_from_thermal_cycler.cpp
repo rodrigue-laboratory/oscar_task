@@ -63,17 +63,22 @@
 #include <mimik_task_space/controllers/robot/mtc_execute_task_solution.h>
 #include <mimik_task_space/controllers/tool/robotiq_2f140_gripper.h>
 
+#include <mimik_task_space/mtc/property_names.h>
+
 constexpr char CONFIG_PARAMETER[] = "config_file";
 constexpr char SIMULATION_PARAMETER[] = "simulation";
 constexpr char ARM_GROUP_NAME[] = "eef_gripper";
 
 // Controllers
-constexpr char ROBOT_JOINT_POSITION_CONTROLLER_NAME[] = "pos_joint_traj_controller";
-constexpr char GRIPPER_CONTROLLER_NAME[] = "gripper_controller";
+constexpr char CTRL_NAME_ROBOT_JOINT_POSITION[] = "pos_joint_traj_controller";
 
 // Action client
 constexpr char MTC_ACTION_SERVER_NAME[] = "execute_task_solution";
 constexpr char GRIPPER_ACTION_SERVER_NAME[] = "/robotiq/gripper";
+
+// Controller ID's
+constexpr char CTRL_ID_ROBOT_JOINT_POSITION[] = "robot joint position controller";
+constexpr char CTRL_ID_GRIPPER[] = "gripper controller";
 
 /**
  * Execute task on a real robot
@@ -81,12 +86,12 @@ constexpr char GRIPPER_ACTION_SERVER_NAME[] = "/robotiq/gripper";
 void executeTask(moveit::task_constructor::Task& task)
 {
   // Create controllers
-  controllers::MtcExecuteTaskSolution joint_position_controller(MTC_ACTION_SERVER_NAME);
+  controllers::MtcExecuteTaskSolution joint_position_controller(CTRL_NAME_ROBOT_JOINT_POSITION, MTC_ACTION_SERVER_NAME);
   controllers::Robotiq2f140Gripper gripper_controller(GRIPPER_ACTION_SERVER_NAME);
 
   controllers::ExecuteTaskManager manager;
-  manager.addController(ROBOT_JOINT_POSITION_CONTROLLER_NAME, joint_position_controller);
-  manager.addController(GRIPPER_CONTROLLER_NAME, gripper_controller);
+  manager.addController(CTRL_ID_ROBOT_JOINT_POSITION, joint_position_controller);
+  manager.addController(CTRL_ID_GRIPPER, gripper_controller);
 
   manager.generateCallbacks(task);
   auto& callbacks = manager.getExecuteCallbacks();
@@ -212,7 +217,7 @@ int main(int argc, char** argv)
   double pre_gap_size = 0.134;
 
   mtc::robotiq::gripper_2f140::moveToGap(*t.stages(), "gripper MoveToGap" + std::to_string(pre_gap_size),
-                                         GRIPPER_CONTROLLER_NAME, pre_gap_size, 0.0, 0.25, 1.0);
+                                         CTRL_ID_GRIPPER, pre_gap_size, 0.0, 0.25, 1.0);
 
   {  // Move-to pre-grasp
     auto stage = std::make_unique<stages::Connect>(
@@ -220,7 +225,7 @@ int main(int argc, char** argv)
     stage->setTimeout(5.0);
     stage->properties().configureInitFrom(Stage::PARENT);
 
-    stage->setProperty("controller_name", ROBOT_JOINT_POSITION_CONTROLLER_NAME);
+    stage->setProperty(mtc::property_name::CONTROLLER_ID_NAME, CTRL_ID_ROBOT_JOINT_POSITION);
 
     t.add(std::move(stage));
   }

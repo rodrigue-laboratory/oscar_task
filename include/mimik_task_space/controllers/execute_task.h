@@ -21,7 +21,7 @@ class ExecuteTaskManager
 public:
   ExecuteTaskManager();
 
-  void addController(const std::string& name, ControllerBase& controller_base);
+  void addController(const std::string& id, ControllerBase& controller_base);
 
   bool generateCallbacks(moveit::task_constructor::Task& task);
 

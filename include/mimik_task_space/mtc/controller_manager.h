@@ -11,7 +11,7 @@ namespace mtc {
 namespace CreateStage {
 
 moveit::task_constructor::Stage::pointer
-controllerManagerSwitch(const std::string& stage_name, const std::string& controller_name,
+controllerManagerSwitch(const std::string& stage_name, const std::string& controller_id,
                         const controller_manager_msgs::SwitchController& switch_controller);
 
 }  // namespace CreateStage

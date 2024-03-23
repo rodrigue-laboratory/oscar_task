@@ -72,12 +72,15 @@ constexpr char SIMULATION_PARAMETER[] = "simulation";
 constexpr char ARM_GROUP_NAME[] = "eef_pipette";
 
 // Controllers
-constexpr char ROBOT_JOINT_POSITION_CONTROLLER_NAME[] = "pos_joint_traj_controller";
-constexpr char GRIPPER_CONTROLLER_NAME[] = "gripper_controller";
+constexpr char CTRL_NAME_ROBOT_JOINT_POSITION[] = "pos_joint_traj_controller";
 
 // Action client
 constexpr char MTC_ACTION_SERVER_NAME[] = "execute_task_solution";
 constexpr char GRIPPER_ACTION_SERVER_NAME[] = "/robotiq/gripper";
+
+// Controller ID's
+constexpr char CTRL_ID_ROBOT_JOINT_POSITION[] = "robot joint position controller";
+constexpr char CTRL_ID_GRIPPER[] = "gripper controller";
 
 /**
  * Execute task on a real robot
@@ -85,12 +88,12 @@ constexpr char GRIPPER_ACTION_SERVER_NAME[] = "/robotiq/gripper";
 void executeTask(moveit::task_constructor::Task& task)
 {
   // Create controllers
-  controllers::MtcExecuteTaskSolution joint_position_controller(MTC_ACTION_SERVER_NAME);
+  controllers::MtcExecuteTaskSolution joint_position_controller(CTRL_NAME_ROBOT_JOINT_POSITION, MTC_ACTION_SERVER_NAME);
   controllers::Robotiq2f140Gripper gripper_controller(GRIPPER_ACTION_SERVER_NAME);
 
   controllers::ExecuteTaskManager manager;
-  manager.addController(ROBOT_JOINT_POSITION_CONTROLLER_NAME, joint_position_controller);
-  manager.addController(GRIPPER_CONTROLLER_NAME, gripper_controller);
+  manager.addController(CTRL_ID_ROBOT_JOINT_POSITION, joint_position_controller);
+  manager.addController(CTRL_ID_GRIPPER, gripper_controller);
 
   manager.generateCallbacks(task);
   auto& callbacks = manager.getExecuteCallbacks();
@@ -225,7 +228,7 @@ int main(int argc, char** argv)
     stage->setTimeout(5.0);
     stage->properties().configureInitFrom(Stage::PARENT);
 
-    mtc::FillProperty::robotJointController(stage->properties(), ROBOT_JOINT_POSITION_CONTROLLER_NAME);
+    mtc::FillProperty::robotJointController(stage->properties(), CTRL_ID_ROBOT_JOINT_POSITION);
 
     t.add(std::move(stage));
   }
@@ -238,7 +241,6 @@ int main(int argc, char** argv)
     std::string to_object = "tip_A1/head/top/insert/from";
     std::string group_name = "eef_pipette";
     std::string eef_name = "pipette";
-    std::string controller_name = ROBOT_JOINT_POSITION_CONTROLLER_NAME;
 
     double angle_delta = 2 * M_PI / 8.0;
     double pre_insert_distance = 0.01;
@@ -258,9 +260,9 @@ int main(int argc, char** argv)
       { "tip_rack_adapter", "tip_A1" },
     };
 
-    auto pre_approach_stage_cb = mtc::CreateStageCallback::robotJointController(controller_name);
-    auto approach_stage_cb = mtc::CreateStageCallback::robotJointController(controller_name);
-    auto retreat_stage_cb = mtc::CreateStageCallback::robotJointController(controller_name);
+    auto pre_approach_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
+    auto approach_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
+    auto retreat_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
 
     mtc::insertObject(*t.stages(),            //
                       monitoring_stage_ptr,   //
