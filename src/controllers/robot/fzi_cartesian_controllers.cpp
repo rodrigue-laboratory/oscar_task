@@ -256,8 +256,8 @@ ExecuteTaskCallback FziExecuteCartesianForceController::generateCallback(const S
       }
       else
       {
-        ROS_ERROR("Failed to get wrench feedback '%s'", wrench_feedback_msg.response.message.c_str());
-        return false;
+        // Don't stop, it might take some time before a feedback is available
+        ROS_WARN("Failed to get wrench feedback '%s'", wrench_feedback_msg.response.message.c_str());
       }
 
       ros::Duration(duration).sleep();
