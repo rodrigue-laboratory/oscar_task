@@ -127,7 +127,7 @@ int main(int argc, char** argv)
   ros::NodeHandle nh, pnh("~");
 
   // Handle Task introspection requests from RViz & feedback during execution
-  ros::AsyncSpinner spinner(1);
+  ros::AsyncSpinner spinner(5);
   spinner.start();
 
   // Get config
