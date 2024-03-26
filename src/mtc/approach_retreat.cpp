@@ -72,7 +72,6 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
   /**
    * Move To Approach
    */
-  moveit::task_constructor::Stage* approach_stage;
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("approach", solver);
     stage->properties().set("marker_ns", "approach_object");
@@ -87,7 +86,7 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
     vec.vector.x = 1.0;
     stage->setDirection(vec);
 
-    approach_stage = stage.get();
+    auto approach_stage = stage.get();
 
     container.insert(std::move(stage));
 
@@ -184,7 +183,6 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
   /**
    * Move To Approach
    */
-  moveit::task_constructor::Stage* approach_stage;
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("move to approach", solver);
     stage->setGroup(group_name);
@@ -196,7 +194,7 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
     direction.vector.x = pre_approach_distance;
     stage->setDirection(direction);
 
-    approach_stage = stage.get();
+    auto approach_stage = stage.get();
 
     container.insert(std::move(stage));
 
@@ -217,7 +215,6 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
   /**
    * Lift Up
    */
-  moveit::task_constructor::Stage* retreat_stage;
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("lift up", solver);
     stage->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT, { "group" });
@@ -231,7 +228,7 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
     vec.vector.x = -1.0;
     stage->setDirection(vec);
 
-    retreat_stage = stage.get();
+    auto retreat_stage = stage.get();
 
     container.insert(std::move(stage));
 
