@@ -33,9 +33,10 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
                   const std::string& to_object,                                   //
                   const Eigen::Isometry3d& object_offset,                         //
                   double angle_delta,                                             //
-                  double pre_approach_distance,                                   //
-                  double approach_min_distance,                                   //
-                  double approach_max_distance,                                   //
+                  double pre_approach_min_distance,                               //
+                  double pre_approach_max_distance,                               //
+                  double approach_distance,                                       //
+                  double pre_retreat_distance,                                    //
                   double retreat_min_distance,                                    //
                   double retreat_max_distance,                                    //
                   NamePairs& allow_collision_names,                               //
@@ -43,6 +44,7 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
                   moveit::task_constructor::Stage::pointer&& release_object_ptr,  //
                   const StageCallback& pre_approach_stage_cb,                     //
                   const StageCallback& approach_stage_cb,                         //
+                  const StageCallback& pre_retreat_stage_cb,                      //
                   const StageCallback& retreat_stage_cb)                          //
 {
   bool release_object = (release_object_ptr) ? true : false;
@@ -93,9 +95,9 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
                   to_object,                   //
                   object_offset,               //
                   angle_delta,                 //
-                  pre_approach_distance,       //
-                  approach_min_distance,       //
-                  approach_max_distance,       //
+                  pre_approach_min_distance,   //
+                  pre_approach_max_distance,   //
+                  approach_distance,           //
                   pre_approach_stage_cb,       //
                   approach_stage_cb_chained);  //
   }
@@ -159,8 +161,10 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
                  solver,                //
                  ik_frame,              //
                  to_object,             //
+                 pre_retreat_distance,  //
                  retreat_min_distance,  //
                  retreat_max_distance,  //
+                 pre_retreat_stage_cb,  //
                  retreat_stage_cb);     //
   }
 

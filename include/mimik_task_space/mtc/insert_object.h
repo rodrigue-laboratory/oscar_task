@@ -23,9 +23,10 @@ namespace mtc {
  * @param to_object                  Robot link, collision object/subframe.
  * @param object_offset              Pose offset wrt. `to_object`.
  * @param angle_delta                Angular steps (rad) wrt. `object_offset` in the X axis.
- * @param pre_approach_distance      Offset distance wrt. `object_offset`. Upwards the X axis.
- * @param approach_min_distance      Minimum distance to move.
- * @param approach_max_distance      Maximum distance to move.
+ * @param pre_approach_min_distance  Minimum distance to move.
+ * @param pre_approach_max_distance  Maximum distance to move.
+ * @param approach_distance          Offset distance wrt. `object_offset`. Upwards the X axis.
+ * @param pre_retreat_distance       Offset distance wrt. `object_offset`. Upwards the X axis.
  * @param retreat_min_distance       Minimum distance to move.
  * @param retreat_max_distance       Maximum distance to move.
  * @param allow_collision_names      Allow/Disallow collisions pair sequence
@@ -33,6 +34,7 @@ namespace mtc {
  * @param release_object_stage_ptr   Optional container inserted before the move to retreat stage.
  * @param pre_approach_stage_cb      Callback for adding/modyfing this stage properties.
  * @param approach_stage_cb          Callback for adding/modyfing this stage properties.
+ * @param pre_retreat_stage_cb       Callback for adding/modyfing this stage properties.
  * @param retreat_stage_cb           Callback for adding/modyfing this stage properties.
  */
 void insertObject(moveit::task_constructor::ContainerBase& container,                       //
@@ -46,9 +48,10 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
                   const std::string& to_object,                                             //
                   const Eigen::Isometry3d& object_offset,                                   //
                   double angle_delta,                                                       //
-                  double pre_approach_distance,                                             //
-                  double approach_min_distance,                                             //
-                  double approach_max_distance,                                             //
+                  double pre_approach_min_distance,                                         //
+                  double pre_approach_max_distance,                                         //
+                  double approach_distance,                                                 //
+                  double pre_retreat_distance,                                              //
                   double retreat_min_distance,                                              //
                   double retreat_max_distance,                                              //
                   NamePairs& allow_collision_names,                                         //
@@ -56,6 +59,7 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
                   moveit::task_constructor::Stage::pointer&& release_object_ptr = nullptr,  //
                   const StageCallback& pre_approach_stage_cb = nullptr,                     //
                   const StageCallback& approach_stage_cb = nullptr,                         //
+                  const StageCallback& pre_retreat_stage_cb = nullptr,                      //
                   const StageCallback& retreat_stage_cb = nullptr);                         //
 
 }  // namespace mtc
