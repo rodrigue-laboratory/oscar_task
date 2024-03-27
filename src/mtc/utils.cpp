@@ -100,7 +100,7 @@ CallbackGenerator::CallbackGenerator(){};
 
 void CallbackGenerator::insertCallback(const StageCallback& callback)
 {
-  callback_ = [&callback, callback_ = callback_](moveit::task_constructor::Stage& stage) {
+  callback_ = [callback, callback_ = callback_](moveit::task_constructor::Stage& stage) {
     // member callback first
     if (callback_)
       callback_(stage);
