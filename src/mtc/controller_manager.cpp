@@ -12,7 +12,7 @@ void fillStageProperty(moveit::task_constructor::PropertyMap& pmap, const std::s
                        const controller_manager_msgs::SwitchController& switch_controller)
 {
   pmap.set(property_name::CONTROLLER_ID_NAME, controller_id);
-  pmap.set("controller_goal", switch_controller);
+  pmap.set(property_name::CONTROLLER_GOAL_NAME, switch_controller);
 }
 
 }  // namespace
