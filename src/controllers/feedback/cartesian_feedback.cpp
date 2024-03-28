@@ -234,105 +234,104 @@ ExecuteTaskCallback CartesianFeedbackGoal::generateCallback(const SubTaskSolutio
                                   pose_feedback_msg.response.pose_feedback.max.pose.position.z, target);
           }
         }
-
-        // Twist
-        if (!twist.topic_name.empty())
-        {
-          if (service_client_twist_feedback->call(twist_feedback_msg) && twist_feedback_msg.response.success)
-          {
-            if (twist.goal.twist.linear.x != 0.0)
-            {
-              rc &= isTargetReached(twist_feedback_msg.response.twist_feedback.min.twist.linear.x,
-                                    twist_feedback_msg.response.twist_feedback.max.twist.linear.x,
-                                    twist.goal.twist.linear.x);
-            }
-            if (twist.goal.twist.linear.y != 0.0)
-            {
-              rc &= isTargetReached(twist_feedback_msg.response.twist_feedback.min.twist.linear.y,
-                                    twist_feedback_msg.response.twist_feedback.max.twist.linear.y,
-                                    twist.goal.twist.linear.y);
-            }
-            if (twist.goal.twist.linear.z != 0.0)
-            {
-              rc &= isTargetReached(twist_feedback_msg.response.twist_feedback.min.twist.linear.z,
-                                    twist_feedback_msg.response.twist_feedback.max.twist.linear.z,
-                                    twist.goal.twist.linear.z);
-            }
-            if (twist.goal.twist.angular.x != 0.0)
-            {
-              rc &= isTargetReached(twist_feedback_msg.response.twist_feedback.min.twist.angular.x,
-                                    twist_feedback_msg.response.twist_feedback.max.twist.angular.x,
-                                    twist.goal.twist.angular.x);
-            }
-            if (twist.goal.twist.angular.y != 0.0)
-            {
-              rc &= isTargetReached(twist_feedback_msg.response.twist_feedback.min.twist.angular.y,
-                                    twist_feedback_msg.response.twist_feedback.max.twist.angular.y,
-                                    twist.goal.twist.angular.y);
-            }
-            if (twist.goal.twist.angular.z != 0.0)
-            {
-              rc &= isTargetReached(twist_feedback_msg.response.twist_feedback.min.twist.angular.z,
-                                    twist_feedback_msg.response.twist_feedback.max.twist.angular.z,
-                                    twist.goal.twist.angular.z);
-            }
-          }
-        }
-
-        // Wrench
-        if (!wrench.topic_name.empty())
-        {
-          if (service_client_wrench_feedback->call(wrench_feedback_msg) && wrench_feedback_msg.response.success)
-          {
-            if (wrench.goal.wrench.force.x != 0.0)
-            {
-              rc &= isTargetReached(wrench_feedback_msg.response.wrench_feedback.min.wrench.force.x,
-                                    wrench_feedback_msg.response.wrench_feedback.max.wrench.force.x,
-                                    -wrench.goal.wrench.force.x);  // feedback from sensor is opposite from target
-            }
-            if (wrench.goal.wrench.force.y != 0.0)
-            {
-              rc &= isTargetReached(wrench_feedback_msg.response.wrench_feedback.min.wrench.force.y,
-                                    wrench_feedback_msg.response.wrench_feedback.max.wrench.force.y,
-                                    -wrench.goal.wrench.force.y);
-            }
-            if (wrench.goal.wrench.force.z != 0.0)
-            {
-              rc &= isTargetReached(wrench_feedback_msg.response.wrench_feedback.min.wrench.force.z,
-                                    wrench_feedback_msg.response.wrench_feedback.max.wrench.force.z,
-                                    -wrench.goal.wrench.force.z);
-            }
-            if (wrench.goal.wrench.torque.x != 0.0)
-            {
-              rc &= isTargetReached(wrench_feedback_msg.response.wrench_feedback.min.wrench.torque.x,
-                                    wrench_feedback_msg.response.wrench_feedback.max.wrench.torque.x,
-                                    -wrench.goal.wrench.torque.x);
-            }
-            if (wrench.goal.wrench.torque.y != 0.0)
-            {
-              rc &= isTargetReached(wrench_feedback_msg.response.wrench_feedback.min.wrench.torque.y,
-                                    wrench_feedback_msg.response.wrench_feedback.max.wrench.torque.y,
-                                    -wrench.goal.wrench.torque.y);
-            }
-            if (wrench.goal.wrench.torque.z != 0.0)
-            {
-              rc &= isTargetReached(wrench_feedback_msg.response.wrench_feedback.min.wrench.torque.z,
-                                    wrench_feedback_msg.response.wrench_feedback.max.wrench.torque.z,
-                                    -wrench.goal.wrench.torque.z);
-            }
-          }
-        }
-
-        if (rc)
-        {
-          success = true;
-          break;
-        }
-
-        ros::Duration(duration).sleep();
-
-        elapsed_time = ros::Time::now().toSec() - current_time;
       }
+      // Twist
+      if (!twist.topic_name.empty())
+      {
+        if (service_client_twist_feedback->call(twist_feedback_msg) && twist_feedback_msg.response.success)
+        {
+          if (twist.goal.twist.linear.x != 0.0)
+          {
+            rc &= isTargetReached(twist_feedback_msg.response.twist_feedback.min.twist.linear.x,
+                                  twist_feedback_msg.response.twist_feedback.max.twist.linear.x,
+                                  twist.goal.twist.linear.x);
+          }
+          if (twist.goal.twist.linear.y != 0.0)
+          {
+            rc &= isTargetReached(twist_feedback_msg.response.twist_feedback.min.twist.linear.y,
+                                  twist_feedback_msg.response.twist_feedback.max.twist.linear.y,
+                                  twist.goal.twist.linear.y);
+          }
+          if (twist.goal.twist.linear.z != 0.0)
+          {
+            rc &= isTargetReached(twist_feedback_msg.response.twist_feedback.min.twist.linear.z,
+                                  twist_feedback_msg.response.twist_feedback.max.twist.linear.z,
+                                  twist.goal.twist.linear.z);
+          }
+          if (twist.goal.twist.angular.x != 0.0)
+          {
+            rc &= isTargetReached(twist_feedback_msg.response.twist_feedback.min.twist.angular.x,
+                                  twist_feedback_msg.response.twist_feedback.max.twist.angular.x,
+                                  twist.goal.twist.angular.x);
+          }
+          if (twist.goal.twist.angular.y != 0.0)
+          {
+            rc &= isTargetReached(twist_feedback_msg.response.twist_feedback.min.twist.angular.y,
+                                  twist_feedback_msg.response.twist_feedback.max.twist.angular.y,
+                                  twist.goal.twist.angular.y);
+          }
+          if (twist.goal.twist.angular.z != 0.0)
+          {
+            rc &= isTargetReached(twist_feedback_msg.response.twist_feedback.min.twist.angular.z,
+                                  twist_feedback_msg.response.twist_feedback.max.twist.angular.z,
+                                  twist.goal.twist.angular.z);
+          }
+        }
+      }
+
+      // Wrench
+      if (!wrench.topic_name.empty())
+      {
+        if (service_client_wrench_feedback->call(wrench_feedback_msg) && wrench_feedback_msg.response.success)
+        {
+          if (wrench.goal.wrench.force.x != 0.0)
+          {
+            rc &= isTargetReached(wrench_feedback_msg.response.wrench_feedback.min.wrench.force.x,
+                                  wrench_feedback_msg.response.wrench_feedback.max.wrench.force.x,
+                                  -wrench.goal.wrench.force.x);  // feedback from sensor is opposite from target
+          }
+          if (wrench.goal.wrench.force.y != 0.0)
+          {
+            rc &= isTargetReached(wrench_feedback_msg.response.wrench_feedback.min.wrench.force.y,
+                                  wrench_feedback_msg.response.wrench_feedback.max.wrench.force.y,
+                                  -wrench.goal.wrench.force.y);
+          }
+          if (wrench.goal.wrench.force.z != 0.0)
+          {
+            rc &= isTargetReached(wrench_feedback_msg.response.wrench_feedback.min.wrench.force.z,
+                                  wrench_feedback_msg.response.wrench_feedback.max.wrench.force.z,
+                                  -wrench.goal.wrench.force.z);
+          }
+          if (wrench.goal.wrench.torque.x != 0.0)
+          {
+            rc &= isTargetReached(wrench_feedback_msg.response.wrench_feedback.min.wrench.torque.x,
+                                  wrench_feedback_msg.response.wrench_feedback.max.wrench.torque.x,
+                                  -wrench.goal.wrench.torque.x);
+          }
+          if (wrench.goal.wrench.torque.y != 0.0)
+          {
+            rc &= isTargetReached(wrench_feedback_msg.response.wrench_feedback.min.wrench.torque.y,
+                                  wrench_feedback_msg.response.wrench_feedback.max.wrench.torque.y,
+                                  -wrench.goal.wrench.torque.y);
+          }
+          if (wrench.goal.wrench.torque.z != 0.0)
+          {
+            rc &= isTargetReached(wrench_feedback_msg.response.wrench_feedback.min.wrench.torque.z,
+                                  wrench_feedback_msg.response.wrench_feedback.max.wrench.torque.z,
+                                  -wrench.goal.wrench.torque.z);
+          }
+        }
+      }
+
+      if (rc)
+      {
+        success = true;
+        break;
+      }
+
+      ros::Duration(duration).sleep();
+
+      elapsed_time = ros::Time::now().toSec() - current_time;
     }
 
     if (!success)
@@ -361,6 +360,6 @@ ExecuteTaskCallback CartesianFeedbackGoal::generateCallback(const SubTaskSolutio
 
     return true;
   };
-}
+}  // namespace controllers
 
 }  // namespace controllers
