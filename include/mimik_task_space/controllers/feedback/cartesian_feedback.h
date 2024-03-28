@@ -7,8 +7,6 @@
 
 namespace controllers {
 
-constexpr std::size_t CARTESIAN_SPACE_DIMENSIONS = 6;
-
 class CartesianFeedbackStart : public ControllerBase
 {
 public:
