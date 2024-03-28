@@ -30,11 +30,10 @@ void convertCartesianPDGains(const mimik_task_space::CartesianPDGains& pd_gains_
 
 namespace FillProperty {
 
-void fziExecuteCartesianForceController(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
-                                        const mimik_task_space::CartesianPDGains& cartesian_pd,
-                                        const cartesian_controller_base::CartesianControllerConfig& controller_config,
-                                        const cartesian_controller_base::SpatialPoseConfig& spatial_pose_config,
-                                        const geometry_msgs::WrenchStamped& target_wrench)
+void fziCartesianForceControllerStart(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
+                                      const mimik_task_space::CartesianPDGains& cartesian_pd,
+                                      const cartesian_controller_base::CartesianControllerConfig& controller_config,
+                                      const cartesian_controller_base::SpatialPoseConfig& spatial_pose_config)
 {
   std::array<cartesian_controller_base::PDGainsConfig, 6> pd_gains;
   convertCartesianPDGains(cartesian_pd, pd_gains);
@@ -43,12 +42,19 @@ void fziExecuteCartesianForceController(moveit::task_constructor::PropertyMap& p
   pmap.set(mtc::property_name::fzi_cartesian_controllers::CARTESIAN_PD_GAINS, pd_gains);
   pmap.set(mtc::property_name::fzi_cartesian_controllers::CARTESIAN_CONTROLLER_CONFIG, controller_config);
   pmap.set(mtc::property_name::fzi_cartesian_controllers::SPATIAL_POSE_CONFIG_CONFIG, spatial_pose_config);
-  pmap.set(mtc::property_name::fzi_cartesian_controllers::TARGET_WRENCH_CONFIG, target_wrench);
 }
 
-void fziStopCartesianForceController(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id)
+void fziCartesianForceControllerStop(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id)
 {
   pmap.set(mtc::property_name::CONTROLLER_ID_NAME, controller_id);
+}
+
+void fziCartesianForceControllerSendWrench(moveit::task_constructor::PropertyMap& pmap,
+                                           const std::string& controller_id,
+                                           const geometry_msgs::WrenchStamped& target_wrench)
+{
+  pmap.set(mtc::property_name::CONTROLLER_ID_NAME, controller_id);
+  pmap.set(mtc::property_name::fzi_cartesian_controllers::TARGET_WRENCH_CONFIG, target_wrench);
 }
 
 }  // namespace FillProperty
@@ -56,23 +62,32 @@ void fziStopCartesianForceController(moveit::task_constructor::PropertyMap& pmap
 namespace CreateStage {
 
 moveit::task_constructor::Stage::pointer
-fziExecuteCartesianForceController(const std::string& stage_name, const std::string& controller_id,
-                                   const mimik_task_space::CartesianPDGains& cartesian_pd,
-                                   const cartesian_controller_base::CartesianControllerConfig& controller_config,
-                                   const cartesian_controller_base::SpatialPoseConfig& spatial_pose_config,
-                                   const geometry_msgs::WrenchStamped& target_wrench)
+fziCartesianForceControllerStart(const std::string& stage_name, const std::string& controller_id,
+                                 const mimik_task_space::CartesianPDGains& cartesian_pd,
+                                 const cartesian_controller_base::CartesianControllerConfig& controller_config,
+                                 const cartesian_controller_base::SpatialPoseConfig& spatial_pose_config)
 {
   auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>(stage_name);
-  FillProperty::fziExecuteCartesianForceController(stage->properties(), controller_id, cartesian_pd, controller_config,
-                                                   spatial_pose_config, target_wrench);
+  FillProperty::fziCartesianForceControllerStart(stage->properties(), controller_id, cartesian_pd, controller_config,
+                                                 spatial_pose_config);
   return stage;
 }
 
-moveit::task_constructor::Stage::pointer fziStopCartesianForceController(const std::string& stage_name,
+moveit::task_constructor::Stage::pointer fziCartesianForceControllerStop(const std::string& stage_name,
                                                                          const std::string& controller_id)
 {
   auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>(stage_name);
-  FillProperty::fziStopCartesianForceController(stage->properties(), controller_id);
+  FillProperty::fziCartesianForceControllerStop(stage->properties(), controller_id);
+
+  return stage;
+}
+
+moveit::task_constructor::Stage::pointer
+fziCartesianForceControllerSendWrench(const std::string& stage_name, const std::string& controller_id,
+                                      const geometry_msgs::WrenchStamped& target_wrench)
+{
+  auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>(stage_name);
+  FillProperty::fziCartesianForceControllerSendWrench(stage->properties(), controller_id, target_wrench);
 
   return stage;
 }
@@ -81,15 +96,28 @@ moveit::task_constructor::Stage::pointer fziStopCartesianForceController(const s
 
 namespace Setup {
 
-void fziExecuteCartesianForceController(moveit::task_constructor::ContainerBase& container,
-                                        const std::string& stage_name, const std::string& controller_id,
-                                        const mimik_task_space::CartesianPDGains& cartesian_pd,
-                                        const cartesian_controller_base::CartesianControllerConfig& controller_config,
-                                        const cartesian_controller_base::SpatialPoseConfig& spatial_pose_config,
-                                        const geometry_msgs::WrenchStamped& target_wrench)
+void fziCartesianForceControllerStart(moveit::task_constructor::ContainerBase& container, const std::string& stage_name,
+                                      const std::string& controller_id,
+                                      const mimik_task_space::CartesianPDGains& cartesian_pd,
+                                      const cartesian_controller_base::CartesianControllerConfig& controller_config,
+                                      const cartesian_controller_base::SpatialPoseConfig& spatial_pose_config)
 {
-  auto stage = CreateStage::fziExecuteCartesianForceController(stage_name, controller_id, cartesian_pd,
-                                                               controller_config, spatial_pose_config, target_wrench);
+  auto stage = CreateStage::fziCartesianForceControllerStart(stage_name, controller_id, cartesian_pd, controller_config,
+                                                             spatial_pose_config);
+  container.add(std::move(stage));
+}
+void fziCartesianForceControllerStop(moveit::task_constructor::ContainerBase& container, const std::string& stage_name,
+                                     const std::string& controller_id)
+{
+  auto stage = CreateStage::fziCartesianForceControllerStop(stage_name, controller_id);
+  container.add(std::move(stage));
+}
+
+void fziCartesianForceControllerSendWrench(moveit::task_constructor::ContainerBase& container,
+                                           const std::string& stage_name, const std::string& controller_id,
+                                           const geometry_msgs::WrenchStamped& target_wrench)
+{
+  auto stage = CreateStage::fziCartesianForceControllerSendWrench(stage_name, controller_id, target_wrench);
   container.add(std::move(stage));
 }
 
@@ -98,20 +126,18 @@ void fziExecuteCartesianForceController(moveit::task_constructor::ContainerBase&
 namespace CreateStageCallback {
 
 StageCallback
-fziExecuteCartesianForceController(const std::string& controller_id,
-                                   const mimik_task_space::CartesianPDGains& cartesian_pd,
-                                   const cartesian_controller_base::CartesianControllerConfig& controller_config,
-                                   const cartesian_controller_base::SpatialPoseConfig& spatial_pose_config,
-                                   const geometry_msgs::WrenchStamped& target_wrench)
+fziCartesianForceControllerStart(const std::string& controller_id,
+                                 const mimik_task_space::CartesianPDGains& cartesian_pd,
+                                 const cartesian_controller_base::CartesianControllerConfig& controller_config,
+                                 const cartesian_controller_base::SpatialPoseConfig& spatial_pose_config)
 {
-  return [controller_id, cartesian_pd, controller_config, spatial_pose_config,
-          target_wrench](moveit::task_constructor::Stage& stage) {
+  return [controller_id, cartesian_pd, controller_config, spatial_pose_config](moveit::task_constructor::Stage& stage) {
     auto& p = stage.properties();
 
     stage.setName(stage.name() + " (FZI Cartesian Controller)");
 
-    FillProperty::fziExecuteCartesianForceController(p, controller_id, cartesian_pd, controller_config,
-                                                     spatial_pose_config, target_wrench);
+    FillProperty::fziCartesianForceControllerStart(p, controller_id, cartesian_pd, controller_config,
+                                                   spatial_pose_config);
   };
 }
 }  // namespace CreateStageCallback
