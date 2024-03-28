@@ -264,6 +264,14 @@ int main(int argc, char** argv)
   pilz_planner_lin->setProperty("max_acceleration_scaling_factor", 0.25);
 
   /**
+   * Stop Cartesian Feedback
+   */
+  {
+    auto stage = mtc::CreateStage::cartesianFeedbackStop("stop cartesian feedback", CTRL_ID_CARTESIAN_FEEDBACK_STOP);
+    t.add(std::move(stage));
+  }
+
+  /**
    * Move Gripper to Gap
    */
   double pre_gap_size = 0.05;
