@@ -508,6 +508,25 @@ int main(int argc, char** argv)
         generator.insertStageAfter(std::move(stage));
       }
 
+      /// Reset target wrench
+      {
+        geometry_msgs::WrenchStamped target_wrench;
+        target_wrench.header.stamp = ros::Time::now();
+
+        target_wrench.wrench.force.x = 0.0;
+        target_wrench.wrench.force.y = 0.0;
+        target_wrench.wrench.force.z = 0.0;
+
+        target_wrench.wrench.torque.x = 0.0;
+        target_wrench.wrench.torque.y = 0.0;
+        target_wrench.wrench.torque.z = 0.0;
+
+        auto stage = mtc::CreateStage::fziCartesianForceControllerSendWrench(
+            "reset target wrench", CTRL_ID_ROBOT_CARTESIAN_FORCE_SEND_WRENCH, target_wrench);
+
+        generator.insertStageAfter(std::move(stage));
+      }
+
       /// Stop cartesian feedback
       {
         auto stage =
