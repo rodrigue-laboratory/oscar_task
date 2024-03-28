@@ -70,7 +70,7 @@ CartesianFeedbackStart::CartesianFeedbackStart(ros::NodeHandle& nh, const std::s
 
 {
   service_client_start_feedback_ =
-      std::make_shared<ros::ServiceClient>(nh.serviceClient<std_srvs::Trigger>(server_name_));
+      std::make_shared<ros::ServiceClient>(nh.serviceClient<task_space_feedback::StartFeedback>(server_name_));
 }
 
 ExecuteTaskCallback CartesianFeedbackStart::generateCallback(const SubTaskSolution& solution)
