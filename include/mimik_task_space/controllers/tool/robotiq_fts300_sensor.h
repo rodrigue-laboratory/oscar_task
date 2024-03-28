@@ -8,10 +8,10 @@
 
 namespace controllers {
 
-class RobotiqFTS300SensorTare : public ControllerBase
+class RobotiqFTS300Sensor : public ControllerBase
 {
 public:
-  RobotiqFTS300SensorTare(ros::NodeHandle& nh, const std::string& server_name);
+  RobotiqFTS300Sensor(ros::NodeHandle& nh, const std::string& server_name);
 
   ExecuteTaskCallback generateCallback(const SubTaskSolution& sub_solution) override;
 
