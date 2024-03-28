@@ -18,19 +18,52 @@ namespace {
 
 bool isTargetReached(double min_current, double max_current, double target)
 {
+  // TODO add examples as tests
+
   if (std::abs(target) == 0.0)
     return true;
 
-  // positive target
-  if (target >= 0.0)
+  double diff_min = target - min_current;
+  double diff_max = target - max_current;
+
+  double abs_diff_min = std::abs(diff_min);
+  double abs_diff_max = std::abs(diff_max);
+
+  if (diff_min == diff_max)
   {
-    if (max_current >= target)
+    // e.g.  0,  0,  2 =  2,  2 = 2, 2
+    // e.g.  0,  0, -2 = -2, -2 = 2, 2
+    if (min_current == target)
+      return true;
+
+    // cannot infer direction
+    return false;
+  }
+  else if (abs_diff_min == abs_diff_max)
+  {
+    // e.g.  -2,  2, 0 =  2, -2 = 2, 2
+
+    // cannot infer direction
+    return false;
+  }
+  else if (abs_diff_min < abs_diff_max)
+  {
+    // e.g. -1,  6, -2 = -1, -8 = 1, 8
+    // e.g.  2,  4,  1 = -1, -3 = 1, 3
+    // e.g.  2,  3, -1 = -3, -4 = 3, 4
+    // e.g. -7, -2, -6 =  1, -4 = 1, 4
+    // e.g. -5, -2, -6 = -1,  4 = 1, 4
+
+    if (target > min_current)
       return true;
   }
-  // negative target
   else
   {
-    if (target >= min_current)
+    // e.g.  2,  4,  6 =  4,  2 = 4, 2
+    // e.g. -3, -2,  0 =  3,  2 = 3, 2
+    // e.g.  2,  7,  6 =  4, -1 = 4, 1
+
+    if (max_current > target)
       return true;
   }
 
