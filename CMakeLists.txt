@@ -49,6 +49,7 @@ include_directories(
 add_library(${PROJECT_NAME}
   src/mtc/biorad/mtc_thermal_cycler_t100.cpp
   src/mtc/robotiq/mtc_gripper_2f140.cpp
+  src/mtc/robotiq/mtc_sensor_fts300.cpp
   src/mtc/grasp_object.cpp
   src/mtc/mimik/pipette_p200.cpp
   src/mtc/insert_object.cpp
@@ -64,6 +65,8 @@ add_library(${PROJECT_NAME}
   src/controllers/robot/mtc_execute_task_solution.cpp
   src/controllers/robot/fzi_cartesian_controllers.cpp
   src/controllers/tool/robotiq_2f140_gripper.cpp
+  src/controllers/tool/robotiq_fts300_sensor.cpp
+  src/controllers/feedback/cartesian_feedback.cpp
 )
 
 
