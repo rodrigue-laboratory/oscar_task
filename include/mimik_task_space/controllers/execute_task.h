@@ -25,13 +25,13 @@ public:
 
   bool generateCallbacks(moveit::task_constructor::Task& task);
 
-  const std::vector<ExecuteTaskCallback>& getExecuteCallbacks();
+  const std::vector<std::pair<std::string, ExecuteTaskCallback>>& getExecuteCallbacks();
 
-  bool execute(const std::vector<ExecuteTaskCallback>& callbacks);
+  bool execute(const std::vector<std::pair<std::string, ExecuteTaskCallback>>& callbacks);
 
 private:
   std::map<std::string, ControllerBase&> controller_map_;
-  std::vector<ExecuteTaskCallback> execute_cb_vec_;
+  std::vector<std::pair<std::string, ExecuteTaskCallback>> execute_cb_vec_;
 };
 
 }  // namespace controllers

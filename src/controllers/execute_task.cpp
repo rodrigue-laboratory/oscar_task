@@ -99,17 +99,17 @@ bool ExecuteTaskManager::generateCallbacks(moveit::task_constructor::Task& task)
       return false;
     }
 
-    execute_cb_vec_.push_back(execute_cb);
+    execute_cb_vec_.push_back(std::make_pair(stage_name, execute_cb));
   }
   return true;
 }
 
-const std::vector<ExecuteTaskCallback>& ExecuteTaskManager::getExecuteCallbacks()
+const std::vector<std::pair<std::string, ExecuteTaskCallback>>& ExecuteTaskManager::getExecuteCallbacks()
 {
   return execute_cb_vec_;
 }
 
-bool ExecuteTaskManager::execute(const std::vector<ExecuteTaskCallback>& callbacks)
+bool ExecuteTaskManager::execute(const std::vector<std::pair<std::string, ExecuteTaskCallback>>& callbacks)
 {
   ros::NodeHandle nh;
 
@@ -120,12 +120,13 @@ bool ExecuteTaskManager::execute(const std::vector<ExecuteTaskCallback>& callbac
   for (const auto& callback : callbacks)
   {
     std::cout << "==================" << std::endl;
+    std::cout << "Stage: " << callback.first << std::endl;
     std::cout << "Execute controller "
               << " (PRESS ENTER)" << std::endl;
 
     moveit_benchmark_suite::waitForKeyPress();
 
-    if (!callback(cm))
+    if (!callback.second(cm))
       return false;
   }
 
