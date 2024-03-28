@@ -68,11 +68,19 @@
 #include <mimik_task_space/mtc/controller_manager.h>
 
 #include <mimik_task_space/mtc/robot_joint_controller.h>
+#include <mimik_task_space/mtc/robotiq/mtc_sensor_fts300.h>
 #include <mimik_task_space/mtc/property_names.h>
+
 #include <mimik_task_space/controllers/execute_task.h>
 #include <mimik_task_space/controllers/robot/mtc_execute_task_solution.h>
 #include <mimik_task_space/controllers/robot/fzi_cartesian_controllers.h>
 #include <mimik_task_space/controllers/tool/robotiq_2f140_gripper.h>
+#include <mimik_task_space/controllers/tool/robotiq_fts300_sensor.h>
+#include <mimik_task_space/controllers/feedback/cartesian_feedback.h>
+
+#include <task_space_feedback/RelativePoseGoal.h>
+#include <task_space_feedback/TwistGoal.h>
+#include <task_space_feedback/WrenchGoal.h>
 
 constexpr char CONFIG_PARAMETER[] = "config_file";
 constexpr char SIMULATION_PARAMETER[] = "simulation";
@@ -85,12 +93,25 @@ constexpr char ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME[] = "gripper_my_cartesian_f
 // Action client
 constexpr char MTC_ACTION_SERVER_NAME[] = "execute_task_solution";
 constexpr char GRIPPER_ACTION_SERVER_NAME[] = "/robotiq/gripper";
+constexpr char FTS_SERVICE_SERVER_NAME[] = "/robotiq_ft_sensor/robotiq_ft_sensor_acc";
 
 // Controller ID's
-constexpr char CTRL_ID_ROBOT_JOINT_POSITION[] = "robot joint position controller";
-constexpr char CTRL_ID_ROBOT_START_CARTESIAN_FORCE[] = "robot start cartesian force controller";
-constexpr char CTRL_ID_ROBOT_STOP_CARTESIAN_FORCE[] = "robot stop cartesian force controller";
-constexpr char CTRL_ID_GRIPPER[] = "gripper controller";
+constexpr char CTRL_ID_ROBOT_JOINT_POSITION[] = "robot_joint_position_controller";
+constexpr char CTRL_ID_ROBOT_CARTESIAN_FORCE_START[] = "robot_start_cartesian_force_controller";
+constexpr char CTRL_ID_ROBOT_CARTESIAN_FORCE_STOP[] = "robot_stop_cartesian_force_controller";
+constexpr char CTRL_ID_ROBOT_CARTESIAN_FORCE_SEND_WRENCH[] = "robot_cartesian_force_controller_send_wrench";
+constexpr char CTRL_ID_GRIPPER[] = "gripper_controller";
+constexpr char CTRL_ID_FTS[] = "fts_controller";
+constexpr char CTRL_ID_CARTESIAN_FEEDBACK_START[] = "cartesian_feedback_start";
+constexpr char CTRL_ID_CARTESIAN_FEEDBACK_STOP[] = "cartesian_feedback_stop";
+constexpr char CTRL_ID_CARTESIAN_FEEDBACK_GOAL[] = "cartesian_feedback_goal";
+
+const std::string CARTESIAN_FEEDBACK_GOAL_GRIPPER_POSE_TOPIC =
+    std::string("/") + std::string(ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME) + std::string("/current_sensor_pose");
+const std::string CARTESIAN_FEEDBACK_GOAL_GRIPPER_TWIST_TOPIC =
+    std::string("/") + std::string(ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME) + std::string("/current_sensor_twist");
+const std::string CARTESIAN_FEEDBACK_GOAL_GRIPPER_WRENCH_TOPIC =
+    std::string("/") + std::string(ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME) + std::string("/current_sensor_wrench_eef");
 
 /**
  * Execute task on a real robot
@@ -99,20 +120,32 @@ void executeTask(moveit::task_constructor::Task& task, ros::NodeHandle& nh)
 {
   controllers::MtcExecuteTaskSolution joint_position_controller(ROBOT_JOINT_POSITION_CONTROLLER_NAME,
                                                                 MTC_ACTION_SERVER_NAME);
-  controllers::FziExecuteCartesianForceController start_cartesian_force_controller(
-      nh, ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME,     //
-      "/robotiq_ft_sensor/robotiq_ft_sensor_acc",    //
-      "/task_space_feedback_server/start_feedback",  //
-      "/task_space_feedback_server/stop_feedback",   //
-      "/task_space_feedback_server/get_wrench_feedback");
-  controllers::FziStopCartesianForceController stop_cartesian_force_controller(ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME);
+  controllers::FziCartesianForceControllerStart start_cartesian_force_controller(nh,
+                                                                                 ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME);
+  controllers::FziCartesianForceControllerSendWrench send_wrench_cartesian_force_controller(
+      nh, ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME);
+  controllers::FziCartesianForceControllerStop stop_cartesian_force_controller(ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME);
+
   controllers::Robotiq2f140Gripper gripper_controller(GRIPPER_ACTION_SERVER_NAME);
+  controllers::RobotiqFTS300Sensor fts_controller(nh, FTS_SERVICE_SERVER_NAME);
+
+  controllers::CartesianFeedbackStart start_cartesian_feedback(nh, "/task_space_feedback_server/start_feedback");
+  controllers::CartesianFeedbackStop stop_cartesian_feedback(nh, "/task_space_feedback_server/stop_feedback");
+  controllers::CartesianFeedbackGoal goal_cartesian_feedback(nh, "/task_space_feedback_server/get_pose_feedback",
+                                                             "/task_space_feedback_server/get_twist_feedback",
+                                                             "/task_space_feedback_server/get_wrench_feedback");
 
   controllers::ExecuteTaskManager manager;
   manager.addController(CTRL_ID_ROBOT_JOINT_POSITION, joint_position_controller);
-  manager.addController(CTRL_ID_ROBOT_START_CARTESIAN_FORCE, start_cartesian_force_controller);
-  manager.addController(CTRL_ID_ROBOT_STOP_CARTESIAN_FORCE, stop_cartesian_force_controller);
+  manager.addController(CTRL_ID_ROBOT_CARTESIAN_FORCE_START, start_cartesian_force_controller);
+  manager.addController(CTRL_ID_ROBOT_CARTESIAN_FORCE_STOP, stop_cartesian_force_controller);
+  manager.addController(CTRL_ID_ROBOT_CARTESIAN_FORCE_SEND_WRENCH, send_wrench_cartesian_force_controller);
   manager.addController(CTRL_ID_GRIPPER, gripper_controller);
+  manager.addController(CTRL_ID_FTS, fts_controller);
+
+  manager.addController(CTRL_ID_CARTESIAN_FEEDBACK_START, start_cartesian_feedback);
+  manager.addController(CTRL_ID_CARTESIAN_FEEDBACK_STOP, stop_cartesian_feedback);
+  manager.addController(CTRL_ID_CARTESIAN_FEEDBACK_GOAL, goal_cartesian_feedback);
 
   manager.generateCallbacks(task);
   auto& callbacks = manager.getExecuteCallbacks();
@@ -358,9 +391,9 @@ int main(int argc, char** argv)
     std::string eef_name = "gripper";
 
     double angle_delta = 2 * M_PI;
-    double pre_insert_distance = 0.015;
-    double approach_min_distance = 0.06;
-    double approach_max_distance = 0.1;
+    double pre_approach_min_distance = 0.06;
+    double pre_approach_max_distance = 0.1;
+    double insert_distance = 0.015;
     double retreat_min_distance = 0.06;
     double retreat_max_distance = 0.1;
 
@@ -372,70 +405,115 @@ int main(int argc, char** argv)
     };
     mtc::NamePairs allow_collision_names{};
 
-    // Position Controller
-    auto pre_approach_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
+    /**
+     * Approach stage sequence
+     */
 
-    /// Compliance controller
-    mtc::StageCallback start_force_ctrl_cb;
-    {
-      mimik_task_space::CartesianPDGains cartesian_pd_gains;
-      cartesian_pd_gains.trans_x.p = 0.01;
-      cartesian_pd_gains.trans_y.p = 0.01;
-      cartesian_pd_gains.trans_z.p = 0.025;
-      cartesian_pd_gains.rot_x.p = 0.01;
-      cartesian_pd_gains.rot_y.p = 0.01;
-      cartesian_pd_gains.rot_z.p = 0.01;
-
-      cartesian_controller_base::CartesianControllerConfig controller_config;
-      controller_config.error_scale = 0.4;
-      controller_config.iterations = 5;
-      controller_config.publish_state_feedback = true;
-
-      cartesian_controller_base::SpatialPoseConfig pose_config;
-      pose_config.px = 0.045;  // tip bottom
-      pose_config.py = 0;
-      pose_config.pz = 0;
-      pose_config.qx = 0;
-      pose_config.qy = 0;
-      pose_config.qz = 0;
-      pose_config.qw = 1.0;
-
-      geometry_msgs::WrenchStamped target_wrench;
-      target_wrench.header.stamp = ros::Time::now();
-
-      target_wrench.wrench.force.x = 0.0;
-      target_wrench.wrench.force.y = 0.0;
-      target_wrench.wrench.force.z = -5.0;
-
-      target_wrench.wrench.torque.x = 0.0;
-      target_wrench.wrench.torque.y = 0.0;
-      target_wrench.wrench.torque.z = 0.0;
-
-      start_force_ctrl_cb = mtc::CreateStageCallback::fziExecuteCartesianForceController(
-          CTRL_ID_ROBOT_START_CARTESIAN_FORCE, cartesian_pd_gains, controller_config, pose_config, target_wrench);
-    }
-
-    /// stop cartesian force controller
-    moveit::task_constructor::Stage::pointer stop_force_ctrl_stage;
-    {
-      stop_force_ctrl_stage = mtc::CreateStage::fziStopCartesianForceController("stop cartesian force controller",
-                                                                                CTRL_ID_ROBOT_STOP_CARTESIAN_FORCE);
-    }
-
-    /// Set cartesian force controller sequence in callback
     mtc::StageCallback approach_stage_cb;
+    mtc::CallbackGenerator generator;
     {
-      mtc::CallbackGenerator generator;
-      generator.insertCallback(start_force_ctrl_cb);
-      generator.insertStageAfter(std::move(stop_force_ctrl_stage));
+      /// Tare FTS
+      {
+        auto stage = mtc::CreateStage::robotiqFTS300SensorTare("tare ft sensor", CTRL_ID_FTS);
 
-      approach_stage_cb = generator.generateCallback();
+        generator.insertStageBefore(std::move(stage));
+      }
+
+      /// Start Cartesian Feedback
+      {
+        auto stage = mtc::CreateStage::cartesianFeedbackStart(
+            "start cartesian feedback", CTRL_ID_CARTESIAN_FEEDBACK_START, CARTESIAN_FEEDBACK_GOAL_GRIPPER_POSE_TOPIC,
+            CARTESIAN_FEEDBACK_GOAL_GRIPPER_TWIST_TOPIC, CARTESIAN_FEEDBACK_GOAL_GRIPPER_WRENCH_TOPIC);
+
+        generator.insertStageBefore(std::move(stage));
+      }
+
+      /// Compliance controller
+      {
+        mimik_task_space::CartesianPDGains cartesian_pd_gains;
+        cartesian_pd_gains.trans_x.p = 0.025;
+        cartesian_pd_gains.trans_y.p = 0.01;
+        cartesian_pd_gains.trans_z.p = 0.01;
+        cartesian_pd_gains.rot_x.p = 0.01;
+        cartesian_pd_gains.rot_y.p = 0.01;
+        cartesian_pd_gains.rot_z.p = 0.01;
+
+        cartesian_controller_base::CartesianControllerConfig controller_config;
+        controller_config.error_scale = 0.4;
+        controller_config.iterations = 5;
+        controller_config.publish_state_feedback = true;
+
+        cartesian_controller_base::SpatialPoseConfig pose_config;
+        pose_config.px = 0.045;  // tip bottom
+        pose_config.py = 0;
+        pose_config.pz = 0;
+        pose_config.qx = 0;
+        pose_config.qy = 0;
+        pose_config.qz = 0;
+        pose_config.qw = 1.0;
+
+        auto callback = mtc::CreateStageCallback::fziCartesianForceControllerStart(
+            CTRL_ID_ROBOT_CARTESIAN_FORCE_START, cartesian_pd_gains, controller_config, pose_config);
+
+        generator.insertCallback(callback);
+      }
+
+      /// Send target wrench
+      {
+        geometry_msgs::WrenchStamped target_wrench;
+        target_wrench.header.stamp = ros::Time::now();
+
+        target_wrench.wrench.force.x = 15.0;
+        target_wrench.wrench.force.y = 0.0;
+        target_wrench.wrench.force.z = 0.0;
+
+        target_wrench.wrench.torque.x = 0.0;
+        target_wrench.wrench.torque.y = 0.0;
+        target_wrench.wrench.torque.z = 0.0;
+
+        auto stage = mtc::CreateStage::fziCartesianForceControllerSendWrench(
+            "send target wrench", CTRL_ID_ROBOT_CARTESIAN_FORCE_SEND_WRENCH, target_wrench);
+
+        generator.insertStageAfter(std::move(stage));
+      }
+
+      /// Cartesian Feedback Goal
+      {
+        double timeout = 15;
+        task_space_feedback::WrenchGoal wrench;
+
+        wrench.topic_name = CARTESIAN_FEEDBACK_GOAL_GRIPPER_WRENCH_TOPIC;
+        wrench.goal.wrench.force.x = 15;
+
+        auto stage = mtc::CreateStage::cartesianFeedbackGoal("cartesian feedback goal", CTRL_ID_CARTESIAN_FEEDBACK_GOAL,
+                                                             task_space_feedback::RelativePoseGoal(),
+                                                             task_space_feedback::TwistGoal(), wrench, timeout);
+        generator.insertStageAfter(std::move(stage));
+      }
+
+      /// Stop cartesian force controller
+      {
+        auto stage = mtc::CreateStage::fziCartesianForceControllerStop("stop cartesian force controller",
+                                                                       CTRL_ID_ROBOT_CARTESIAN_FORCE_STOP);
+        generator.insertStageAfter(std::move(stage));
+      }
+
+      /// Stop cartesian feedback
+      {
+        auto stage =
+            mtc::CreateStage::cartesianFeedbackStop("stop cartesian feedback", CTRL_ID_CARTESIAN_FEEDBACK_STOP);
+
+        generator.insertStageAfter(std::move(stage));
+      }
     }
 
-    /// Position Controller
-    auto retreat_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
+    auto pre_approach_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
+    approach_stage_cb = generator.generateCallback();
 
     auto release_object = mtc::robotiq::gripper_2f140::openGripper(CTRL_ID_GRIPPER, 0.25, 1.0);
+
+    auto pre_retreat_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
+    auto retreat_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
 
     mtc::insertObject(*t.stages(),                //
                       monitoring_stage_ptr,       //
@@ -448,9 +526,10 @@ int main(int argc, char** argv)
                       to_object,                  //
                       object_offset,              //
                       angle_delta,                //
-                      pre_insert_distance,        //
-                      approach_min_distance,      //
-                      approach_max_distance,      //
+                      pre_approach_min_distance,  //
+                      pre_approach_max_distance,  //
+                      insert_distance,            //
+                      insert_distance,            //
                       retreat_min_distance,       //
                       retreat_max_distance,       //
                       allow_collision_names,      //
@@ -458,6 +537,7 @@ int main(int argc, char** argv)
                       std::move(release_object),  //
                       pre_approach_stage_cb,      //
                       approach_stage_cb,          //
+                      pre_retreat_stage_cb,       //
                       retreat_stage_cb);          //
   }
 
