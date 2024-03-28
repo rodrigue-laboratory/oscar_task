@@ -107,9 +107,9 @@ constexpr char CTRL_ID_CARTESIAN_FEEDBACK_STOP[] = "cartesian_feedback_stop";
 constexpr char CTRL_ID_CARTESIAN_FEEDBACK_GOAL[] = "cartesian_feedback_goal";
 
 const std::string CARTESIAN_FEEDBACK_GOAL_GRIPPER_POSE_TOPIC =
-    std::string("/") + std::string(ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME) + std::string("/current_sensor_pose");
+    std::string("/") + std::string(ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME) + std::string("/current_pose");
 const std::string CARTESIAN_FEEDBACK_GOAL_GRIPPER_TWIST_TOPIC =
-    std::string("/") + std::string(ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME) + std::string("/current_sensor_twist");
+    std::string("/") + std::string(ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME) + std::string("/current_twist");
 const std::string CARTESIAN_FEEDBACK_GOAL_GRIPPER_WRENCH_TOPIC =
     std::string("/") + std::string(ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME) + std::string("/current_sensor_wrench_eef");
 
