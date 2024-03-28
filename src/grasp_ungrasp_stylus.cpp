@@ -339,9 +339,10 @@ int main(int argc, char** argv)
     std::string eef_name = "gripper";
 
     double angle_delta = 2 * M_PI;
-    double pre_insert_distance = 0.015;
-    double approach_min_distance = 0.06;
-    double approach_max_distance = 0.1;
+    double pre_approach_min_distance = 0.06;
+    double pre_approach_max_distance = 0.1;
+    double insert_distance = 0.015;
+    double pre_retreat_distance = insert_distance;
     double retreat_min_distance = 0.06;
     double retreat_max_distance = 0.1;
 
@@ -370,9 +371,10 @@ int main(int argc, char** argv)
                       to_object,                  //
                       object_offset,              //
                       angle_delta,                //
-                      pre_insert_distance,        //
-                      approach_min_distance,      //
-                      approach_max_distance,      //
+                      pre_approach_min_distance,  //
+                      pre_approach_max_distance,  //
+                      insert_distance,            //
+                      pre_retreat_distance,       //
                       retreat_min_distance,       //
                       retreat_max_distance,       //
                       allow_collision_names,      //
