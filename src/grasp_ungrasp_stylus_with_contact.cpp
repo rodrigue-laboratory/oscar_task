@@ -413,13 +413,15 @@ int main(int argc, char** argv)
     };
     mtc::NamePairs allow_collision_names{};
 
+    auto pre_approach_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
+
     /**
      * Approach stage sequence
      */
 
     mtc::StageCallback approach_stage_cb;
-    mtc::CallbackGenerator generator;
     {
+      mtc::CallbackGenerator generator;
       /// Tare FTS
       {
         auto stage = mtc::CreateStage::robotiqFTS300SensorTare("tare ft sensor", CTRL_ID_FTS);
