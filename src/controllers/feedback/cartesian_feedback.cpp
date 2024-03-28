@@ -267,6 +267,11 @@ ExecuteTaskCallback CartesianFeedbackGoal::generateCallback(const SubTaskSolutio
                                   pose_feedback_msg.response.pose_feedback.max.pose.position.z, target);
           }
         }
+        else
+        {
+          rc &= false;
+          ROS_WARN("Failed to get pose feedback '%s'", pose_feedback_msg.response.message.c_str());
+        }
       }
       // Twist
       if (!twist.topic_name.empty())
@@ -309,6 +314,11 @@ ExecuteTaskCallback CartesianFeedbackGoal::generateCallback(const SubTaskSolutio
                                   twist_feedback_msg.response.twist_feedback.max.twist.angular.z,
                                   twist.goal.twist.angular.z);
           }
+        }
+        else
+        {
+          rc &= false;
+          ROS_WARN("Failed to get twist feedback '%s'", twist_feedback_msg.response.message.c_str());
         }
       }
 
@@ -353,6 +363,11 @@ ExecuteTaskCallback CartesianFeedbackGoal::generateCallback(const SubTaskSolutio
                                   wrench_feedback_msg.response.wrench_feedback.max.wrench.torque.z,
                                   -wrench.goal.wrench.torque.z);
           }
+        }
+        else
+        {
+          rc &= false;
+          ROS_WARN("Failed to get wrench feedback '%s'", wrench_feedback_msg.response.message.c_str());
         }
       }
 
