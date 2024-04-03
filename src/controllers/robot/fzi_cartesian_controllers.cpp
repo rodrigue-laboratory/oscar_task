@@ -18,8 +18,6 @@ FziCartesianForceControllerStart::FziCartesianForceControllerStart(ros::NodeHand
   std::string ctrl_end_effector_transform_offset_topic = "/" + controller_name_ + "/end_effector_transform_offset";
   std::string ctrl_target_wrench_topic = "/" + controller_name_ + "/target_wrench";
 
-  ctrl_feedback_sensor_wrench_topic_ = "/" + controller_name_ + "/current_sensor_wrench_eef";
-
   std::array<std::string, CARTESIAN_SPACE_DIMENSIONS> ctrl_cartesian_gains;
   // static_assert(sizeof(dyn_reconf_ctrl_cartesian_gains_) == sizeof(ctrl_cartesian_gains), "sizes do not match");
   ctrl_cartesian_gains[0] = "/" + controller_name_ + "/pd_gains/trans_x";
