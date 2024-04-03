@@ -111,7 +111,7 @@ const std::string CARTESIAN_FEEDBACK_GOAL_GRIPPER_POSE_TOPIC =
 const std::string CARTESIAN_FEEDBACK_GOAL_GRIPPER_TWIST_TOPIC =
     std::string("/") + std::string(ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME) + std::string("/current_twist");
 const std::string CARTESIAN_FEEDBACK_GOAL_GRIPPER_WRENCH_TOPIC =
-    std::string("/") + std::string(ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME) + std::string("/current_sensor_wrench_eef");
+    std::string("/") + std::string(ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME) + std::string("/current_sensor_wrench");
 
 /**
  * Execute task on a real robot
@@ -452,6 +452,7 @@ int main(int argc, char** argv)
         controller_config.error_scale = 0.4;
         controller_config.iterations = 5;
         controller_config.publish_state_feedback = true;
+        controller_config.state_feedback_hand_frame = true;
 
         cartesian_controller_base::SpatialPoseConfig pose_config;
         pose_config.px = 0.045;  // tip bottom
@@ -578,6 +579,7 @@ int main(int argc, char** argv)
         controller_config.error_scale = 0.4;
         controller_config.iterations = 5;
         controller_config.publish_state_feedback = true;
+        controller_config.state_feedback_hand_frame = true;
 
         cartesian_controller_base::SpatialPoseConfig pose_config;
         pose_config.px = 0.045;  // tip bottom

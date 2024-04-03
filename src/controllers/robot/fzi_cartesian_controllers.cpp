@@ -15,7 +15,7 @@ FziCartesianForceControllerStart::FziCartesianForceControllerStart(ros::NodeHand
 {
   std::string ctrl_signal_tare_gravity_topic = "/" + controller_name_ + "/signal_taring";
   std::string ctrl_solver_topic = "/" + controller_name_ + "/solver";
-  std::string ctrl_end_effector_transform_offset_topic = "/" + controller_name_ + "/end_effector_transform_offset";
+  std::string ctrl_end_effector_transform_offset_topic = "/" + controller_name_ + "/end_effector_offset";
   std::string ctrl_target_wrench_topic = "/" + controller_name_ + "/target_wrench";
 
   std::array<std::string, CARTESIAN_SPACE_DIMENSIONS> ctrl_cartesian_gains;
