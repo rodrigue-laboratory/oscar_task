@@ -23,15 +23,12 @@ public:
 
   void addController(const std::string& id, ControllerBase& controller_base);
 
-  bool generateCallbacks(moveit::task_constructor::Task& task);
-
-  const std::vector<std::pair<std::string, ExecuteTaskCallback>>& getExecuteCallbacks();
+  std::vector<std::pair<std::string, ExecuteTaskCallback>> generateCallbacks(moveit::task_constructor::Task& task);
 
   bool execute(const std::vector<std::pair<std::string, ExecuteTaskCallback>>& callbacks);
 
 private:
   std::map<std::string, ControllerBase&> controller_map_;
-  std::vector<std::pair<std::string, ExecuteTaskCallback>> execute_cb_vec_;
 };
 
 }  // namespace controllers

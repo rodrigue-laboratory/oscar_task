@@ -19,12 +19,15 @@ void ExecuteTaskManager::addController(const std::string& id, ControllerBase& co
     ROS_WARN("Previous callback was overwritten");
 }
 
-bool ExecuteTaskManager::generateCallbacks(moveit::task_constructor::Task& task)
+std::vector<std::pair<std::string, ExecuteTaskCallback>>
+ExecuteTaskManager::generateCallbacks(moveit::task_constructor::Task& task)
 {
+  std::vector<std::pair<std::string, ExecuteTaskCallback>> execute_cb_vec;
+
   if (task.solutions().empty())
   {
     ROS_WARN_STREAM("Empty solutions for task: " << task.name());
-    return false;
+    return execute_cb_vec;
   }
 
   // introspection needed to populate message
@@ -85,7 +88,7 @@ bool ExecuteTaskManager::generateCallbacks(moveit::task_constructor::Task& task)
     if (it == controller_map_.end())
     {
       ROS_ERROR_STREAM("Cannot find " << controller_id << ". Did you forget to add the controller?");
-      return false;
+      return execute_cb_vec;
     }
 
     auto execute_cb = it->second.generateCallback(sub_solution);
@@ -93,18 +96,13 @@ bool ExecuteTaskManager::generateCallbacks(moveit::task_constructor::Task& task)
     if (!execute_cb)
     {
       ROS_ERROR_STREAM("FillCallback returned error. Clearing execute vector.");
-      execute_cb_vec_.clear();
-      return false;
+      execute_cb_vec.clear();
+      return execute_cb_vec;
     }
 
-    execute_cb_vec_.push_back(std::make_pair(stage_name, execute_cb));
+    execute_cb_vec.push_back(std::make_pair(stage_name, execute_cb));
   }
-  return true;
-}
-
-const std::vector<std::pair<std::string, ExecuteTaskCallback>>& ExecuteTaskManager::getExecuteCallbacks()
-{
-  return execute_cb_vec_;
+  return execute_cb_vec;
 }
 
 bool ExecuteTaskManager::execute(const std::vector<std::pair<std::string, ExecuteTaskCallback>>& callbacks)

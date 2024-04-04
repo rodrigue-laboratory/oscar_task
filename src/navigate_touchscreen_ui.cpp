@@ -96,8 +96,7 @@ void executeTask(moveit::task_constructor::Task& task)
   manager.addController(CTRL_ID_ROBOT_JOINT_POSITION, joint_position_controller);
   manager.addController(CTRL_ID_GRIPPER, gripper_controller);
 
-  manager.generateCallbacks(task);
-  auto& callbacks = manager.getExecuteCallbacks();
+  auto callbacks = manager.generateCallbacks(task);
 
   // run task
   manager.execute(callbacks);
