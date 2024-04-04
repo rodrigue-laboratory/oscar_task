@@ -512,8 +512,8 @@ int main(int argc, char** argv)
         task_space_feedback::WrenchGoal wrench;
 
         wrench.topic_name = CARTESIAN_FEEDBACK_GOAL_GRIPPER_WRENCH_TOPIC;
-        wrench.goal.wrench.force.x = 20;
-        wrench.absolute_force_x_tolerance = 4;  // 20 - (4/2) -> target = 18
+        wrench.check_force_x = true;
+        wrench.goal.wrench.force.x = 18;  // Must be a little lower then the traget wrench
 
         auto stage = mtc::CreateStage::cartesianFeedbackGoal("cartesian feedback goal", CTRL_ID_CARTESIAN_FEEDBACK_GOAL,
                                                              task_space_feedback::RelativePoseGoal(),
@@ -642,6 +642,7 @@ int main(int argc, char** argv)
         task_space_feedback::RelativePoseGoal relative_pose;
 
         relative_pose.topic_name = CARTESIAN_FEEDBACK_GOAL_GRIPPER_POSE_TOPIC;
+        relative_pose.check_position_x = true;
         relative_pose.goal.pose.position.x = -insert_distance;
 
         auto stage = mtc::CreateStage::cartesianFeedbackGoal("cartesian feedback goal", CTRL_ID_CARTESIAN_FEEDBACK_GOAL,
