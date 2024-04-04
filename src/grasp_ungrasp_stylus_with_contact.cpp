@@ -492,7 +492,7 @@ int main(int argc, char** argv)
         geometry_msgs::WrenchStamped target_wrench;
         target_wrench.header.stamp = ros::Time::now();
 
-        target_wrench.wrench.force.x = 15.0;
+        target_wrench.wrench.force.x = 20.0;
         target_wrench.wrench.force.y = 0.0;
         target_wrench.wrench.force.z = 0.0;
 
@@ -512,7 +512,8 @@ int main(int argc, char** argv)
         task_space_feedback::WrenchGoal wrench;
 
         wrench.topic_name = CARTESIAN_FEEDBACK_GOAL_GRIPPER_WRENCH_TOPIC;
-        wrench.goal.wrench.force.x = 15;
+        wrench.goal.wrench.force.x = 20;
+        wrench.absolute_force_x_tolerance = 4;  // 20 - (4/2) -> target = 18
 
         auto stage = mtc::CreateStage::cartesianFeedbackGoal("cartesian feedback goal", CTRL_ID_CARTESIAN_FEEDBACK_GOAL,
                                                              task_space_feedback::RelativePoseGoal(),
@@ -621,7 +622,7 @@ int main(int argc, char** argv)
         geometry_msgs::WrenchStamped target_wrench;
         target_wrench.header.stamp = ros::Time::now();
 
-        target_wrench.wrench.force.x = -10.0;
+        target_wrench.wrench.force.x = -20.0;
         target_wrench.wrench.force.y = 0.0;
         target_wrench.wrench.force.z = 0.0;
 
