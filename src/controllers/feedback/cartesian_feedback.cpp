@@ -16,6 +16,16 @@ namespace controllers {
 
 namespace {
 
+double addAbsoluteToleranceToTarget(double tolerance, double target)
+{
+  if (target >= 0)
+  {
+    return target + (-tolerance / 2.0);
+  }
+
+  return target + (tolerance / 2.0);
+}
+
 bool isTargetReached(double min_current, double max_current, double target)
 {
   // TODO add examples as tests
@@ -243,26 +253,32 @@ ExecuteTaskCallback CartesianFeedbackGoal::generateCallback(const SubTaskSolutio
       {
         if (service_client_pose_feedback->call(pose_feedback_msg) && pose_feedback_msg.response.success)
         {
-          if (relative_pose.relative_pose.pose.position.x != 0.0)
+          if (relative_pose.goal.pose.position.x != 0.0)
           {
             double target = pose_feedback_msg.response.pose_feedback.initial.pose.position.x +
-                            relative_pose.relative_pose.pose.position.x;
+                            addAbsoluteToleranceToTarget(relative_pose.absolute_position_x_tolerance,
+                                                         relative_pose.goal.pose.position.x);
+
             rc &= isTargetReached(pose_feedback_msg.response.pose_feedback.min.pose.position.x,
                                   pose_feedback_msg.response.pose_feedback.max.pose.position.x, target);
           }
 
-          if (relative_pose.relative_pose.pose.position.y != 0.0)
+          if (relative_pose.goal.pose.position.y != 0.0)
           {
             double target = pose_feedback_msg.response.pose_feedback.initial.pose.position.y +
-                            relative_pose.relative_pose.pose.position.y;
+                            addAbsoluteToleranceToTarget(relative_pose.absolute_position_y_tolerance,
+                                                         relative_pose.goal.pose.position.y);
+
             rc &= isTargetReached(pose_feedback_msg.response.pose_feedback.min.pose.position.y,
                                   pose_feedback_msg.response.pose_feedback.max.pose.position.y, target);
           }
 
-          if (relative_pose.relative_pose.pose.position.z != 0.0)
+          if (relative_pose.goal.pose.position.z != 0.0)
           {
             double target = pose_feedback_msg.response.pose_feedback.initial.pose.position.z +
-                            relative_pose.relative_pose.pose.position.z;
+                            addAbsoluteToleranceToTarget(relative_pose.absolute_position_z_tolerance,
+                                                         relative_pose.goal.pose.position.z);
+
             rc &= isTargetReached(pose_feedback_msg.response.pose_feedback.min.pose.position.z,
                                   pose_feedback_msg.response.pose_feedback.max.pose.position.z, target);
           }
@@ -280,39 +296,51 @@ ExecuteTaskCallback CartesianFeedbackGoal::generateCallback(const SubTaskSolutio
         {
           if (twist.goal.twist.linear.x != 0.0)
           {
+            double target =
+                addAbsoluteToleranceToTarget(twist.absolute_linear_vel_x_tolerance, twist.goal.twist.linear.x);
+
             rc &= isTargetReached(twist_feedback_msg.response.twist_feedback.min.twist.linear.x,
-                                  twist_feedback_msg.response.twist_feedback.max.twist.linear.x,
-                                  twist.goal.twist.linear.x);
+                                  twist_feedback_msg.response.twist_feedback.max.twist.linear.x, target);
           }
           if (twist.goal.twist.linear.y != 0.0)
           {
+            double target =
+                addAbsoluteToleranceToTarget(twist.absolute_linear_vel_y_tolerance, twist.goal.twist.linear.y);
+
             rc &= isTargetReached(twist_feedback_msg.response.twist_feedback.min.twist.linear.y,
-                                  twist_feedback_msg.response.twist_feedback.max.twist.linear.y,
-                                  twist.goal.twist.linear.y);
+                                  twist_feedback_msg.response.twist_feedback.max.twist.linear.y, target);
           }
           if (twist.goal.twist.linear.z != 0.0)
           {
+            double target =
+                addAbsoluteToleranceToTarget(twist.absolute_linear_vel_z_tolerance, twist.goal.twist.linear.z);
+
             rc &= isTargetReached(twist_feedback_msg.response.twist_feedback.min.twist.linear.z,
-                                  twist_feedback_msg.response.twist_feedback.max.twist.linear.z,
-                                  twist.goal.twist.linear.z);
+                                  twist_feedback_msg.response.twist_feedback.max.twist.linear.z, target);
           }
           if (twist.goal.twist.angular.x != 0.0)
           {
+            double target =
+                addAbsoluteToleranceToTarget(twist.absolute_angular_vel_x_tolerance, twist.goal.twist.angular.x);
+
             rc &= isTargetReached(twist_feedback_msg.response.twist_feedback.min.twist.angular.x,
-                                  twist_feedback_msg.response.twist_feedback.max.twist.angular.x,
-                                  twist.goal.twist.angular.x);
+                                  twist_feedback_msg.response.twist_feedback.max.twist.angular.x, target);
           }
           if (twist.goal.twist.angular.y != 0.0)
           {
+            double target =
+                addAbsoluteToleranceToTarget(twist.absolute_angular_vel_y_tolerance, twist.goal.twist.angular.y);
+
             rc &= isTargetReached(twist_feedback_msg.response.twist_feedback.min.twist.angular.y,
-                                  twist_feedback_msg.response.twist_feedback.max.twist.angular.y,
-                                  twist.goal.twist.angular.y);
+                                  twist_feedback_msg.response.twist_feedback.max.twist.angular.y, target);
           }
           if (twist.goal.twist.angular.z != 0.0)
           {
+            double target =
+                addAbsoluteToleranceToTarget(twist.absolute_angular_vel_z_tolerance, twist.goal.twist.angular.z);
+
             rc &= isTargetReached(twist_feedback_msg.response.twist_feedback.min.twist.angular.z,
-                                  twist_feedback_msg.response.twist_feedback.max.twist.angular.z,
-                                  twist.goal.twist.angular.z);
+                                  twist_feedback_msg.response.twist_feedback.max.twist.angular.z, target);
           }
         }
         else
@@ -329,39 +357,52 @@ ExecuteTaskCallback CartesianFeedbackGoal::generateCallback(const SubTaskSolutio
         {
           if (wrench.goal.wrench.force.x != 0.0)
           {
+            // feedback from sensor is opposite from target
+            double target =
+                addAbsoluteToleranceToTarget(wrench.absolute_force_x_tolerance, -wrench.goal.wrench.force.x);
+
             rc &= isTargetReached(wrench_feedback_msg.response.wrench_feedback.min.wrench.force.x,
-                                  wrench_feedback_msg.response.wrench_feedback.max.wrench.force.x,
-                                  -wrench.goal.wrench.force.x);  // feedback from sensor is opposite from target
+                                  wrench_feedback_msg.response.wrench_feedback.max.wrench.force.x, target);
           }
           if (wrench.goal.wrench.force.y != 0.0)
           {
+            double target =
+                addAbsoluteToleranceToTarget(wrench.absolute_force_y_tolerance, -wrench.goal.wrench.force.y);
+
             rc &= isTargetReached(wrench_feedback_msg.response.wrench_feedback.min.wrench.force.y,
-                                  wrench_feedback_msg.response.wrench_feedback.max.wrench.force.y,
-                                  -wrench.goal.wrench.force.y);
+                                  wrench_feedback_msg.response.wrench_feedback.max.wrench.force.y, target);
           }
           if (wrench.goal.wrench.force.z != 0.0)
           {
+            double target =
+                addAbsoluteToleranceToTarget(wrench.absolute_force_z_tolerance, -wrench.goal.wrench.force.z);
+
             rc &= isTargetReached(wrench_feedback_msg.response.wrench_feedback.min.wrench.force.z,
-                                  wrench_feedback_msg.response.wrench_feedback.max.wrench.force.z,
-                                  -wrench.goal.wrench.force.z);
+                                  wrench_feedback_msg.response.wrench_feedback.max.wrench.force.z, target);
           }
           if (wrench.goal.wrench.torque.x != 0.0)
           {
+            double target =
+                addAbsoluteToleranceToTarget(wrench.absolute_torque_x_tolerance, -wrench.goal.wrench.torque.x);
+
             rc &= isTargetReached(wrench_feedback_msg.response.wrench_feedback.min.wrench.torque.x,
-                                  wrench_feedback_msg.response.wrench_feedback.max.wrench.torque.x,
-                                  -wrench.goal.wrench.torque.x);
+                                  wrench_feedback_msg.response.wrench_feedback.max.wrench.torque.x, target);
           }
           if (wrench.goal.wrench.torque.y != 0.0)
           {
+            double target =
+                addAbsoluteToleranceToTarget(wrench.absolute_torque_y_tolerance, -wrench.goal.wrench.torque.y);
+
             rc &= isTargetReached(wrench_feedback_msg.response.wrench_feedback.min.wrench.torque.y,
-                                  wrench_feedback_msg.response.wrench_feedback.max.wrench.torque.y,
-                                  -wrench.goal.wrench.torque.y);
+                                  wrench_feedback_msg.response.wrench_feedback.max.wrench.torque.y, target);
           }
           if (wrench.goal.wrench.torque.z != 0.0)
           {
+            double target =
+                addAbsoluteToleranceToTarget(wrench.absolute_torque_z_tolerance, -wrench.goal.wrench.torque.z);
+
             rc &= isTargetReached(wrench_feedback_msg.response.wrench_feedback.min.wrench.torque.z,
-                                  wrench_feedback_msg.response.wrench_feedback.max.wrench.torque.z,
-                                  -wrench.goal.wrench.torque.z);
+                                  wrench_feedback_msg.response.wrench_feedback.max.wrench.torque.z, target);
           }
         }
         else
