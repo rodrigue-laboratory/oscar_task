@@ -341,7 +341,7 @@ int main(int argc, char** argv)
     double pre_approach_min_distance = 0.06;
     double pre_approach_max_distance = 0.1;
     double insert_distance = 0.015;
-    double pre_retreat_distance = insert_distance;
+    double pre_retreat_distance = 0.0;
     double retreat_min_distance = 0.06;
     double retreat_max_distance = 0.1;
 
