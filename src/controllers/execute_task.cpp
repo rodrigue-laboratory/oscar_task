@@ -60,6 +60,9 @@ bool ExecuteTaskManager::generateCallbacks(moveit::task_constructor::Task& task)
     if (!stage)
       continue;
 
+    // Create full scene for this subtrajectory
+    start_scene.setPlanningSceneDiffMsg(sub_trajectory.scene_diff);
+
     std::string stage_name = stage->name();
     std::cout << "stage_name: " << stage_name << std::endl;
 
@@ -70,11 +73,6 @@ bool ExecuteTaskManager::generateCallbacks(moveit::task_constructor::Task& task)
     }
 
     std::cout << "controller_id: " << controller_id << std::endl;
-
-    // Create full scene for this subtrajectory
-    start_scene.setPlanningSceneDiffMsg(sub_trajectory.scene_diff);
-
-    start_scene.clearDiffs();  // remove diff, sub_trajectory is wrt. the start state
 
     SubTaskSolution sub_solution;
     sub_solution.task_id = solution_msg.task_id;
