@@ -9,7 +9,15 @@
 
 namespace controllers {
 
-ExecuteTaskManager::ExecuteTaskManager(){};
+ExecuteTaskManager::ExecuteTaskManager()
+{
+  ros::NodeHandle nh;
+
+  controller_manager_ = std::make_shared<ControllerManager>(nh);
+
+  if (controller_manager_->init())
+    initialized_ = true;
+};
 
 void ExecuteTaskManager::addController(const std::string& id, ControllerBase& controller_base)
 {
@@ -107,11 +115,11 @@ ExecuteTaskManager::generateCallbacks(moveit::task_constructor::Task& task)
 
 bool ExecuteTaskManager::execute(const std::vector<std::pair<std::string, ExecuteTaskCallback>>& callbacks)
 {
-  ros::NodeHandle nh;
-
-  ControllerManager cm(nh);
-  if (!cm.init())
+  if (!initialized_)
+  {
+    ROS_ERROR("Execute task manager is not initialized, cannot execute callbacks.");
     return false;
+  }
 
   for (const auto& callback : callbacks)
   {
@@ -122,7 +130,7 @@ bool ExecuteTaskManager::execute(const std::vector<std::pair<std::string, Execut
 
     moveit_benchmark_suite::waitForKeyPress();
 
-    if (!callback.second(cm))
+    if (!callback.second(*controller_manager_))
       return false;
   }
 

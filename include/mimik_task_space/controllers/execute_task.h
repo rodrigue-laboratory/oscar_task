@@ -28,7 +28,11 @@ public:
   bool execute(const std::vector<std::pair<std::string, ExecuteTaskCallback>>& callbacks);
 
 private:
+  bool initialized_ = false;
+
   std::map<std::string, ControllerBase&> controller_map_;
+
+  std::shared_ptr<ControllerManager> controller_manager_;
 };
 
 }  // namespace controllers

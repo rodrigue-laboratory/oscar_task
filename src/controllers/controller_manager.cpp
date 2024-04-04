@@ -14,6 +14,12 @@ ControllerManager::ControllerManager(ros::NodeHandle& nh, const std::string& swi
 
 bool ControllerManager::init()
 {
+  if (initialized_)
+  {
+    ROS_ERROR("Controller manager is already initialized");
+    return false;
+  }
+
   initialized_ = false;
 
   bool service_exists = true;
