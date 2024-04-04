@@ -635,7 +635,7 @@ int main(int argc, char** argv)
         task_space_feedback::RelativePoseGoal relative_pose;
 
         relative_pose.topic_name = CARTESIAN_FEEDBACK_GOAL_GRIPPER_POSE_TOPIC;
-        relative_pose.relative_pose.pose.position.x = -insert_distance;
+        relative_pose.goal.pose.position.x = -insert_distance;
 
         auto stage = mtc::CreateStage::cartesianFeedbackGoal("cartesian feedback goal", CTRL_ID_CARTESIAN_FEEDBACK_GOAL,
                                                              relative_pose, task_space_feedback::TwistGoal(),
