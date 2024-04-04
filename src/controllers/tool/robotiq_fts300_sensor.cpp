@@ -35,6 +35,10 @@ ExecuteTaskCallback RobotiqFTS300Sensor::generateCallback(const SubTaskSolution&
       return false;
     }
 
+    // TODO create a controller that acts as a timer
+    // make sure that the zeroed wrench has been sent and consumed by other nodes
+    ros::Duration(0.2).sleep();
+
     return true;
   };
 }
