@@ -22,33 +22,172 @@ using namespace moveit::task_constructor;
 
 namespace mtc {
 
-void insertObject(moveit::task_constructor::ContainerBase& container,             //
-                  moveit::task_constructor::Stage* monitoring_stage_ptr,          //
-                  moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
-                  const std::string& stage_name,                                  //
-                  const moveit::core::JointModelGroup& jmg,                       //
-                  const std::string& group_name,                                  //
-                  const std::string& eef_name,                                    //
-                  const std::string& from_object,                                 //
-                  const std::string& to_object,                                   //
-                  const Eigen::Isometry3d& object_offset,                         //
-                  double angle_delta,                                             //
-                  double pre_approach_min_distance,                               //
-                  double pre_approach_max_distance,                               //
-                  double approach_distance,                                       //
-                  double pre_retreat_distance,                                    //
-                  double retreat_min_distance,                                    //
-                  double retreat_max_distance,                                    //
-                  NamePairs& allow_collision_names,                               //
-                  NamePairs& attached_object_names,                               //
-                  moveit::task_constructor::Stage::pointer&& release_object_ptr,  //
-                  const StageCallback& pre_approach_stage_cb,                     //
-                  const StageCallback& approach_stage_cb,                         //
-                  const StageCallback& pre_retreat_stage_cb,                      //
-                  const StageCallback& retreat_stage_cb)                          //
+void insertAttachObject(moveit::task_constructor::ContainerBase& container,                  //
+                        moveit::task_constructor::Stage* monitoring_stage_ptr,               //
+                        moveit::task_constructor::solvers::PlannerInterfacePtr solver,       //
+                        const std::string& stage_name,                                       //
+                        const moveit::core::JointModelGroup& jmg,                            //
+                        const std::string& group_name,                                       //
+                        const std::string& eef_name,                                         //
+                        const std::string& from_object,                                      //
+                        const std::string& to_object,                                        //
+                        const Eigen::Isometry3d& object_offset,                              //
+                        double angle_delta,                                                  //
+                        double pre_approach_min_distance,                                    //
+                        double pre_approach_max_distance,                                    //
+                        double approach_distance,                                            //
+                        double pre_retreat_distance,                                         //
+                        double retreat_min_distance,                                         //
+                        double retreat_max_distance,                                         //
+                        NamePairs& allow_collision_names,                                    //
+                        NamePairs& attached_object_names,                                    //
+                        moveit::task_constructor::Stage::pointer&& insert_object_stage_ptr,  //
+                        const StageCallback& pre_approach_stage_cb,                          //
+                        const StageCallback& approach_stage_cb,                              //
+                        const StageCallback& pre_retreat_stage_cb,                           //
+                        const StageCallback& retreat_stage_cb)                               //
 {
-  bool release_object = (release_object_ptr) ? true : false;
+  // Remove subframe delimiter, if any
+  std::string delimiter = "/";
 
+  std::string from_object_token = from_object.substr(0, from_object.find(delimiter));
+  std::string to_object_token = to_object.substr(0, to_object.find(delimiter));
+
+  /**
+   * Serial Container
+   */
+  auto sc = std::make_unique<moveit::task_constructor::SerialContainer>(stage_name);
+
+  sc->setProperty("eef", eef_name);
+  sc->setProperty("group", group_name);
+
+  /**
+   * Approach Task
+   */
+
+  {
+    /// Allow Collision (Pre-Insert)
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("allow collision (pre-insert)");
+    {
+      if (jmg.hasLinkModel(from_object_token))
+        stage->allowCollisions(to_object_token, jmg, true);
+      else
+        stage->allowCollisions(from_object_token, to_object_token, true);
+    }
+
+    /// Set stage before approach callback and chain this method callback
+    CallbackGenerator cb_generator;
+
+    cb_generator.insertStageBefore(std::move(stage));
+    cb_generator.insertCallback(approach_stage_cb);
+    auto approach_stage_cb_chained = cb_generator.generateCallback();
+
+    mtc::approach(*sc.get(),                   //
+                  monitoring_stage_ptr,        //
+                  solver,                      //
+                  stage_name,                  //
+                  group_name,                  //
+                  eef_name,                    //
+                  from_object,                 //
+                  to_object,                   //
+                  object_offset,               //
+                  angle_delta,                 //
+                  pre_approach_min_distance,   //
+                  pre_approach_max_distance,   //
+                  approach_distance,           //
+                  pre_approach_stage_cb,       //
+                  approach_stage_cb_chained);  //
+  }
+
+  /**
+   * Attach Object
+   *
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("attach object");
+
+    for (const auto& pair : attached_object_names)
+      stage->attachObject(pair.first, pair.second);
+
+    sc->insert(std::move(stage));
+  }
+
+  /**
+   * Allow Collision (Pre-Lift)
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("allow collision (pre-lift)");
+
+    for (const auto& pair : allow_collision_names)
+      stage->allowCollisions(pair.first, pair.second, true);
+
+    sc->insert(std::move(stage));
+  }
+
+  /**
+   * Retreat
+   */
+  {
+    std::string ik_frame;
+    // if (release_object && !attached_object_names.empty())
+    //   // Object is not attached anymore
+    //   ik_frame = attached_object_names.begin()->second;
+    // else
+    ik_frame = from_object;
+
+    mtc::retreat(*sc.get(),             //
+                 solver,                //
+                 ik_frame,              //
+                 to_object,             //
+                 pre_retreat_distance,  //
+                 retreat_min_distance,  //
+                 retreat_max_distance,  //
+                 pre_retreat_stage_cb,  //
+                 retreat_stage_cb);     //
+  }
+
+  /**
+   * Disallow Collision
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("disallow collision (post-lift)");
+
+    for (const auto& pair : allow_collision_names)
+      stage->allowCollisions(pair.first, pair.second, false);
+
+    sc->insert(std::move(stage));
+  }
+
+  container.add(std::move(sc));
+}
+
+void insertReleaseObject(moveit::task_constructor::ContainerBase& container,                   //
+                         moveit::task_constructor::Stage* monitoring_stage_ptr,                //
+                         moveit::task_constructor::solvers::PlannerInterfacePtr solver,        //
+                         const std::string& stage_name,                                        //
+                         const moveit::core::JointModelGroup& jmg,                             //
+                         const std::string& group_name,                                        //
+                         const std::string& eef_name,                                          //
+                         const std::string& from_object,                                       //
+                         const std::string& to_object,                                         //
+                         const Eigen::Isometry3d& object_offset,                               //
+                         double angle_delta,                                                   //
+                         double pre_approach_min_distance,                                     //
+                         double pre_approach_max_distance,                                     //
+                         double approach_distance,                                             //
+                         double pre_retreat_distance,                                          //
+                         double retreat_min_distance,                                          //
+                         double retreat_max_distance,                                          //
+                         NamePairs& diallow_collision_names,                                   //
+                         NamePairs& detached_object_names,                                     //
+                         moveit::task_constructor::Stage::pointer&& release_object_stage_ptr,  //
+                         const StageCallback& pre_approach_stage_cb,                           //
+                         const StageCallback& approach_stage_cb,                               //
+                         const StageCallback& pre_retreat_stage_cb,                            //
+                         const StageCallback& retreat_stage_cb)                                //
+{
   // Remove subframe delimiter, if any
   std::string delimiter = "/";
 
@@ -105,43 +244,15 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
   /**
    * Release Object + Detach Object
    */
-  if (release_object)
   {
     /// Release sequence
-    sc->insert(std::move(release_object_ptr));
+    sc->insert(std::move(release_object_stage_ptr));
 
     /// Detach object
     auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("detach object");
 
-    for (const auto& pair : attached_object_names)
+    for (const auto& pair : detached_object_names)
       stage->detachObject(pair.first, pair.second);
-
-    sc->insert(std::move(stage));
-  }
-  /**
-   * Attach Object
-   *
-   * If a release sequence has NOT been given.
-   */
-  else
-  {
-    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("attach object");
-
-    for (const auto& pair : attached_object_names)
-      stage->attachObject(pair.first, pair.second);
-
-    sc->insert(std::move(stage));
-  }
-
-  /**
-   * Allow Collision (Pre-Lift)
-   */
-  if (!release_object)
-  {
-    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("allow collision (pre-lift)");
-
-    for (const auto& pair : allow_collision_names)
-      stage->allowCollisions(pair.first, pair.second, true);
 
     sc->insert(std::move(stage));
   }
@@ -151,9 +262,9 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
    */
   {
     std::string ik_frame;
-    if (release_object && !attached_object_names.empty())
+    if (!detached_object_names.empty())
       // Object is not attached anymore
-      ik_frame = attached_object_names.begin()->second;
+      ik_frame = detached_object_names.begin()->second;
     else
       ik_frame = from_object;
 
@@ -175,13 +286,7 @@ void insertObject(moveit::task_constructor::ContainerBase& container,           
     auto stage =
         std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("disallow collision (post-lift)");
 
-    if (!release_object)
-    {
-      for (const auto& pair : allow_collision_names)
-        stage->allowCollisions(pair.first, pair.second, false);
-    }
-
-    if (release_object && jmg.hasLinkModel(from_object_token))
+    if (jmg.hasLinkModel(from_object_token))
       stage->allowCollisions(to_object_token, jmg, false);
 
     sc->insert(std::move(stage));
