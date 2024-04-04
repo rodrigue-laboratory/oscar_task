@@ -226,7 +226,6 @@ int main(int argc, char** argv)
 
     fixed_state->setIgnoreCollisions(true);
     fixed_state->setState(scene->getScene());
-    stage_forward_ptr_ = fixed_state.get();  // Forward current_state on to grasp pose generator
 
     t.add(std::move(fixed_state));
   }
@@ -248,6 +247,21 @@ int main(int argc, char** argv)
 
     for (const auto& obj : collision_objs)
       stage->addObject(obj);
+
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Allow collision newport_base -> every collision objects wrt.
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
+        "Allow collision wrt. newport_tabletop");
+
+    stage->allowCollisions("thermal_cycler", "newport_base", true);
+    stage->allowCollisions("stylus_adapter", "newport_base", true);
+
+    stage_forward_ptr_ = stage.get();  // Forward current_state on to grasp pose generator
 
     t.add(std::move(stage));
   }
