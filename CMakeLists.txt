@@ -59,11 +59,13 @@ add_library(${PROJECT_NAME}
   src/mtc/cartesian_feedback.cpp
   src/mtc/controller_manager.cpp
   src/mtc/robot_joint_controller.cpp
+  src/mtc/post_move_to_joint.cpp
 
   src/controllers/controller_manager.cpp
   src/controllers/execute_task.cpp
   src/controllers/robot/mtc_execute_task_solution.cpp
   src/controllers/robot/fzi_cartesian_controllers.cpp
+  src/controllers/robot/plan_execute_joint_interpolation.cpp
   src/controllers/tool/robotiq_2f140_gripper.cpp
   src/controllers/tool/robotiq_fts300_sensor.cpp
   src/controllers/feedback/cartesian_feedback.cpp
