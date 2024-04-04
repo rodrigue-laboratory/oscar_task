@@ -6,10 +6,12 @@
 
 #include <moveit/task_constructor/task.h>
 #include <moveit/task_constructor/stages/fixed_state.h>
+#include <moveit/task_constructor/stages/predicate_filter.h>
 #include <moveit/task_constructor/stages/move_to.h>
 #include <moveit/task_constructor/solvers/joint_interpolation.h>
 
 #include <moveit/planning_scene/planning_scene.h>
+#include <moveit/robot_state/conversions.h>
 #include <moveit_msgs/GetPlanningScene.h>
 
 #include <ros/ros.h>
@@ -72,6 +74,7 @@ ExecuteTaskCallback MoveToJointEndTrajectory::generateCallback(const SubTaskSolu
           &task_manager = task_manager_,                              //
           &post_execute_controller_id = post_execute_controller_id_,  //
           group_name,                                                 //
+          max_distance,                                               //
           scene_msg = solution.scene_msg,                             //
           joint_constraint](ControllerManager& controller_manager) mutable {
     /// Replace robot state with actual state
@@ -110,6 +113,8 @@ ExecuteTaskCallback MoveToJointEndTrajectory::generateCallback(const SubTaskSolu
       t.setProperty("eef", "gripper");
     }
 
+    robot_model::RobotModelConstPtr robot_model = t.getRobotModel();
+
     /**
      * Initialize Solvers
      */
@@ -121,7 +126,7 @@ ExecuteTaskCallback MoveToJointEndTrajectory::generateCallback(const SubTaskSolu
     {
       auto stage = std::make_unique<moveit::task_constructor::stages::FixedState>("fixed state");
 
-      planning_scene::PlanningScenePtr scene = std::make_shared<planning_scene::PlanningScene>(t.getRobotModel());
+      planning_scene::PlanningScenePtr scene = std::make_shared<planning_scene::PlanningScene>(robot_model);
       scene->setPlanningSceneMsg(scene_msg);
 
       stage->setState(scene);
@@ -142,7 +147,40 @@ ExecuteTaskCallback MoveToJointEndTrajectory::generateCallback(const SubTaskSolu
       stage->setGoal(joint_constraint);
       stage->setGroup(group_name);
 
-      t.add(std::move(stage));
+      auto applicability_filter =
+          std::make_unique<moveit::task_constructor::stages::PredicateFilter>("assert max distance", std::move(stage));
+      applicability_filter->setPredicate([max_distance, robot_model](const moveit::task_constructor::SolutionBase& s,
+                                                                     std::string& comment) {
+        moveit_task_constructor_msgs::Solution solution;
+
+        s.toMsg(solution);
+
+        if (!solution.sub_trajectory.empty() &&
+            !solution.sub_trajectory.begin()->trajectory.joint_trajectory.points.empty())
+        {
+          robot_state::RobotState rs_start(robot_model);
+          robot_state::RobotState rs_end(rs_start);
+
+          moveit::core::robotStateMsgToRobotState(solution.start_scene.robot_state, rs_start);
+          moveit::core::jointTrajPointToRobotState(
+              solution.sub_trajectory.begin()->trajectory.joint_trajectory,
+              solution.sub_trajectory.begin()->trajectory.joint_trajectory.points.size() - 1, rs_end);
+
+          double distance = rs_start.distance(rs_end);
+          ROS_INFO_STREAM("distance = " << distance);
+
+          if (distance > max_distance)
+          {
+            ROS_ERROR_STREAM("sum of joint distance between start and end trajectory does not respect max distance, "
+                             << distance << " > " << max_distance);
+            comment = "sum of joint distance between start and end trajectory does not respect max distance";
+            return false;
+          }
+        }
+        return true;
+      });
+
+      t.add(std::move(applicability_filter));
     }
 
     // Populate Stage ID
