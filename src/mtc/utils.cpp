@@ -60,6 +60,12 @@ void CallbackGenerator::moveStagesToContainer(moveit::task_constructor::Containe
 
   for (std::size_t i = 0; i < after_stages_.size(); ++i)
     container.add(std::move(after_stages_[i]));
+
+  // cleanup
+  before_stages_.clear();
+  stage_callbacks_.clear();
+  after_stages_.clear();
+  wrapper_stages_.clear();
 }
 
 }  // namespace mtc

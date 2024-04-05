@@ -40,9 +40,7 @@ public:
 
 private:
   std::vector<StageCallback> stage_callbacks_;
-
   std::vector<moveit::task_constructor::WrapperBase::pointer> wrapper_stages_;
-
   std::vector<moveit::task_constructor::StageUniquePtr> before_stages_;
   std::vector<moveit::task_constructor::StageUniquePtr> after_stages_;
 };
