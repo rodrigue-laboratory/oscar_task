@@ -60,6 +60,7 @@ add_library(${PROJECT_NAME}
   src/mtc/controller_manager.cpp
   src/mtc/robot_joint_controller.cpp
   src/mtc/post_move_to_joint.cpp
+  src/mtc/predicates.cpp
 
   src/controllers/controller_manager.cpp
   src/controllers/execute_task.cpp

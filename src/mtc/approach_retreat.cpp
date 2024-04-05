@@ -16,6 +16,8 @@
 
 #include <moveit/planning_scene/planning_scene.h>
 
+#include <mimik_task_space/mtc/predicates.h>
+
 using namespace moveit::task_constructor;
 
 namespace mtc {
@@ -49,22 +51,7 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
     auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>("assertion");
 
     auto applicability_filter = std::make_unique<stages::PredicateFilter>("applicability test", std::move(stage));
-    applicability_filter->setPredicate([from_object, from_object_token](const SolutionBase& s, std::string& comment) {
-      // Object is a robot link
-      if (s.start()->scene()->getCurrentState().getLinkModel(from_object_token))
-        return true;
-
-      // Object is an attached collision object
-      if (s.start()->scene()->getCurrentState().hasAttachedBody(from_object_token))
-        return true;
-
-      char msg[100];
-      snprintf(msg, sizeof(msg), "'%s' object must be either a robot link or an attached collision object",
-               from_object.c_str());
-
-      comment = msg;
-      return false;
-    });
+    applicability_filter->setPredicate(objectIsAttachedToRobot(from_object));
 
     container.insert(std::move(applicability_filter));
   }
