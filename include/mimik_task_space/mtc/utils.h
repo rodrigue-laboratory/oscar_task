@@ -5,6 +5,7 @@
 
 #include <moveit/task_constructor/properties.h>
 #include <moveit/task_constructor/stage.h>
+#include <moveit/task_constructor/container.h>
 
 namespace mtc {
 
@@ -26,7 +27,7 @@ public:
   void insertCallback(const StageCallback& callback);
 
   /// wrap called stage with this stage
-  void wrapStage(moveit::task_constructor::Stage::pointer&& stage);
+  void insertWrapper(moveit::task_constructor::WrapperBase::pointer&& wrapper);
 
   /// transform stage into a callback and add to the parent container of the stage that
   /// will be called. Inserted wrt. the stage parameter called by the generated callback.
@@ -38,9 +39,9 @@ public:
                              moveit::task_constructor::Stage::pointer&& stage);
 
 private:
-  std::vector<StageCallback> post_stage_callbacks_;
+  std::vector<StageCallback> stage_callbacks_;
 
-  std::vector<moveit::task_constructor::StageUniquePtr> wrapper_stages_;
+  std::vector<moveit::task_constructor::WrapperBase::pointer> wrapper_stages_;
 
   std::vector<moveit::task_constructor::StageUniquePtr> before_stages_;
   std::vector<moveit::task_constructor::StageUniquePtr> after_stages_;

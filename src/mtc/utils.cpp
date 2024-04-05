@@ -8,47 +8,54 @@ CallbackGenerator::CallbackGenerator(){};
 
 void CallbackGenerator::insertCallback(const StageCallback& callback)
 {
-  post_stage_callbacks_.push_back(callback);
+  stage_callbacks_.push_back(callback);
 }
 
-void CallbackGenerator::wrapStage(moveit::task_constructor::Stage::pointer&& stage)
+void CallbackGenerator::insertWrapper(moveit::task_constructor::WrapperBase::pointer&& wrapper)
 {
-  wrapper_stages_.push_back(std::move(stage));
+  wrapper_stages_.push_back(std::move(wrapper));
 }
 
-void CallbackGenerator::insertStageBefore(moveit::task_constructor::Stage::pointer&& stage_ptr)
+void CallbackGenerator::insertStageBefore(moveit::task_constructor::Stage::pointer&& stage)
 {
-  before_stages_.push_back(std::move(stage_ptr));
+  before_stages_.push_back(std::move(stage));
 }
 
-void CallbackGenerator::insertStageAfter(moveit::task_constructor::Stage::pointer&& stage_ptr)
+void CallbackGenerator::insertStageAfter(moveit::task_constructor::Stage::pointer&& stage)
 {
-  after_stages_.push_back(std::move(stage_ptr));
+  after_stages_.push_back(std::move(stage));
 }
 
 // move stages + callbacks + wrappers into the container
 void CallbackGenerator::moveStagesToContainer(moveit::task_constructor::ContainerBase& container,
-                                              moveit::task_constructor::Stage::pointer&& stage_ptr)
+                                              moveit::task_constructor::Stage::pointer&& stage)
 {
   for (std::size_t i = 0; i < before_stages_.size(); ++i)
     container.add(std::move(before_stages_[i]));
 
-  auto stage = stage_ptr.get();
+  auto raw_stage = stage.get();
 
   // stage must be
-  for (std::size_t i = 0; i < post_stage_callbacks_.size(); ++i)
-    post_stage_callbacks_[i](*stage);
+  for (std::size_t i = 0; i < stage_callbacks_.size(); ++i)
+    stage_callbacks_[i](*raw_stage);
 
   if (wrapper_stages_.empty())
   {
-    container.add(std::move(stage_ptr));
+    container.add(std::move(stage));
   }
   else
   {
-    // for (std::size_t i = 0; i < wrapper_stages.size(); ++i)
-    // {
-    //   wrapper_stages[i]
-    // }
+    auto child = std::move(stage);
+
+    for (std::size_t i = 0; i < wrapper_stages_.size(); ++i)
+    {
+      wrapper_stages_[i]->insert(std::move(child));
+
+      // update child stage
+      child = std::move(wrapper_stages_[i]);
+    }
+
+    container.add(std::move(child));
   }
 
   for (std::size_t i = 0; i < after_stages_.size(); ++i)
