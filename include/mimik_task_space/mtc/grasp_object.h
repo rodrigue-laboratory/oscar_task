@@ -50,8 +50,8 @@ void graspObject(moveit::task_constructor::ContainerBase& container,            
                  NamePairs& allow_collision_names,                                       //
                  NamePairs& attached_object_names,                                       //
                  moveit::task_constructor::Stage::pointer&& grasp_object_ptr = nullptr,  //
-                 const StageCallback& approach_stage_cb = nullptr,                       //
-                 const StageCallback& retreat_stage_cb = nullptr);                       //
+                 CallbackGenerator::pointer&& approach_stage_cb = nullptr,               //
+                 CallbackGenerator::pointer&& retreat_stage_cb = nullptr);               //
 
 }  // namespace mtc
 

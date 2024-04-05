@@ -66,6 +66,7 @@
 #include <moveit/task_constructor/stages/noop.h>
 
 #include <mimik_task_space/mtc/robot_joint_controller.h>
+#include <mimik_task_space/mtc/utils.h>
 
 #include <mimik_task_space/controllers/execute_task.h>
 #include <mimik_task_space/controllers/robot/mtc_execute_task_solution.h>
@@ -276,31 +277,34 @@ int main(int argc, char** argv)
       { "robotiq_2f140_left_fingertip_pad", "stylus" },
     };
 
-    auto approach_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
-    auto retreat_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
+    auto approach_stage_cb = std::make_unique<mtc::CallbackGenerator>();
+    approach_stage_cb->insertCallback(mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION));
+
+    auto retreat_stage_cb = std::make_unique<mtc::CallbackGenerator>();
+    retreat_stage_cb->insertCallback(mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION));
 
     auto grasp_stage = mtc::robotiq::gripper_2f140::moveToGap("grasping object", CTRL_ID_GRIPPER, gap_size,
                                                               gap_size_offset, 0.25, 1.0);
 
-    mtc::graspObject(*t.stages(),             //
-                     monitoring_stage_ptr,    //
-                     pilz_planner_lin,        //
-                     "grasp stylus",          //
-                     group_name,              //
-                     eef_name,                //
-                     from_object,             //
-                     to_object,               //
-                     object_offset,           //
-                     angle_delta,             //
-                     approach_min_distance,   //
-                     approach_max_distance,   //
-                     retreat_min_distance,    //
-                     retreat_max_distance,    //
-                     allow_collision_names,   //
-                     attached_object_names,   //
-                     std::move(grasp_stage),  //
-                     approach_stage_cb,       //
-                     retreat_stage_cb);       //
+    mtc::graspObject(*t.stages(),                   //
+                     monitoring_stage_ptr,          //
+                     pilz_planner_lin,              //
+                     "grasp stylus",                //
+                     group_name,                    //
+                     eef_name,                      //
+                     from_object,                   //
+                     to_object,                     //
+                     object_offset,                 //
+                     angle_delta,                   //
+                     approach_min_distance,         //
+                     approach_max_distance,         //
+                     retreat_min_distance,          //
+                     retreat_max_distance,          //
+                     allow_collision_names,         //
+                     attached_object_names,         //
+                     std::move(grasp_stage),        //
+                     std::move(approach_stage_cb),  //
+                     std::move(retreat_stage_cb));  //
   }
 
   /**
@@ -353,36 +357,41 @@ int main(int argc, char** argv)
     };
     mtc::NamePairs allow_collision_names{};
 
-    auto pre_approach_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
-    auto approach_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
-    auto retreat_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
+    auto pre_approach_stage_cb = std::make_unique<mtc::CallbackGenerator>();
+    pre_approach_stage_cb->insertCallback(mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION));
+
+    auto approach_stage_cb = std::make_unique<mtc::CallbackGenerator>();
+    approach_stage_cb->insertCallback(mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION));
+
+    auto retreat_stage_cb = std::make_unique<mtc::CallbackGenerator>();
+    retreat_stage_cb->insertCallback(mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION));
 
     auto release_object = mtc::robotiq::gripper_2f140::openGripper(CTRL_ID_GRIPPER, 0.25, 1.0);
 
-    mtc::insertReleaseObject(*t.stages(),                //
-                             monitoring_stage_ptr,       //
-                             pilz_planner_lin,           //
-                             "insert object",            //
-                             *jmg,                       //
-                             group_name,                 //
-                             eef_name,                   //
-                             from_object,                //
-                             to_object,                  //
-                             object_offset,              //
-                             angle_delta,                //
-                             pre_approach_min_distance,  //
-                             pre_approach_max_distance,  //
-                             insert_distance,            //
-                             pre_retreat_distance,       //
-                             retreat_min_distance,       //
-                             retreat_max_distance,       //
-                             allow_collision_names,      //
-                             detach_object_names,        //
-                             std::move(release_object),  //
-                             pre_approach_stage_cb,      //
-                             approach_stage_cb,          //
-                             nullptr,                    //
-                             retreat_stage_cb);          //
+    mtc::insertReleaseObject(*t.stages(),                       //
+                             monitoring_stage_ptr,              //
+                             pilz_planner_lin,                  //
+                             "insert object",                   //
+                             *jmg,                              //
+                             group_name,                        //
+                             eef_name,                          //
+                             from_object,                       //
+                             to_object,                         //
+                             object_offset,                     //
+                             angle_delta,                       //
+                             pre_approach_min_distance,         //
+                             pre_approach_max_distance,         //
+                             insert_distance,                   //
+                             pre_retreat_distance,              //
+                             retreat_min_distance,              //
+                             retreat_max_distance,              //
+                             allow_collision_names,             //
+                             detach_object_names,               //
+                             std::move(release_object),         //
+                             std::move(pre_approach_stage_cb),  //
+                             std::move(approach_stage_cb),      //
+                             nullptr,                           //
+                             std::move(retreat_stage_cb));      //
   }
 
   // Populate Stage ID

@@ -259,33 +259,37 @@ int main(int argc, char** argv)
       { "tip_rack_adapter", "tip_A1" },
     };
 
-    auto pre_approach_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
-    auto approach_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
-    auto retreat_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
+    auto pre_approach_stage_cb = std::make_unique<mtc::CallbackGenerator>();
+    auto approach_stage_cb = std::make_unique<mtc::CallbackGenerator>();
+    auto retreat_stage_cb = std::make_unique<mtc::CallbackGenerator>();
 
-    mtc::insertAttachObject(*t.stages(),                //
-                            monitoring_stage_ptr,       //
-                            pilz_planner_lin,           //
-                            "insert object",            //
-                            *jmg,                       //
-                            group_name,                 //
-                            eef_name,                   //
-                            from_object,                //
-                            to_object,                  //
-                            object_offset,              //
-                            angle_delta,                //
-                            pre_approach_min_distance,  //
-                            pre_approach_max_distance,  //
-                            insert_distance,            //
-                            insert_distance,            //
-                            retreat_min_distance,       //
-                            retreat_max_distance,       //
-                            allow_collision_names,      //
-                            attached_object_names,      //
-                            nullptr,                    //
-                            pre_approach_stage_cb,      //
-                            approach_stage_cb,          //
-                            retreat_stage_cb);          //
+    pre_approach_stage_cb->insertCallback(mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION));
+    approach_stage_cb->insertCallback(mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION));
+    retreat_stage_cb->insertCallback(mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION));
+
+    mtc::insertAttachObject(*t.stages(),                       //
+                            monitoring_stage_ptr,              //
+                            pilz_planner_lin,                  //
+                            "insert object",                   //
+                            *jmg,                              //
+                            group_name,                        //
+                            eef_name,                          //
+                            from_object,                       //
+                            to_object,                         //
+                            object_offset,                     //
+                            angle_delta,                       //
+                            pre_approach_min_distance,         //
+                            pre_approach_max_distance,         //
+                            insert_distance,                   //
+                            insert_distance,                   //
+                            retreat_min_distance,              //
+                            retreat_max_distance,              //
+                            allow_collision_names,             //
+                            attached_object_names,             //
+                            nullptr,                           //
+                            std::move(pre_approach_stage_cb),  //
+                            std::move(approach_stage_cb),      //
+                            std::move(retreat_stage_cb));      //
   }
 
   // Populate Stage ID

@@ -71,6 +71,7 @@
 #include <mimik_task_space/mtc/robotiq/mtc_sensor_fts300.h>
 #include <mimik_task_space/mtc/property_names.h>
 #include <mimik_task_space/mtc/post_move_to_joint.h>
+#include <mimik_task_space/mtc/utils.h>
 
 #include <mimik_task_space/controllers/execute_task.h>
 #include <mimik_task_space/controllers/robot/mtc_execute_task_solution.h>
@@ -355,31 +356,34 @@ int main(int argc, char** argv)
       { "robotiq_2f140_left_fingertip_pad", "stylus" },
     };
 
-    auto approach_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
-    auto retreat_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
+    auto approach_stage_cb = std::make_unique<mtc::CallbackGenerator>();
+    auto retreat_stage_cb = std::make_unique<mtc::CallbackGenerator>();
+
+    approach_stage_cb->insertCallback(mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION));
+    retreat_stage_cb->insertCallback(mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION));
 
     auto grasp_stage = mtc::robotiq::gripper_2f140::moveToGap("grasping object", CTRL_ID_GRIPPER, gap_size,
                                                               gap_size_offset, 0.25, 1.0);
 
-    mtc::graspObject(*t.stages(),             //
-                     monitoring_stage_ptr,    //
-                     pilz_planner_lin,        //
-                     "grasp stylus",          //
-                     group_name,              //
-                     eef_name,                //
-                     from_object,             //
-                     to_object,               //
-                     object_offset,           //
-                     angle_delta,             //
-                     approach_min_distance,   //
-                     approach_max_distance,   //
-                     retreat_min_distance,    //
-                     retreat_max_distance,    //
-                     allow_collision_names,   //
-                     attached_object_names,   //
-                     std::move(grasp_stage),  //
-                     approach_stage_cb,       //
-                     retreat_stage_cb);       //
+    mtc::graspObject(*t.stages(),                   //
+                     monitoring_stage_ptr,          //
+                     pilz_planner_lin,              //
+                     "grasp stylus",                //
+                     group_name,                    //
+                     eef_name,                      //
+                     from_object,                   //
+                     to_object,                     //
+                     object_offset,                 //
+                     angle_delta,                   //
+                     approach_min_distance,         //
+                     approach_max_distance,         //
+                     retreat_min_distance,          //
+                     retreat_max_distance,          //
+                     allow_collision_names,         //
+                     attached_object_names,         //
+                     std::move(grasp_stage),        //
+                     std::move(approach_stage_cb),  //
+                     std::move(retreat_stage_cb));  //
   }
 
   /**
@@ -431,20 +435,19 @@ int main(int argc, char** argv)
     };
     mtc::NamePairs allow_collision_names{};
 
-    auto pre_approach_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
+    auto pre_approach_stage_cb = std::make_unique<mtc::CallbackGenerator>();
+    pre_approach_stage_cb->insertCallback(mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION));
 
     /**
      * Approach stage sequence
      */
-
-    mtc::StageCallback approach_stage_cb;
+    auto approach_stage_cb = std::make_unique<mtc::CallbackGenerator>();
     {
-      mtc::CallbackGenerator generator;
       /// Tare FTS
       {
         auto stage = mtc::CreateStage::robotiqFTS300SensorTare("tare ft sensor", CTRL_ID_FTS);
 
-        generator.insertStageBefore(std::move(stage));
+        approach_stage_cb->insertStageBefore(std::move(stage));
       }
 
       /// Start Cartesian Feedback
@@ -453,7 +456,7 @@ int main(int argc, char** argv)
             "start cartesian feedback", CTRL_ID_CARTESIAN_FEEDBACK_START, CARTESIAN_FEEDBACK_GOAL_GRIPPER_POSE_TOPIC,
             CARTESIAN_FEEDBACK_GOAL_GRIPPER_TWIST_TOPIC, CARTESIAN_FEEDBACK_GOAL_GRIPPER_WRENCH_TOPIC);
 
-        generator.insertStageBefore(std::move(stage));
+        approach_stage_cb->insertStageBefore(std::move(stage));
       }
 
       /// Compliance controller
@@ -484,7 +487,7 @@ int main(int argc, char** argv)
         auto callback = mtc::CreateStageCallback::fziCartesianForceControllerStart(
             CTRL_ID_ROBOT_CARTESIAN_FORCE_START, cartesian_pd_gains, controller_config, pose_config);
 
-        generator.insertCallback(callback);
+        approach_stage_cb->insertCallback(callback);
       }
 
       /// Send target wrench
@@ -503,7 +506,7 @@ int main(int argc, char** argv)
         auto stage = mtc::CreateStage::fziCartesianForceControllerSendWrench(
             "send target wrench", CTRL_ID_ROBOT_CARTESIAN_FORCE_SEND_WRENCH, target_wrench);
 
-        generator.insertStageAfter(std::move(stage));
+        approach_stage_cb->insertStageAfter(std::move(stage));
       }
 
       /// Cartesian Feedback Goal
@@ -518,14 +521,14 @@ int main(int argc, char** argv)
         auto stage = mtc::CreateStage::cartesianFeedbackGoal("cartesian feedback goal", CTRL_ID_CARTESIAN_FEEDBACK_GOAL,
                                                              task_space_feedback::RelativePoseGoal(),
                                                              task_space_feedback::TwistGoal(), wrench, timeout);
-        generator.insertStageAfter(std::move(stage));
+        approach_stage_cb->insertStageAfter(std::move(stage));
       }
 
       /// Stop cartesian force controller
       {
         auto stage = mtc::CreateStage::fziCartesianForceControllerStop("stop cartesian force controller",
                                                                        CTRL_ID_ROBOT_CARTESIAN_FORCE_STOP);
-        generator.insertStageAfter(std::move(stage));
+        approach_stage_cb->insertStageAfter(std::move(stage));
       }
 
       /// Reset target wrench
@@ -544,7 +547,7 @@ int main(int argc, char** argv)
         auto stage = mtc::CreateStage::fziCartesianForceControllerSendWrench(
             "reset target wrench", CTRL_ID_ROBOT_CARTESIAN_FORCE_SEND_WRENCH, target_wrench);
 
-        generator.insertStageAfter(std::move(stage));
+        approach_stage_cb->insertStageAfter(std::move(stage));
       }
 
       /// Stop cartesian feedback
@@ -552,10 +555,8 @@ int main(int argc, char** argv)
         auto stage =
             mtc::CreateStage::cartesianFeedbackStop("stop cartesian feedback", CTRL_ID_CARTESIAN_FEEDBACK_STOP);
 
-        generator.insertStageAfter(std::move(stage));
+        approach_stage_cb->insertStageAfter(std::move(stage));
       }
-
-      approach_stage_cb = generator.generateCallback();
     }
 
     auto release_object = mtc::robotiq::gripper_2f140::openGripper(CTRL_ID_GRIPPER, 0.25, 1.0);
@@ -564,15 +565,13 @@ int main(int argc, char** argv)
      * Pre-Retreat Stage sequence
      */
 
-    mtc::StageCallback pre_retreat_stage_cb;
+    auto pre_retreat_stage_cb = std::make_unique<mtc::CallbackGenerator>();
     {
-      mtc::CallbackGenerator generator;
-
       /// Tare FTS
       {
         auto stage = mtc::CreateStage::robotiqFTS300SensorTare("tare ft sensor", CTRL_ID_FTS);
 
-        generator.insertStageBefore(std::move(stage));
+        pre_retreat_stage_cb->insertStageBefore(std::move(stage));
       }
 
       /// Start Cartesian Feedback
@@ -581,7 +580,7 @@ int main(int argc, char** argv)
             "start cartesian feedback", CTRL_ID_CARTESIAN_FEEDBACK_START, CARTESIAN_FEEDBACK_GOAL_GRIPPER_POSE_TOPIC,
             CARTESIAN_FEEDBACK_GOAL_GRIPPER_TWIST_TOPIC, CARTESIAN_FEEDBACK_GOAL_GRIPPER_WRENCH_TOPIC);
 
-        generator.insertStageBefore(std::move(stage));
+        pre_retreat_stage_cb->insertStageBefore(std::move(stage));
       }
 
       /// Compliance controller
@@ -601,7 +600,7 @@ int main(int argc, char** argv)
         controller_config.state_feedback_hand_frame = true;
 
         cartesian_controller_base::SpatialPoseConfig pose_config;
-        pose_config.px = 0.045;  // tip bottom
+        pose_config.px = 0;
         pose_config.py = 0;
         pose_config.pz = 0;
         pose_config.qx = 0;
@@ -614,7 +613,7 @@ int main(int argc, char** argv)
                                                                CTRL_ID_ROBOT_CARTESIAN_FORCE_START, cartesian_pd_gains,
                                                                controller_config, pose_config);
 
-        generator.insertStageBefore(std::move(stage));
+        pre_retreat_stage_cb->insertStageBefore(std::move(stage));
       }
 
       /// Send target wrench
@@ -633,7 +632,7 @@ int main(int argc, char** argv)
         auto stage = mtc::CreateStage::fziCartesianForceControllerSendWrench(
             "send target wrench", CTRL_ID_ROBOT_CARTESIAN_FORCE_SEND_WRENCH, target_wrench);
 
-        generator.insertStageBefore(std::move(stage));
+        pre_retreat_stage_cb->insertStageBefore(std::move(stage));
       }
 
       /// Cartesian Feedback Goal
@@ -648,7 +647,7 @@ int main(int argc, char** argv)
         auto stage = mtc::CreateStage::cartesianFeedbackGoal("cartesian feedback goal", CTRL_ID_CARTESIAN_FEEDBACK_GOAL,
                                                              relative_pose, task_space_feedback::TwistGoal(),
                                                              task_space_feedback::WrenchGoal(), timeout);
-        generator.insertStageBefore(std::move(stage));
+        pre_retreat_stage_cb->insertStageBefore(std::move(stage));
       }
 
       /// Send target wrench
@@ -667,14 +666,14 @@ int main(int argc, char** argv)
         auto stage = mtc::CreateStage::fziCartesianForceControllerSendWrench(
             "send target wrench", CTRL_ID_ROBOT_CARTESIAN_FORCE_SEND_WRENCH, target_wrench);
 
-        generator.insertStageBefore(std::move(stage));
+        pre_retreat_stage_cb->insertStageBefore(std::move(stage));
       }
 
       /// Stop cartesian force controller
       {
         auto stage = mtc::CreateStage::fziCartesianForceControllerStop("stop cartesian force controller",
                                                                        CTRL_ID_ROBOT_CARTESIAN_FORCE_STOP);
-        generator.insertStageBefore(std::move(stage));
+        pre_retreat_stage_cb->insertStageBefore(std::move(stage));
       }
 
       /// Stop cartesian feedback
@@ -682,7 +681,7 @@ int main(int argc, char** argv)
         auto stage =
             mtc::CreateStage::cartesianFeedbackStop("stop cartesian feedback", CTRL_ID_CARTESIAN_FEEDBACK_STOP);
 
-        generator.insertStageBefore(std::move(stage));
+        pre_retreat_stage_cb->insertStageBefore(std::move(stage));
       }
 
       /// Post end-trajectory Move to Joint Constraint
@@ -691,38 +690,37 @@ int main(int argc, char** argv)
 
         auto callback = mtc::CreateStageCallback::postMoveToJointEndTrajectory(CTRL_ID_ROBOT_POST_END_TRAJECTORY,
                                                                                ARM_GROUP_NAME, max_distance);
-        generator.insertCallback(callback);
+        pre_retreat_stage_cb->insertCallback(callback);
       }
-
-      pre_retreat_stage_cb = generator.generateCallback();
     }
     // auto pre_retreat_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
-    auto retreat_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
+    auto retreat_stage_cb = std::make_unique<mtc::CallbackGenerator>();
+    retreat_stage_cb->insertCallback(mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION));
 
-    mtc::insertReleaseObject(*t.stages(),                //
-                             monitoring_stage_ptr,       //
-                             pilz_planner_lin,           //
-                             "insert object",            //
-                             *jmg,                       //
-                             group_name,                 //
-                             eef_name,                   //
-                             from_object,                //
-                             to_object,                  //
-                             object_offset,              //
-                             angle_delta,                //
-                             pre_approach_min_distance,  //
-                             pre_approach_max_distance,  //
-                             insert_distance,            //
-                             insert_distance,            //
-                             retreat_min_distance,       //
-                             retreat_max_distance,       //
-                             allow_collision_names,      //
-                             detach_object_names,        //
-                             std::move(release_object),  //
-                             pre_approach_stage_cb,      //
-                             approach_stage_cb,          //
-                             pre_retreat_stage_cb,       //
-                             retreat_stage_cb);          //
+    mtc::insertReleaseObject(*t.stages(),                       //
+                             monitoring_stage_ptr,              //
+                             pilz_planner_lin,                  //
+                             "insert object",                   //
+                             *jmg,                              //
+                             group_name,                        //
+                             eef_name,                          //
+                             from_object,                       //
+                             to_object,                         //
+                             object_offset,                     //
+                             angle_delta,                       //
+                             pre_approach_min_distance,         //
+                             pre_approach_max_distance,         //
+                             insert_distance,                   //
+                             insert_distance,                   //
+                             retreat_min_distance,              //
+                             retreat_max_distance,              //
+                             allow_collision_names,             //
+                             detach_object_names,               //
+                             std::move(release_object),         //
+                             std::move(pre_approach_stage_cb),  //
+                             std::move(approach_stage_cb),      //
+                             std::move(pre_retreat_stage_cb),   //
+                             std::move(retreat_stage_cb));      //
   }
 
   // Populate Stage ID

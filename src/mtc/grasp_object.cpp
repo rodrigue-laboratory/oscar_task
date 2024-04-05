@@ -32,8 +32,8 @@ void graspObject(moveit::task_constructor::ContainerBase& container,            
                  NamePairs& allow_collision_names,                               //
                  NamePairs& attached_object_names,                               //
                  moveit::task_constructor::Stage::pointer&& grasp_object_ptr,    //
-                 const StageCallback& approach_stage_cb,                         //
-                 const StageCallback& retreat_stage_cb)                          //
+                 CallbackGenerator::pointer&& approach_stage_cb,                 //
+                 CallbackGenerator::pointer&& retreat_stage_cb)                  //
 {
   /**
    * Serial Container
@@ -46,19 +46,19 @@ void graspObject(moveit::task_constructor::ContainerBase& container,            
    * Approach Task
    */
   {
-    mtc::approach(*sc.get(),              //
-                  monitoring_stage_ptr,   //
-                  solver,                 //
-                  stage_name,             //
-                  group_name,             //
-                  eef_name,               //
-                  ik_frame,               //
-                  object,                 //
-                  object_offset,          //
-                  angle_delta,            //
-                  approach_min_distance,  //
-                  approach_max_distance,  //
-                  approach_stage_cb);     //
+    mtc::approach(*sc.get(),                      //
+                  monitoring_stage_ptr,           //
+                  solver,                         //
+                  stage_name,                     //
+                  group_name,                     //
+                  eef_name,                       //
+                  ik_frame,                       //
+                  object,                         //
+                  object_offset,                  //
+                  angle_delta,                    //
+                  approach_min_distance,          //
+                  approach_max_distance,          //
+                  std::move(approach_stage_cb));  //
   }
 
   /**
@@ -97,13 +97,13 @@ void graspObject(moveit::task_constructor::ContainerBase& container,            
    * Lift Object
    */
   {
-    mtc::retreat(*sc.get(),             //
-                 solver,                //
-                 ik_frame,              //
-                 object,                //
-                 retreat_min_distance,  //
-                 retreat_max_distance,  //
-                 retreat_stage_cb);     //
+    mtc::retreat(*sc.get(),                     //
+                 solver,                        //
+                 ik_frame,                      //
+                 object,                        //
+                 retreat_min_distance,          //
+                 retreat_max_distance,          //
+                 std::move(retreat_stage_cb));  //
   }
 
   container.add(std::move(sc));

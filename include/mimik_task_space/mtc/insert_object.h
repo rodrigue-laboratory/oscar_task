@@ -57,10 +57,10 @@ void insertAttachObject(moveit::task_constructor::ContainerBase& container,     
                         NamePairs& allow_collision_names,                                              //
                         NamePairs& attached_object_names,                                              //
                         moveit::task_constructor::Stage::pointer&& insert_object_stage_ptr = nullptr,  //
-                        const StageCallback& pre_approach_stage_cb = nullptr,                          //
-                        const StageCallback& approach_stage_cb = nullptr,                              //
-                        const StageCallback& pre_retreat_stage_cb = nullptr,                           //
-                        const StageCallback& retreat_stage_cb = nullptr);                              //
+                        CallbackGenerator::pointer&& pre_approach_stage_cb = nullptr,                  //
+                        CallbackGenerator::pointer&& approach_stage_cb = nullptr,                      //
+                        CallbackGenerator::pointer&& pre_retreat_stage_cb = nullptr,                   //
+                        CallbackGenerator::pointer&& retreat_stage_cb = nullptr);                      //
 
 /**
  * @brief Fill the MTC container with the Approach Retreat stage/container sequence/s
@@ -111,10 +111,10 @@ void insertReleaseObject(moveit::task_constructor::ContainerBase& container,    
                          NamePairs& diallow_collision_names,                                             //
                          NamePairs& detached_object_names,                                               //
                          moveit::task_constructor::Stage::pointer&& release_object_stage_ptr = nullptr,  //
-                         const StageCallback& pre_approach_stage_cb = nullptr,                           //
-                         const StageCallback& approach_stage_cb = nullptr,                               //
-                         const StageCallback& pre_retreat_stage_cb = nullptr,                            //
-                         const StageCallback& retreat_stage_cb = nullptr);                               //
+                         CallbackGenerator::pointer&& pre_approach_stage_cb = nullptr,                   //
+                         CallbackGenerator::pointer&& approach_stage_cb = nullptr,                       //
+                         CallbackGenerator::pointer&& pre_retreat_stage_cb = nullptr,                    //
+                         CallbackGenerator::pointer&& retreat_stage_cb = nullptr);                       //
 
 }  // namespace mtc
 

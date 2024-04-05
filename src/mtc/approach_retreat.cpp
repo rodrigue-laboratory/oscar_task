@@ -34,7 +34,7 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
               double angle_delta,                                             //
               double approach_min_distance,                                   //
               double approach_max_distance,                                   //
-              const StageCallback& approach_stage_cb)                         //
+              CallbackGenerator::pointer&& approach_stage_cb)                 //
 {
   // Remove subframe delimiter, if any
   std::string delimiter = "/";
@@ -73,13 +73,9 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
     vec.vector.x = 1.0;
     stage->setDirection(vec);
 
-    auto approach_stage = stage.get();
-
-    container.insert(std::move(stage));
-
     // Execute callback
     if (approach_stage_cb)
-      approach_stage_cb(*approach_stage);
+      approach_stage_cb->moveStagesToContainer(container, std::move(stage));
   }
 
   /**
@@ -124,8 +120,8 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
               double pre_approach_min_distance,                               //
               double pre_approach_max_distance,                               //
               double approach_distance,                                       //
-              const StageCallback& pre_approach_stage_cb,                     //
-              const StageCallback& approach_stage_cb)                         //
+              CallbackGenerator::pointer&& pre_approach_stage_cb,             //
+              CallbackGenerator::pointer&& approach_stage_cb)                 //
 {
   if (approach_distance == 0.0)
     ROS_WARN("Use the approach() method without the 'pre_approach_distance'");
@@ -145,26 +141,23 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
    */
   {
     /// change stage name
-    auto stage_cb = [&pre_approach_stage_cb](moveit::task_constructor::Stage& stage) {
-      stage.setName("move to pre-approach");
+    if (pre_approach_stage_cb)
+      pre_approach_stage_cb->insertCallback(
+          [](moveit::task_constructor::Stage& stage) { stage.setName("move to pre-approach"); });
 
-      if (pre_approach_stage_cb)
-        pre_approach_stage_cb(stage);
-    };
-
-    approach(container,                  //
-             monitoring_stage_ptr,       //
-             solver,                     //
-             stage_name,                 //
-             group_name,                 //
-             eef_name,                   //
-             from_object,                //
-             to_object,                  //
-             pre_approach,               // use pre-approach frame instead of object
-             angle_delta,                //
-             pre_approach_min_distance,  //
-             pre_approach_max_distance,  //
-             stage_cb);                  //
+    approach(container,                          //
+             monitoring_stage_ptr,               //
+             solver,                             //
+             stage_name,                         //
+             group_name,                         //
+             eef_name,                           //
+             from_object,                        //
+             to_object,                          //
+             pre_approach,                       // use pre-approach frame instead of object
+             angle_delta,                        //
+             pre_approach_min_distance,          //
+             pre_approach_max_distance,          //
+             std::move(pre_approach_stage_cb));  //
   }
 
   /**
@@ -181,13 +174,9 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
     direction.vector.x = approach_distance;
     stage->setDirection(direction);
 
-    auto approach_stage = stage.get();
-
-    container.insert(std::move(stage));
-
     // Execute callback
     if (approach_stage_cb)
-      approach_stage_cb(*approach_stage);
+      approach_stage_cb->moveStagesToContainer(container, std::move(stage));
   }
 }
 
@@ -197,7 +186,7 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
              const std::string& from_object,                                 //
              double retreat_min_distance,                                    //
              double retreat_max_distance,                                    //
-             const StageCallback& retreat_stage_cb)                          //
+             CallbackGenerator::pointer&& retreat_stage_cb)                  //
 {
   /**
    * Lift Up
@@ -215,12 +204,8 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
     vec.vector.x = -1.0;
     stage->setDirection(vec);
 
-    auto retreat_stage = stage.get();
-
-    container.insert(std::move(stage));
-
     if (retreat_stage_cb)
-      retreat_stage_cb(*retreat_stage);
+      retreat_stage_cb->moveStagesToContainer(container, std::move(stage));
   }
 }
 
@@ -231,8 +216,8 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
              double pre_retreat_distance,                                    //
              double retreat_min_distance,                                    //
              double retreat_max_distance,                                    //
-             const StageCallback& pre_retreat_stage_cb,                      //
-             const StageCallback& retreat_stage_cb)                          //
+             CallbackGenerator::pointer&& pre_retreat_stage_cb,              //
+             CallbackGenerator::pointer&& retreat_stage_cb)                  //
 {
   /**
    * Pre-Lift Up
@@ -249,12 +234,8 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
     vec.vector.x = -pre_retreat_distance;
     stage->setDirection(vec);
 
-    auto pre_retreat_stage = stage.get();
-
-    container.insert(std::move(stage));
-
     if (pre_retreat_stage_cb)
-      pre_retreat_stage_cb(*pre_retreat_stage);
+      pre_retreat_stage_cb->moveStagesToContainer(container, std::move(stage));
   }
 
   /**
@@ -273,12 +254,8 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
     vec.vector.x = -1.0;
     stage->setDirection(vec);
 
-    auto retreat_stage = stage.get();
-
-    container.insert(std::move(stage));
-
     if (retreat_stage_cb)
-      retreat_stage_cb(*retreat_stage);
+      retreat_stage_cb->moveStagesToContainer(container, std::move(stage));
   }
 }
 
@@ -299,30 +276,30 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
                      double retreat_min_distance,                                       //
                      double retreat_max_distance,                                       //
                      moveit::task_constructor::Stage::pointer&& pre_retreat_stage_ptr,  //
-                     const StageCallback& pre_approach_stage_cb,                        //
-                     const StageCallback& approach_stage_cb,                            //
-                     const StageCallback& pre_retreat_stage_cb,                         //
-                     const StageCallback& retreat_stage_cb)                             //
+                     CallbackGenerator::pointer&& pre_approach_stage_cb,                //
+                     CallbackGenerator::pointer&& approach_stage_cb,                    //
+                     CallbackGenerator::pointer&& pre_retreat_stage_cb,                 //
+                     CallbackGenerator::pointer&& retreat_stage_cb)                     //
 {
   /**
    * Approach
    */
   {
-    mtc::approach(container,                  //
-                  monitoring_stage_ptr,       //
-                  solver,                     //
-                  stage_name,                 //
-                  group_name,                 //
-                  eef_name,                   //
-                  from_object,                //
-                  to_object,                  //
-                  object_offset,              //
-                  angle_delta,                //
-                  pre_approach_min_distance,  //
-                  pre_approach_max_distance,  //
-                  approach_distance,          //
-                  pre_approach_stage_cb,      //
-                  approach_stage_cb);         //
+    mtc::approach(container,                         //
+                  monitoring_stage_ptr,              //
+                  solver,                            //
+                  stage_name,                        //
+                  group_name,                        //
+                  eef_name,                          //
+                  from_object,                       //
+                  to_object,                         //
+                  object_offset,                     //
+                  angle_delta,                       //
+                  pre_approach_min_distance,         //
+                  pre_approach_max_distance,         //
+                  approach_distance,                 //
+                  std::move(pre_approach_stage_cb),  //
+                  std::move(approach_stage_cb));     //
   }
 
   /**
@@ -336,13 +313,13 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
    * Retreat
    */
   {
-    mtc::retreat(container,             //
-                 solver,                //
-                 to_object,             //
-                 from_object,           //
-                 retreat_min_distance,  //
-                 retreat_max_distance,  //
-                 retreat_stage_cb);     //
+    mtc::retreat(container,                     //
+                 solver,                        //
+                 to_object,                     //
+                 from_object,                   //
+                 retreat_min_distance,          //
+                 retreat_max_distance,          //
+                 std::move(retreat_stage_cb));  //
   }
 }
 

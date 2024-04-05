@@ -1,5 +1,4 @@
 #include <mimik_task_space/mtc/insert_object.h>
-#include <mimik_task_space/mtc/utils.h>
 
 // moveit_task_constructor
 #include <moveit/task_constructor/solvers/joint_interpolation.h>
@@ -42,10 +41,10 @@ void insertAttachObject(moveit::task_constructor::ContainerBase& container,     
                         NamePairs& allow_collision_names,                                    //
                         NamePairs& attached_object_names,                                    //
                         moveit::task_constructor::Stage::pointer&& insert_object_stage_ptr,  //
-                        const StageCallback& pre_approach_stage_cb,                          //
-                        const StageCallback& approach_stage_cb,                              //
-                        const StageCallback& pre_retreat_stage_cb,                           //
-                        const StageCallback& retreat_stage_cb)                               //
+                        CallbackGenerator::pointer&& pre_approach_stage_cb,                  //
+                        CallbackGenerator::pointer&& approach_stage_cb,                      //
+                        CallbackGenerator::pointer&& pre_retreat_stage_cb,                   //
+                        CallbackGenerator::pointer&& retreat_stage_cb)                       //
 {
   // Remove subframe delimiter, if any
   std::string delimiter = "/";
@@ -76,28 +75,25 @@ void insertAttachObject(moveit::task_constructor::ContainerBase& container,     
         stage->allowCollisions(from_object_token, to_object_token, true);
     }
 
-    /// Set stage before approach callback and chain this method callback
-    CallbackGenerator cb_generator;
+    /// Set stage before approach callback
+    if (approach_stage_cb)
+      approach_stage_cb->insertStageBefore(std::move(stage));
 
-    cb_generator.insertStageBefore(std::move(stage));
-    cb_generator.insertCallback(approach_stage_cb);
-    auto approach_stage_cb_chained = cb_generator.generateCallback();
-
-    mtc::approach(*sc.get(),                   //
-                  monitoring_stage_ptr,        //
-                  solver,                      //
-                  stage_name,                  //
-                  group_name,                  //
-                  eef_name,                    //
-                  from_object,                 //
-                  to_object,                   //
-                  object_offset,               //
-                  angle_delta,                 //
-                  pre_approach_min_distance,   //
-                  pre_approach_max_distance,   //
-                  approach_distance,           //
-                  pre_approach_stage_cb,       //
-                  approach_stage_cb_chained);  //
+    mtc::approach(*sc.get(),                         //
+                  monitoring_stage_ptr,              //
+                  solver,                            //
+                  stage_name,                        //
+                  group_name,                        //
+                  eef_name,                          //
+                  from_object,                       //
+                  to_object,                         //
+                  object_offset,                     //
+                  angle_delta,                       //
+                  pre_approach_min_distance,         //
+                  pre_approach_max_distance,         //
+                  approach_distance,                 //
+                  std::move(pre_approach_stage_cb),  //
+                  std::move(approach_stage_cb));     //
   }
 
   /**
@@ -136,15 +132,15 @@ void insertAttachObject(moveit::task_constructor::ContainerBase& container,     
     // else
     ik_frame = from_object;
 
-    mtc::retreat(*sc.get(),             //
-                 solver,                //
-                 ik_frame,              //
-                 to_object,             //
-                 pre_retreat_distance,  //
-                 retreat_min_distance,  //
-                 retreat_max_distance,  //
-                 pre_retreat_stage_cb,  //
-                 retreat_stage_cb);     //
+    mtc::retreat(*sc.get(),                        //
+                 solver,                           //
+                 ik_frame,                         //
+                 to_object,                        //
+                 pre_retreat_distance,             //
+                 retreat_min_distance,             //
+                 retreat_max_distance,             //
+                 std::move(pre_retreat_stage_cb),  //
+                 std::move(retreat_stage_cb));     //
   }
 
   /**
@@ -183,10 +179,10 @@ void insertReleaseObject(moveit::task_constructor::ContainerBase& container,    
                          NamePairs& diallow_collision_names,                                   //
                          NamePairs& detached_object_names,                                     //
                          moveit::task_constructor::Stage::pointer&& release_object_stage_ptr,  //
-                         const StageCallback& pre_approach_stage_cb,                           //
-                         const StageCallback& approach_stage_cb,                               //
-                         const StageCallback& pre_retreat_stage_cb,                            //
-                         const StageCallback& retreat_stage_cb)                                //
+                         CallbackGenerator::pointer&& pre_approach_stage_cb,                   //
+                         CallbackGenerator::pointer&& approach_stage_cb,                       //
+                         CallbackGenerator::pointer&& pre_retreat_stage_cb,                    //
+                         CallbackGenerator::pointer&& retreat_stage_cb)                        //
 {
   // Remove subframe delimiter, if any
   std::string delimiter = "/";
@@ -217,28 +213,25 @@ void insertReleaseObject(moveit::task_constructor::ContainerBase& container,    
         stage->allowCollisions(from_object_token, to_object_token, true);
     }
 
-    /// Set stage before approach callback and chain this method callback
-    CallbackGenerator cb_generator;
+    /// Set stage before approach callback
+    if (approach_stage_cb)
+      approach_stage_cb->insertStageBefore(std::move(stage));
 
-    cb_generator.insertStageBefore(std::move(stage));
-    cb_generator.insertCallback(approach_stage_cb);
-    auto approach_stage_cb_chained = cb_generator.generateCallback();
-
-    mtc::approach(*sc.get(),                   //
-                  monitoring_stage_ptr,        //
-                  solver,                      //
-                  stage_name,                  //
-                  group_name,                  //
-                  eef_name,                    //
-                  from_object,                 //
-                  to_object,                   //
-                  object_offset,               //
-                  angle_delta,                 //
-                  pre_approach_min_distance,   //
-                  pre_approach_max_distance,   //
-                  approach_distance,           //
-                  pre_approach_stage_cb,       //
-                  approach_stage_cb_chained);  //
+    mtc::approach(*sc.get(),                         //
+                  monitoring_stage_ptr,              //
+                  solver,                            //
+                  stage_name,                        //
+                  group_name,                        //
+                  eef_name,                          //
+                  from_object,                       //
+                  to_object,                         //
+                  object_offset,                     //
+                  angle_delta,                       //
+                  pre_approach_min_distance,         //
+                  pre_approach_max_distance,         //
+                  approach_distance,                 //
+                  std::move(pre_approach_stage_cb),  //
+                  std::move(approach_stage_cb));     //
   }
 
   /**
@@ -268,15 +261,15 @@ void insertReleaseObject(moveit::task_constructor::ContainerBase& container,    
     else
       ik_frame = from_object;
 
-    mtc::retreat(*sc.get(),             //
-                 solver,                //
-                 ik_frame,              //
-                 to_object,             //
-                 pre_retreat_distance,  //
-                 retreat_min_distance,  //
-                 retreat_max_distance,  //
-                 pre_retreat_stage_cb,  //
-                 retreat_stage_cb);     //
+    mtc::retreat(*sc.get(),                        //
+                 solver,                           //
+                 ik_frame,                         //
+                 to_object,                        //
+                 pre_retreat_distance,             //
+                 retreat_min_distance,             //
+                 retreat_max_distance,             //
+                 std::move(pre_retreat_stage_cb),  //
+                 std::move(retreat_stage_cb));     //
   }
 
   /**

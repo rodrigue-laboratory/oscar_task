@@ -285,31 +285,34 @@ int main(int argc, char** argv)
       { "robotiq_2f140_left_fingertip_pad", "stylus" },
     };
 
-    auto approach_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
-    auto retreat_stage_cb = mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION);
+    auto approach_stage_cb = std::make_unique<mtc::CallbackGenerator>();
+    auto retreat_stage_cb = std::make_unique<mtc::CallbackGenerator>();
+
+    approach_stage_cb->insertCallback(mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION));
+    retreat_stage_cb->insertCallback(mtc::CreateStageCallback::robotJointController(CTRL_ID_ROBOT_JOINT_POSITION));
 
     auto grasp_stage = mtc::robotiq::gripper_2f140::moveToGap("grasping object", CTRL_ID_GRIPPER, gap_size,
                                                               gap_size_offset, 0.25, 1.0);
 
-    mtc::graspObject(*t.stages(),             //
-                     monitoring_stage_ptr,    //
-                     pilz_planner_lin,        //
-                     "grasp stylus",          //
-                     group_name,              //
-                     eef_name,                //
-                     from_object,             //
-                     to_object,               //
-                     object_offset,           //
-                     angle_delta,             //
-                     approach_min_distance,   //
-                     approach_max_distance,   //
-                     retreat_min_distance,    //
-                     retreat_max_distance,    //
-                     allow_collision_names,   //
-                     attached_object_names,   //
-                     std::move(grasp_stage),  //
-                     approach_stage_cb,       //
-                     retreat_stage_cb);       //
+    mtc::graspObject(*t.stages(),                   //
+                     monitoring_stage_ptr,          //
+                     pilz_planner_lin,              //
+                     "grasp stylus",                //
+                     group_name,                    //
+                     eef_name,                      //
+                     from_object,                   //
+                     to_object,                     //
+                     object_offset,                 //
+                     angle_delta,                   //
+                     approach_min_distance,         //
+                     approach_max_distance,         //
+                     retreat_min_distance,          //
+                     retreat_max_distance,          //
+                     allow_collision_names,         //
+                     attached_object_names,         //
+                     std::move(grasp_stage),        //
+                     std::move(approach_stage_cb),  //
+                     std::move(retreat_stage_cb));  //
   }
 
   /**

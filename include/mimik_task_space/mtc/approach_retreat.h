@@ -38,7 +38,7 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
               double angle_delta,                                             //
               double approach_min_distance,                                   //
               double approach_max_distance,                                   //
-              const StageCallback& approach_stage_cb = nullptr);              //
+              CallbackGenerator::pointer&& approach_stage_cb = nullptr);      //
 
 /**
  * @brief Approach
@@ -74,8 +74,8 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
               double pre_approach_min_distance,                               //
               double pre_approach_max_distance,                               //
               double approach_distance,                                       //
-              const StageCallback& pre_approach_stage_cb = nullptr,           //
-              const StageCallback& approach_stage_cb = nullptr);              //
+              CallbackGenerator::pointer&& pre_approach_stage_cb = nullptr,   //
+              CallbackGenerator::pointer&& approach_stage_cb = nullptr);      //
 
 /**
  * @brief Fill the MTC container with the Retreat stage
@@ -96,7 +96,7 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
              const std::string& from_object,                                 //
              double retreat_min_distance,                                    //
              double retreat_max_distance,                                    //
-             const StageCallback& retreat_stage_cb = nullptr);               //
+             CallbackGenerator::pointer&& retreat_stage_cb = nullptr);       //
 
 /**
  * @brief Fill the MTC container with the Retreat/Pre-Retreat stage
@@ -120,8 +120,8 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
              double pre_retreat_distance,                                    //
              double retreat_min_distance,                                    //
              double retreat_max_distance,                                    //
-             const StageCallback& pre_retreat_stage_cb,                      //
-             const StageCallback& retreat_stage_cb);                         //
+             CallbackGenerator::pointer&& pre_retreat_stage_cb,              //
+             CallbackGenerator::pointer&& retreat_stage_cb);                 //
 
 /**
  * @brief Fill the MTC container with the Approach Retreat stage/container sequence/s
@@ -171,10 +171,10 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
                      double retreat_min_distance,                                            //
                      double retreat_max_distance,                                            //
                      moveit::task_constructor::Stage::pointer&& pre_retreat_stage_ptr,       //
-                     const StageCallback& pre_approach_stage_cb = nullptr,                   //
-                     const StageCallback& approach_stage_cb = nullptr,                       //
-                     const StageCallback& pre_retreat_stage_cb = nullptr,                    //
-                     const StageCallback& retreat_stage_cb = nullptr);                       //
+                     CallbackGenerator::pointer&& pre_approach_stage_cb = nullptr,           //
+                     CallbackGenerator::pointer&& approach_stage_cb = nullptr,               //
+                     CallbackGenerator::pointer&& pre_retreat_stage_cb = nullptr,            //
+                     CallbackGenerator::pointer&& retreat_stage_cb = nullptr);               //
 
 }  // namespace mtc
 
