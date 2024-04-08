@@ -419,6 +419,7 @@ int main(int argc, char** argv)
     std::string to_object = "stylus_adapter/enclosure/insert/from";
     std::string group_name = "eef_gripper";
     std::string eef_name = "gripper";
+    std::string eef_link_name = "robotiq_2f140_tcp";
 
     double angle_delta = 2 * M_PI;
     double pre_approach_min_distance = 0.06;
@@ -431,7 +432,7 @@ int main(int argc, char** argv)
     auto object_offset = Eigen::Isometry3d::Identity();
 
     mtc::NamePairs detach_object_names{
-      { "stylus", "robotiq_2f140_tcp" },
+      { "stylus", eef_link_name },
     };
     mtc::NamePairs allow_collision_names{};
 
@@ -475,17 +476,8 @@ int main(int argc, char** argv)
         controller_config.publish_state_feedback = true;
         controller_config.state_feedback_hand_frame = true;
 
-        cartesian_controller_base::SpatialPoseConfig pose_config;
-        pose_config.px = 0.045;  // tip bottom
-        pose_config.py = 0;
-        pose_config.pz = 0;
-        pose_config.qx = 0;
-        pose_config.qy = 0;
-        pose_config.qz = 0;
-        pose_config.qw = 1.0;
-
         auto callback = mtc::CreateStageCallback::fziCartesianForceControllerStart(
-            CTRL_ID_ROBOT_CARTESIAN_FORCE_START, cartesian_pd_gains, controller_config, pose_config);
+            CTRL_ID_ROBOT_CARTESIAN_FORCE_START, cartesian_pd_gains, controller_config, eef_link_name, from_object);
 
         approach_stage_cb->insertCallback(callback);
       }
@@ -599,19 +591,10 @@ int main(int argc, char** argv)
         controller_config.publish_state_feedback = true;
         controller_config.state_feedback_hand_frame = true;
 
-        cartesian_controller_base::SpatialPoseConfig pose_config;
-        pose_config.px = 0;
-        pose_config.py = 0;
-        pose_config.pz = 0;
-        pose_config.qx = 0;
-        pose_config.qy = 0;
-        pose_config.qz = 0;
-        pose_config.qw = 1.0;
-
         auto stage =
             mtc::CreateStage::fziCartesianForceControllerStart("start fzi-controller",
                                                                CTRL_ID_ROBOT_CARTESIAN_FORCE_START, cartesian_pd_gains,
-                                                               controller_config, pose_config);
+                                                               controller_config, eef_link_name);
 
         pre_retreat_stage_cb->insertStageBefore(std::move(stage));
       }

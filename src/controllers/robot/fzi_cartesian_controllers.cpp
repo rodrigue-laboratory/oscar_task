@@ -2,6 +2,7 @@
 
 #include <mimik_task_space/mtc/fzi_cartesian_controllers.h>
 #include <mimik_task_space/mtc/property_helper.h>
+#include <mimik_task_space/mtc/property_names.h>
 
 #include <task_space_feedback/StartFeedback.h>
 #include <task_space_feedback/GetWrenchFeedback.h>
@@ -61,9 +62,18 @@ ExecuteTaskCallback FziCartesianForceControllerStart::generateCallback(const Sub
                                    controller_config);
   success &= mtc::getPropertyValue(*solution.stage_ptr,
                                    mtc::property_name::fzi_cartesian_controllers::CARTESIAN_PD_GAINS, pd_gains);
-  success &= mtc::getPropertyValue(*solution.stage_ptr,
-                                   mtc::property_name::fzi_cartesian_controllers::SPATIAL_POSE_CONFIG_CONFIG,
-                                   spatial_pose_config);
+
+  // Spatial Pose can be added threw a callback or the property map
+  mtc::property_name::fzi_cartesian_controllers::SpatialPoseConfigCallback callback;
+  mtc::getPropertyValue(*solution.stage_ptr, mtc::property_name::CONTROLLER_CALLBACK_NAME, callback);
+
+  if (callback)
+    success &= callback(solution.scene, spatial_pose_config);
+  else
+    success &= mtc::getPropertyValue(*solution.stage_ptr,
+                                     mtc::property_name::fzi_cartesian_controllers::SPATIAL_POSE_CONFIG_CONFIG,
+                                     spatial_pose_config);
+
   if (!success)
     return nullptr;
 
