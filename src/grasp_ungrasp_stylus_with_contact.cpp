@@ -647,7 +647,7 @@ int main(int argc, char** argv)
         target_wrench.wrench.torque.z = 0.0;
 
         auto stage = mtc::CreateStage::fziCartesianForceControllerSendWrench(
-            "send target wrench", CTRL_ID_ROBOT_CARTESIAN_FORCE_SEND_WRENCH, target_wrench);
+            "Reset target wrench", CTRL_ID_ROBOT_CARTESIAN_FORCE_SEND_WRENCH, target_wrench);
 
         pre_retreat_stage_cb->insertStageBefore(std::move(stage));
       }
