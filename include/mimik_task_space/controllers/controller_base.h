@@ -4,7 +4,8 @@
 #include <functional>
 
 #include <moveit/task_constructor/stage.h>
-#include <moveit_msgs/PlanningScene.h>
+
+#include <moveit/planning_scene/planning_scene.h>
 
 #include <mimik_task_space/controllers/execute_task_callback.h>
 
@@ -14,7 +15,7 @@ struct SubTaskSolution
 {
   std::string task_id;
   const moveit::task_constructor::Stage* stage_ptr;
-  moveit_msgs::PlanningScene scene_msg;
+  planning_scene::PlanningScenePtr scene;
   moveit_task_constructor_msgs::SubTrajectory sub_trajectory_msg;
 };
 

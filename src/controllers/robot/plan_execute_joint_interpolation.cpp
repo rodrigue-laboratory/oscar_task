@@ -70,12 +70,12 @@ ExecuteTaskCallback MoveToJointEndTrajectory::generateCallback(const SubTaskSolu
   /**
    * Create Callback
    */
-  return [&client = client_,                                          //
-          &task_manager = task_manager_,                              //
-          &post_execute_controller_id = post_execute_controller_id_,  //
-          group_name,                                                 //
-          max_distance,                                               //
-          scene_msg = solution.scene_msg,                             //
+  return [&client = client_,                                             //
+          &task_manager = task_manager_,                                 //
+          &post_execute_controller_id = post_execute_controller_id_,     //
+          group_name,                                                    //
+          max_distance,                                                  //
+          scene = planning_scene::PlanningScene::clone(solution.scene),  //
           joint_constraint](ControllerManager& controller_manager) mutable {
     /// Replace robot state with actual state
     moveit_msgs::GetPlanningScene::Request req;
@@ -92,9 +92,7 @@ ExecuteTaskCallback MoveToJointEndTrajectory::generateCallback(const SubTaskSolu
     // moveit_msgs::PlanningSceneComponents::OBJECT_COLORS;
 
     if (client.call(req, res))
-    {
-      scene_msg.robot_state = res.scene.robot_state;
-    }
+      scene->setCurrentState(res.scene.robot_state);
     else
     {
       ROS_ERROR("failed to acquire current PlanningScene");
@@ -108,7 +106,7 @@ ExecuteTaskCallback MoveToJointEndTrajectory::generateCallback(const SubTaskSolu
     {
       t.stages()->setName("Move to joint");
 
-      t.loadRobotModel();
+      t.setRobotModel(scene->getRobotModel());
       t.setProperty("group", group_name);
       t.setProperty("eef", "gripper");
     }
@@ -125,10 +123,6 @@ ExecuteTaskCallback MoveToJointEndTrajectory::generateCallback(const SubTaskSolu
      */
     {
       auto stage = std::make_unique<moveit::task_constructor::stages::FixedState>("fixed state");
-
-      planning_scene::PlanningScenePtr scene = std::make_shared<planning_scene::PlanningScene>(robot_model);
-      scene->setPlanningSceneMsg(scene_msg);
-
       stage->setState(scene);
 
       t.add(std::move(stage));

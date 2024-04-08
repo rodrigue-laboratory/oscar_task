@@ -19,8 +19,8 @@ ExecuteTaskCallback MtcExecuteTaskSolution::generateCallback(const SubTaskSoluti
    */
   moveit_task_constructor_msgs::ExecuteTaskSolutionGoal action_goal;
   action_goal.solution.task_id = solution.task_id;
-  action_goal.solution.start_scene = solution.scene_msg;
   action_goal.solution.sub_trajectory.push_back(solution.sub_trajectory_msg);
+  solution.scene->getPlanningSceneMsg(action_goal.solution.start_scene);
 
   /**
    * Create Callback

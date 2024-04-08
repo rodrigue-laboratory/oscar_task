@@ -54,8 +54,8 @@ ExecuteTaskManager::generateCallbacks(moveit::task_constructor::Task& task)
   }
   std::cout << "-------------" << std::endl;
 
-  planning_scene::PlanningScene start_scene(task.getRobotModel());
-  start_scene.setPlanningSceneMsg(solution_msg.start_scene);
+  auto start_scene = std::make_shared<planning_scene::PlanningScene>(task.getRobotModel());
+  start_scene->setPlanningSceneMsg(solution_msg.start_scene);
 
   for (const auto& sub_trajectory : solution_msg.sub_trajectory)
   {
@@ -72,7 +72,7 @@ ExecuteTaskManager::generateCallbacks(moveit::task_constructor::Task& task)
       continue;
 
     // Create full scene for this subtrajectory
-    start_scene.setPlanningSceneDiffMsg(sub_trajectory.scene_diff);
+    start_scene->setPlanningSceneDiffMsg(sub_trajectory.scene_diff);
 
     std::string stage_name = stage->name();
     std::cout << "stage_name: " << stage_name << std::endl;
@@ -89,7 +89,8 @@ ExecuteTaskManager::generateCallbacks(moveit::task_constructor::Task& task)
     sub_solution.task_id = solution_msg.task_id;
     sub_solution.stage_ptr = stage;
     sub_solution.sub_trajectory_msg = sub_trajectory;
-    start_scene.getPlanningSceneMsg(sub_solution.scene_msg);
+
+    sub_solution.scene = planning_scene::PlanningScene::clone(start_scene);
 
     // fill out execution callback
     auto it = controller_map_.find(controller_id);
