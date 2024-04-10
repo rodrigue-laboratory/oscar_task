@@ -117,8 +117,12 @@ ControllerCallback MoveToEndTrajectory::generateCallback(const SubTaskSolution& 
 
     /**
      * Initialize Solvers
+     *
+     * TODO expose as a property
      */
     auto joint_interpolation = std::make_shared<moveit::task_constructor::solvers::JointInterpolationPlanner>();
+    joint_interpolation->setMaxVelocityScalingFactor(0.1);
+    joint_interpolation->setMaxAccelerationScalingFactor(0.25);
 
     /**
      * Fixed State
