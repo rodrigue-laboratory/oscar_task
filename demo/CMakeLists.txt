@@ -1,0 +1,63 @@
+cmake_minimum_required(VERSION 3.1.3)
+project(mimik_task_demo)
+
+set(CMAKE_CXX_STANDARD 17)
+
+find_package(catkin REQUIRED COMPONENTS
+  roscpp
+  robotiq_ft_sensor
+  robotiq_2f_gripper_control
+  cartesian_controller_base
+  moveit_benchmark_suite_mtc
+  mimik_task_builder
+  mimik_task_execution
+  ros_robotic_tools
+  task_space_feedback
+)
+
+catkin_package(
+  CATKIN_DEPENDS
+    roscpp
+    robotiq_ft_sensor
+    robotiq_2f_gripper_control
+    cartesian_controller_base
+    mimik_task_builder
+    mimik_task_execution
+    moveit_benchmark_suite_mtc
+    ros_robotic_tools
+    task_space_feedback
+)
+
+
+
+# declare a demo consisting of a single cpp file
+function(demo name)
+  add_executable(${name} src/${name}.cpp)
+  add_dependencies(${name} ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
+  target_link_libraries(${name} ${catkin_LIBRARIES})
+  target_include_directories(${name} SYSTEM PUBLIC ${catkin_INCLUDE_DIRS})
+  set_target_properties(${name} PROPERTIES OUTPUT_NAME ${name} PREFIX "")
+  install(TARGETS ${name}
+    ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+    LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+    RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+  )
+endfunction()
+
+
+demo(open_1st_lid_biorad_t100)
+demo(close_1st_lid_biorad_t100)
+demo(pickplace_pcr_thermocycler)
+demo(circ_open_thermocycler)
+demo(open_lid_biorad_t100)
+demo(close_lid_biorad_t100)
+demo(grasp_pcr_from_thermocycler)
+demo(navigate_touchscreen_ui)
+demo(insert_tip_to_pipette)
+demo(grasp_ungrasp_stylus)
+demo(grasp_ungrasp_stylus_with_contact)
+demo(dispense_1uL_to_empty_well)
+
+install(DIRECTORY launch config
+  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
+)

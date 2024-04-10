@@ -1,0 +1,226 @@
+#include <mimik/task_execution/robot/move_to_solution.h>
+#include <mimik/task_builder/robot/move_to_solution.h>
+
+#include <mimik/task_builder/property_helper.h>
+#include <mimik/task_builder/property_names.h>
+
+#include <moveit/task_constructor/task.h>
+#include <moveit/task_constructor/stages/fixed_state.h>
+#include <moveit/task_constructor/stages/predicate_filter.h>
+#include <moveit/task_constructor/stages/move_to.h>
+#include <moveit/task_constructor/solvers/joint_interpolation.h>
+
+#include <moveit/planning_scene/planning_scene.h>
+#include <moveit/robot_state/conversions.h>
+#include <moveit_msgs/GetPlanningScene.h>
+
+#include <ros/ros.h>
+
+namespace mimik {
+namespace task_execution {
+namespace move_to_solution {
+
+MoveToEndTrajectory::MoveToEndTrajectory(TaskManagerPtr task_manager, const std::string& post_execute_controller_id)
+
+  : task_manager_(task_manager), post_execute_controller_id_(post_execute_controller_id), ControllerBase()
+{
+  ros::NodeHandle nh;
+  client_ = nh.serviceClient<moveit_msgs::GetPlanningScene>("get_planning_scene");
+}
+
+ControllerCallback MoveToEndTrajectory::generateCallback(const SubTaskSolution& solution)
+{
+  /**
+   * Prepare Parameters
+   */
+  double max_distance;
+  std::string group_name;
+  std::string move_to_controller_id;
+
+  bool success = true;
+
+  success &=
+      task_builder::getPropertyValue(*solution.stage_ptr, task_builder::move_to_solution::GROUP_NAME, group_name);
+  success &=
+      task_builder::getPropertyValue(*solution.stage_ptr, task_builder::move_to_solution::MAX_DISTANCE, max_distance);
+
+  if (!success)
+    return nullptr;
+
+  auto& joint_trajectory = solution.sub_trajectory_msg.trajectory.joint_trajectory;
+
+  if (joint_trajectory.points.empty())
+  {
+    ROS_ERROR("MoveToJointEndTrajectory controller solution must contain a non empty trajectory");
+    return nullptr;
+  }
+
+  if (joint_trajectory.joint_names.size() != joint_trajectory.points.back().positions.size())
+  {
+    ROS_ERROR_STREAM(joint_trajectory);
+    ROS_ERROR("Trajectory names size does not match positions size");
+    return nullptr;
+  }
+
+  // Fill joint constraint which represents the last waypoint
+  std::map<std::string, double> joint_constraint;
+  for (std::size_t i = 0; i < joint_trajectory.points.back().positions.size(); ++i)
+  {
+    joint_constraint.insert({ joint_trajectory.joint_names[i], joint_trajectory.points.back().positions[i] });
+  }
+
+  /**
+   * Create Callback
+   */
+  return [&client = client_,                                             //
+          &task_manager = task_manager_,                                 //
+          &post_execute_controller_id = post_execute_controller_id_,     //
+          group_name,                                                    //
+          max_distance,                                                  //
+          scene = planning_scene::PlanningScene::clone(solution.scene),  //
+          joint_constraint](ControllerManager& controller_manager) mutable {
+    /// Replace robot state with actual state
+    moveit_msgs::GetPlanningScene::Request req;
+    moveit_msgs::GetPlanningScene::Response res;
+
+    req.components.components = moveit_msgs::PlanningSceneComponents::ROBOT_STATE;
+    // moveit_msgs::PlanningSceneComponents::SCENE_SETTINGS | moveit_msgs::PlanningSceneComponents::ROBOT_STATE |
+    // moveit_msgs::PlanningSceneComponents::ROBOT_STATE_ATTACHED_OBJECTS |
+    // moveit_msgs::PlanningSceneComponents::WORLD_OBJECT_NAMES |
+    // moveit_msgs::PlanningSceneComponents::WORLD_OBJECT_GEOMETRY | moveit_msgs::PlanningSceneComponents::OCTOMAP |
+    // moveit_msgs::PlanningSceneComponents::TRANSFORMS |
+    // moveit_msgs::PlanningSceneComponents::ALLOWED_COLLISION_MATRIX |
+    // moveit_msgs::PlanningSceneComponents::LINK_PADDING_AND_SCALING |
+    // moveit_msgs::PlanningSceneComponents::OBJECT_COLORS;
+
+    if (client.call(req, res))
+      scene->setCurrentState(res.scene.robot_state);
+    else
+    {
+      ROS_ERROR("failed to acquire current PlanningScene");
+      return false;
+    }
+
+    /**
+     * Initialize Task
+     */
+    moveit::task_constructor::Task t;
+    {
+      t.stages()->setName("Move to joint");
+
+      t.setRobotModel(scene->getRobotModel());
+      t.setProperty("group", group_name);
+      t.setProperty("eef", "gripper");
+    }
+
+    robot_model::RobotModelConstPtr robot_model = t.getRobotModel();
+
+    /**
+     * Initialize Solvers
+     */
+    auto joint_interpolation = std::make_shared<moveit::task_constructor::solvers::JointInterpolationPlanner>();
+
+    /**
+     * Fixed State
+     */
+    {
+      auto stage = std::make_unique<moveit::task_constructor::stages::FixedState>("fixed state");
+      stage->setState(scene);
+
+      t.add(std::move(stage));
+    }
+
+    /**
+     * Move to Joint constraint
+     */
+    {
+      auto stage =
+          std::make_unique<moveit::task_constructor::stages::MoveTo>("move to joint constraint", joint_interpolation);
+
+      // Set controller id to the post controller id
+      stage->properties().set(task_builder::property_name::CONTROLLER_ID, post_execute_controller_id);
+
+      stage->setGoal(joint_constraint);
+      stage->setGroup(group_name);
+
+      auto applicability_filter =
+          std::make_unique<moveit::task_constructor::stages::PredicateFilter>("assert max distance", std::move(stage));
+      applicability_filter->setPredicate([max_distance, robot_model](const moveit::task_constructor::SolutionBase& s,
+                                                                     std::string& comment) {
+        moveit_task_constructor_msgs::Solution solution;
+
+        s.toMsg(solution);
+
+        if (!solution.sub_trajectory.empty() &&
+            !solution.sub_trajectory.begin()->trajectory.joint_trajectory.points.empty())
+        {
+          robot_state::RobotState rs_start(robot_model);
+          robot_state::RobotState rs_end(rs_start);
+
+          moveit::core::robotStateMsgToRobotState(solution.start_scene.robot_state, rs_start);
+          moveit::core::jointTrajPointToRobotState(
+              solution.sub_trajectory.begin()->trajectory.joint_trajectory,
+              solution.sub_trajectory.begin()->trajectory.joint_trajectory.points.size() - 1, rs_end);
+
+          double distance = rs_start.distance(rs_end);
+          ROS_INFO_STREAM("distance = " << distance);
+
+          if (distance > max_distance)
+          {
+            ROS_ERROR_STREAM("sum of joint distance between start and end trajectory does not respect max distance, "
+                             << distance << " > " << max_distance);
+            comment = "sum of joint distance between start and end trajectory does not respect max distance";
+            return false;
+          }
+        }
+        return true;
+      });
+
+      t.add(std::move(applicability_filter));
+    }
+
+    // Populate Stage ID
+    // -----------------
+    t.compute_stage_id();
+
+    /**
+     * Plan
+     */
+    try
+    {
+      if (!t.plan(5))
+      {
+        ROS_WARN("Plan failed");
+
+        ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+        ros::waitForShutdown();
+        return false;
+      }
+    }
+    catch (moveit::task_constructor::InitStageException e)
+    {
+      ROS_ERROR_STREAM(e);
+
+      ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+      ros::waitForShutdown();
+      return false;
+    }
+
+    /**
+     * Execute
+     */
+    auto callbacks = task_manager->generateCallbacks(t);
+
+    if (!task_manager->execute(callbacks))
+    {
+      ROS_ERROR("task manager execution failed inside MoveToJointEndTrajectory controller");
+      return false;
+    }
+
+    return true;
+  };
+}
+
+}  // namespace move_to_solution
+}  // namespace task_execution
+}  // namespace mimik

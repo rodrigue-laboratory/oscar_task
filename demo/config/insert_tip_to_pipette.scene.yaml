@@ -1,0 +1,724 @@
+name: alpha1-protocol
+robot_model_name: mimik_ur3_station_portable
+world:
+  collision_objects:
+    - id: thermocycler
+      header:
+        frame_id: newport_tabletop
+      pose:
+        position: [0.1129, 0.2667, 0]
+        orientation: [0, 0, 0, 1]
+      meshes:
+        - resource: package://mimik_description/meshes/biorad/thermocycler_t100/collision/base_1k_2.stl
+        # - resource: package://mimik_description/meshes/biorad/thermocycler_t100/collision/full/open_226k.stl
+      subframe_names:
+        - ""
+      subframe_poses:
+        - position: [0.1129, 0.2667, 0]
+          orientation: [0, 0, 0, 1]
+
+    # - id: thermocycler_lid_closed
+    #   header:
+    #     frame_id: thermocycler
+    #   pose:
+    #     position: [0, 0, 0]
+    #     orientation: [0, 0, 0, 1]
+    #   meshes:
+    #     - resource: package://mimik_description/meshes/biorad/thermocycler_t100/collision/lid_closed_620.stl
+    # - id: thermocycler_lid1_open
+    #   header:
+    #     frame_id: thermocycler
+    #   pose:
+    #     position: [0, 0, 0]
+    #     orientation: [0, 0, 0, 1]
+    #   meshes:
+    #     - resource: package://mimik_description/meshes/biorad/thermocycler_t100/collision/lid1_open_1k.stl
+    - id: thermocycler_lid2_open
+      header:
+        frame_id: thermocycler
+      pose:
+        position: [0, 0, 0]
+        orientation: [0, 0, 0, 1]
+      meshes:
+        - resource: package://mimik_description/meshes/biorad/thermocycler_t100/collision/lid2_open_1k.stl
+
+    - id: pcr
+      header:
+        frame_id: thermocycler
+      pose:
+        position: [0.08583, 0, 0.15955]
+        orientation: [0, 0, 0, 1]
+      meshes:
+        - resource: package://mimik_description/meshes/eppendorf/pcr_plate_96_250ul_hs/collision/bb12.stl
+      subframe_names:
+        - "top"
+        - "parallel_planes_center" # grasping point along the x or y axis
+      subframe_poses:
+        - position: [0.0, 0.0, 0.0205]
+          orientation: [0, 0, 0, 1]
+        - position: [0.0, 0.0, 0.01565]
+          orientation: [0, 0, 0, 1]
+
+    - id: pcr_lid
+      header:
+        frame_id: pcr/top
+      pose:
+        position: [0.0, 0.0, -0.00475]
+        orientation: [0, 0, 0, 1]
+      meshes:
+        - resource: package://mimik_description/meshes/biorad/arched_pcr_lid_96_well/collision/4k.stl
+      subframe_names:
+        - "grasp_point" # grasping point along the x or y axis
+      subframe_poses:
+        - position: [0.0, 0.0, 0.00475]
+          orientation: [0, 0, 0, 1]
+
+
+    - id: tip_rack_adapter
+      header:
+        frame_id: newport_tabletop
+      pose:
+        position: [-0.2413, 0.1143, 0]
+        orientation: [0, 0, 0, 1]
+      meshes:
+        - resource: package://mimik_description/meshes/mimik/sarstedt_tip_rack_200ul_adapter/collision/sarstedt_tip_rack_200ul_adapter.stl
+      subframe_names:
+        - "insert/into"
+        - "insert/from"
+      subframe_poses:
+        - position: [0.0, 0.0, 0.005]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.005]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+
+    - id: tip_rack
+      header:
+        frame_id: tip_rack_adapter/insert/from
+      pose:
+        position: [0, 0, 0]
+        orientation: [0, -0.7071068, 0, 0.7071068]
+      meshes:
+        - resource: package://mimik_description/meshes/sarstedt/tip_rack_200ul/collision/sarstedt_tip_rack_200ul.stl
+      subframe_names:
+        - "base/insert/into"
+        - "base/insert/from"
+        - "stack/insert/into"
+        - "stack/insert/from"
+        - "tip/A1/insert/from"
+        - "tip/A2/insert/from"
+        - "tip/A3/insert/from"
+        - "tip/A4/insert/from"
+        - "tip/A5/insert/from"
+        - "tip/A6/insert/from"
+        - "tip/A7/insert/from"
+        - "tip/A8/insert/from"
+        - "tip/A9/insert/from"
+        - "tip/A10/insert/from"
+        - "tip/A11/insert/from"
+        - "tip/A12/insert/from"
+        - "tip/B1/insert/from"
+        - "tip/B2/insert/from"
+        - "tip/B3/insert/from"
+        - "tip/B4/insert/from"
+        - "tip/B5/insert/from"
+        - "tip/B6/insert/from"
+        - "tip/B7/insert/from"
+        - "tip/B8/insert/from"
+        - "tip/B9/insert/from"
+        - "tip/B10/insert/from"
+        - "tip/B11/insert/from"
+        - "tip/B12/insert/from"
+        - "tip/C1/insert/from"
+        - "tip/C2/insert/from"
+        - "tip/C3/insert/from"
+        - "tip/C4/insert/from"
+        - "tip/C5/insert/from"
+        - "tip/C6/insert/from"
+        - "tip/C7/insert/from"
+        - "tip/C8/insert/from"
+        - "tip/C9/insert/from"
+        - "tip/C10/insert/from"
+        - "tip/C11/insert/from"
+        - "tip/C12/insert/from"
+        - "tip/D1/insert/from"
+        - "tip/D2/insert/from"
+        - "tip/D3/insert/from"
+        - "tip/D4/insert/from"
+        - "tip/D5/insert/from"
+        - "tip/D6/insert/from"
+        - "tip/D7/insert/from"
+        - "tip/D8/insert/from"
+        - "tip/D9/insert/from"
+        - "tip/D10/insert/from"
+        - "tip/D11/insert/from"
+        - "tip/D12/insert/from"
+        - "tip/E1/insert/from"
+        - "tip/E2/insert/from"
+        - "tip/E3/insert/from"
+        - "tip/E4/insert/from"
+        - "tip/E5/insert/from"
+        - "tip/E6/insert/from"
+        - "tip/E7/insert/from"
+        - "tip/E8/insert/from"
+        - "tip/E9/insert/from"
+        - "tip/E10/insert/from"
+        - "tip/E11/insert/from"
+        - "tip/E12/insert/from"
+        - "tip/F1/insert/from"
+        - "tip/F2/insert/from"
+        - "tip/F3/insert/from"
+        - "tip/F4/insert/from"
+        - "tip/F5/insert/from"
+        - "tip/F6/insert/from"
+        - "tip/F7/insert/from"
+        - "tip/F8/insert/from"
+        - "tip/F9/insert/from"
+        - "tip/F10/insert/from"
+        - "tip/F11/insert/from"
+        - "tip/F12/insert/from"
+        - "tip/G1/insert/from"
+        - "tip/G2/insert/from"
+        - "tip/G3/insert/from"
+        - "tip/G4/insert/from"
+        - "tip/G5/insert/from"
+        - "tip/G6/insert/from"
+        - "tip/G7/insert/from"
+        - "tip/G8/insert/from"
+        - "tip/G9/insert/from"
+        - "tip/G10/insert/from"
+        - "tip/G11/insert/from"
+        - "tip/G12/insert/from"
+        - "tip/H1/insert/from"
+        - "tip/H2/insert/from"
+        - "tip/H3/insert/from"
+        - "tip/H4/insert/from"
+        - "tip/H5/insert/from"
+        - "tip/H6/insert/from"
+        - "tip/H7/insert/from"
+        - "tip/H8/insert/from"
+        - "tip/H9/insert/from"
+        - "tip/H10/insert/from"
+        - "tip/H11/insert/from"
+        - "tip/H12/insert/from"
+      subframe_poses:
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0, 0, 0]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0, 0, 0029]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.029]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+
+        - position: [0.0315, 0.0495, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0315, 0.0405, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0315, 0.0315, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0315, 0.0225, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0315, 0.0135, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0315, 0.0045, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0315, -0.0045, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0315, -0.0135, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0315, -0.0225, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0315, -0.0315, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0315, -0.0405, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0315, -0.0495, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+
+        - position: [0.0225, 0.0495, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0225, 0.0405, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0225, 0.0315, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0225, 0.0225, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0225, 0.0135, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0225, 0.0045, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0225, -0.0045, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0225, -0.0135, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0225, -0.0225, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0225, -0.0315, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0225, -0.0405, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0225, -0.0495, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+
+        - position: [0.0135, 0.0495, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0135, 0.0405, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0135, 0.0315, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0135, 0.0225, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0135, 0.0135, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0135, 0.0045, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0135, -0.0045, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0135, -0.0135, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0135, -0.0225, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0135, -0.0315, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0135, -0.0405, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0135, -0.0495, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+
+        - position: [0.0045, 0.0495, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0045, 0.0405, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0045, 0.0315, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0045, 0.0225, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0045, 0.0135, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0045, 0.0045, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0045, -0.0045, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0045, -0.0135, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0045, -0.0225, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0045, -0.0315, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0045, -0.0405, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0045, -0.0495, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+
+        - position: [-0.0045, 0.0495, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0045, 0.0405, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0045, 0.0315, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0045, 0.0225, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0045, 0.0135, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0045, 0.0045, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0045, -0.0045, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0045, -0.0135, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0045, -0.0225, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0045, -0.0315, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0045, -0.0405, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0045, -0.0495, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+
+        - position: [-0.0135, 0.0495, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0135, 0.0405, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0135, 0.0315, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0135, 0.0225, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0135, 0.0135, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0135, 0.0045, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0135, -0.0045, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0135, -0.0135, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0135, -0.0225, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0135, -0.0315, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0135, -0.0405, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0135, -0.0495, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+
+        - position: [-0.0225, 0.0495, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0225, 0.0405, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0225, 0.0315, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0225, 0.0225, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0225, 0.0135, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0225, 0.0045, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0225, -0.0045, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0225, -0.0135, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0225, -0.0225, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0225, -0.0315, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0225, -0.0405, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0225, -0.0495, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+
+        - position: [-0.0315, 0.0495, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0315, 0.0405, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0315, 0.0315, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0315, 0.0225, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0315, 0.0135, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0315, 0.0045, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0315, -0.0045, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0315, -0.0135, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0315, -0.0225, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0315, -0.0315, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0315, -0.0405, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [-0.0315, -0.0495, 0.038]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+
+
+    - id: tip_A1
+      header:
+        frame_id: tip_rack/tip/A1/insert/from
+      pose:
+        position: [0.03375, 0, 0]
+        orientation: [0, -0.7071068, 0, 0.7071068]
+      meshes:
+        - resource: package://mimik_description/meshes/sarstedt/tip_200ul/collision/bb12.stl
+      subframe_names:
+        - "head/top/insert/into"
+        - "head/top/insert/from"
+        - "head/bottom/insert/into"
+        - "head/bottom/insert/from"
+        - "tip/container" # against gravity
+      subframe_poses:
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+
+    - id: tip_A2
+      header:
+        frame_id: tip_rack/tip/A2/insert/from
+      pose:
+        position: [0.03375, 0, 0]
+        orientation: [0, -0.7071068, 0, 0.7071068]
+      meshes:
+        - resource: package://mimik_description/meshes/sarstedt/tip_200ul/collision/bb12.stl
+      subframe_names:
+        - "head/top/insert/into"
+        - "head/top/insert/from"
+        - "head/bottom/insert/into"
+        - "head/bottom/insert/from"
+        - "tip/container" # against gravity
+      subframe_poses:
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+
+    - id: tip_A3
+      header:
+        frame_id: tip_rack/tip/A3/insert/from
+      pose:
+        position: [0.03375, 0, 0]
+        orientation: [0, -0.7071068, 0, 0.7071068]
+      meshes:
+        - resource: package://mimik_description/meshes/sarstedt/tip_200ul/collision/bb12.stl
+      subframe_names:
+        - "head/top/insert/into"
+        - "head/top/insert/from"
+        - "head/bottom/insert/into"
+        - "head/bottom/insert/from"
+        - "tip/container" # against gravity
+      subframe_poses:
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+
+    - id: tip_A4
+      header:
+        frame_id: tip_rack/tip/A4/insert/from
+      pose:
+        position: [0.03375, 0, 0]
+        orientation: [0, -0.7071068, 0, 0.7071068]
+      meshes:
+        - resource: package://mimik_description/meshes/sarstedt/tip_200ul/collision/bb12.stl
+      subframe_names:
+        - "head/top/insert/into"
+        - "head/top/insert/from"
+        - "head/bottom/insert/into"
+        - "head/bottom/insert/from"
+        - "tip/container" # against gravity
+      subframe_poses:
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+
+    - id: tip_A5
+      header:
+        frame_id: tip_rack/tip/A5/insert/from
+      pose:
+        position: [0.03375, 0, 0]
+        orientation: [0, -0.7071068, 0, 0.7071068]
+      meshes:
+        - resource: package://mimik_description/meshes/sarstedt/tip_200ul/collision/bb12.stl
+      subframe_names:
+        - "head/top/insert/into"
+        - "head/top/insert/from"
+        - "head/bottom/insert/into"
+        - "head/bottom/insert/from"
+        - "tip/container" # against gravity
+      subframe_poses:
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+
+    - id: tip_A6
+      header:
+        frame_id: tip_rack/tip/A6/insert/from
+      pose:
+        position: [0.03375, 0, 0]
+        orientation: [0, -0.7071068, 0, 0.7071068]
+      meshes:
+        - resource: package://mimik_description/meshes/sarstedt/tip_200ul/collision/bb12.stl
+      subframe_names:
+        - "head/top/insert/into"
+        - "head/top/insert/from"
+        - "head/bottom/insert/into"
+        - "head/bottom/insert/from"
+        - "tip/container" # against gravity
+      subframe_poses:
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+
+    - id: tip_A7
+      header:
+        frame_id: tip_rack/tip/A7/insert/from
+      pose:
+        position: [0.03375, 0, 0]
+        orientation: [0, -0.7071068, 0, 0.7071068]
+      meshes:
+        - resource: package://mimik_description/meshes/sarstedt/tip_200ul/collision/bb12.stl
+      subframe_names:
+        - "head/top/insert/into"
+        - "head/top/insert/from"
+        - "head/bottom/insert/into"
+        - "head/bottom/insert/from"
+        - "tip/container" # against gravity
+      subframe_poses:
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+
+    - id: tip_A8
+      header:
+        frame_id: tip_rack/tip/A8/insert/from
+      pose:
+        position: [0.03375, 0, 0]
+        orientation: [0, -0.7071068, 0, 0.7071068]
+      meshes:
+        - resource: package://mimik_description/meshes/sarstedt/tip_200ul/collision/bb12.stl
+      subframe_names:
+        - "head/top/insert/into"
+        - "head/top/insert/from"
+        - "head/bottom/insert/into"
+        - "head/bottom/insert/from"
+        - "tip/container" # against gravity
+      subframe_poses:
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+
+    - id: tip_A9
+      header:
+        frame_id: tip_rack/tip/A9/insert/from
+      pose:
+        position: [0.03375, 0, 0]
+        orientation: [0, -0.7071068, 0, 0.7071068]
+      meshes:
+        - resource: package://mimik_description/meshes/sarstedt/tip_200ul/collision/bb12.stl
+      subframe_names:
+        - "head/top/insert/into"
+        - "head/top/insert/from"
+        - "head/bottom/insert/into"
+        - "head/bottom/insert/from"
+        - "tip/container" # against gravity
+      subframe_poses:
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+
+    - id: tip_A10
+      header:
+        frame_id: tip_rack/tip/A10/insert/from
+      pose:
+        position: [0.03375, 0, 0]
+        orientation: [0, -0.7071068, 0, 0.7071068]
+      meshes:
+        - resource: package://mimik_description/meshes/sarstedt/tip_200ul/collision/bb12.stl
+      subframe_names:
+        - "head/top/insert/into"
+        - "head/top/insert/from"
+        - "head/bottom/insert/into"
+        - "head/bottom/insert/from"
+        - "tip/container" # against gravity
+      subframe_poses:
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+
+    - id: tip_A11
+      header:
+        frame_id: tip_rack/tip/A11/insert/from
+      pose:
+        position: [0.03375, 0, 0]
+        orientation: [0, -0.7071068, 0, 0.7071068]
+      meshes:
+        - resource: package://mimik_description/meshes/sarstedt/tip_200ul/collision/bb12.stl
+      subframe_names:
+        - "head/top/insert/into"
+        - "head/top/insert/from"
+        - "head/bottom/insert/into"
+        - "head/bottom/insert/from"
+        - "tip/container" # against gravity
+      subframe_poses:
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+
+    - id: tip_A12
+      header:
+        frame_id: tip_rack/tip/A12/insert/from
+      pose:
+        position: [0.03375, 0, 0]
+        orientation: [0, -0.7071068, 0, 0.7071068]
+      meshes:
+        - resource: package://mimik_description/meshes/sarstedt/tip_200ul/collision/bb12.stl
+      subframe_names:
+        - "head/top/insert/into"
+        - "head/top/insert/from"
+        - "head/bottom/insert/into"
+        - "head/bottom/insert/from"
+        - "tip/container" # against gravity
+      subframe_poses:
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0456]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, -0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.03375]
+          orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, 0.7071068, 0, 0.7071068]

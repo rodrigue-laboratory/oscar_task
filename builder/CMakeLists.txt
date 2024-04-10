@@ -1,0 +1,64 @@
+cmake_minimum_required(VERSION 2.8.3)
+project(mimik_task_builder)
+
+set(CMAKE_CXX_STANDARD 17)
+
+find_package(catkin REQUIRED
+  roscpp
+  robotiq_ft_sensor
+  robotiq_2f_gripper_control
+  cartesian_controller_base
+  mimik_task_msgs
+  moveit_task_constructor_core
+  ros_robotic_tools
+  task_space_feedback
+)
+
+catkin_package(
+  LIBRARIES
+    ${PROJECT_NAME}
+  INCLUDE_DIRS
+    include
+  CATKIN_DEPENDS
+    roscpp
+    robotiq_ft_sensor
+    robotiq_2f_gripper_control
+    cartesian_controller_base
+    mimik_task_msgs
+    moveit_task_constructor_core
+    ros_robotic_tools
+    task_space_feedback
+)
+
+
+include_directories(
+  include
+  ${catkin_INCLUDE_DIRS}
+)
+
+add_library(${PROJECT_NAME}
+  src/predicates.cpp
+  src/stage_wrapper.cpp
+
+  src/primitive/grasp_object.cpp
+  src/primitive/insert_object.cpp
+  src/primitive/approach_retreat.cpp
+
+  src/robot/cartesian_feedback.cpp
+  src/robot/controller_manager.cpp
+  src/robot/fzi_cartesian_controllers.cpp
+  src/robot/passthrough_controllers.cpp
+  src/robot/move_to_solution.cpp
+
+  src/tool/biorad_thermocycler_t100.cpp
+  src/tool/robotiq_gripper_2f140.cpp
+  src/tool/robotiq_sensor_ft300.cpp
+  src/tool/mimik_pipette_p200.cpp
+)
+
+install(TARGETS
+  ${PROJECT_NAME}
+  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+)
