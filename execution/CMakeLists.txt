@@ -11,6 +11,7 @@ find_package(catkin REQUIRED
   mimik_task_builder
   ros_robotic_tools
   task_space_feedback
+  eigen_conversions
 )
 
 catkin_package(
@@ -26,6 +27,7 @@ catkin_package(
     mimik_task_builder
     ros_robotic_tools
     task_space_feedback
+    eigen_conversions
 )
 
 include_directories(

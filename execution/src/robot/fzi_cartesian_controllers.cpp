@@ -7,9 +7,76 @@
 #include <task_space_feedback/StartFeedback.h>
 #include <task_space_feedback/GetWrenchFeedback.h>
 
+#include <eigen_conversions/eigen_kdl.h>
+
 namespace mimik {
 namespace task_execution {
 namespace fzi_cartesian_controllers {
+
+namespace {
+
+bool changePDGainsFrame(planning_scene::PlanningScenePtr scene, const std::string& frame_id,
+                        std::array<cartesian_controller_base::PDGainsConfig, CARTESIAN_SPACE_DIMENSIONS>& pd_gains)
+{
+  if (!scene->knowsFrameTransform(frame_id))
+  {
+    ROS_ERROR_STREAM("Frame " << frame_id << " is not known to planning scene");
+    return false;
+  }
+
+  auto& root_link_name = scene->getRobotModel()->getRootLinkName();
+
+  if (root_link_name.empty())
+  {
+    ROS_ERROR("Cannot find root link from the robot model");
+    return false;
+  }
+
+  if (!scene->knowsFrameTransform(root_link_name))
+  {
+    ROS_ERROR_STREAM("Frame " << root_link_name << " is not known to planning scene");
+    return false;
+  }
+
+  auto& global_to_root = scene->getFrameTransform(root_link_name);
+  auto& global_to_frame = scene->getFrameTransform(frame_id);
+
+  auto root_to_frame = global_to_root.inverse() * global_to_frame;
+
+  KDL::Frame kdl_frame;
+
+  tf::transformEigenToKDL(root_to_frame, kdl_frame);
+
+  typedef Eigen::Matrix<double, 6, 1> Vector6D;
+
+  // treat gains as a wrench
+  KDL::Wrench wrench_kdl;
+  for (int i = 0; i < 6; ++i)
+  {
+    wrench_kdl(i) = pd_gains[i].p;
+  }
+
+  // rotate gains to target frame
+  auto new_p_gains = kdl_frame.M * wrench_kdl;
+
+  for (int i = 0; i < 6; ++i)
+  {
+    wrench_kdl(i) = pd_gains[i].d;
+  }
+
+  auto new_d_gains = kdl_frame.M * wrench_kdl;
+
+  for (int i = 0; i < 6; ++i)
+  {
+    // convert to positive gains
+    pd_gains[i].p = std::abs(new_p_gains(i));
+    pd_gains[i].d = std::abs(new_d_gains(i));
+  }
+
+  return true;
+}
+
+}  // namespace
 
 StartForceController::StartForceController(ros::NodeHandle& nh, const std::string& controller_name)
 
@@ -55,13 +122,16 @@ ControllerCallback StartForceController::generateCallback(const SubTaskSolution&
   cartesian_controller_base::CartesianControllerConfig controller_config;
   std::array<cartesian_controller_base::PDGainsConfig, CARTESIAN_SPACE_DIMENSIONS> pd_gains;
   cartesian_controller_base::SpatialPoseConfig spatial_pose_config;
-
+  std::string cartesian_gains_frame_id;
   bool success = true;
 
   success &= task_builder::getPropertyValue(
       *solution.stage_ptr, task_builder::fzi_cartesian_controllers::CARTESIAN_CONTROLLER_CONFIG, controller_config);
   success &= task_builder::getPropertyValue(*solution.stage_ptr,
                                             task_builder::fzi_cartesian_controllers::CARTESIAN_PD_GAINS, pd_gains);
+  success &= task_builder::getPropertyValue(*solution.stage_ptr,
+                                            task_builder::fzi_cartesian_controllers::CARTESIAN_PD_GAINS_FRAME_ID,
+                                            cartesian_gains_frame_id);
 
   // Spatial Pose can be added through a callback or the property map
   task_builder::fzi_cartesian_controllers::SpatialPoseConfigCallback callback;
@@ -84,7 +154,8 @@ ControllerCallback StartForceController::generateCallback(const SubTaskSolution&
           &dyn_reconf_gains = dyn_reconf_ctrl_cartesian_gains_,                         //
           &dyn_reconf_offset_pose = dyn_reconf_ctrl_offset_pose_,                       //
           &controller_name = controller_name_,                                          //
-          controller_config, pd_gains, spatial_pose_config](ControllerManager& controller_manager) {
+          controller_config, pd_gains, spatial_pose_config, cartesian_gains_frame_id = cartesian_gains_frame_id,
+          scene = solution.scene](ControllerManager& controller_manager) mutable {
     // TODO make sure that the controller is not running
 
     // 1- Configure the solver
@@ -95,6 +166,8 @@ ControllerCallback StartForceController::generateCallback(const SubTaskSolution&
     }
 
     // 2- Configure the cartesian controller PD Gains
+    if (!changePDGainsFrame(scene, cartesian_gains_frame_id, pd_gains))
+      return false;
     for (std::size_t i = 0; i < dyn_reconf_gains.size(); ++i)
     {
       if (!dyn_reconf_gains[i]->setConfiguration(pd_gains[i]))

@@ -475,6 +475,7 @@ int main(int argc, char** argv)
       /// Compliance controller
       {
         mimik_task_msgs::CartesianPDGains cartesian_pd_gains;
+        cartesian_pd_gains.header.frame_id = from_object;
         cartesian_pd_gains.trans_x.p = 0.025;
         cartesian_pd_gains.trans_y.p = 0.01;
         cartesian_pd_gains.trans_z.p = 0.01;
@@ -590,6 +591,8 @@ int main(int argc, char** argv)
       /// Compliance controller
       {
         mimik_task_msgs::CartesianPDGains cartesian_pd_gains;
+        cartesian_pd_gains.header.frame_id = from_object;
+
         cartesian_pd_gains.trans_x.p = 0.025;
         cartesian_pd_gains.trans_y.p = 0.01;
         cartesian_pd_gains.trans_z.p = 0.01;
