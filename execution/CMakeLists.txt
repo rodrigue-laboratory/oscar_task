@@ -8,6 +8,7 @@ find_package(catkin REQUIRED
   robotiq_ft_sensor
   robotiq_2f_gripper_control
   cartesian_controller_base
+  cartesian_force_controller
   mimik_task_builder
   ros_robotic_tools
   task_space_feedback
@@ -24,6 +25,7 @@ catkin_package(
     robotiq_ft_sensor
     robotiq_2f_gripper_control
     cartesian_controller_base
+    cartesian_force_controller
     mimik_task_builder
     ros_robotic_tools
     task_space_feedback
