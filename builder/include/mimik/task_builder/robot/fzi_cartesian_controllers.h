@@ -16,7 +16,6 @@ namespace task_builder {
 namespace fzi_cartesian_controllers {
 
 constexpr char CARTESIAN_PD_GAINS[] = "controller_cartesian_pd_gains";
-constexpr char CARTESIAN_PD_GAINS_FRAME_ID[] = "controller_cartesian_pd_gains_frame_id";
 constexpr char CARTESIAN_CONTROLLER_CONFIG[] = "controller_config";
 constexpr char SET_KINEMATIC_CHAIN_OFFSETS_REQUEST[] = "controller_kinematic_chain_offset_request";
 constexpr char TARGET_WRENCH_CONFIG[] = "controller_target_wrench";

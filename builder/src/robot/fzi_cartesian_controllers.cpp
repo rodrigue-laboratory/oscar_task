@@ -42,7 +42,6 @@ void startForceController(moveit::task_constructor::PropertyMap& pmap, const std
 
   pmap.set(property_name::CONTROLLER_ID, controller_id);
   pmap.set(CARTESIAN_PD_GAINS, pd_gains);
-  pmap.set(CARTESIAN_PD_GAINS_FRAME_ID, cartesian_pd.header.frame_id);
   pmap.set(CARTESIAN_CONTROLLER_CONFIG, controller_config);
   pmap.set(SET_KINEMATIC_CHAIN_OFFSETS_REQUEST, chain_offsets);
 }
@@ -66,7 +65,6 @@ void startForceController(moveit::task_constructor::PropertyMap& pmap, const std
 
   pmap.set(property_name::CONTROLLER_ID, controller_id);
   pmap.set(CARTESIAN_PD_GAINS, pd_gains);
-  pmap.set(CARTESIAN_PD_GAINS_FRAME_ID, cartesian_pd.header.frame_id);
   pmap.set(CARTESIAN_CONTROLLER_CONFIG, controller_config);
 
   // Resolve kinematic chain offsets as a callback (post planning)
