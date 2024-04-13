@@ -88,6 +88,8 @@
 constexpr char CONFIG_PARAMETER[] = "config_file";
 constexpr char SIMULATION_PARAMETER[] = "simulation";
 constexpr char ARM_GROUP_NAME[] = "eef_gripper";
+constexpr char FZI_ROBOT_BASE_LINK[] = "ur3_base_link";
+
 
 // Controllers
 constexpr char ROBOT_JOINT_POSITION_CONTROLLER_NAME[] = "pos_joint_traj_controller";
@@ -474,6 +476,11 @@ int main(int argc, char** argv)
 
       /// Compliance controller
       {
+        std::string base_link = FZI_ROBOT_BASE_LINK;
+        std::string new_base_ref = from_object;
+        std::string eef_link = eef_link_name;
+        std::string eef_offset = from_object;
+
         mimik_task_msgs::CartesianPDGains cartesian_pd_gains;
         cartesian_pd_gains.header.frame_id = from_object;
         cartesian_pd_gains.trans_x.p = 0.025;
@@ -487,10 +494,9 @@ int main(int argc, char** argv)
         controller_config.error_scale = 0.4;
         controller_config.iterations = 5;
         controller_config.publish_state_feedback = true;
-        controller_config.state_feedback_hand_frame = true;
 
         auto callback = fzi_cartesian_controllers::startForceController(
-            CTRL_ID_ROBOT_CARTESIAN_FORCE_START, cartesian_pd_gains, controller_config, eef_link_name, from_object);
+            CTRL_ID_ROBOT_CARTESIAN_FORCE_START, cartesian_pd_gains, controller_config, base_link, new_base_ref, eef_link, eef_offset);
 
         approach_wrapper->insertCallback(callback);
       }
@@ -590,6 +596,11 @@ int main(int argc, char** argv)
 
       /// Compliance controller
       {
+        std::string base_link = FZI_ROBOT_BASE_LINK;
+        std::string new_base_ref = from_object;  // Computed wrt. this frame
+        std::string eef_link = eef_link_name;
+        std::string eef_offset = from_object;
+
         mimik_task_msgs::CartesianPDGains cartesian_pd_gains;
         cartesian_pd_gains.header.frame_id = from_object;
 
@@ -604,11 +615,10 @@ int main(int argc, char** argv)
         controller_config.error_scale = 0.4;
         controller_config.iterations = 5;
         controller_config.publish_state_feedback = true;
-        controller_config.state_feedback_hand_frame = true;
 
         auto stage =
             fzi_cartesian_controllers::startForceController("start fzi-controller", CTRL_ID_ROBOT_CARTESIAN_FORCE_START,
-                                                            cartesian_pd_gains, controller_config, eef_link_name);
+                                                            cartesian_pd_gains, controller_config, base_link, new_base_ref, eef_link, eef_offset);
 
         pre_retreat_wrapper->insertStageBefore(std::move(stage));
       }
