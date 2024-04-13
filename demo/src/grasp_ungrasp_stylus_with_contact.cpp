@@ -482,7 +482,7 @@ int main(int argc, char** argv)
         std::string eef_offset = from_object;
 
         mimik_task_msgs::CartesianPDGains cartesian_pd_gains;
-        cartesian_pd_gains.trans_x.p = 0.025;
+        cartesian_pd_gains.trans_x.p = 0.05;
         cartesian_pd_gains.trans_y.p = 0.01;
         cartesian_pd_gains.trans_z.p = 0.01;
         cartesian_pd_gains.rot_x.p = 0.01;
