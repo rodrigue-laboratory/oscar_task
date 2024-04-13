@@ -7,6 +7,8 @@
 #include <task_space_feedback/StartFeedback.h>
 #include <task_space_feedback/GetWrenchFeedback.h>
 
+#include <cartesian_controller_base/SetKinematicChainOffsets.h>
+
 #include <eigen_conversions/eigen_kdl.h>
 
 namespace mimik {
@@ -83,8 +85,8 @@ StartForceController::StartForceController(ros::NodeHandle& nh, const std::strin
   : controller_name_(controller_name), ControllerBase()
 {
   std::string ctrl_signal_tare_gravity_topic = "/" + controller_name_ + "/signal_taring";
+  std::string ctrl_signal_set_chain_offsets_topic = "/" + controller_name_ + "/signal_chain_offsets";
   std::string ctrl_solver_topic = "/" + controller_name_ + "/solver";
-  std::string ctrl_end_effector_transform_offset_topic = "/" + controller_name_ + "/end_effector_offset";
   std::string ctrl_target_wrench_topic = "/" + controller_name_ + "/target_wrench";
 
   std::array<std::string, CARTESIAN_SPACE_DIMENSIONS> ctrl_cartesian_gains;
@@ -99,6 +101,9 @@ StartForceController::StartForceController(ros::NodeHandle& nh, const std::strin
   service_client_controller_tare_gravity_ =
       std::make_shared<ros::ServiceClient>(nh.serviceClient<std_srvs::Trigger>(ctrl_signal_tare_gravity_topic));
 
+  service_client_controller_set_chain_offsets_ = std::make_shared<ros::ServiceClient>(
+      nh.serviceClient<cartesian_controller_base::SetKinematicChainOffsets>(ctrl_signal_set_chain_offsets_topic));
+
   dyn_reconf_ctrl_config_ =
       std::make_shared<dynamic_reconfigure::Client<cartesian_controller_base::CartesianControllerConfig>>(
           ctrl_solver_topic);
@@ -109,9 +114,6 @@ StartForceController::StartForceController(ros::NodeHandle& nh, const std::strin
         std::make_shared<dynamic_reconfigure::Client<cartesian_controller_base::PDGainsConfig>>(ctrl_cartesian_gains[i]);
   }
 
-  dyn_reconf_ctrl_offset_pose_ =
-      std::make_shared<dynamic_reconfigure::Client<cartesian_controller_base::SpatialPoseConfig>>(
-          ctrl_end_effector_transform_offset_topic);
 }
 
 ControllerCallback StartForceController::generateCallback(const SubTaskSolution& solution)
@@ -121,7 +123,7 @@ ControllerCallback StartForceController::generateCallback(const SubTaskSolution&
    */
   cartesian_controller_base::CartesianControllerConfig controller_config;
   std::array<cartesian_controller_base::PDGainsConfig, CARTESIAN_SPACE_DIMENSIONS> pd_gains;
-  cartesian_controller_base::SpatialPoseConfig spatial_pose_config;
+  cartesian_controller_base::SetKinematicChainOffsets chain_offsets;
   std::string cartesian_gains_frame_id;
   bool success = true;
 
@@ -134,27 +136,31 @@ ControllerCallback StartForceController::generateCallback(const SubTaskSolution&
                                             cartesian_gains_frame_id);
 
   // Spatial Pose can be added through a callback or the property map
-  task_builder::fzi_cartesian_controllers::SpatialPoseConfigCallback callback;
+  task_builder::fzi_cartesian_controllers::SetKinematicChainOffsetsCallback callback;
   task_builder::getPropertyValue(*solution.stage_ptr, task_builder::property_name::CONTROLLER_CALLBACK, callback);
 
   if (callback)
-    success &= callback(solution.scene, spatial_pose_config);
+    success &= callback(solution.scene, chain_offsets.request);
   else
-    success &= task_builder::getPropertyValue(
-        *solution.stage_ptr, task_builder::fzi_cartesian_controllers::SPATIAL_POSE_CONFIG_CONFIG, spatial_pose_config);
+    success &=
+        task_builder::getPropertyValue(*solution.stage_ptr,
+                                       task_builder::fzi_cartesian_controllers::SET_KINEMATIC_CHAIN_OFFSETS_REQUEST,
+                                       chain_offsets.request);
 
   if (!success)
     return nullptr;
 
+  ROS_WARN_STREAM(chain_offsets.request);
+
   /**
    * Create Callback
    */
-  return [&service_client_ctrl_tare_gravity = service_client_controller_tare_gravity_,  //
-          &dyn_reconf_config = dyn_reconf_ctrl_config_,                                 //
-          &dyn_reconf_gains = dyn_reconf_ctrl_cartesian_gains_,                         //
-          &dyn_reconf_offset_pose = dyn_reconf_ctrl_offset_pose_,                       //
-          &controller_name = controller_name_,                                          //
-          controller_config, pd_gains, spatial_pose_config, cartesian_gains_frame_id = cartesian_gains_frame_id,
+  return [&service_client_ctrl_tare_gravity = service_client_controller_tare_gravity_,                  //
+          &service_client_controller_set_chain_offsets = service_client_controller_set_chain_offsets_,  //
+          &dyn_reconf_config = dyn_reconf_ctrl_config_,                                                 //
+          &dyn_reconf_gains = dyn_reconf_ctrl_cartesian_gains_,                                         //
+          &controller_name = controller_name_,                                                          //
+          controller_config, pd_gains, chain_offsets, cartesian_gains_frame_id = cartesian_gains_frame_id,
           scene = solution.scene](ControllerManager& controller_manager) mutable {
     // TODO make sure that the controller is not running
 
@@ -166,8 +172,6 @@ ControllerCallback StartForceController::generateCallback(const SubTaskSolution&
     }
 
     // 2- Configure the cartesian controller PD Gains
-    if (!changePDGainsFrame(scene, cartesian_gains_frame_id, pd_gains))
-      return false;
     for (std::size_t i = 0; i < dyn_reconf_gains.size(); ++i)
     {
       if (!dyn_reconf_gains[i]->setConfiguration(pd_gains[i]))
@@ -177,10 +181,10 @@ ControllerCallback StartForceController::generateCallback(const SubTaskSolution&
       }
     }
 
-    // 3- Configure the end-effector transform offset
-    if (!dyn_reconf_offset_pose->setConfiguration(spatial_pose_config))
+    // 3- Configure the kinematic chains offsets
+    if (!service_client_controller_set_chain_offsets->call(chain_offsets) || !chain_offsets.response.success)
     {
-      ROS_ERROR("Failed to reconfigure the cartesian configuration end effecotr transform offset");
+      ROS_ERROR("Failed to apply the kinematic chain offsets");
       return false;
     }
 

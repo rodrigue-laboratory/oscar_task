@@ -12,7 +12,6 @@
 
 #include <cartesian_controller_base/CartesianControllerConfig.h>
 #include <cartesian_controller_base/PDGainsConfig.h>
-#include <cartesian_controller_base/SpatialPoseConfig.h>
 #include <dynamic_reconfigure/Reconfigure.h>
 #include <dynamic_reconfigure/client.h>
 
@@ -35,6 +34,7 @@ private:
   std::string ctrl_feedback_sensor_wrench_topic_;
 
   std::shared_ptr<ros::ServiceClient> service_client_controller_tare_gravity_;
+  std::shared_ptr<ros::ServiceClient> service_client_controller_set_chain_offsets_;
 
   std::shared_ptr<dynamic_reconfigure::Client<cartesian_controller_base::CartesianControllerConfig>>
       dyn_reconf_ctrl_config_;
@@ -42,8 +42,6 @@ private:
   std::array<std::shared_ptr<dynamic_reconfigure::Client<cartesian_controller_base::PDGainsConfig>>,
              CARTESIAN_SPACE_DIMENSIONS>
       dyn_reconf_ctrl_cartesian_gains_;
-
-  std::shared_ptr<dynamic_reconfigure::Client<cartesian_controller_base::SpatialPoseConfig>> dyn_reconf_ctrl_offset_pose_;
 };
 
 class StopForceController : public ControllerBase
