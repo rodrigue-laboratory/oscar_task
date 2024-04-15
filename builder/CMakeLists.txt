@@ -49,6 +49,7 @@ add_library(${PROJECT_NAME}
   src/robot/fzi_cartesian_controllers.cpp
   src/robot/passthrough_controllers.cpp
   src/robot/move_to_solution.cpp
+  src/robot/apply_wrench.cpp
 
   src/tool/biorad_thermocycler_t100.cpp
   src/tool/robotiq_gripper_2f140.cpp
