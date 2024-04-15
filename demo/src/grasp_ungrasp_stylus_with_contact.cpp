@@ -90,7 +90,6 @@ constexpr char SIMULATION_PARAMETER[] = "simulation";
 constexpr char ARM_GROUP_NAME[] = "eef_gripper";
 constexpr char FZI_ROBOT_BASE_LINK[] = "ur3_base_link";
 
-
 // Controllers
 constexpr char ROBOT_JOINT_POSITION_CONTROLLER_NAME[] = "pos_joint_traj_controller";
 constexpr char ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME[] = "gripper_my_cartesian_force_controller";
@@ -494,8 +493,9 @@ int main(int argc, char** argv)
         controller_config.iterations = 5;
         controller_config.publish_state_feedback = true;
 
-        auto callback = fzi_cartesian_controllers::startForceController(
-            CTRL_ID_ROBOT_CARTESIAN_FORCE_START, cartesian_pd_gains, controller_config, base_link, new_base_ref, eef_link, eef_offset);
+        auto callback = fzi_cartesian_controllers::startForceController(CTRL_ID_ROBOT_CARTESIAN_FORCE_START,
+                                                                        cartesian_pd_gains, controller_config,
+                                                                        new_base_ref, base_link, eef_link, eef_offset);
 
         approach_wrapper->insertCallback(callback);
       }
@@ -615,7 +615,8 @@ int main(int argc, char** argv)
 
         auto stage =
             fzi_cartesian_controllers::startForceController("start fzi-controller", CTRL_ID_ROBOT_CARTESIAN_FORCE_START,
-                                                            cartesian_pd_gains, controller_config, base_link, new_base_ref, eef_link, eef_offset);
+                                                            cartesian_pd_gains, controller_config, new_base_ref,
+                                                            base_link, eef_link, eef_offset);
 
         pre_retreat_wrapper->insertStageBefore(std::move(stage));
       }

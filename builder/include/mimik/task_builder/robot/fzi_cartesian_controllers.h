@@ -20,8 +20,8 @@ constexpr char CARTESIAN_CONTROLLER_CONFIG[] = "controller_config";
 constexpr char SET_KINEMATIC_CHAIN_OFFSETS_REQUEST[] = "controller_kinematic_chain_offset_request";
 constexpr char TARGET_WRENCH_CONFIG[] = "controller_target_wrench";
 
-using SetKinematicChainOffsetsCallback =
-    std::function<bool(const planning_scene::PlanningScenePtr, cartesian_controller_base::SetKinematicChainOffsetsRequest& chain_offsets)>;
+using SetKinematicChainOffsetsCallback = std::function<bool(
+    const planning_scene::PlanningScenePtr, cartesian_controller_base::SetKinematicChainOffsetsRequest& chain_offsets)>;
 
 void startForceController(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
                           const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
@@ -53,7 +53,8 @@ moveit::task_constructor::Stage::pointer
 startForceController(const std::string& stage_name, const std::string& controller_id,
                      const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
                      const cartesian_controller_base::CartesianControllerConfig& controller_config,
-                     const std::string& base_link, const std::string& new_base_link, const std::string& eef_link, const std::string& eef_link_offset);
+                     const std::string& offset_base, const std::string& base_link, const std::string& eef_link,
+                     const std::string& eef_offset);
 
 moveit::task_constructor::Stage::pointer stopForceController(const std::string& stage_name,
                                                              const std::string& controller_id);
@@ -68,7 +69,8 @@ StageCallback startForceController(const std::string& controller_id,
 StageCallback startForceController(const std::string& controller_id,
                                    const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
                                    const cartesian_controller_base::CartesianControllerConfig& controller_config,
-                                   const std::string& base_link, const std::string& new_base_link, const std::string& eef_link, const std::string& eef_link_offset);
+                                   const std::string& offset_base, const std::string& base_link,
+                                   const std::string& eef_link, const std::string& eef_offset);
 
 }  // namespace fzi_cartesian_controllers
 }  // namespace task_builder
