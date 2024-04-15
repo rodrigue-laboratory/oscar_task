@@ -411,9 +411,9 @@ world:
           orientation: [0, 0.7071068, 0, 0.7071068]
 
 
-    - id: tip_A1
+    - id: tip_C1
       header:
-        frame_id: tip_rack/tip/A1/insert/from
+        frame_id: tip_rack/tip/C1/insert/from
       pose:
         position: [0.03375, 0, 0]
         orientation: [0, -0.7071068, 0, 0.7071068]
@@ -437,9 +437,9 @@ world:
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
-    - id: tip_A2
+    - id: tip_C2
       header:
-        frame_id: tip_rack/tip/A2/insert/from
+        frame_id: tip_rack/tip/C2/insert/from
       pose:
         position: [0.03375, 0, 0]
         orientation: [0, -0.7071068, 0, 0.7071068]
@@ -463,9 +463,9 @@ world:
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
-    - id: tip_A3
+    - id: tip_C3
       header:
-        frame_id: tip_rack/tip/A3/insert/from
+        frame_id: tip_rack/tip/C3/insert/from
       pose:
         position: [0.03375, 0, 0]
         orientation: [0, -0.7071068, 0, 0.7071068]
@@ -489,9 +489,9 @@ world:
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
-    - id: tip_A4
+    - id: tip_C4
       header:
-        frame_id: tip_rack/tip/A4/insert/from
+        frame_id: tip_rack/tip/C4/insert/from
       pose:
         position: [0.03375, 0, 0]
         orientation: [0, -0.7071068, 0, 0.7071068]
@@ -515,9 +515,9 @@ world:
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
-    - id: tip_A5
+    - id: tip_C5
       header:
-        frame_id: tip_rack/tip/A5/insert/from
+        frame_id: tip_rack/tip/C5/insert/from
       pose:
         position: [0.03375, 0, 0]
         orientation: [0, -0.7071068, 0, 0.7071068]
@@ -541,9 +541,9 @@ world:
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
-    - id: tip_A6
+    - id: tip_C6
       header:
-        frame_id: tip_rack/tip/A6/insert/from
+        frame_id: tip_rack/tip/C6/insert/from
       pose:
         position: [0.03375, 0, 0]
         orientation: [0, -0.7071068, 0, 0.7071068]
@@ -567,9 +567,9 @@ world:
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
-    - id: tip_A7
+    - id: tip_C7
       header:
-        frame_id: tip_rack/tip/A7/insert/from
+        frame_id: tip_rack/tip/C7/insert/from
       pose:
         position: [0.03375, 0, 0]
         orientation: [0, -0.7071068, 0, 0.7071068]
@@ -593,9 +593,9 @@ world:
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
-    - id: tip_A8
+    - id: tip_C8
       header:
-        frame_id: tip_rack/tip/A8/insert/from
+        frame_id: tip_rack/tip/C8/insert/from
       pose:
         position: [0.03375, 0, 0]
         orientation: [0, -0.7071068, 0, 0.7071068]
@@ -619,9 +619,9 @@ world:
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
-    - id: tip_A9
+    - id: tip_C9
       header:
-        frame_id: tip_rack/tip/A9/insert/from
+        frame_id: tip_rack/tip/C9/insert/from
       pose:
         position: [0.03375, 0, 0]
         orientation: [0, -0.7071068, 0, 0.7071068]
@@ -645,9 +645,9 @@ world:
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
-    - id: tip_A10
+    - id: tip_C10
       header:
-        frame_id: tip_rack/tip/A10/insert/from
+        frame_id: tip_rack/tip/C10/insert/from
       pose:
         position: [0.03375, 0, 0]
         orientation: [0, -0.7071068, 0, 0.7071068]
@@ -671,9 +671,9 @@ world:
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
-    - id: tip_A11
+    - id: tip_C11
       header:
-        frame_id: tip_rack/tip/A11/insert/from
+        frame_id: tip_rack/tip/C11/insert/from
       pose:
         position: [0.03375, 0, 0]
         orientation: [0, -0.7071068, 0, 0.7071068]
@@ -697,9 +697,9 @@ world:
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
-    - id: tip_A12
+    - id: tip_C12
       header:
-        frame_id: tip_rack/tip/A12/insert/from
+        frame_id: tip_rack/tip/C12/insert/from
       pose:
         position: [0.03375, 0, 0]
         orientation: [0, -0.7071068, 0, 0.7071068]

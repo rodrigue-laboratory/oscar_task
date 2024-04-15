@@ -242,7 +242,7 @@ int main(int argc, char** argv)
    */
   {
     std::string from_object = "pipette_tcp";
-    std::string to_object = "tip_A1/head/top/insert/from";
+    std::string to_object = "tip_C1/head/top/insert/from";
     std::string group_name = "eef_pipette";
     std::string eef_name = "pipette";
 
@@ -258,11 +258,11 @@ int main(int argc, char** argv)
     auto object_offset = Eigen::Isometry3d::Identity();
 
     NamePairs attached_object_names{
-      { "tip_A1", from_object },
+      { "tip_C1", from_object },
     };
     NamePairs allow_collision_names{
-      { "tip_rack", "tip_A1" },
-      { "tip_rack_adapter", "tip_A1" },
+      { "tip_rack", "tip_C1" },
+      { "tip_rack_adapter", "tip_C1" },
     };
 
     auto pre_approach_wrapper = std::make_unique<StageWrapper>();
