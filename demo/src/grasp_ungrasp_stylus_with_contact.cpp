@@ -195,8 +195,6 @@ int main(int argc, char** argv)
   using namespace mimik::task_builder;
   using namespace moveit::task_constructor;
 
-  moveit::task_constructor::Stage* stage_forward_ptr_ = nullptr;
-
   // Construct Task
   // --------------
   Task t;
@@ -268,6 +266,8 @@ int main(int argc, char** argv)
     t.add(std::move(stage));
   }
 
+  moveit::task_constructor::Stage* monitoring_stage_ptr = nullptr;
+
   /**
    * Allow collision newport_base -> every collision objects wrt.
    */
@@ -278,14 +278,13 @@ int main(int argc, char** argv)
     stage->allowCollisions("thermocycler", "newport_base", true);
     stage->allowCollisions("stylus_adapter", "newport_base", true);
 
-    stage_forward_ptr_ = stage.get();  // Forward current_state on to grasp pose generator
+    monitoring_stage_ptr = stage.get();  // Forward current_state on to grasp pose generator
 
     t.add(std::move(stage));
   }
 
   // Construct MTC Task
   // ------------------
-  moveit::task_constructor::Stage* monitoring_stage_ptr;
 
   // Solvers
   auto pilz_planner_lin =

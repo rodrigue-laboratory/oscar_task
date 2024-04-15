@@ -124,8 +124,6 @@ int main(int argc, char** argv)
   // MTC task
   using namespace moveit::task_constructor;
 
-  moveit::task_constructor::Stage* stage_forward_ptr_ = nullptr;
-
   // Construct Task
   // --------------
   Task t;
@@ -164,6 +162,7 @@ int main(int argc, char** argv)
   scene->removeCollisionObject("thermocycler_lid1_open");
 
   auto cartesian_interpolation = std::make_shared<solvers::CartesianPath>();
+  moveit::task_constructor::Stage* monitoring_stage_ptr;
 
   /**
    * Fixed State
@@ -174,7 +173,7 @@ int main(int argc, char** argv)
 
     fixed_state->setIgnoreCollisions(true);
     fixed_state->setState(scene->getScene());
-    stage_forward_ptr_ = fixed_state.get();  // Forward current_state on to grasp pose generator
+    monitoring_stage_ptr = fixed_state.get();  // Forward current_state on to grasp pose generator
 
     t.add(std::move(fixed_state));
   }
@@ -201,6 +200,7 @@ int main(int argc, char** argv)
       for (const auto& obj : collision_objs)
         stage->addObject(obj);
 
+      monitoring_stage_ptr = stage.get();  // Forward current_state on to grasp pose generator
       t.add(std::move(stage));
     }
   }
@@ -220,8 +220,6 @@ int main(int argc, char** argv)
   pilz_planner_lin->setPlannerId("LIN");
   pilz_planner_lin->setProperty("max_velocity_scaling_factor", 0.1);
   pilz_planner_lin->setProperty("max_acceleration_scaling_factor", 0.25);
-
-  moveit::task_constructor::Stage* monitoring_stage_ptr;
 
   /**
    * Move to Pre-Insert

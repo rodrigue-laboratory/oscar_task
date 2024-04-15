@@ -120,7 +120,7 @@ int main(int argc, char** argv)
   using namespace mimik::task_builder;
   using namespace moveit::task_constructor;
 
-  moveit::task_constructor::Stage* stage_forward_ptr_ = nullptr;
+  moveit::task_constructor::Stage* monitoring_stage_ptr = nullptr;
 
   // Construct Task
   // --------------
@@ -183,7 +183,7 @@ int main(int argc, char** argv)
 
       fixed_state->setIgnoreCollisions(true);
       fixed_state->setState(scene->getScene());
-      stage_forward_ptr_ = fixed_state.get();  // Forward current_state on to grasp pose generator
+      monitoring_stage_ptr = fixed_state.get();  // Forward current_state on to grasp pose generator
 
       t.add(std::move(fixed_state));
     }
@@ -206,11 +206,10 @@ int main(int argc, char** argv)
       for (const auto& obj : collision_objs)
         stage->addObject(obj);
 
+      monitoring_stage_ptr = stage.get();  // Forward current_state on to grasp pose generator
       t.add(std::move(stage));
     }
   }
-
-  moveit::task_constructor::Stage* monitoring_stage_ptr;
 
   robotiq::gripper_2f140::closeGripper(*t.stages(), CTRL_ID_GRIPPER, 0.25, 1.0);
 

@@ -124,8 +124,6 @@ int main(int argc, char** argv)
   using namespace mimik::task_builder;
   using namespace moveit::task_constructor;
 
-  moveit::task_constructor::Stage* stage_forward_ptr_ = nullptr;
-
   // Construct Task
   // --------------
   Task t;
@@ -175,9 +173,6 @@ int main(int argc, char** argv)
 
       fixed_state->setIgnoreCollisions(true);
       fixed_state->setState(scene->getScene());
-      stage_forward_ptr_ = fixed_state.get();  // Forward current_state on to grasp pose generator
-
-      monitoring_stage_ptr = fixed_state.get();
 
       t.add(std::move(fixed_state));
     }
@@ -201,10 +196,23 @@ int main(int argc, char** argv)
       for (const auto& obj : collision_objs)
         stage->addObject(obj);
 
-      monitoring_stage_ptr = stage.get();
-
       t.add(std::move(stage));
     }
+  }
+
+  /**
+   * Allow collision newport_base -> every collision objects wrt.
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
+        "Allow collision wrt. newport_tabletop");
+
+    stage->allowCollisions("thermocycler", "newport_base", true);
+    stage->allowCollisions("tip_rack_adapter", "newport_base", true);
+
+    monitoring_stage_ptr = stage.get();  // Forward current_state on to grasp pose generator
+
+    t.add(std::move(stage));
   }
 
   // Construct MTC Task
