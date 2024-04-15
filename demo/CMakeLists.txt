@@ -56,6 +56,7 @@ demo(navigate_touchscreen_ui)
 demo(insert_tip_to_pipette)
 demo(grasp_ungrasp_stylus)
 demo(grasp_ungrasp_stylus_with_contact)
+demo(grasp_ungrasp_stylus_with_contact_simplified)
 # demo(dispense_1uL_to_empty_well)
 
 install(DIRECTORY launch config
