@@ -58,18 +58,19 @@
 #include <moveit/task_constructor/stages/generate_insertion_pose.h>
 #include <moveit/task_constructor/stages/noop.h>
 
+#include <mimik/task_builder/primitive/insert_object.h>
+
 #include <mimik/task_builder/robot/fzi_cartesian_controllers.h>
 #include <mimik/task_builder/robot/cartesian_feedback.h>
 #include <mimik/task_builder/robot/controller_manager.h>
 #include <mimik/task_builder/robot/passthrough_controllers.h>
 #include <mimik/task_builder/robot/move_to_solution.h>
-#include <mimik/task_builder/robot/apply_wrench.h>
 #include <mimik/task_builder/tool/robotiq_sensor_ft300.h>
 #include <mimik/task_builder/tool/biorad_thermocycler_t100.h>
 #include <mimik/task_builder/tool/robotiq_gripper_2f140.h>
 #include <mimik/task_builder/property_names.h>
 // #include <mimik/task_builder/utils.h>
-#include <mimik/task_builder/primitive/insert_object.h>
+#include <mimik/task_builder/system/apply_wrench.h>
 
 #include <mimik/task_execution/task_manager.h>
 #include <mimik/task_execution/robot/mtc_execute_task_solution.h>

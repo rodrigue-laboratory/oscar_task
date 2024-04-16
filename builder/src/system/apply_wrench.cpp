@@ -1,4 +1,4 @@
-#include <mimik/task_builder/robot/apply_wrench.h>
+#include <mimik/task_builder/system/apply_wrench.h>
 
 #include <mimik/task_builder/robot/fzi_cartesian_controllers.h>
 #include <mimik/task_builder/robot/cartesian_feedback.h>
