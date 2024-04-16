@@ -424,7 +424,8 @@ world:
         - "head/top/insert/from"
         - "head/bottom/insert/into"
         - "head/bottom/insert/from"
-        - "tip/container" # against gravity
+        - "tip/container/add"
+        - "tip/container/remove"
       subframe_poses:
         - position: [0.0, 0.0, 0.0456]
           orientation: [0, -0.7071068, 0, 0.7071068]
@@ -434,6 +435,8 @@ world:
           orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.03375]
           orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
@@ -450,7 +453,8 @@ world:
         - "head/top/insert/from"
         - "head/bottom/insert/into"
         - "head/bottom/insert/from"
-        - "tip/container" # against gravity
+        - "tip/container/add"
+        - "tip/container/remove"
       subframe_poses:
         - position: [0.0, 0.0, 0.0456]
           orientation: [0, -0.7071068, 0, 0.7071068]
@@ -460,6 +464,8 @@ world:
           orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.03375]
           orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
@@ -476,7 +482,8 @@ world:
         - "head/top/insert/from"
         - "head/bottom/insert/into"
         - "head/bottom/insert/from"
-        - "tip/container" # against gravity
+        - "tip/container/add"
+        - "tip/container/remove"
       subframe_poses:
         - position: [0.0, 0.0, 0.0456]
           orientation: [0, -0.7071068, 0, 0.7071068]
@@ -486,6 +493,8 @@ world:
           orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.03375]
           orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
@@ -502,7 +511,8 @@ world:
         - "head/top/insert/from"
         - "head/bottom/insert/into"
         - "head/bottom/insert/from"
-        - "tip/container" # against gravity
+        - "tip/container/add"
+        - "tip/container/remove"
       subframe_poses:
         - position: [0.0, 0.0, 0.0456]
           orientation: [0, -0.7071068, 0, 0.7071068]
@@ -512,6 +522,8 @@ world:
           orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.03375]
           orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
@@ -528,7 +540,8 @@ world:
         - "head/top/insert/from"
         - "head/bottom/insert/into"
         - "head/bottom/insert/from"
-        - "tip/container" # against gravity
+        - "tip/container/add"
+        - "tip/container/remove"
       subframe_poses:
         - position: [0.0, 0.0, 0.0456]
           orientation: [0, -0.7071068, 0, 0.7071068]
@@ -538,6 +551,8 @@ world:
           orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.03375]
           orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
@@ -554,7 +569,8 @@ world:
         - "head/top/insert/from"
         - "head/bottom/insert/into"
         - "head/bottom/insert/from"
-        - "tip/container" # against gravity
+        - "tip/container/add"
+        - "tip/container/remove"
       subframe_poses:
         - position: [0.0, 0.0, 0.0456]
           orientation: [0, -0.7071068, 0, 0.7071068]
@@ -564,6 +580,8 @@ world:
           orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.03375]
           orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
@@ -580,7 +598,8 @@ world:
         - "head/top/insert/from"
         - "head/bottom/insert/into"
         - "head/bottom/insert/from"
-        - "tip/container" # against gravity
+        - "tip/container/add"
+        - "tip/container/remove"
       subframe_poses:
         - position: [0.0, 0.0, 0.0456]
           orientation: [0, -0.7071068, 0, 0.7071068]
@@ -590,6 +609,8 @@ world:
           orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.03375]
           orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
@@ -606,7 +627,8 @@ world:
         - "head/top/insert/from"
         - "head/bottom/insert/into"
         - "head/bottom/insert/from"
-        - "tip/container" # against gravity
+        - "tip/container/add"
+        - "tip/container/remove"
       subframe_poses:
         - position: [0.0, 0.0, 0.0456]
           orientation: [0, -0.7071068, 0, 0.7071068]
@@ -616,6 +638,8 @@ world:
           orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.03375]
           orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
@@ -632,7 +656,8 @@ world:
         - "head/top/insert/from"
         - "head/bottom/insert/into"
         - "head/bottom/insert/from"
-        - "tip/container" # against gravity
+        - "tip/container/add"
+        - "tip/container/remove"
       subframe_poses:
         - position: [0.0, 0.0, 0.0456]
           orientation: [0, -0.7071068, 0, 0.7071068]
@@ -642,6 +667,8 @@ world:
           orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.03375]
           orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
@@ -658,7 +685,8 @@ world:
         - "head/top/insert/from"
         - "head/bottom/insert/into"
         - "head/bottom/insert/from"
-        - "tip/container" # against gravity
+        - "tip/container/add"
+        - "tip/container/remove"
       subframe_poses:
         - position: [0.0, 0.0, 0.0456]
           orientation: [0, -0.7071068, 0, 0.7071068]
@@ -668,6 +696,8 @@ world:
           orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.03375]
           orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
@@ -684,7 +714,8 @@ world:
         - "head/top/insert/from"
         - "head/bottom/insert/into"
         - "head/bottom/insert/from"
-        - "tip/container" # against gravity
+        - "tip/container/add"
+        - "tip/container/remove"
       subframe_poses:
         - position: [0.0, 0.0, 0.0456]
           orientation: [0, -0.7071068, 0, 0.7071068]
@@ -694,6 +725,8 @@ world:
           orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.03375]
           orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
@@ -710,7 +743,8 @@ world:
         - "head/top/insert/from"
         - "head/bottom/insert/into"
         - "head/bottom/insert/from"
-        - "tip/container" # against gravity
+        - "tip/container/add"
+        - "tip/container/remove"
       subframe_poses:
         - position: [0.0, 0.0, 0.0456]
           orientation: [0, -0.7071068, 0, 0.7071068]
@@ -720,5 +754,7 @@ world:
           orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.03375]
           orientation: [0, 0.7071068, 0, 0.7071068]
+        - position: [0.0, 0.0, 0.0]
+          orientation: [0, -0.7071068, 0, 0.7071068]
         - position: [0.0, 0.0, 0.0]
           orientation: [0, 0.7071068, 0, 0.7071068]
