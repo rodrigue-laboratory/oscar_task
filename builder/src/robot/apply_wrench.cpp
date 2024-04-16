@@ -88,6 +88,7 @@ ApplyWrenchParameters::ApplyWrenchParameters(
 void applyWrench(StageWrapper* wrapper, const ApplyWrenchParameters& parameters)
 {
   /// Tare FTS
+  if (!parameters.ID_FTS.empty())
   {
     auto stage = robotiq::sensor_ft300::tareSensor("tare ft sensor", parameters.ID_FTS);
 
@@ -106,6 +107,7 @@ void applyWrench(StageWrapper* wrapper, const ApplyWrenchParameters& parameters)
   }
 
   /// Compliance controller
+  if (!parameters.ID_START_CARTESIAN_CONTROLLER.empty())
   {
     auto stage = fzi_cartesian_controllers::startForceController("start force controller",
                                                                  parameters.ID_START_CARTESIAN_CONTROLLER,  //
@@ -120,6 +122,7 @@ void applyWrench(StageWrapper* wrapper, const ApplyWrenchParameters& parameters)
   }
 
   /// Send target wrench
+  if (!parameters.ID_SEND_WRENCH_CARTESIAN_CONTROLLER.empty())
   {
     auto stage = fzi_cartesian_controllers::sendWrench(
         "send target wrench", parameters.ID_SEND_WRENCH_CARTESIAN_CONTROLLER, parameters.controller_target_wrench);
@@ -145,12 +148,14 @@ void stopWrench(StageWrapper* wrapper, const std::string& id_stop_controller,
                 const std::string& id_send_wrench_controller, const std::string& id_stop_feedback)
 {
   /// Stop cartesian force controller
+  if (!id_stop_controller.empty())
   {
     auto stage = fzi_cartesian_controllers::stopForceController("stop cartesian force controller", id_stop_controller);
     wrapper->insertStageBefore(std::move(stage));
   }
 
   /// Reset target wrench
+  if (!id_send_wrench_controller.empty())
   {
     auto stage = fzi_cartesian_controllers::sendWrench("reset target wrench", id_send_wrench_controller,
                                                        geometry_msgs::WrenchStamped());
@@ -159,6 +164,7 @@ void stopWrench(StageWrapper* wrapper, const std::string& id_stop_controller,
   }
 
   /// Stop cartesian feedback
+  if (!id_stop_feedback.empty())
   {
     auto stage = cartesian_feedback::stopFeedback("stop cartesian feedback", id_stop_feedback);
 
