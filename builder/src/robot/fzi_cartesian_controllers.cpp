@@ -32,6 +32,17 @@ void convertCartesianPDGains(const ::mimik_task_msgs::CartesianPDGains& pd_gains
 
 }  // namespace
 
+StateFeedbackTopics fillStateFeedbackTopics(const std::string& controller_name)
+{
+  StateFeedbackTopics fillStateFeedbackTopics(const std::string& controller_name);
+  StateFeedbackTopics topics;
+  topics.pose = "/" + std::string(controller_name) + "/current_pose";
+  topics.twist = "/" + controller_name + "/current_twist";
+  topics.sensor_wrench = "/" + controller_name + "/current_sensor_wrench";
+
+  return topics;
+}
+
 void startForceController(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
                           const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
                           const cartesian_controller_base::CartesianControllerConfig& controller_config,

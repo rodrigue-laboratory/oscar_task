@@ -23,6 +23,15 @@ constexpr char TARGET_WRENCH_CONFIG[] = "controller_target_wrench";
 using SetKinematicChainOffsetsCallback = std::function<bool(
     const planning_scene::PlanningScenePtr, cartesian_controller_base::SetKinematicChainOffsetsRequest& chain_offsets)>;
 
+struct StateFeedbackTopics
+{
+  std::string pose;
+  std::string twist;
+  std::string sensor_wrench;
+};
+
+StateFeedbackTopics fillStateFeedbackTopics(const std::string& controller_name);
+
 void startForceController(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
                           const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
                           const cartesian_controller_base::CartesianControllerConfig& controller_config,
