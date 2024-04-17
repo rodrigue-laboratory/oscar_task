@@ -22,7 +22,6 @@ StartForceController::StartForceController(ros::NodeHandle& nh, const std::strin
   std::string ctrl_signal_tare_gravity_topic = "/" + controller_name_ + "/signal_taring";
   std::string ctrl_signal_set_chain_offsets_topic = "/" + controller_name_ + "/signal_chain_offsets";
   std::string ctrl_solver_topic = "/" + controller_name_ + "/solver";
-  std::string ctrl_target_wrench_topic = "/" + controller_name_ + "/target_wrench";
 
   std::array<std::string, CARTESIAN_SPACE_DIMENSIONS> ctrl_cartesian_gains;
   // static_assert(sizeof(dyn_reconf_ctrl_cartesian_gains_) == sizeof(ctrl_cartesian_gains), "sizes do not match");
@@ -48,7 +47,6 @@ StartForceController::StartForceController(ros::NodeHandle& nh, const std::strin
     dyn_reconf_ctrl_cartesian_gains_[i] =
         std::make_shared<dynamic_reconfigure::Client<cartesian_controller_base::PDGainsConfig>>(ctrl_cartesian_gains[i]);
   }
-
 }
 
 ControllerCallback StartForceController::generateCallback(const SubTaskSolution& solution)
