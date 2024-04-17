@@ -16,6 +16,10 @@ find_package(catkin REQUIRED COMPONENTS
 )
 
 catkin_package(
+  LIBRARIES
+    ${PROJECT_NAME}
+  INCLUDE_DIRS
+    include
   CATKIN_DEPENDS
     roscpp
     robotiq_ft_sensor
@@ -28,13 +32,18 @@ catkin_package(
     task_space_feedback
 )
 
+include_directories(include
+  ${catkin_INCLUDE_DIRS}
+)
+
+add_library(${PROJECT_NAME} INTERFACE)
 
 
 # declare a demo consisting of a single cpp file
 function(demo name)
   add_executable(${name} src/${name}.cpp)
   add_dependencies(${name} ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
-  target_link_libraries(${name} ${catkin_LIBRARIES})
+  target_link_libraries(${name} ${PROJECT_NAME} ${catkin_LIBRARIES})
   target_include_directories(${name} SYSTEM PUBLIC ${catkin_INCLUDE_DIRS})
   set_target_properties(${name} PROPERTIES OUTPUT_NAME ${name} PREFIX "")
   install(TARGETS ${name}

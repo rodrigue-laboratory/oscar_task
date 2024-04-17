@@ -1,0 +1,76 @@
+#pragma once
+
+#include <vector>
+#include <string>
+
+namespace mimik {
+namespace task_demo {
+
+namespace ROS_SERVER {
+
+// Action
+constexpr char MTC_ACTION_SERVER[] = "execute_task_solution";
+constexpr char GRIPPER_ACTION_SERVER[] = "/robotiq/gripper";
+
+// Service
+constexpr char FTS_SERVICE_SERVER[] = "/robotiq_ft_sensor/robotiq_ft_sensor_acc";
+
+}  // namespace ROS_SERVER
+
+namespace ROS_CONTROLLER {
+
+constexpr char JOINT_POSITION_CONTROLLER[] = "pos_joint_traj_controller";
+constexpr char CARTESIAN_FORCE_CONTROLLER_GRIPPER[] = "gripper_my_cartesian_force_controller";
+constexpr char CARTESIAN_FORCE_CONTROLLER_PIPETTE[] = "pipette_my_cartesian_force_controller";
+
+}  // namespace ROS_CONTROLLER
+
+namespace CONTROLLER_ID {
+
+constexpr char FTS_SEND_COMMAND[] = "fts_send_command";
+constexpr char GRIPPER_SEND_COMMAND[] = "gripper_send_command";
+
+constexpr char CARTESIAN_FEEDBACK_START[] = "cartesian_feedback_start";
+constexpr char CARTESIAN_FEEDBACK_SEND_GOAL[] = "cartesian_feedback_send_goal";
+constexpr char CARTESIAN_FEEDBACK_STOP[] = "cartesian_feedback_stop";
+
+constexpr char CARTESIAN_FORCE_CONTROLLER_GRIPPER_START[] = "cartesian_force_controller_gripper_start";
+constexpr char CARTESIAN_FORCE_CONTROLLER_GRIPPER_SEND_WRENCH[] = "cartesian_force_controller_gripper_send_wrench";
+constexpr char CARTESIAN_FORCE_CONTROLLER_GRIPPER_STOP[] = "cartesian_force_controller gripper stop";
+
+constexpr char CARTESIAN_FORCE_CONTROLLER_PIPETTE_START[] = "cartesian_force_controller_pipette_start";
+constexpr char CARTESIAN_FORCE_CONTROLLER_PIPETTE_SEND_WRENCH[] = "cartesian force controller pipette_send_wrench";
+constexpr char CARTESIAN_FORCE_CONTROLLER_PIPETTE_STOP[] = "cartesian force controller_pipette_stop";
+
+constexpr char MOVE_TO_SOLUTION_END_TRAJECTORY[] = "move_to_solution_end_trajectory";
+
+constexpr char JOINT_POSITION_CONTROLLER[] = "joint position controller";
+
+}  // namespace CONTROLLER_ID
+
+namespace FZI_CARTESIAN_CONTROLLERS {
+
+const std::string FORCE_GRIPPER_POSE_STATE_TOPIC = std::string("/") +                                                 //
+                                                   std::string(ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_GRIPPER) +  //
+                                                   std::string("/current_pose");                                      //
+const std::string FORCE_GRIPPER_TWIST_STATE_TOPIC =
+    std::string("/") +                                                 //
+    std::string(ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_GRIPPER) +  //
+    std::string("/current_twist");                                     //
+const std::string FORCE_GRIPPER_WRENCH_STATE_TOPIC =
+    std::string("/") +                                                 //
+    std::string(ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_GRIPPER) +  //
+    std::string("/current_sensor_wrench");                             //
+
+const std::string FORCE_PIPETTE_POSE_STATE_TOPIC =
+    std::string("/") + std::string(ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE) + std::string("/current_pose");
+const std::string FORCE_PIPETTE_TWIST_STATE_TOPIC =
+    std::string("/") + std::string(ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE) + std::string("/current_twist");
+const std::string FORCE_PIPETTE_WRENCH_STATE_TOPIC = std::string("/") +
+                                                     std::string(ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE) +
+                                                     std::string("/current_sensor_wrench");
+
+}  // namespace FZI_CARTESIAN_CONTROLLERS
+
+}  // namespace task_demo
+}  // namespace mimik
