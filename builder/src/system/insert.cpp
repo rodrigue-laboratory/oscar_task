@@ -1,0 +1,207 @@
+#include <mimik/task_builder/system/insert.h>
+
+#include <mimik/task_builder/definitions.h>
+
+#include <mimik/task_builder/primitive/insert_object.h>
+#include <mimik/task_builder/robot/move_to_solution.h>
+#include <mimik/task_builder/robot/passthrough_controllers.h>
+#include <mimik/task_builder/system/apply_wrench.h>
+
+namespace mimik {
+namespace task_builder {
+
+/// Position only control
+/* void insertTipToPipette(moveit::task_constructor::ContainerBase& container, */
+/*                         const JointPositionControllerID& joint_position_controller_id); */
+
+InsertTipToPipette::InsertTipToPipette(const std::string& planning_group,                                   //
+                                       const std::string& planning_end_effector,                            //
+                                       const std::string& robot_base_link,                                  //
+                                       const robot_state::RobotState& start_state,                          //
+                                       const std::string& cartesian_force_controller_name,                  //
+                                       const JointPositionControllerID& joint_position_controller_id,       //
+                                       const FZICartesianForceControllerID& cartesian_force_controller_id,  //
+                                       const RobotiqSensorFT300ID& ft_sensor_id,                            //
+                                       const CartesianFeedbackID& cartesian_feedback_id,                    //
+                                       const MoveToSolutionID& move_to_solution_id)
+
+  : planning_group_(planning_group)
+  , planning_end_effector_(planning_end_effector)
+  , robot_base_link_(robot_base_link)
+  , start_state_(start_state)
+  , cartesian_force_controller_name_(cartesian_force_controller_name)
+  , joint_position_controller_id_(joint_position_controller_id)
+  , cartesian_force_controller_id_(cartesian_force_controller_id)
+  , ft_sensor_id_(ft_sensor_id)
+  , cartesian_feedback_id_(cartesian_feedback_id)
+  , move_to_solution_id_(move_to_solution_id)
+  , controller_feedback_topics_(fzi_cartesian_controllers::fillStateFeedbackTopics(cartesian_force_controller_name_))
+{
+}
+
+void InsertTipToPipette::setup(moveit::task_constructor::ContainerBase& container,
+                               moveit::task_constructor::Stage* monitoring_stage_ptr,
+                               moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                               const std::string& from, const std::string& to, const std::string& to_parent)
+{
+  double angle_delta = 2 * M_PI / 8.0;
+  double pre_approach_min_distance = 0.06;
+  double pre_approach_max_distance = 0.1;
+  double insert_distance = 0.01;
+  double pre_retreat_distance = insert_distance;
+  double retreat_min_distance = 0.06;
+  double retreat_max_distance = 0.1;
+
+  auto jmg = start_state_.getJointModelGroup(planning_group_);
+  auto object_offset = Eigen::Isometry3d::Identity();
+
+  // Remove subframe delimiter, if any
+  std::string delimiter = "/";
+
+  std::string from_token = from.substr(0, from.find(delimiter));
+  std::string to_token = to.substr(0, to.find(delimiter));
+
+  NamePairs attached_object_names{
+    { to_token, from_token },
+  };
+  NamePairs allow_collision_names{
+    { to_parent, to_token }
+    // { "tip_rack", "tip_C1" },
+    // { "tip_rack_adapter", "tip_C1" },
+  };
+
+  /// Pre-Approach Wrapper
+  auto pre_approach_wrapper = std::make_unique<StageWrapper>();
+  {
+    pre_approach_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  /// Approach Wrapper
+  auto approach_wrapper = std::make_unique<StageWrapper>();
+  {
+    StageWrapper* approach_wrapper_ptr = approach_wrapper.get();
+
+    auto parameters = ApplyWrenchParameters(ft_sensor_id_.send_command,                  //
+                                            cartesian_feedback_id_.start,                //
+                                            cartesian_force_controller_id_.start,        //
+                                            cartesian_force_controller_id_.send_wrench,  //
+                                            cartesian_feedback_id_.send_goal,            //
+                                            cartesian_force_controller_name_,            //
+                                            from,                                        //
+                                            robot_base_link_,                            //
+                                            from,                                        //
+                                            from);                                       //
+
+    // Controller Config
+    parameters.controller_config.error_scale = 0.2;
+
+    // Target wrench
+    parameters.controller_target_wrench.wrench.force.x = 25;
+
+    // Wait until feedback is reached
+    parameters.feedback_wrench_goal.topic_name = controller_feedback_topics_.sensor_wrench;
+    parameters.feedback_wrench_goal.check_force_x = true;
+    parameters.feedback_wrench_goal.goal.wrench.force.x = 23;  // Must be a little lower then the traget wrench
+
+    applyWrench(approach_wrapper_ptr, parameters);
+
+    // stop only the feedback
+    stopWrench(approach_wrapper_ptr,  //
+               "",                    // CTRL_ID_ROBOT_CARTESIAN_FORCE_STOP
+               "",                    // CTRL_ID_ROBOT_SEND_WRENCH
+               cartesian_feedback_id_.stop);
+  }
+
+  /// Pre-Rtreat Wrapper
+  auto pre_retreat_wrapper = std::make_unique<StageWrapper>();
+  {
+    StageWrapper* pre_retreat_wrapper_ptr = pre_retreat_wrapper.get();
+
+    auto parameters =
+        ApplyWrenchParameters("",  // CTRL_ID_FTS
+                              cartesian_feedback_id_.start,
+                              "",  // CTRL_ID_ROBOT_CARTESIAN_FORCE_START
+                              cartesian_force_controller_id_.send_wrench, cartesian_feedback_id_.send_goal,
+                              cartesian_force_controller_name_, to, robot_base_link_, from, to);
+
+    // Controller Config
+    parameters.controller_config.error_scale = 0.2;
+
+    // Target wrench
+    parameters.controller_target_wrench.wrench.force.x = -20;
+
+    // Wait until feedback is reached
+    parameters.feedback_relative_pose_goal.topic_name = controller_feedback_topics_.pose;
+    parameters.feedback_relative_pose_goal.check_position_x = true;
+    parameters.feedback_relative_pose_goal.goal.pose.position.x = -pre_retreat_distance;
+
+    applyWrench(pre_retreat_wrapper_ptr, parameters);
+
+    /// Send target wrench
+    {
+      geometry_msgs::WrenchStamped target_wrench;
+      target_wrench.header.stamp = ros::Time::now();
+
+      target_wrench.wrench.force.x = 0.0;
+      target_wrench.wrench.force.y = 0.0;
+      target_wrench.wrench.force.z = 0.0;
+
+      target_wrench.wrench.torque.x = 0.0;
+      target_wrench.wrench.torque.y = 0.0;
+      target_wrench.wrench.torque.z = 0.0;
+
+      auto stage = fzi_cartesian_controllers::sendWrench("Reset target wrench",
+                                                         cartesian_force_controller_id_.send_wrench, target_wrench);
+
+      pre_retreat_wrapper->insertStageBefore(std::move(stage));
+    }
+
+    stopWrench(pre_retreat_wrapper_ptr, cartesian_force_controller_id_.stop, cartesian_force_controller_id_.send_wrench,
+               cartesian_feedback_id_.stop);
+
+    /// Post end-trajectory Move to Joint Constraint
+    {
+      double max_distance = 0.5;
+
+      auto callback =
+          move_to_solution::moveToEndTrajectory(move_to_solution_id_.end_trajectory, planning_group_, max_distance);
+      pre_retreat_wrapper->insertCallback(callback);
+    }
+  }
+
+  // Retreat Wrapper
+  auto retreat_wrapper = std::make_unique<StageWrapper>();
+  {
+    retreat_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  insertAttachObject(container,                        //
+                     monitoring_stage_ptr,             //
+                     solver,                           //
+                     "insert object",                  //
+                     *jmg,                             //
+                     planning_group_,                  //
+                     planning_end_effector_,           //
+                     from,                             //
+                     to,                               //
+                     object_offset,                    //
+                     angle_delta,                      //
+                     pre_approach_min_distance,        //
+                     pre_approach_max_distance,        //
+                     insert_distance,                  //
+                     pre_retreat_distance,             //
+                     retreat_min_distance,             //
+                     retreat_max_distance,             //
+                     allow_collision_names,            //
+                     attached_object_names,            //
+                     nullptr,                          //
+                     std::move(pre_approach_wrapper),  //
+                     std::move(approach_wrapper),      //
+                     std::move(pre_retreat_wrapper),   //
+                     std::move(retreat_wrapper));      //
+}
+
+}  // namespace task_builder
+}  // namespace mimik

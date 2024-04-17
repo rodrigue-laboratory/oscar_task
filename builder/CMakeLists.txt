@@ -56,6 +56,7 @@ add_library(${PROJECT_NAME}
   src/tool/mimik_pipette_p200.cpp
 
   src/system/apply_wrench.cpp
+  src/system/insert.cpp
 )
 
 install(TARGETS
