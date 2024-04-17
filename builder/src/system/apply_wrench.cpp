@@ -25,12 +25,7 @@ ApplyWrenchParameters::ApplyWrenchParameters(
   , CONTROLLER_ROBOT_BASE_LINK(controller_robot_base_link)
   , CONTROLLER_ROBOT_EEF_LINK(controller_robot_eef_link)
   , CONTROLLER_ROBOT_EEF_OFFSET(controller_robot_eef_offset)
-
 {
-  controller_pose_feedback_topic = "/" + std::string(controller_name) + "/current_pose";
-  controller_twist_feedback_topic = "/" + controller_name + "/current_twist";
-  controller_wrench_feedback_topic = "/" + controller_name + "/current_sensor_wrench";
-
   controller_spatial_pd_gains.trans_x.p = 0.05;
   controller_spatial_pd_gains.trans_y.p = 0.01;
   controller_spatial_pd_gains.trans_z.p = 0.01;
@@ -44,6 +39,8 @@ ApplyWrenchParameters::ApplyWrenchParameters(
 
   controller_target_wrench = geometry_msgs::WrenchStamped();
 
+  controller_feedback_topics = fzi_cartesian_controllers::fillStateFeedbackTopics(CONTROLLER_NAME);
+
   feedback_relative_pose_goal = task_space_feedback::RelativePoseGoal();
   feedback_twist_goal = task_space_feedback::TwistGoal();
   feedback_wrench_goal = task_space_feedback::WrenchGoal();
@@ -55,8 +52,8 @@ ApplyWrenchParameters::ApplyWrenchParameters(
     const std::string& id_send_wrench_controller, const std::string& id_send_goal_feedback,
     const std::string& controller_name, const std::string& controller_robot_offset_base,
     const std::string& controller_robot_base_link, const std::string& controller_robot_eef_link,
-    const std::string& controller_robot_eef_offset, const std::string& controller_pose_feedback_topic,
-    const std::string& controller_twist_feedback_topic, const std::string& controller_wrench_feedback_topic,
+    const std::string& controller_robot_eef_offset,
+    const fzi_cartesian_controllers::StateFeedbackTopics& controller_feedback_topics,
     const mimik_task_msgs::CartesianPDGains& controller_spatial_pd_gains,
     const cartesian_controller_base::CartesianControllerConfig& controller_config,
     const geometry_msgs::WrenchStamped& controller_target_wrench,
@@ -73,9 +70,7 @@ ApplyWrenchParameters::ApplyWrenchParameters(
   , CONTROLLER_ROBOT_BASE_LINK(controller_robot_base_link)
   , CONTROLLER_ROBOT_EEF_LINK(controller_robot_eef_link)
   , CONTROLLER_ROBOT_EEF_OFFSET(controller_robot_eef_offset)
-  , controller_pose_feedback_topic(controller_pose_feedback_topic)
-  , controller_twist_feedback_topic(controller_twist_feedback_topic)
-  , controller_wrench_feedback_topic(controller_wrench_feedback_topic)
+  , controller_feedback_topics(controller_feedback_topics)
 
   // Cartesian Feedback
   , feedback_relative_pose_goal(feedback_relative_pose_goal)
@@ -99,9 +94,9 @@ void applyWrench(StageWrapper* wrapper, const ApplyWrenchParameters& parameters)
   if (!parameters.ID_START_CARTESIAN_FEEDBACK.empty())
   {
     auto stage = cartesian_feedback::startFeedback("start cartesian feedback", parameters.ID_START_CARTESIAN_FEEDBACK,
-                                                   parameters.controller_pose_feedback_topic,
-                                                   parameters.controller_twist_feedback_topic,
-                                                   parameters.controller_wrench_feedback_topic);
+                                                   parameters.controller_feedback_topics.pose,
+                                                   parameters.controller_feedback_topics.twist,
+                                                   parameters.controller_feedback_topics.sensor_wrench);
 
     wrapper->insertStageBefore(std::move(stage));
   }

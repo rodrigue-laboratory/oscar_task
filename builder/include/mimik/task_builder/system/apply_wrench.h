@@ -8,6 +8,7 @@
 #include <task_space_feedback/WrenchGoal.h>
 
 #include <mimik/task_builder/stage_wrapper.h>
+#include <mimik/task_builder/robot/fzi_cartesian_controllers.h>
 
 #include <mimik_task_msgs/CartesianPDGains.h>
 #include <cartesian_controller_base/CartesianControllerConfig.h>
@@ -28,9 +29,7 @@ struct ApplyWrenchParameters
                         const std::string& id_send_goal_feedback, const std::string& controller_name,
                         const std::string& controller_robot_offset_base, const std::string& controller_robot_base_link,
                         const std::string& controller_robot_eef_link, const std::string& controller_robot_eef_offset,
-                        const std::string& controller_pose_feedback_topic,
-                        const std::string& controller_twist_feedback_topic,
-                        const std::string& controller_wrench_feedback_topic,
+                        const fzi_cartesian_controllers::StateFeedbackTopics& controller_feedback_topics,
                         const mimik_task_msgs::CartesianPDGains& controller_spatial_pd_gains,
                         const cartesian_controller_base::CartesianControllerConfig& controller_config,
                         const geometry_msgs::WrenchStamped& controller_target_wrench,
@@ -52,9 +51,7 @@ struct ApplyWrenchParameters
   const std::string CONTROLLER_ROBOT_EEF_OFFSET;   // Robot link or Collision object/subframe
 
   // FZI Cartesian Force Controller
-  std::string controller_pose_feedback_topic;
-  std::string controller_twist_feedback_topic;
-  std::string controller_wrench_feedback_topic;
+  fzi_cartesian_controllers::StateFeedbackTopics controller_feedback_topics;
 
   mimik_task_msgs::CartesianPDGains controller_spatial_pd_gains;
   cartesian_controller_base::CartesianControllerConfig controller_config;
