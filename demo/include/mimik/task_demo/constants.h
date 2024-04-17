@@ -6,6 +6,22 @@
 namespace mimik {
 namespace task_demo {
 
+namespace ROBOT_LINK {
+
+constexpr char BASE_LINK[] = "ur3_base_link";
+
+}
+
+namespace MOVEIT_PLANNING {
+
+constexpr char gripper_group[] = "eef_gripper";
+constexpr char GRIPPER_EEF[] = "gripper";
+
+constexpr char PIPETTE_GROUP[] = "eef_pipette";
+constexpr char PIPETTE_EEF[] = "pipette";
+
+}  // namespace MOVEIT_PLANNING
+
 namespace ROS_SERVER {
 
 // Action
