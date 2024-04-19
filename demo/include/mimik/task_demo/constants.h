@@ -9,8 +9,10 @@ namespace task_demo {
 namespace ROBOT_LINK {
 
 constexpr char BASE_LINK[] = "ur3_base_link";
+constexpr char PIPETTE_TCP_LINK[] = "pipette_tcp";
+constexpr char GRIPPER_TCP_LINK[] = "robotiq_2f140_tcp";
 
-}
+}  // namespace ROBOT_LINK
 
 namespace MOVEIT_PLANNING {
 
@@ -27,6 +29,7 @@ namespace ROS_SERVER {
 // Action
 constexpr char MTC_ACTION_SERVER[] = "execute_task_solution";
 constexpr char GRIPPER_ACTION_SERVER[] = "/robotiq/gripper";
+constexpr char PIPETTE_ACTION_SERVER[] = "/robotic_tools/pipette";
 
 // Service
 constexpr char FTS_SERVICE_SERVER[] = "/robotiq_ft_sensor/robotiq_ft_sensor_acc";
@@ -45,6 +48,7 @@ namespace CONTROLLER_ID {
 
 constexpr char FTS_SEND_COMMAND[] = "fts_send_command";
 constexpr char GRIPPER_SEND_COMMAND[] = "gripper_send_command";
+constexpr char PIPETTE_SEND_COMMAND[] = "pipette_send_command";
 
 constexpr char CARTESIAN_FEEDBACK_START[] = "cartesian_feedback_start";
 constexpr char CARTESIAN_FEEDBACK_SEND_GOAL[] = "cartesian_feedback_send_goal";
