@@ -259,27 +259,27 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
   }
 }
 
-void approachRetreat(moveit::task_constructor::ContainerBase& container,                //
-                     moveit::task_constructor::Stage* monitoring_stage_ptr,             //
-                     moveit::task_constructor::solvers::PlannerInterfacePtr solver,     //
-                     const std::string& stage_name,                                     //
-                     const std::string& group_name,                                     //
-                     const std::string& eef_name,                                       //
-                     const std::string& from_object,                                    //
-                     const std::string& to_object,                                      //
-                     const Eigen::Isometry3d& object_offset,                            //
-                     double angle_delta,                                                //
-                     double pre_approach_min_distance,                                  //
-                     double pre_approach_max_distance,                                  //
-                     double approach_distance,                                          //
-                     double pre_retreat_distance,                                       //
-                     double retreat_min_distance,                                       //
-                     double retreat_max_distance,                                       //
-                     moveit::task_constructor::Stage::pointer&& pre_retreat_stage_ptr,  //
-                     StageWrapper::pointer&& pre_approach_wrapper,                      //
-                     StageWrapper::pointer&& approach_wrapper,                          //
-                     StageWrapper::pointer&& pre_retreat_wrapper,                       //
-                     StageWrapper::pointer&& retreat_wrapper)                           //
+void approachRetreat(moveit::task_constructor::ContainerBase& container,                  //
+                     moveit::task_constructor::Stage* monitoring_stage_ptr,               //
+                     moveit::task_constructor::solvers::PlannerInterfacePtr solver,       //
+                     const std::string& stage_name,                                       //
+                     const std::string& group_name,                                       //
+                     const std::string& eef_name,                                         //
+                     const std::string& from_object,                                      //
+                     const std::string& to_object,                                        //
+                     const Eigen::Isometry3d& object_offset,                              //
+                     double angle_delta,                                                  //
+                     double pre_approach_min_distance,                                    //
+                     double pre_approach_max_distance,                                    //
+                     double approach_distance,                                            //
+                     double pre_retreat_distance,                                         //
+                     double retreat_min_distance,                                         //
+                     double retreat_max_distance,                                         //
+                     moveit::task_constructor::Stage::pointer&& post_approach_stage_ptr,  //
+                     StageWrapper::pointer&& pre_approach_wrapper,                        //
+                     StageWrapper::pointer&& approach_wrapper,                            //
+                     StageWrapper::pointer&& pre_retreat_wrapper,                         //
+                     StageWrapper::pointer&& retreat_wrapper)                             //
 {
   /**
    * Approach
@@ -303,10 +303,10 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
   }
 
   /**
-   * Pre-Retreat
+   * Post-Approach
    */
   {
-    container.insert(std::move(pre_retreat_stage_ptr));
+    container.insert(std::move(post_approach_stage_ptr));
   }
 
   /**
