@@ -39,5 +39,10 @@ struct RobotiqSensorFT300ID
   std::string send_command;
 };
 
+struct MimikPipetteP200ControllerID
+{
+  std::string send_command;
+};
+
 }  // namespace task_builder
 }  // namespace mimik

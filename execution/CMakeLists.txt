@@ -46,6 +46,7 @@ add_library(${PROJECT_NAME}
   src/robot/move_to_solution.cpp
   src/tool/robotiq_gripper_2f140.cpp
   src/tool/robotiq_sensor_ft300.cpp
+  src/tool/mimik_pipette_p200.cpp
 )
 
 install(TARGETS
