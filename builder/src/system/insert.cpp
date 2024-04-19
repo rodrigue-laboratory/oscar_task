@@ -47,9 +47,11 @@ void InsertTipToPipette::setup(moveit::task_constructor::ContainerBase& containe
   double angle_delta = 2 * M_PI / 8.0;
   double pre_approach_min_distance = 0.06;
   double pre_approach_max_distance = 0.1;
-  double insert_distance = 0.01;
+  double insert_distance = 0.006;  // Need to be closed to compensate for force controller deviation
+                                   // due to load balancer trigerring ...
+  // double pre_retreat_distance = 0.045 + 0.005;  // remove tip from rack + 5mm offset
   double pre_retreat_distance = insert_distance;
-  double retreat_min_distance = 0.06;
+  double retreat_min_distance = 0.04;
   double retreat_max_distance = 0.1;
 
   auto jmg = start_state_.getJointModelGroup(planning_group_);
@@ -94,15 +96,23 @@ void InsertTipToPipette::setup(moveit::task_constructor::ContainerBase& containe
                                             from);                                       //
 
     // Controller Config
-    parameters.controller_config.error_scale = 0.2;
+    parameters.controller_config.error_scale = 0.1;
+
+    // PID
+    parameters.controller_spatial_pd_gains.trans_x.p = 0.05;
+    parameters.controller_spatial_pd_gains.trans_y.p = 0.002;
+    parameters.controller_spatial_pd_gains.trans_z.p = 0.002;
+    parameters.controller_spatial_pd_gains.rot_x.p = 0.0001;
+    parameters.controller_spatial_pd_gains.rot_y.p = 0.0001;
+    parameters.controller_spatial_pd_gains.rot_z.p = 0.0001;
 
     // Target wrench
-    parameters.controller_target_wrench.wrench.force.x = 25;
+    parameters.controller_target_wrench.wrench.force.x = 20;
 
     // Wait until feedback is reached
     parameters.feedback_wrench_goal.topic_name = controller_feedback_topics_.sensor_wrench;
     parameters.feedback_wrench_goal.check_force_x = true;
-    parameters.feedback_wrench_goal.goal.wrench.force.x = 23;  // Must be a little lower then the traget wrench
+    parameters.feedback_wrench_goal.goal.wrench.force.x = 18;  // Must be a little lower then the traget wrench
 
     applyWrench(approach_wrapper_ptr, parameters);
 
