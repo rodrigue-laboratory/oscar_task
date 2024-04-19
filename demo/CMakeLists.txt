@@ -68,6 +68,7 @@ demo(insert_tip_to_pipette_with_contact_simplified)
 demo(grasp_ungrasp_stylus)
 demo(grasp_ungrasp_stylus_with_contact)
 demo(grasp_ungrasp_stylus_with_contact_simplified)
+demo(dispense_liquid_to_well)
 # demo(dispense_1uL_to_empty_well)
 
 install(DIRECTORY launch config
