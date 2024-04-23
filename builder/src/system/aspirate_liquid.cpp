@@ -187,8 +187,8 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
     parameters.controller_spatial_pd_gains.rot_z.p = 0.0001;
 
     // Target wrench
-    double target_wrench = 5;
-    double wrench_feedback = 4.5;
+    double target_wrench = 5.5;
+    double wrench_feedback = 4;
 
     parameters.controller_target_wrench.wrench.force.x = target_wrench;
 
