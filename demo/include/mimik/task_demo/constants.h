@@ -64,7 +64,7 @@ constexpr char CARTESIAN_FORCE_CONTROLLER_PIPETTE_STOP[] = "cartesian force cont
 
 constexpr char MOVE_TO_SOLUTION_END_TRAJECTORY[] = "move_to_solution_end_trajectory";
 
-constexpr char JOINT_POSITION_CONTROLLER[] = "joint position controller";
+constexpr char JOINT_POSITION_CONTROLLER[] = "joint_position_controller";
 
 }  // namespace CONTROLLER_ID
 
