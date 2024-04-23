@@ -289,7 +289,7 @@ int main(int argc, char** argv)
     std::string to = "tip_C1/head/top/insert/from";
     std::string to_parent = "tip_rack";
 
-    sb.setup(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, from, to, to_parent);
+    sb.setupInContact(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, from, to, to_parent);
   }
 
   t.compute_stage_id();
