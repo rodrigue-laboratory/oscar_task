@@ -325,41 +325,77 @@ void EjectTipToBin::setup(moveit::task_constructor::ContainerBase& container,   
                           const std::string& from,                                        //
                           const std::string& to)                                          //
 {
-  /// Move to Bin
+  double pre_approach_distance = 0.04;
+  double approach_distance = 0.04;
+  double pre_retreat_distance = 0.04;
+  double retreat_distance = 0.04;
+
+  auto move_to_wrapper = std::make_unique<StageWrapper>();
   {
-    geometry_msgs::PoseStamped goal;
-    goal.header.frame_id = to;
-
-    goal.pose.position.x = 0;
-    goal.pose.position.y = 0;
-    goal.pose.position.z = 0;
-    goal.pose.orientation.x = 0;
-    goal.pose.orientation.y = 0;
-    goal.pose.orientation.z = 0;
-    goal.pose.orientation.w = 1;
-
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("Move To Bin", solver);
-
-    stage->setGroup(planning_group_);
-    stage->setIKFrame(from);
-    stage->setGoal(goal);
-
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_controller_id_.controller);
-
-    container.add(std::move(stage));
+    move_to_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
   }
+
+  // Pre-Approach Wrapper
+  auto pre_approach_wrapper = std::make_unique<StageWrapper>();
+  {
+    pre_approach_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  // Approach Wrapper
+  auto approach_wrapper = std::make_unique<StageWrapper>();
+  {
+    approach_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  // Pre-Rtreat Wrapper
+  auto pre_retreat_wrapper = std::make_unique<StageWrapper>();
+  {
+    pre_retreat_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  // Retreat Wrapper
+  auto retreat_wrapper = std::make_unique<StageWrapper>();
+  {
+    retreat_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  auto serial = std::make_unique<moveit::task_constructor::SerialContainer>("post approach");
+
   /// Eject Tip
   {
     auto stage = mimik::pipette_p200::ejectTip("eject tip", pipette_id_.send_command, 0.01);
 
-    container.add(std::move(stage));
+    serial->add(std::move(stage));
   }
+
+  approachRetreat(container,                        //
+                  solver,                           //
+                  "approach retreat",               //
+                  planning_group_,                  //
+                  planning_end_effector_,           //
+                  from,                             //
+                  to,                               //
+                  pre_approach_distance,            //
+                  approach_distance,                //
+                  pre_retreat_distance,             //
+                  retreat_distance,                 //
+                  std::move(serial),                //
+                  std::move(move_to_wrapper),       //
+                  std::move(pre_approach_wrapper),  //
+                  std::move(approach_wrapper),      //
+                  std::move(pre_retreat_wrapper),   //
+                  std::move(retreat_wrapper));      //
 
   /// Detach tip from Robot
   std::string delimiter = "/";
   std::string from_token = from.substr(0, from.find(delimiter));
   {
-    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("Remove Tip from PS");
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("Detach tip from robot");
 
     stage->detachObject(from_token, robot_eef_link_);
 
