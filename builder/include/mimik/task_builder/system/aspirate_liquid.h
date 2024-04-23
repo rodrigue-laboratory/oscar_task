@@ -11,7 +11,57 @@
 namespace mimik {
 namespace task_builder {
 
-class AspirateLiquid
+class AspirateDispenseBase
+{
+public:
+  AspirateDispenseBase(const std::string& planning_group,                                   //
+                       const std::string& planning_end_effector,                            //
+                       const std::string& robot_base_link,                                  //
+                       const std::string& robot_eef_link,                                   //
+                       const std::string& cartesian_force_controller_name,                  //
+                       const JointPositionControllerID& joint_position_controller_id,       //
+                       const FZICartesianForceControllerID& cartesian_force_controller_id,  //
+                       const RobotiqSensorFT300ID& ft_sensor_id,                            //
+                       const MimikPipetteP200ControllerID& pipette_id,                      //
+                       const CartesianFeedbackID& cartesian_feedback_id,                    //
+                       const MoveToSolutionID& move_to_solution_id);
+
+protected:
+  void setupNonContact(moveit::task_constructor::ContainerBase& container,                //
+                       moveit::task_constructor::Stage* monitoring_stage_ptr,             //
+                       moveit::task_constructor::Stage::pointer&& pipette_command_stage,  //
+                       moveit::task_constructor::solvers::PlannerInterfacePtr solver,     //
+                       const std::string& from,                                           //
+                       const std::string& to,                                             //
+                       double to_offset,  // height wrt. bottom container
+                       double volume, double speed, std::size_t back_and_forth = 0);
+
+  void setupInContact(moveit::task_constructor::ContainerBase& container,                //
+                      moveit::task_constructor::Stage* monitoring_stage_ptr,             //
+                      moveit::task_constructor::Stage::pointer&& pipette_command_stage,  //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,     //
+                      const std::string& from,                                           //
+                      const std::string& to,                                             //
+                      double to_offset,                                                  //
+                      double volume, double speed, std::size_t back_and_forth = 0);
+
+protected:
+  const std::string planning_group_;
+  const std::string planning_end_effector_;
+  const std::string robot_base_link_;
+  const std::string robot_eef_link_;
+  const std::string cartesian_force_controller_name_;
+  const JointPositionControllerID joint_position_controller_id_;
+  const FZICartesianForceControllerID cartesian_force_controller_id_;
+  const RobotiqSensorFT300ID ft_sensor_id_;
+  const MimikPipetteP200ControllerID pipette_id_;
+  const CartesianFeedbackID cartesian_feedback_id_;
+  const MoveToSolutionID move_to_solution_id_;
+
+  const fzi_cartesian_controllers::StateFeedbackTopics controller_feedback_topics_;
+};
+
+class AspirateLiquid : public AspirateDispenseBase
 {
 public:
   AspirateLiquid(const std::string& planning_group,                                   //
@@ -41,24 +91,9 @@ public:
                       const std::string& to,                                          //
                       double to_offset,                                               //
                       double volume, double speed, std::size_t back_and_forth = 0);
-
-private:
-  const std::string planning_group_;
-  const std::string planning_end_effector_;
-  const std::string robot_base_link_;
-  const std::string robot_eef_link_;
-  const std::string cartesian_force_controller_name_;
-  const JointPositionControllerID joint_position_controller_id_;
-  const FZICartesianForceControllerID cartesian_force_controller_id_;
-  const RobotiqSensorFT300ID ft_sensor_id_;
-  const MimikPipetteP200ControllerID& pipette_id_;
-  const CartesianFeedbackID cartesian_feedback_id_;
-  const MoveToSolutionID move_to_solution_id_;
-
-  const fzi_cartesian_controllers::StateFeedbackTopics controller_feedback_topics_;
 };
 
-class DispenseLiquid
+class DispenseLiquid : public AspirateDispenseBase
 {
 public:
   DispenseLiquid(const std::string& planning_group,                                   //
@@ -88,21 +123,6 @@ public:
                       const std::string& to,                                          //
                       double to_offset,                                               //
                       double volume, double speed, std::size_t back_and_forth = 0);
-
-private:
-  const std::string planning_group_;
-  const std::string planning_end_effector_;
-  const std::string robot_base_link_;
-  const std::string robot_eef_link_;
-  const std::string cartesian_force_controller_name_;
-  const JointPositionControllerID joint_position_controller_id_;
-  const FZICartesianForceControllerID cartesian_force_controller_id_;
-  const RobotiqSensorFT300ID ft_sensor_id_;
-  const MimikPipetteP200ControllerID& pipette_id_;
-  const CartesianFeedbackID cartesian_feedback_id_;
-  const MoveToSolutionID move_to_solution_id_;
-
-  const fzi_cartesian_controllers::StateFeedbackTopics controller_feedback_topics_;
 };
 
 }  // namespace task_builder
