@@ -313,13 +313,15 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
    * Retreat
    */
   {
-    retreat(container,                    //
-            solver,                       //
-            to_object,                    //
-            from_object,                  //
-            retreat_min_distance,         //
-            retreat_max_distance,         //
-            std::move(retreat_wrapper));  //
+    retreat(container,    //
+            solver,       //
+            from_object,  //
+            to_object,    //
+            pre_retreat_distance,
+            retreat_min_distance,            //
+            retreat_max_distance,            //
+            std::move(pre_retreat_wrapper),  //
+            std::move(retreat_wrapper));     //
   }
 }
 
