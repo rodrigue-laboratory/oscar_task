@@ -293,7 +293,33 @@ int main(int argc, char** argv)
     std::string to = "tip_C1/head/top/insert/from";
     std::string to_parent = "tip_rack";
 
-    sb.setup(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, from, to, to_parent);
+    sb.setupInContact(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, from, to, to_parent);
+  }
+
+  /**
+   * Monitoring stage
+   */
+  {
+    auto stage = std::make_unique<stages::NoOp>("monitoring stage");
+
+    monitoring_stage_ptr = stage.get();
+
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Connect to Task
+   */
+  {
+    auto stage = std::make_unique<stages::Connect>(
+        "move to pre-insert",
+        stages::Connect::GroupPlannerVector{ { MOVEIT_PLANNING::PIPETTE_GROUP, pilz_planner_lin } });
+    stage->setTimeout(5.0);
+    stage->properties().configureInitFrom(Stage::PARENT);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), CONTROLLER_ID::JOINT_POSITION_CONTROLLER);
+
+    t.add(std::move(stage));
   }
 
   /**
@@ -326,10 +352,25 @@ int main(int argc, char** argv)
                          double to_offset,                                               // height wrt. bottom container
                          double volume, double speed, std::size_t back_and_forth = 0);
 
-    std::string from = "tip_C1/container/add";
-    std::string to = "pcr/A1/container/remove";
+    std::string from = "tip_C1/tip/insert/into";
+    std::string to = "pcr/C1/container";
 
-    sb.setupNonContact(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, from, to, 0.02, 0, 0);
+    sb.setupInContact(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, from, to, 0.015, 0, 0);
+  }
+
+  /**
+   * Eject Tip
+   */
+  {
+    const JointPositionControllerID joint_position_id{ .controller = CONTROLLER_ID::JOINT_POSITION_CONTROLLER };
+    const MimikPipetteP200ControllerID pipette_id{ .send_command = CONTROLLER_ID::PIPETTE_SEND_COMMAND };
+
+    EjectTipToBin sb(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::PIPETTE_TCP_LINK,
+                     joint_position_id, pipette_id);
+
+    std::string from = "tip_C1/tip/insert/into";
+    std::string to = "tip_bin";
+    sb.setup(*t.stages(), pilz_planner_lin, from, to);
   }
 
   t.compute_stage_id();
