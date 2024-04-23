@@ -196,11 +196,11 @@ int main(int argc, char** argv)
 
   moveit::task_constructor::Stage* monitoring_stage_ptr;
 
-  // Stop Feedback
-  {
-    auto stage = cartesian_feedback::stopFeedback("stop cartesian feednback", CONTROLLER_ID::CARTESIAN_FEEDBACK_STOP);
-    t.add(std::move(stage));
-  }
+  // // Stop Feedback
+  // {
+  //   auto stage = cartesian_feedback::stopFeedback("stop cartesian feednback",
+  //   CONTROLLER_ID::CARTESIAN_FEEDBACK_STOP); t.add(std::move(stage));
+  // }
 
   if (simulation)
   {
@@ -261,123 +261,93 @@ int main(int argc, char** argv)
   pilz_planner_lin->setProperty("max_velocity_scaling_factor", 0.1);
   pilz_planner_lin->setProperty("max_acceleration_scaling_factor", 0.25);
 
-  /**
-   * Connect to Task
-   */
+  const JointPositionControllerID joint_position_id{ .controller = CONTROLLER_ID::JOINT_POSITION_CONTROLLER };
+  const FZICartesianForceControllerID force_controller_id{
+    .start = CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_START,
+    .send_wrench = CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_SEND_WRENCH,
+    .stop = CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_STOP
+  };
+  const RobotiqSensorFT300ID ft_sensor_id{ .send_command = CONTROLLER_ID::FTS_SEND_COMMAND };
+  const CartesianFeedbackID feedback_id{ .start = CONTROLLER_ID::CARTESIAN_FEEDBACK_START,
+                                         .send_goal = CONTROLLER_ID::CARTESIAN_FEEDBACK_SEND_GOAL,
+                                         .stop = CONTROLLER_ID::CARTESIAN_FEEDBACK_STOP };
+  const MoveToSolutionID move_to_solution_id{ .end_trajectory = CONTROLLER_ID::MOVE_TO_SOLUTION_END_TRAJECTORY };
+  const MimikPipetteP200ControllerID pipette_id{ .send_command = CONTROLLER_ID::PIPETTE_SEND_COMMAND };
+
+  InsertTipToPipette insert_tip(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::BASE_LINK,
+                                state, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE, joint_position_id,
+                                force_controller_id, ft_sensor_id, feedback_id, move_to_solution_id);
+
+  AspirateLiquid aspirate_liquid(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::BASE_LINK,
+                                 ROBOT_LINK::PIPETTE_TCP_LINK, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE,
+                                 joint_position_id, force_controller_id, ft_sensor_id, pipette_id, feedback_id,
+                                 move_to_solution_id);
+
+  EjectTipToBin eject_tip(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::PIPETTE_TCP_LINK,
+                          joint_position_id, pipette_id);
+
+  std::vector<std::string> object_id{
+    "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12",
+  };
+
+  // std::vector<std::string> object_id{ "C1", "C2" };
+
+  for (std::size_t i = 0; i < object_id.size(); ++i)
   {
-    auto stage = std::make_unique<stages::Connect>(
-        "move to pre-insert",
-        stages::Connect::GroupPlannerVector{ { MOVEIT_PLANNING::PIPETTE_GROUP, pilz_planner_lin } });
-    stage->setTimeout(5.0);
-    stage->properties().configureInitFrom(Stage::PARENT);
+    // /**
+    //  * Monitoring stage
+    //  */
+    // {
+    //   auto stage = std::make_unique<stages::NoOp>("monitoring stage");
 
-    passthrough_controllers::executeTrajectory(stage->properties(), CONTROLLER_ID::JOINT_POSITION_CONTROLLER);
+    //   monitoring_stage_ptr = stage.get();
 
-    t.add(std::move(stage));
-  }
+    //   t.add(std::move(stage));
+    // }
 
-  /**
-   * Insert Tip to Pipette
-   */
-  {
-    const JointPositionControllerID joint_position_id{ .controller = CONTROLLER_ID::JOINT_POSITION_CONTROLLER };
-    const FZICartesianForceControllerID force_controller_id{
-      .start = CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_START,
-      .send_wrench = CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_SEND_WRENCH,
-      .stop = CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_STOP
-    };
-    const RobotiqSensorFT300ID ft_sensor_id{ .send_command = CONTROLLER_ID::FTS_SEND_COMMAND };
-    const CartesianFeedbackID feedback_id{ .start = CONTROLLER_ID::CARTESIAN_FEEDBACK_START,
-                                           .send_goal = CONTROLLER_ID::CARTESIAN_FEEDBACK_SEND_GOAL,
-                                           .stop = CONTROLLER_ID::CARTESIAN_FEEDBACK_STOP };
-    const MoveToSolutionID move_to_solution_id{ .end_trajectory = CONTROLLER_ID::MOVE_TO_SOLUTION_END_TRAJECTORY };
+    // /**
+    //  * Connect to Task
+    //  */
+    // {
+    //   auto stage = std::make_unique<stages::Connect>(
+    //       "move to pre-insert",
+    //       stages::Connect::GroupPlannerVector{ { MOVEIT_PLANNING::PIPETTE_GROUP, pilz_planner_lin } });
+    //   stage->setTimeout(5.0);
+    //   stage->properties().configureInitFrom(Stage::PARENT);
 
-    InsertTipToPipette sb(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::BASE_LINK, state,
-                          ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE, joint_position_id, force_controller_id,
-                          ft_sensor_id, feedback_id, move_to_solution_id);
+    //   passthrough_controllers::executeTrajectory(stage->properties(), CONTROLLER_ID::JOINT_POSITION_CONTROLLER);
 
-    std::string from = "pipette_tcp";
-    std::string to = "tip_C1/head/top/insert/from";
-    std::string to_parent = "tip_rack";
+    //   t.add(std::move(stage));
+    // }
+    /**
+     * Insert Tip to Pipette
+     */
+    {
+      std::string from = "pipette_tcp";
+      std::string to = "tip_" + object_id[i] + "/head/top/insert/from";
+      std::string to_parent = "tip_rack";
 
-    sb.setupInContact(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, from, to, to_parent);
-  }
+      insert_tip.setupNoContact(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, from, to, to_parent);
+    }
 
-  // /**
-  //  * Monitoring stage
-  //  */
-  // {
-  //   auto stage = std::make_unique<stages::NoOp>("monitoring stage");
+    /**
+     * Dispense Liquid to Well
+     */
+    {
+      std::string from = "tip_" + object_id[i] + "/tip/insert/into";
+      std::string to = "pcr/" + object_id[i] + "/container";
 
-  //   monitoring_stage_ptr = stage.get();
+      aspirate_liquid.setupNoContact(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, from, to, 0.015, 0, 0);
+    }
 
-  //   t.add(std::move(stage));
-  // }
-
-  // /**
-  //  * Connect to Task
-  //  */
-  // {
-  //   auto stage = std::make_unique<stages::Connect>(
-  //       "move to pre-insert",
-  //       stages::Connect::GroupPlannerVector{ { MOVEIT_PLANNING::PIPETTE_GROUP, pilz_planner_lin } });
-  //   stage->setTimeout(5.0);
-  //   stage->properties().configureInitFrom(Stage::PARENT);
-
-  //   passthrough_controllers::executeTrajectory(stage->properties(), CONTROLLER_ID::JOINT_POSITION_CONTROLLER);
-
-  //   t.add(std::move(stage));
-  // }
-
-  /**
-   * Dispense Liquid to Well
-   */
-  {
-    const JointPositionControllerID joint_position_id{ .controller = CONTROLLER_ID::JOINT_POSITION_CONTROLLER };
-    const FZICartesianForceControllerID force_controller_id{
-      .start = CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_START,
-      .send_wrench = CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_SEND_WRENCH,
-      .stop = CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_STOP
-    };
-    const RobotiqSensorFT300ID ft_sensor_id{ .send_command = CONTROLLER_ID::FTS_SEND_COMMAND };
-    const CartesianFeedbackID feedback_id{ .start = CONTROLLER_ID::CARTESIAN_FEEDBACK_START,
-                                           .send_goal = CONTROLLER_ID::CARTESIAN_FEEDBACK_SEND_GOAL,
-                                           .stop = CONTROLLER_ID::CARTESIAN_FEEDBACK_STOP };
-    const MoveToSolutionID move_to_solution_id{ .end_trajectory = CONTROLLER_ID::MOVE_TO_SOLUTION_END_TRAJECTORY };
-    const MimikPipetteP200ControllerID pipette_id{ .send_command = CONTROLLER_ID::PIPETTE_SEND_COMMAND };
-
-    AspirateLiquid sb(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::BASE_LINK,
-                      ROBOT_LINK::PIPETTE_TCP_LINK, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE,
-                      joint_position_id, force_controller_id, ft_sensor_id, pipette_id, feedback_id,
-                      move_to_solution_id);
-
-    void setupNonContact(moveit::task_constructor::ContainerBase & container,            //
-                         moveit::task_constructor::Stage * monitoring_stage_ptr,         //
-                         moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
-                         const std::string& from,                                        //
-                         const std::string& to,                                          //
-                         double to_offset,                                               // height wrt. bottom container
-                         double volume, double speed, std::size_t back_and_forth = 0);
-
-    std::string from = "tip_C1/tip/insert/into";
-    std::string to = "pcr/C1/container";
-
-    sb.setupInContact(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, from, to, 0.015, 0, 0);
-  }
-
-  /**
-   * Eject Tip
-   */
-  {
-    const JointPositionControllerID joint_position_id{ .controller = CONTROLLER_ID::JOINT_POSITION_CONTROLLER };
-    const MimikPipetteP200ControllerID pipette_id{ .send_command = CONTROLLER_ID::PIPETTE_SEND_COMMAND };
-
-    EjectTipToBin sb(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::PIPETTE_TCP_LINK,
-                     joint_position_id, pipette_id);
-
-    std::string from = "tip_C1/tip/insert/into";
-    std::string to = "tip_bin";
-    sb.setup(*t.stages(), pilz_planner_lin, from, to);
+    /**
+     * Eject Tip
+     */
+    {
+      std::string from = "tip_" + object_id[i] + "/tip/insert/into";
+      std::string to = "tip_bin";
+      eject_tip.setup(*t.stages(), pilz_planner_lin, from, to);
+    }
   }
 
   t.compute_stage_id();
