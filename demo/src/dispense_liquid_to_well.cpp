@@ -296,31 +296,31 @@ int main(int argc, char** argv)
     sb.setupInContact(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, from, to, to_parent);
   }
 
-  /**
-   * Monitoring stage
-   */
-  {
-    auto stage = std::make_unique<stages::NoOp>("monitoring stage");
+  // /**
+  //  * Monitoring stage
+  //  */
+  // {
+  //   auto stage = std::make_unique<stages::NoOp>("monitoring stage");
 
-    monitoring_stage_ptr = stage.get();
+  //   monitoring_stage_ptr = stage.get();
 
-    t.add(std::move(stage));
-  }
+  //   t.add(std::move(stage));
+  // }
 
-  /**
-   * Connect to Task
-   */
-  {
-    auto stage = std::make_unique<stages::Connect>(
-        "move to pre-insert",
-        stages::Connect::GroupPlannerVector{ { MOVEIT_PLANNING::PIPETTE_GROUP, pilz_planner_lin } });
-    stage->setTimeout(5.0);
-    stage->properties().configureInitFrom(Stage::PARENT);
+  // /**
+  //  * Connect to Task
+  //  */
+  // {
+  //   auto stage = std::make_unique<stages::Connect>(
+  //       "move to pre-insert",
+  //       stages::Connect::GroupPlannerVector{ { MOVEIT_PLANNING::PIPETTE_GROUP, pilz_planner_lin } });
+  //   stage->setTimeout(5.0);
+  //   stage->properties().configureInitFrom(Stage::PARENT);
 
-    passthrough_controllers::executeTrajectory(stage->properties(), CONTROLLER_ID::JOINT_POSITION_CONTROLLER);
+  //   passthrough_controllers::executeTrajectory(stage->properties(), CONTROLLER_ID::JOINT_POSITION_CONTROLLER);
 
-    t.add(std::move(stage));
-  }
+  //   t.add(std::move(stage));
+  // }
 
   /**
    * Dispense Liquid to Well

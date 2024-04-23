@@ -3,7 +3,7 @@
 #include <mimik/task_builder/tool/mimik_pipette_p200.h>
 #include <mimik/task_builder/definitions.h>
 
-#include <mimik/task_builder/primitive/approach_retreat.h>
+#include <mimik/task_builder/primitive/approach_retreat_simple.h>
 #include <mimik/task_builder/robot/move_to_solution.h>
 #include <mimik/task_builder/robot/passthrough_controllers.h>
 #include <mimik/task_builder/system/apply_wrench.h>
@@ -58,14 +58,20 @@ void AspirateDispenseBase::setupNonContact(moveit::task_constructor::ContainerBa
   double retreat_min_distance = 0.03;
   double retreat_max_distance = 0.06;
 
-  auto object_offset = Eigen::Isometry3d::Identity();
-  object_offset.translation().x() = to_offset;
+  auto to_object_offset = Eigen::Isometry3d::Identity();
+  to_object_offset.translation().x() = to_offset;
 
   // Remove subframe delimiter, if any
   std::string delimiter = "/";
 
   std::string from_token = from.substr(0, from.find(delimiter));
   std::string to_token = to.substr(0, to.find(delimiter));
+
+  auto move_to_wrapper = std::make_unique<StageWrapper>();
+  {
+    move_to_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
 
   // Pre-Approach Wrapper
   auto pre_approach_wrapper = std::make_unique<StageWrapper>();
@@ -117,15 +123,13 @@ void AspirateDispenseBase::setupNonContact(moveit::task_constructor::ContainerBa
                   planning_end_effector_,            //
                   from,                              //
                   to,                                //
-                  object_offset,                     //
-                  angle_delta,                       //
-                  pre_approach_min_distance,         //
+                  to_object_offset,                  //
                   pre_approach_max_distance,         //
                   approach_distance,                 //
                   pre_retreat_distance,              //
-                  retreat_min_distance,              //
                   retreat_max_distance,              //
                   std::move(pipette_command_stage),  //
+                  std::move(move_to_wrapper),        //
                   std::move(pre_approach_wrapper),   //
                   std::move(approach_wrapper),       //
                   std::move(pre_retreat_wrapper),    //
@@ -149,8 +153,15 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
   double retreat_min_distance = 0.04;
   double retreat_max_distance = 0.1;
 
-  auto object_offset = Eigen::Isometry3d::Identity();
-  object_offset.translation().x() = to_offset;
+  auto to_object_offset = Eigen::Isometry3d::Identity();
+  to_object_offset.translation().x() = to_offset;
+
+  // Move To Start
+  auto move_to_wrapper = std::make_unique<StageWrapper>();
+  {
+    move_to_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
 
   // Pre-Approach Wrapper
   auto pre_approach_wrapper = std::make_unique<StageWrapper>();
@@ -290,15 +301,13 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
                   planning_end_effector_,            //
                   from,                              //
                   to,                                //
-                  object_offset,                     //
-                  angle_delta,                       //
-                  pre_approach_min_distance,         //
+                  to_object_offset,                  //
                   pre_approach_max_distance,         //
                   approach_distance,                 //
                   pre_retreat_distance,              //
-                  retreat_min_distance,              //
                   retreat_max_distance,              //
                   std::move(pipette_command_stage),  //
+                  std::move(move_to_wrapper),        //
                   std::move(pre_approach_wrapper),   //
                   std::move(approach_wrapper),       //
                   std::move(pre_retreat_wrapper),    //
