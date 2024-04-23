@@ -25,7 +25,6 @@ namespace mimik {
 namespace task_builder {
 
 void approach(moveit::task_constructor::ContainerBase& container,             //
-              moveit::task_constructor::Stage* monitoring_stage_ptr,          //
               moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
               const std::string& stage_name,                                  //
               const std::string& group_name,                                  //
@@ -38,13 +37,12 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
               StageWrapper::pointer&& pre_approach_wrapper,                   //
               StageWrapper::pointer&& approach_wrapper)
 {
-  approach(container,             //
-           monitoring_stage_ptr,  //
-           solver,                //
-           stage_name,            //
-           group_name,            //
-           eef_name,              //
-           from_object,           //
+  approach(container,    //
+           solver,       //
+           stage_name,   //
+           group_name,   //
+           eef_name,     //
+           from_object,  //
            Eigen::Isometry3d::Identity(),
            to_object,  //
            Eigen::Isometry3d::Identity(),
@@ -56,7 +54,6 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
 }
 
 void approach(moveit::task_constructor::ContainerBase& container,             //
-              moveit::task_constructor::Stage* monitoring_stage_ptr,          //
               moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
               const std::string& stage_name,                                  //
               const std::string& group_name,                                  //
@@ -71,13 +68,12 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
               StageWrapper::pointer&& approach_wrapper)                       //
 
 {
-  approach(container,             //
-           monitoring_stage_ptr,  //
-           solver,                //
-           stage_name,            //
-           group_name,            //
-           eef_name,              //
-           from_object,           //
+  approach(container,    //
+           solver,       //
+           stage_name,   //
+           group_name,   //
+           eef_name,     //
+           from_object,  //
            from_object_offset,
            to_object,  //
            Eigen::Isometry3d::Identity(),
@@ -89,7 +85,6 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
 }
 
 void approach(moveit::task_constructor::ContainerBase& container,             //
-              moveit::task_constructor::Stage* monitoring_stage_ptr,          //
               moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
               const std::string& stage_name,                                  //
               const std::string& group_name,                                  //
@@ -103,13 +98,12 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
               StageWrapper::pointer&& pre_approach_wrapper,                   //
               StageWrapper::pointer&& approach_wrapper)                       //
 {
-  approach(container,             //
-           monitoring_stage_ptr,  //
-           solver,                //
-           stage_name,            //
-           group_name,            //
-           eef_name,              //
-           from_object,           //
+  approach(container,    //
+           solver,       //
+           stage_name,   //
+           group_name,   //
+           eef_name,     //
+           from_object,  //
            Eigen::Isometry3d::Identity(),
            to_object,                        //
            to_object_offset,                 //
@@ -121,7 +115,6 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
 }
 
 void approach(moveit::task_constructor::ContainerBase& container,             //
-              moveit::task_constructor::Stage* monitoring_stage_ptr,          //
               moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
               const std::string& stage_name,                                  //
               const std::string& group_name,                                  //
@@ -251,7 +244,6 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
 }
 
 void approachRetreat(moveit::task_constructor::ContainerBase& container,                  //
-                     moveit::task_constructor::Stage* monitoring_stage_ptr,               //
                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,       //
                      const std::string& stage_name,                                       //
                      const std::string& group_name,                                       //
@@ -270,7 +262,6 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
                      StageWrapper::pointer&& retreat_wrapper)
 {
   approachRetreat(container,                           //
-                  monitoring_stage_ptr,                //
                   solver,                              //
                   stage_name,                          //
                   group_name,                          //
@@ -292,7 +283,6 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
 }
 
 void approachRetreat(moveit::task_constructor::ContainerBase& container,                  //
-                     moveit::task_constructor::Stage* monitoring_stage_ptr,               //
                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,       //
                      const std::string& stage_name,                                       //
                      const std::string& group_name,                                       //
@@ -312,7 +302,6 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
                      StageWrapper::pointer&& retreat_wrapper)
 {
   approachRetreat(container,                           //
-                  monitoring_stage_ptr,                //
                   solver,                              //
                   stage_name,                          //
                   group_name,                          //
@@ -334,7 +323,6 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
 }
 
 void approachRetreat(moveit::task_constructor::ContainerBase& container,                  //
-                     moveit::task_constructor::Stage* monitoring_stage_ptr,               //
                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,       //
                      const std::string& stage_name,                                       //
                      const std::string& group_name,                                       //
@@ -354,7 +342,6 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
                      StageWrapper::pointer&& retreat_wrapper)
 {
   approachRetreat(container,                           //
-                  monitoring_stage_ptr,                //
                   solver,                              //
                   stage_name,                          //
                   group_name,                          //
@@ -376,7 +363,6 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
 }
 
 void approachRetreat(moveit::task_constructor::ContainerBase& container,                  //
-                     moveit::task_constructor::Stage* monitoring_stage_ptr,               //
                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,       //
                      const std::string& stage_name,                                       //
                      const std::string& group_name,                                       //
@@ -401,7 +387,6 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
    */
   {
     approach(container,                        //
-             monitoring_stage_ptr,             //
              solver,                           //
              stage_name,                       //
              group_name,                       //

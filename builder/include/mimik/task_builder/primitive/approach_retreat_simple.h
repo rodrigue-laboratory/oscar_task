@@ -8,7 +8,6 @@
 namespace mimik {
 namespace task_builder {
 void approach(moveit::task_constructor::ContainerBase& container,             //
-              moveit::task_constructor::Stage* monitoring_stage_ptr,          //
               moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
               const std::string& stage_name,                                  //
               const std::string& group_name,                                  //
@@ -22,7 +21,6 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
               StageWrapper::pointer&& approach_wrapper);                      //
 
 void approach(moveit::task_constructor::ContainerBase& container,             //
-              moveit::task_constructor::Stage* monitoring_stage_ptr,          //
               moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
               const std::string& stage_name,                                  //
               const std::string& group_name,                                  //
@@ -37,7 +35,6 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
               StageWrapper::pointer&& approach_wrapper);                      //
 
 void approach(moveit::task_constructor::ContainerBase& container,             //
-              moveit::task_constructor::Stage* monitoring_stage_ptr,          //
               moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
               const std::string& stage_name,                                  //
               const std::string& group_name,                                  //
@@ -52,7 +49,6 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
               StageWrapper::pointer&& approach_wrapper);                      //
 
 void approach(moveit::task_constructor::ContainerBase& container,             //
-              moveit::task_constructor::Stage* monitoring_stage_ptr,          //
               moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
               const std::string& stage_name,                                  //
               const std::string& group_name,                                  //
@@ -77,7 +73,6 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
              StageWrapper::pointer&& retreat_wrapper);                       //
 
 void approachRetreat(moveit::task_constructor::ContainerBase& container,                  //
-                     moveit::task_constructor::Stage* monitoring_stage_ptr,               //
                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,       //
                      const std::string& stage_name,                                       //
                      const std::string& group_name,                                       //
@@ -96,7 +91,6 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
                      StageWrapper::pointer&& retreat_wrapper);                            //
 
 void approachRetreat(moveit::task_constructor::ContainerBase& container,                  //
-                     moveit::task_constructor::Stage* monitoring_stage_ptr,               //
                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,       //
                      const std::string& stage_name,                                       //
                      const std::string& group_name,                                       //
@@ -116,7 +110,6 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
                      StageWrapper::pointer&& retreat_wrapper);                            //
 
 void approachRetreat(moveit::task_constructor::ContainerBase& container,                  //
-                     moveit::task_constructor::Stage* monitoring_stage_ptr,               //
                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,       //
                      const std::string& stage_name,                                       //
                      const std::string& group_name,                                       //
@@ -136,7 +129,6 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
                      StageWrapper::pointer&& retreat_wrapper);                            //
 
 void approachRetreat(moveit::task_constructor::ContainerBase& container,                  //
-                     moveit::task_constructor::Stage* monitoring_stage_ptr,               //
                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,       //
                      const std::string& stage_name,                                       //
                      const std::string& group_name,                                       //
