@@ -157,6 +157,8 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
     tf::poseEigenToMsg(to_object_offset, goal.pose);
     goal.pose.position.x = goal.pose.position.x - (pre_approach_distance + approach_distance);
 
+    stage->setGoal(goal);
+
     if (move_to_wrapper)
       move_to_wrapper->wrapStage(container, std::move(stage));
   }
