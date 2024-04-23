@@ -43,12 +43,12 @@ InsertTipToPipette::InsertTipToPipette(const std::string& planning_group,       
 {
 }
 
-void InsertTipToPipette::setup(moveit::task_constructor::ContainerBase& container,
-                               moveit::task_constructor::Stage* monitoring_stage_ptr,
-                               moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
-                               const std::string& from, const std::string& to, const std::string& to_parent)
+void InsertTipToPipette::setupInContact(moveit::task_constructor::ContainerBase& container,
+                                        moveit::task_constructor::Stage* monitoring_stage_ptr,
+                                        moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                        const std::string& from, const std::string& to, const std::string& to_parent)
 {
-  double angle_delta = 2 * M_PI / 8.0;
+  double angle_delta = 2 * M_PI / 1.0;
   double pre_approach_min_distance = 0.06;
   double pre_approach_max_distance = 0.1;
   double insert_distance = 0.006;  // Need to be closed to compensate for force controller deviation
