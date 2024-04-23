@@ -36,6 +36,13 @@ public:
                       const std::string& to,                                          //
                       const std::string& to_parent = "");                             //
 
+  void setupNoContact(moveit::task_constructor::ContainerBase& container,             //
+                      moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                      const std::string& from,                                        //
+                      const std::string& to,                                          //
+                      const std::string& to_parent = "");                             //
+
 private:
   const std::string planning_group_;
   const std::string planning_end_effector_;

@@ -3,6 +3,7 @@
 #include <mimik/task_builder/definitions.h>
 
 #include <mimik/task_builder/primitive/insert_object.h>
+#include <mimik/task_builder/primitive/approach_retreat_simple.h>
 #include <mimik/task_builder/robot/move_to_solution.h>
 #include <mimik/task_builder/robot/passthrough_controllers.h>
 #include <mimik/task_builder/tool/mimik_pipette_p200.h>
@@ -211,6 +212,95 @@ void InsertTipToPipette::setupInContact(moveit::task_constructor::ContainerBase&
                      allow_collision_names,            //
                      attached_object_names,            //
                      nullptr,                          //
+                     std::move(pre_approach_wrapper),  //
+                     std::move(approach_wrapper),      //
+                     std::move(pre_retreat_wrapper),   //
+                     std::move(retreat_wrapper));      //
+}
+
+void InsertTipToPipette::setupNoContact(moveit::task_constructor::ContainerBase& container,
+                                        moveit::task_constructor::Stage* monitoring_stage_ptr,
+                                        moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                        const std::string& from, const std::string& to, const std::string& to_parent)
+{
+  double angle_delta = 2 * M_PI / 1.0;
+  double pre_approach_min_distance = 0.06;
+  double pre_approach_max_distance = 0.1;
+  double insert_distance = 0.006;  // Need to be closed to compensate for force controller deviation
+                                   // due to load balancer trigerring ...
+  // double pre_retreat_distance = 0.045 + 0.005;  // remove tip from rack + 5mm offset
+  double pre_retreat_distance = insert_distance;
+  double retreat_min_distance = 0.04;
+  double retreat_max_distance = 0.1;
+
+  auto jmg = start_state_.getJointModelGroup(planning_group_);
+  auto object_offset = Eigen::Isometry3d::Identity();
+
+  // Remove subframe delimiter, if any
+  std::string delimiter = "/";
+
+  std::string from_token = from.substr(0, from.find(delimiter));
+  std::string to_token = to.substr(0, to.find(delimiter));
+
+  NamePairs attached_object_names{
+    { to_token, from_token },
+  };
+  NamePairs allow_collision_names{
+    { to_parent, to_token }
+    // { "tip_rack", "tip_C1" },
+    // { "tip_rack_adapter", "tip_C1" },
+  };
+
+  auto move_to_wrapper = std::make_unique<StageWrapper>();
+  {
+    move_to_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  /// Pre-Approach Wrapper
+  auto pre_approach_wrapper = std::make_unique<StageWrapper>();
+  {
+    pre_approach_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  /// Approach Wrapper
+  auto approach_wrapper = std::make_unique<StageWrapper>();
+  {
+    approach_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  /// Pre-Rtreat Wrapper
+  auto pre_retreat_wrapper = std::make_unique<StageWrapper>();
+  {
+    pre_retreat_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  // Retreat Wrapper
+  auto retreat_wrapper = std::make_unique<StageWrapper>();
+  {
+    retreat_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  insertAttachObject(container,                        //
+                     solver,                           //
+                     "insert object",                  //
+                     *jmg,                             //
+                     planning_group_,                  //
+                     planning_end_effector_,           //
+                     from,                             //
+                     to,                               //
+                     pre_approach_max_distance,        //
+                     insert_distance,                  //
+                     pre_retreat_distance,             //
+                     retreat_max_distance,             //
+                     allow_collision_names,            //
+                     attached_object_names,            //
+                     nullptr,                          //
+                     std::move(move_to_wrapper),       //
                      std::move(pre_approach_wrapper),  //
                      std::move(approach_wrapper),      //
                      std::move(pre_retreat_wrapper),   //
