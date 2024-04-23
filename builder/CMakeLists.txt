@@ -43,6 +43,7 @@ add_library(${PROJECT_NAME}
   src/primitive/grasp_object.cpp
   src/primitive/insert_object.cpp
   src/primitive/approach_retreat.cpp
+  src/primitive/approach_retreat_simple.cpp
 
   src/robot/cartesian_feedback.cpp
   src/robot/controller_manager.cpp
