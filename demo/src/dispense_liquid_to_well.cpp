@@ -61,6 +61,7 @@
 #include <mimik/task_builder/system/insert.h>
 #include <mimik/task_builder/system/aspirate_liquid.h>
 #include <mimik/task_builder/robot/passthrough_controllers.h>
+#include <mimik/task_builder/robot/cartesian_feedback.h>
 
 #include <mimik/task_execution/task_manager.h>
 #include <mimik/task_execution/robot/mtc_execute_task_solution.h>
@@ -194,6 +195,12 @@ int main(int argc, char** argv)
   auto cartesian_interpolation = std::make_shared<solvers::CartesianPath>();
 
   moveit::task_constructor::Stage* monitoring_stage_ptr;
+
+  // Stop Feedback
+  {
+    auto stage = cartesian_feedback::stopFeedback("stop cartesian feednback", CONTROLLER_ID::CARTESIAN_FEEDBACK_STOP);
+    t.add(std::move(stage));
+  }
 
   if (simulation)
   {
