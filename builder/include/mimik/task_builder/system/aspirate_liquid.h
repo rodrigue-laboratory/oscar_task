@@ -27,14 +27,14 @@ public:
                        const MoveToSolutionID& move_to_solution_id);
 
 protected:
-  void setupNonContact(moveit::task_constructor::ContainerBase& container,                //
-                       moveit::task_constructor::Stage* monitoring_stage_ptr,             //
-                       moveit::task_constructor::Stage::pointer&& pipette_command_stage,  //
-                       moveit::task_constructor::solvers::PlannerInterfacePtr solver,     //
-                       const std::string& from,                                           //
-                       const std::string& to,                                             //
-                       double to_offset,  // height wrt. bottom container
-                       double volume, double speed, std::size_t back_and_forth = 0);
+  void setupNoContact(moveit::task_constructor::ContainerBase& container,                //
+                      moveit::task_constructor::Stage* monitoring_stage_ptr,             //
+                      moveit::task_constructor::Stage::pointer&& pipette_command_stage,  //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,     //
+                      const std::string& from,                                           //
+                      const std::string& to,                                             //
+                      double to_offset,                                                  // height wrt. bottom container
+                      double volume, double speed, std::size_t back_and_forth = 0);
 
   void setupInContact(moveit::task_constructor::ContainerBase& container,                //
                       moveit::task_constructor::Stage* monitoring_stage_ptr,             //
@@ -76,13 +76,13 @@ public:
                  const CartesianFeedbackID& cartesian_feedback_id,                    //
                  const MoveToSolutionID& move_to_solution_id);
 
-  void setupNonContact(moveit::task_constructor::ContainerBase& container,             //
-                       moveit::task_constructor::Stage* monitoring_stage_ptr,          //
-                       moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
-                       const std::string& from,                                        //
-                       const std::string& to,                                          //
-                       double to_offset,                                               // height wrt. bottom container
-                       double volume, double speed, std::size_t back_and_forth = 0);
+  void setupNoContact(moveit::task_constructor::ContainerBase& container,             //
+                      moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                      const std::string& from,                                        //
+                      const std::string& to,                                          //
+                      double to_offset,                                               // height wrt. bottom container
+                      double volume, double speed, std::size_t back_and_forth = 0);
 
   void setupInContact(moveit::task_constructor::ContainerBase& container,             //
                       moveit::task_constructor::Stage* monitoring_stage_ptr,          //
@@ -108,13 +108,13 @@ public:
                  const CartesianFeedbackID& cartesian_feedback_id,                    //
                  const MoveToSolutionID& move_to_solution_id);
 
-  void setupNonContact(moveit::task_constructor::ContainerBase& container,             //
-                       moveit::task_constructor::Stage* monitoring_stage_ptr,          //
-                       moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
-                       const std::string& from,                                        //
-                       const std::string& to,                                          //
-                       double to_offset,                                               // height wrt. bottom container
-                       double volume, double speed, std::size_t back_and_forth = 0);
+  void setupNoContact(moveit::task_constructor::ContainerBase& container,             //
+                      moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                      const std::string& from,                                        //
+                      const std::string& to,                                          //
+                      double to_offset,                                               // height wrt. bottom container
+                      double volume, double speed, std::size_t back_and_forth = 0);
 
   void setupInContact(moveit::task_constructor::ContainerBase& container,             //
                       moveit::task_constructor::Stage* monitoring_stage_ptr,          //

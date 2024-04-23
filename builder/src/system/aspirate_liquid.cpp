@@ -41,14 +41,14 @@ AspirateDispenseBase::AspirateDispenseBase(const std::string& planning_group,   
 {
 }
 
-void AspirateDispenseBase::setupNonContact(moveit::task_constructor::ContainerBase& container,                //
-                                           moveit::task_constructor::Stage* monitoring_stage_ptr,             //
-                                           moveit::task_constructor::Stage::pointer&& pipette_command_stage,  //
-                                           moveit::task_constructor::solvers::PlannerInterfacePtr solver,     //
-                                           const std::string& from,                                           //
-                                           const std::string& to,                                             //
-                                           double to_offset,  // height wrt. bottom container
-                                           double volume, double speed, std::size_t back_and_forth)
+void AspirateDispenseBase::setupNoContact(moveit::task_constructor::ContainerBase& container,                //
+                                          moveit::task_constructor::Stage* monitoring_stage_ptr,             //
+                                          moveit::task_constructor::Stage::pointer&& pipette_command_stage,  //
+                                          moveit::task_constructor::solvers::PlannerInterfacePtr solver,     //
+                                          const std::string& from,                                           //
+                                          const std::string& to,                                             //
+                                          double to_offset,  // height wrt. bottom container
+                                          double volume, double speed, std::size_t back_and_forth)
 {
   double angle_delta = 2 * M_PI / 8.0;
   double pre_approach_min_distance = 0.06;
@@ -116,7 +116,6 @@ void AspirateDispenseBase::setupNonContact(moveit::task_constructor::ContainerBa
   }
 
   approachRetreat(container,                         //
-                  monitoring_stage_ptr,              //
                   solver,                            //
                   "aspirate_liquid_sequence",        //
                   planning_group_,                   //
@@ -294,7 +293,6 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
   }
 
   approachRetreat(container,                         //
-                  monitoring_stage_ptr,              //
                   solver,                            //
                   "aspirate_liquid_sequence",        //
                   planning_group_,                   //
@@ -332,24 +330,24 @@ AspirateLiquid::AspirateLiquid(const std::string& planning_group,               
 {
 }
 
-void AspirateLiquid::setupNonContact(moveit::task_constructor::ContainerBase& container,             //
-                                     moveit::task_constructor::Stage* monitoring_stage_ptr,          //
-                                     moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
-                                     const std::string& from,                                        //
-                                     const std::string& to,                                          //
-                                     double to_offset, double volume, double speed, std::size_t back_and_forth)
+void AspirateLiquid::setupNoContact(moveit::task_constructor::ContainerBase& container,             //
+                                    moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                                    moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                    const std::string& from,                                        //
+                                    const std::string& to,                                          //
+                                    double to_offset, double volume, double speed, std::size_t back_and_forth)
 
 {
   auto post_approach_stage =
       mimik::pipette_p200::aspirateVolume("aspirate_liquid", pipette_id_.send_command, volume, speed, back_and_forth);
 
-  AspirateDispenseBase::setupNonContact(container,                       //
-                                        monitoring_stage_ptr,            //
-                                        std::move(post_approach_stage),  //
-                                        solver,                          //
-                                        from,                            //
-                                        to,                              //
-                                        to_offset, volume, speed, back_and_forth);
+  AspirateDispenseBase::setupNoContact(container,                       //
+                                       monitoring_stage_ptr,            //
+                                       std::move(post_approach_stage),  //
+                                       solver,                          //
+                                       from,                            //
+                                       to,                              //
+                                       to_offset, volume, speed, back_and_forth);
 }
 
 void AspirateLiquid::setupInContact(moveit::task_constructor::ContainerBase& container,             //
@@ -391,24 +389,24 @@ DispenseLiquid::DispenseLiquid(const std::string& planning_group,               
 {
 }
 
-void DispenseLiquid::setupNonContact(moveit::task_constructor::ContainerBase& container,             //
-                                     moveit::task_constructor::Stage* monitoring_stage_ptr,          //
-                                     moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
-                                     const std::string& from,                                        //
-                                     const std::string& to,                                          //
-                                     double to_offset, double volume, double speed, std::size_t back_and_forth)
+void DispenseLiquid::setupNoContact(moveit::task_constructor::ContainerBase& container,             //
+                                    moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                                    moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                    const std::string& from,                                        //
+                                    const std::string& to,                                          //
+                                    double to_offset, double volume, double speed, std::size_t back_and_forth)
 
 {
   auto post_approach_stage =
       mimik::pipette_p200::dispenseVolume("dispense_liquid", pipette_id_.send_command, volume, speed, back_and_forth);
 
-  AspirateDispenseBase::setupNonContact(container,                       //
-                                        monitoring_stage_ptr,            //
-                                        std::move(post_approach_stage),  //
-                                        solver,                          //
-                                        from,                            //
-                                        to,                              //
-                                        to_offset, volume, speed, back_and_forth);
+  AspirateDispenseBase::setupNoContact(container,                       //
+                                       monitoring_stage_ptr,            //
+                                       std::move(post_approach_stage),  //
+                                       solver,                          //
+                                       from,                            //
+                                       to,                              //
+                                       to_offset, volume, speed, back_and_forth);
 }
 
 void DispenseLiquid::setupInContact(moveit::task_constructor::ContainerBase& container,             //
