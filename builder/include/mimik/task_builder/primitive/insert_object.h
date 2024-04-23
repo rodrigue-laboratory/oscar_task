@@ -9,6 +9,27 @@
 namespace mimik {
 namespace task_builder {
 
+void insertAttachObject(moveit::task_constructor::ContainerBase& container,                  //
+                        moveit::task_constructor::solvers::PlannerInterfacePtr solver,       //
+                        const std::string& stage_name,                                       //
+                        const moveit::core::JointModelGroup& jmg,                            //
+                        const std::string& group_name,                                       //
+                        const std::string& eef_name,                                         //
+                        const std::string& from_object,                                      //
+                        const std::string& to_object,                                        //
+                        double pre_approach_distance,                                        //
+                        double approach_distance,                                            //
+                        double pre_retreat_distance,                                         //
+                        double retreat_distance,                                             //
+                        NamePairs& allow_collision_names,                                    //
+                        NamePairs& attached_object_names,                                    //
+                        moveit::task_constructor::Stage::pointer&& insert_object_stage_ptr,  //
+                        StageWrapper::pointer&& move_to_wrapper,                             //
+                        StageWrapper::pointer&& pre_approach_wrapper,                        //
+                        StageWrapper::pointer&& approach_wrapper,                            //
+                        StageWrapper::pointer&& pre_retreat_wrapper,                         //
+                        StageWrapper::pointer&& retreat_wrapper);                            //
+
 /**
  * @brief Fill the MTC container with the Approach Retreat stage/container sequence/s
  *
