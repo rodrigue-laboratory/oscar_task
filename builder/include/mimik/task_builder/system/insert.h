@@ -29,12 +29,12 @@ public:
                      const CartesianFeedbackID& cartesian_feedback_id,                    //
                      const MoveToSolutionID& move_to_solution_id);
 
-  void setup(moveit::task_constructor::ContainerBase& container,             //
-             moveit::task_constructor::Stage* monitoring_stage_ptr,          //
-             moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
-             const std::string& from,                                        //
-             const std::string& to,                                          //
-             const std::string& to_parent = "");                             //
+  void setupInContact(moveit::task_constructor::ContainerBase& container,             //
+                      moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                      const std::string& from,                                        //
+                      const std::string& to,                                          //
+                      const std::string& to_parent = "");                             //
 
 private:
   const std::string planning_group_;
@@ -49,6 +49,28 @@ private:
   const MoveToSolutionID move_to_solution_id_;
 
   const fzi_cartesian_controllers::StateFeedbackTopics controller_feedback_topics_;
+};
+
+class EjectTipToBin
+{
+public:
+  EjectTipToBin(const std::string& planning_group,                              //
+                const std::string& planning_end_effector,                       //
+                const std::string& robot_eef_link,                              //
+                const JointPositionControllerID& joint_position_controller_id,  //
+                const MimikPipetteP200ControllerID& pipette_id);                //
+
+  void setup(moveit::task_constructor::ContainerBase& container,             //
+             moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+             const std::string& from,                                        //
+             const std::string& to);                                         //
+
+private:
+  const std::string planning_group_;
+  const std::string planning_end_effector_;
+  const std::string robot_eef_link_;
+  const JointPositionControllerID joint_position_controller_id_;
+  const MimikPipetteP200ControllerID pipette_id_;
 };
 
 }  // namespace task_builder

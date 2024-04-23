@@ -5,7 +5,11 @@
 #include <mimik/task_builder/primitive/insert_object.h>
 #include <mimik/task_builder/robot/move_to_solution.h>
 #include <mimik/task_builder/robot/passthrough_controllers.h>
+#include <mimik/task_builder/tool/mimik_pipette_p200.h>
 #include <mimik/task_builder/system/apply_wrench.h>
+
+#include <moveit/task_constructor/stages/move_to.h>
+#include <moveit/task_constructor/stages/modify_planning_scene.h>
 
 namespace mimik {
 namespace task_builder {
@@ -211,6 +215,75 @@ void InsertTipToPipette::setup(moveit::task_constructor::ContainerBase& containe
                      std::move(approach_wrapper),      //
                      std::move(pre_retreat_wrapper),   //
                      std::move(retreat_wrapper));      //
+}
+
+EjectTipToBin::EjectTipToBin(const std::string& planning_group,                              //
+                             const std::string& planning_end_effector,                       //
+                             const std::string& robot_eef_link,                              //
+                             const JointPositionControllerID& joint_position_controller_id,  //
+                             const MimikPipetteP200ControllerID& pipette_id)                 //
+  : planning_group_(planning_group)
+  , planning_end_effector_(planning_end_effector)
+  , robot_eef_link_(robot_eef_link)
+  , joint_position_controller_id_(joint_position_controller_id)
+  , pipette_id_(pipette_id)
+{
+}
+
+void EjectTipToBin::setup(moveit::task_constructor::ContainerBase& container,             //
+                          moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                          const std::string& from,                                        //
+                          const std::string& to)                                          //
+{
+  /// Move to Bin
+  {
+    geometry_msgs::PoseStamped goal;
+    goal.header.frame_id = to;
+
+    goal.pose.position.x = 0;
+    goal.pose.position.y = 0;
+    goal.pose.position.z = 0;
+    goal.pose.orientation.x = 0;
+    goal.pose.orientation.y = 0;
+    goal.pose.orientation.z = 0;
+    goal.pose.orientation.w = 1;
+
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("Move To Bin", solver);
+
+    stage->setGroup(planning_group_);
+    stage->setIKFrame(from);
+    stage->setGoal(goal);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_controller_id_.controller);
+
+    container.add(std::move(stage));
+  }
+  /// Eject Tip
+  {
+    auto stage = mimik::pipette_p200::ejectTip("eject tip", pipette_id_.send_command, 0.01);
+
+    container.add(std::move(stage));
+  }
+
+  /// Detach tip from Robot
+  std::string delimiter = "/";
+  std::string from_token = from.substr(0, from.find(delimiter));
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("Remove Tip from PS");
+
+    stage->detachObject(from_token, robot_eef_link_);
+
+    container.add(std::move(stage));
+  }
+
+  /// Remove from planning scene
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("Remove Tip from PS");
+
+    stage->removeObject(from_token);
+
+    container.add(std::move(stage));
+  }
 }
 
 }  // namespace task_builder
