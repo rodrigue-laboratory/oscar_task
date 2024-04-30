@@ -335,9 +335,9 @@ int main(int argc, char** argv)
      */
     {
       std::string from = "tip_" + object_id[i] + "/tip/insert/into";
-      std::string to = "pcr/" + object_id[i] + "/container";
+      std::string to = "pcr/container/" + object_id[i];
 
-      aspirate_liquid.setupNoContact(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, from, to, 0.015, 0, 0);
+      aspirate_liquid.setupNoContact(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, from, to, -0.0045, 0, 0);
     }
 
     /**

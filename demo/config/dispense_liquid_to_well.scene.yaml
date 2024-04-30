@@ -73,309 +73,309 @@ world:
         - resource: package://mimik_description/meshes/eppendorf/pcr_plate_96_250ul_hs/collision/coarse.stl
       subframe_names:
         # A1-A12 (wrt. the top container)
-        - "A1/container"
-        - "A2/container"
-        - "A3/container"
-        - "A4/container"
-        - "A5/container"
-        - "A6/container"
-        - "A7/container"
-        - "A8/container"
-        - "A9/container"
-        - "A10/container"
-        - "A11/container"
-        - "A12/container"
+        - "container/A1"
+        - "container/A2"
+        - "container/A3"
+        - "container/A4"
+        - "container/A5"
+        - "container/A6"
+        - "container/A7"
+        - "container/A8"
+        - "container/A9"
+        - "container/A10"
+        - "container/A11"
+        - "container/A12"
         # B1-B12
-        - "B1/container"
-        - "B2/container"
-        - "B3/container"
-        - "B4/container"
-        - "B5/container"
-        - "B6/container"
-        - "B7/container"
-        - "B8/container"
-        - "B9/container"
-        - "B10/container"
-        - "B11/container"
-        - "B12/container"
+        - "container/B1"
+        - "container/B2"
+        - "container/B3"
+        - "container/B4"
+        - "container/B5"
+        - "container/B6"
+        - "container/B7"
+        - "container/B8"
+        - "container/B9"
+        - "container/B10"
+        - "container/B11"
+        - "container/B12"
         # C1-C12
-        - "C1/container"
-        - "C2/container"
-        - "C3/container"
-        - "C4/container"
-        - "C5/container"
-        - "C6/container"
-        - "C7/container"
-        - "C8/container"
-        - "C9/container"
-        - "C10/container"
-        - "C11/container"
-        - "C12/container"
+        - "container/C1"
+        - "container/C2"
+        - "container/C3"
+        - "container/C4"
+        - "container/C5"
+        - "container/C6"
+        - "container/C7"
+        - "container/C8"
+        - "container/C9"
+        - "container/C10"
+        - "container/C11"
+        - "container/C12"
         # D1-D12
-        - "D1/container"
-        - "D2/container"
-        - "D3/container"
-        - "D4/container"
-        - "D5/container"
-        - "D6/container"
-        - "D7/container"
-        - "D8/container"
-        - "D9/container"
-        - "D10/container"
-        - "D11/container"
-        - "D12/container"
+        - "container/D1"
+        - "container/D2"
+        - "container/D3"
+        - "container/D4"
+        - "container/D5"
+        - "container/D6"
+        - "container/D7"
+        - "container/D8"
+        - "container/D9"
+        - "container/D10"
+        - "container/D11"
+        - "container/D12"
         # E1-E12
-        - "E1/container"
-        - "E2/container"
-        - "E3/container"
-        - "E4/container"
-        - "E5/container"
-        - "E6/container"
-        - "E7/container"
-        - "E8/container"
-        - "E9/container"
-        - "E10/container"
-        - "E11/container"
-        - "E12/container"
+        - "container/E1"
+        - "container/E2"
+        - "container/E3"
+        - "container/E4"
+        - "container/E5"
+        - "container/E6"
+        - "container/E7"
+        - "container/E8"
+        - "container/E9"
+        - "container/E10"
+        - "container/E11"
+        - "container/E12"
         # F1-F12
-        - "F1/container"
-        - "F2/container"
-        - "F3/container"
-        - "F4/container"
-        - "F5/container"
-        - "F6/container"
-        - "F7/container"
-        - "F8/container"
-        - "F9/container"
-        - "F10/container"
-        - "F11/container"
-        - "F12/container"
+        - "container/F1"
+        - "container/F2"
+        - "container/F3"
+        - "container/F4"
+        - "container/F5"
+        - "container/F6"
+        - "container/F7"
+        - "container/F8"
+        - "container/F9"
+        - "container/F10"
+        - "container/F11"
+        - "container/F12"
         # G1-G12
-        - "G1/container"
-        - "G2/container"
-        - "G3/container"
-        - "G4/container"
-        - "G5/container"
-        - "G6/container"
-        - "G7/container"
-        - "G8/container"
-        - "G9/container"
-        - "G10/container"
-        - "G11/container"
-        - "G12/container"
+        - "container/G1"
+        - "container/G2"
+        - "container/G3"
+        - "container/G4"
+        - "container/G5"
+        - "container/G6"
+        - "container/G7"
+        - "container/G8"
+        - "container/G9"
+        - "container/G10"
+        - "container/G11"
+        - "container/G12"
         # H1-H12
-        - "H1/container"
-        - "H2/container"
-        - "H3/container"
-        - "H4/container"
-        - "H5/container"
-        - "H6/container"
-        - "H7/container"
-        - "H8/container"
-        - "H9/container"
-        - "H10/container"
-        - "H11/container"
-        - "H12/container"
+        - "container/H1"
+        - "container/H2"
+        - "container/H3"
+        - "container/H4"
+        - "container/H5"
+        - "container/H6"
+        - "container/H7"
+        - "container/H8"
+        - "container/H9"
+        - "container/H10"
+        - "container/H11"
+        - "container/H12"
       subframe_poses:
         # A1 - A12
-        - position: [0.0315, 0.0495, 0.0203]
+        - position: [0.0315, 0.0495, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0315, 0.0405, 0.0203]
+        - position: [0.0315, 0.0405, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0315, 0.0315, 0.0203]
+        - position: [0.0315, 0.0315, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0315, 0.0225, 0.0203]
+        - position: [0.0315, 0.0225, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0315, 0.0135, 0.0203]
+        - position: [0.0315, 0.0135, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0315, 0.0045, 0.0203]
+        - position: [0.0315, 0.0045, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0315, -0.0045, 0.0203]
+        - position: [0.0315, -0.0045, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0315, -0.0135, 0.0203]
+        - position: [0.0315, -0.0135, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0315, -0.0225, 0.0203]
+        - position: [0.0315, -0.0225, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0315, -0.0315, 0.0203]
+        - position: [0.0315, -0.0315, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0315, -0.0405, 0.0203]
+        - position: [0.0315, -0.0405, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0315, -0.0495, 0.0203]
+        - position: [0.0315, -0.0495, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
         # B1 - B12
-        - position: [0.0225, 0.0495, 0.0203]
+        - position: [0.0225, 0.0495, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0225, 0.0405, 0.0203]
+        - position: [0.0225, 0.0405, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0225, 0.0315, 0.0203]
+        - position: [0.0225, 0.0315, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0225, 0.0225, 0.0203]
+        - position: [0.0225, 0.0225, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0225, 0.0135, 0.0203]
+        - position: [0.0225, 0.0135, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0225, 0.0045, 0.0203]
+        - position: [0.0225, 0.0045, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0225, -0.0045, 0.0203]
+        - position: [0.0225, -0.0045, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0225, -0.0135, 0.0203]
+        - position: [0.0225, -0.0135, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0225, -0.0225, 0.0203]
+        - position: [0.0225, -0.0225, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0225, -0.0315, 0.0203]
+        - position: [0.0225, -0.0315, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0225, -0.0405, 0.0203]
+        - position: [0.0225, -0.0405, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0225, -0.0495, 0.0203]
+        - position: [0.0225, -0.0495, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
         # C1 - C12
-        - position: [0.0135, 0.0495, 0.0203]
+        - position: [0.0135, 0.0495, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0135, 0.0405, 0.0203]
+        - position: [0.0135, 0.0405, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0135, 0.0315, 0.0203]
+        - position: [0.0135, 0.0315, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0135, 0.0225, 0.0203]
+        - position: [0.0135, 0.0225, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0135, 0.0135, 0.0203]
+        - position: [0.0135, 0.0135, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0135, 0.0045, 0.0203]
+        - position: [0.0135, 0.0045, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0135, -0.0045, 0.0203]
+        - position: [0.0135, -0.0045, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0135, -0.0135, 0.0203]
+        - position: [0.0135, -0.0135, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0135, -0.0225, 0.0203]
+        - position: [0.0135, -0.0225, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0135, -0.0315, 0.0203]
+        - position: [0.0135, -0.0315, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0135, -0.0405, 0.0203]
+        - position: [0.0135, -0.0405, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0135, -0.0495, 0.0203]
+        - position: [0.0135, -0.0495, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
         # D1 - D12
-        - position: [0.0045, 0.0495, 0.0203]
+        - position: [0.0045, 0.0495, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0045, 0.0405, 0.0203]
+        - position: [0.0045, 0.0405, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0045, 0.0315, 0.0203]
+        - position: [0.0045, 0.0315, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0045, 0.0225, 0.0203]
+        - position: [0.0045, 0.0225, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0045, 0.0135, 0.0203]
+        - position: [0.0045, 0.0135, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0045, 0.0045, 0.0203]
+        - position: [0.0045, 0.0045, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0045, -0.0045, 0.0203]
+        - position: [0.0045, -0.0045, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0045, -0.0135, 0.0203]
+        - position: [0.0045, -0.0135, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0045, -0.0225, 0.0203]
+        - position: [0.0045, -0.0225, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0045, -0.0315, 0.0203]
+        - position: [0.0045, -0.0315, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0045, -0.0405, 0.0203]
+        - position: [0.0045, -0.0405, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [0.0045, -0.0495, 0.0203]
+        - position: [0.0045, -0.0495, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
         # E1 - E12
-        - position: [-0.0045, 0.0495, 0.0203]
+        - position: [-0.0045, 0.0495, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0045, 0.0405, 0.0203]
+        - position: [-0.0045, 0.0405, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0045, 0.0315, 0.0203]
+        - position: [-0.0045, 0.0315, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0045, 0.0225, 0.0203]
+        - position: [-0.0045, 0.0225, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0045, 0.0135, 0.0203]
+        - position: [-0.0045, 0.0135, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0045, 0.0045, 0.0203]
+        - position: [-0.0045, 0.0045, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0045, -0.0045, 0.0203]
+        - position: [-0.0045, -0.0045, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0045, -0.0135, 0.0203]
+        - position: [-0.0045, -0.0135, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0045, -0.0225, 0.0203]
+        - position: [-0.0045, -0.0225, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0045, -0.0315, 0.0203]
+        - position: [-0.0045, -0.0315, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0045, -0.0405, 0.0203]
+        - position: [-0.0045, -0.0405, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0045, -0.0495, 0.0203]
+        - position: [-0.0045, -0.0495, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
         # F1 - F12
-        - position: [-0.0135, 0.0495, 0.0203]
+        - position: [-0.0135, 0.0495, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0135, 0.0405, 0.0203]
+        - position: [-0.0135, 0.0405, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0135, 0.0315, 0.0203]
+        - position: [-0.0135, 0.0315, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0135, 0.0225, 0.0203]
+        - position: [-0.0135, 0.0225, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0135, 0.0135, 0.0203]
+        - position: [-0.0135, 0.0135, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0135, 0.0045, 0.0203]
+        - position: [-0.0135, 0.0045, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0135, -0.0045, 0.0203]
+        - position: [-0.0135, -0.0045, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0135, -0.0135, 0.0203]
+        - position: [-0.0135, -0.0135, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0135, -0.0225, 0.0203]
+        - position: [-0.0135, -0.0225, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0135, -0.0315, 0.0203]
+        - position: [-0.0135, -0.0315, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0135, -0.0405, 0.0203]
+        - position: [-0.0135, -0.0405, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0135, -0.0495, 0.0203]
+        - position: [-0.0135, -0.0495, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
         # G1 - G12
-        - position: [-0.0225, 0.0495, 0.0203]
+        - position: [-0.0225, 0.0495, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0225, 0.0405, 0.0203]
+        - position: [-0.0225, 0.0405, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0225, 0.0315, 0.0203]
+        - position: [-0.0225, 0.0315, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0225, 0.0225, 0.0203]
+        - position: [-0.0225, 0.0225, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0225, 0.0135, 0.0203]
+        - position: [-0.0225, 0.0135, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0225, 0.0045, 0.0203]
+        - position: [-0.0225, 0.0045, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0225, -0.0045, 0.0203]
+        - position: [-0.0225, -0.0045, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0225, -0.0135, 0.0203]
+        - position: [-0.0225, -0.0135, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0225, -0.0225, 0.0203]
+        - position: [-0.0225, -0.0225, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0225, -0.0315, 0.0203]
+        - position: [-0.0225, -0.0315, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0225, -0.0405, 0.0203]
+        - position: [-0.0225, -0.0405, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0225, -0.0495, 0.0203]
+        - position: [-0.0225, -0.0495, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
         # H1 - H12
-        - position: [-0.0315, 0.0495, 0.0203]
+        - position: [-0.0315, 0.0495, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0315, 0.0405, 0.0203]
+        - position: [-0.0315, 0.0405, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0315, 0.0315, 0.0203]
+        - position: [-0.0315, 0.0315, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0315, 0.0225, 0.0203]
+        - position: [-0.0315, 0.0225, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0315, 0.0135, 0.0203]
+        - position: [-0.0315, 0.0135, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0315, 0.0045, 0.0203]
+        - position: [-0.0315, 0.0045, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0315, -0.0045, 0.0203]
+        - position: [-0.0315, -0.0045, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0315, -0.0135, 0.0203]
+        - position: [-0.0315, -0.0135, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0315, -0.0225, 0.0203]
+        - position: [-0.0315, -0.0225, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0315, -0.0315, 0.0203]
+        - position: [-0.0315, -0.0315, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0315, -0.0405, 0.0203]
+        - position: [-0.0315, -0.0405, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
-        - position: [-0.0315, -0.0495, 0.0203]
+        - position: [-0.0315, -0.0495, 0.0008]
           orientation: [0, 0.7071068, 0, 0.7071068]
 
 
