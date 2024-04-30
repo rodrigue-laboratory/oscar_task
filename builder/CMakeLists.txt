@@ -12,6 +12,7 @@ find_package(catkin REQUIRED
   moveit_task_constructor_core
   ros_robotic_tools
   task_space_feedback
+  sodf
 )
 
 catkin_package(
@@ -28,6 +29,7 @@ catkin_package(
     moveit_task_constructor_core
     ros_robotic_tools
     task_space_feedback
+    sodf
 )
 
 

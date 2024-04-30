@@ -18,4 +18,5 @@
     <depend>mimik_task_msgs</depend>
     <depend>moveit_task_constructor_core</depend>
     <depend>task_space_feedback</depend>
+    <depend>sodf</depend>
 </package>
