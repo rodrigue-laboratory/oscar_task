@@ -10,6 +10,8 @@
 
 #include <moveit/task_constructor/stages/modify_planning_scene.h>
 
+#include <sodf/elements/container.h>
+
 namespace mimik {
 namespace task_builder {
 
@@ -371,6 +373,48 @@ void AspirateLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
                                        to_offset, volume, speed, back_and_forth);
 }
 
+void AspirateLiquid::setupAlternate(moveit::task_constructor::ContainerBase& container,             //
+                                    moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                                    moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                    const std::string& from,                                        //
+                                    const std::string& to,                                          //
+                                    sodf::ObjectMap& object_map,                                    //
+                                    double min_height_from_bottom, double relative_height_under_liquid, double volume,
+                                    double speed, std::size_t back_and_forth)
+
+{
+  std::string delimiter = "/";
+
+  std::string_view to_object = std::string_view(to).substr(0, to.find(delimiter));
+  std::string_view to_element =
+      (to_object.size() == to.size()) ? "" : std::string_view(to).substr(to_object.size() + delimiter.size(), -1);
+
+  auto object = object_map.find(to_object);
+  if (object == object_map.end())
+    throw std::runtime_error("Cannot find object: " + std::string(to_object));
+
+  auto element = object->second.getElement<sodf::elements::Container>(std::string(to_element));
+  if (!element)
+    throw std::runtime_error("Cannot find element: " + std::string(to_element));
+
+  double si_volume = volume * 0.001;
+
+  double target_height = element->getHeightFromRemovingVolume(si_volume) - relative_height_under_liquid;
+
+  if (target_height < min_height_from_bottom)
+  {
+    // force control
+    setupInContact(container, monitoring_stage_ptr, solver, from, to, 0.0, volume, speed, back_and_forth);
+  }
+  else
+  {
+    // position control
+    setupNoContact(container, monitoring_stage_ptr, solver, from, to, -target_height, volume, speed, back_and_forth);
+  }
+
+  element->removeVolume(si_volume);
+}
+
 DispenseLiquid::DispenseLiquid(const std::string& planning_group,                                   //
                                const std::string& planning_end_effector,                            //
                                const std::string& robot_base_link,                                  //
@@ -430,6 +474,47 @@ void DispenseLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
                                        to_offset, volume, speed, back_and_forth);
 }
 
-}  // namespace task_builder
+void DispenseLiquid::setupAlternate(moveit::task_constructor::ContainerBase& container,             //
+                                    moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                                    moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                    const std::string& from,                                        //
+                                    const std::string& to,                                          //
+                                    sodf::ObjectMap& object_map,                                    //
+                                    double min_height_from_bottom, double relative_height_under_liquid, double volume,
+                                    double speed, std::size_t back_and_forth)
 
+{
+  std::string delimiter = "/";
+
+  std::string_view to_object = std::string_view(to).substr(0, to.find(delimiter));
+  std::string_view to_element =
+      (to_object.size() == to.size()) ? "" : std::string_view(to).substr(to_object.size() + delimiter.size(), -1);
+
+  auto object = object_map.find(to_object);
+  if (object == object_map.end())
+    throw std::runtime_error("Cannot find object: " + std::string(to_object));
+
+  auto element = object->second.getElement<sodf::elements::Container>(std::string(to_element));
+  if (!element)
+    throw std::runtime_error("Cannot find element: " + std::string(to_element));
+
+  double si_volume = volume * 0.001;
+
+  double target_height = element->getCurrentHeight() - relative_height_under_liquid;
+
+  if (target_height < min_height_from_bottom)
+  {
+    // force control
+    setupInContact(container, monitoring_stage_ptr, solver, from, to, 0.0, volume, speed, back_and_forth);
+  }
+  else
+  {
+    // position control
+    setupNoContact(container, monitoring_stage_ptr, solver, from, to, -target_height, volume, speed, back_and_forth);
+  }
+
+  element->addVolume(si_volume);
+}
+
+}  // namespace task_builder
 }  // namespace mimik

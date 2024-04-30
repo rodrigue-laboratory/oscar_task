@@ -8,6 +8,8 @@
 #include <mimik/task_builder/system/controller_id.h>
 #include <mimik/task_builder/robot/fzi_cartesian_controllers.h>
 
+#include <sodf/object.h>
+
 namespace mimik {
 namespace task_builder {
 
@@ -91,6 +93,15 @@ public:
                       const std::string& to,                                          //
                       double to_offset,                                               //
                       double volume, double speed, std::size_t back_and_forth = 0);
+
+  void setupAlternate(moveit::task_constructor::ContainerBase& container,             //
+                      moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                      const std::string& from,                                        //
+                      const std::string& to,                                          //
+                      sodf::ObjectMap& object_map,                                    //
+                      double min_height_from_bottom, double relative_height_under_liquid, double volume, double speed,
+                      std::size_t back_and_forth = 0);
 };
 
 class DispenseLiquid : public AspirateDispenseBase
@@ -123,6 +134,15 @@ public:
                       const std::string& to,                                          //
                       double to_offset,                                               //
                       double volume, double speed, std::size_t back_and_forth = 0);
+
+  void setupAlternate(moveit::task_constructor::ContainerBase& container,             //
+                      moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                      const std::string& from,                                        //
+                      const std::string& to,                                          //
+                      sodf::ObjectMap& object_map,                                    //
+                      double min_height_from_bottom, double relative_height_under_liquid, double volume, double speed,
+                      std::size_t back_and_forth = 0);
 };
 
 }  // namespace task_builder
