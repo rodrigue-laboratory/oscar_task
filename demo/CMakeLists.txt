@@ -69,6 +69,7 @@ demo(grasp_ungrasp_stylus)
 demo(grasp_ungrasp_stylus_with_contact)
 demo(grasp_ungrasp_stylus_with_contact_simplified)
 demo(dispense_liquid_to_well)
+demo(dispense_liquid_to_well_alternate)
 # demo(dispense_1uL_to_empty_well)
 
 install(DIRECTORY launch config

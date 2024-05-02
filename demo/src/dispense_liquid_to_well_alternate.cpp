@@ -1,0 +1,466 @@
+/*********************************************************************
+ * Software License Agreement (BSD License)
+ *
+ *  Copyright (c) 2021, Captain Yoshi
+ *  All rights reserved.
+ *
+ *  Redistribution and use in source and binary forms, with or without
+ *  modification, are permitted provided that the following conditions
+ *  are met:
+ *
+ *   * Redistributions of source code must retain the above copyright
+ *     notice, this list of conditions and the following disclaimer.
+ *   * Redistributions in binary form must reproduce the above
+ *     copyright notice, this list of conditions and the following
+ *     disclaimer in the documentation and/or other materials provided
+ *     with the distribution.
+ *   * Neither the name of the copyright holder nor the names of its
+ *     contributors may be used to endorse or promote products derived
+ *     from this software without specific prior written permission.
+ *
+ *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ *  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ *  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ *  FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ *  COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+ *  INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+ *  BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ *  CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+ *  LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+ *  ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ *  POSSIBILITY OF SUCH DAMAGE.
+ *********************************************************************/
+
+/* Author: Captain Yoshi
+   Desc: Insert a tip into the digital pipette shaft
+*/
+
+// ROS
+#include <ros/ros.h>
+
+#include <moveit_benchmark_suite/utils.h>
+
+#include <moveit/task_constructor/stages/current_state.h>
+#include <moveit/task_constructor/stages/modify_planning_scene.h>
+#include <moveit/task_constructor/stages/fixed_state.h>
+#include <moveit/task_constructor/stages/generate_insertion_pose.h>
+#include <moveit/task_constructor/stages/noop.h>
+
+#include <mimik/task_builder/system/insert.h>
+#include <mimik/task_builder/system/aspirate_liquid.h>
+#include <mimik/task_builder/robot/passthrough_controllers.h>
+#include <mimik/task_builder/robot/cartesian_feedback.h>
+
+#include <mimik/task_builder/sodf/pcr.h>
+#include <mimik/task_builder/sodf/thermocycler.h>
+#include <mimik/task_builder/sodf/tip.h>
+#include <mimik/task_builder/sodf/sodf_to_moveit.h>
+
+#include <sodf/geometry/transform.h>
+
+#include <mimik/task_execution/task_manager.h>
+#include <mimik/task_execution/robot/mtc_execute_task_solution.h>
+#include <mimik/task_execution/robot/fzi_cartesian_controllers.h>
+#include <mimik/task_execution/robot/move_to_solution.h>
+#include <mimik/task_execution/robot/cartesian_feedback.h>
+#include <mimik/task_execution/tool/robotiq_gripper_2f140.h>
+#include <mimik/task_execution/tool/robotiq_sensor_ft300.h>
+#include <mimik/task_execution/tool/mimik_pipette_p200.h>
+
+#include <mimik/task_demo/constants.h>
+
+constexpr char CONFIG_PARAMETER[] = "config_file";
+constexpr char SIMULATION_PARAMETER[] = "simulation";
+
+/**
+ * Execute task on a real robot
+ */
+void executeTask(moveit::task_constructor::Task& task, ros::NodeHandle& nh)
+{
+  using namespace mimik::task_execution;
+  using namespace mimik::task_demo;
+
+  auto manager = std::make_shared<TaskManager>();
+
+  // Robot
+  auto joint_position_controller = std::make_shared<MtcExecuteTaskSolution>(ROS_CONTROLLER::JOINT_POSITION_CONTROLLER,
+                                                                            ROS_SERVER::MTC_ACTION_SERVER);
+  auto start_force_controller = std::make_shared<fzi_cartesian_controllers::StartForceController>(
+      nh, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE);
+  auto send_wrench =
+      std::make_shared<fzi_cartesian_controllers::SendWrench>(nh, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE);
+  auto stop_force_controller = std::make_shared<fzi_cartesian_controllers::StopForceController>(
+      ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE);
+
+  auto move_to_end_solution =
+      std::make_shared<move_to_solution::MoveToEndTrajectory>(manager, CONTROLLER_ID::JOINT_POSITION_CONTROLLER);
+
+  // Tools
+  auto gripper_controller = std::make_shared<RobotiqGripper2f140>(ROS_SERVER::GRIPPER_ACTION_SERVER);
+  auto fts_controller = std::make_shared<RobotiqSensorFT300>(nh, ROS_SERVER::FTS_SERVICE_SERVER);
+  auto pipette_controller = std::make_shared<MimikPipetteP200>(ROS_SERVER::PIPETTE_ACTION_SERVER);
+
+  // Feedback
+  auto start_cartesian_feedback =
+      std::make_shared<cartesian_feedback::StartFeedback>(nh, "/task_space_feedback_server/start_feedback");
+  auto stop_cartesian_feedback =
+      std::make_shared<cartesian_feedback::StopFeedback>(nh, "/task_space_feedback_server/stop_feedback");
+  auto goal_cartesian_feedback =
+      std::make_shared<cartesian_feedback::SendGoal>(nh, "/task_space_feedback_server/get_pose_feedback",
+                                                     "/task_space_feedback_server/get_twist_feedback",
+                                                     "/task_space_feedback_server/get_wrench_feedback");
+
+  // Add controllers
+  manager->addController(CONTROLLER_ID::JOINT_POSITION_CONTROLLER, joint_position_controller);
+  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_START, start_force_controller);
+  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_STOP, stop_force_controller);
+  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_SEND_WRENCH, send_wrench);
+  manager->addController(CONTROLLER_ID::MOVE_TO_SOLUTION_END_TRAJECTORY, move_to_end_solution);
+  manager->addController(CONTROLLER_ID::GRIPPER_SEND_COMMAND, gripper_controller);
+  manager->addController(CONTROLLER_ID::FTS_SEND_COMMAND, fts_controller);
+  manager->addController(CONTROLLER_ID::PIPETTE_SEND_COMMAND, pipette_controller);
+
+  manager->addController(CONTROLLER_ID::CARTESIAN_FEEDBACK_START, start_cartesian_feedback);
+  manager->addController(CONTROLLER_ID::CARTESIAN_FEEDBACK_STOP, stop_cartesian_feedback);
+  manager->addController(CONTROLLER_ID::CARTESIAN_FEEDBACK_SEND_GOAL, goal_cartesian_feedback);
+
+  auto callbacks = manager->generateCallbacks(task);
+
+  // run task
+  manager->execute(callbacks);
+}
+
+void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::CollisionObject>& collision_objects)
+{
+  using namespace mimik::task_builder;
+
+  // Thermocycler
+  {
+    KDL::Frame frame;
+    frame.p = KDL::Vector(0.1129, 0.2667, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
+
+    auto object = createBioradThermocyclerT100(tf);
+    object_map.emplace("thermocycler", object);
+
+    sodfToMoveit("thermocycler", object, object_map, collision_objects);
+  }
+
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
+    frame.p = KDL::Vector(0.0095, 0, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "", "thermocycler/insert/pcr/from");
+
+    auto object = createGilsonPcrPlate96SemiSkirted250(tf);
+    object_map.emplace("pcr", object);
+    sodfToMoveit("pcr", object, object_map, collision_objects);
+  }
+
+  {
+    KDL::Frame frame;
+    frame.p = KDL::Vector(-0.2413, 0.1143, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
+
+    auto object = createTipRackAdapter200(tf);
+    object_map.emplace("tip_rack_adapter", object);
+    sodfToMoveit("tip_rack_adapter", object, object_map, collision_objects);
+  }
+
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "", "tip_rack_adapter/insert/rack/from");
+
+    auto object = createSarstedtTipRack200(tf);
+    object_map.emplace("tip_rack", object);
+    sodfToMoveit("tip_rack", object, object_map, collision_objects);
+  }
+
+  // Tip 96x
+  {
+    char row_name = 'A';
+    for (std::size_t row = 1; row < 9; ++row)
+    {
+      for (std::size_t col = 1; col < 13; ++col)
+      {
+        std::string tag = row_name + std::to_string(col);
+
+        KDL::Frame frame;
+        frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
+        frame.p = KDL::Vector(0.03375, 0, 0);
+
+        // Eigen::Isometry3d eig(Eigen::Quaterniond(0.7071068, 0, -0.7071068, 0));
+        // eig.translate(Eigen::Vector3d(0.03375, 0, 0));
+
+        auto tf = sodf::geometry::Transform(frame, "", "tip_rack/insert/tip/" + tag + "/from");
+
+        auto object = createSarstedtTip200(tf);
+        object_map.emplace("tip_" + tag, object);
+        sodfToMoveit("tip_" + tag, object, object_map, collision_objects);
+      }
+      row_name++;
+    }
+  }
+}
+
+int main(int argc, char** argv)
+{
+  ros::init(argc, argv, "mimik_demo");
+  ros::NodeHandle nh, pnh("~");
+
+  // Handle Task introspection requests from RViz & feedback during execution
+  ros::AsyncSpinner spinner(1);
+  spinner.start();
+
+  // Get config
+  std::string filename;
+  bool simulation;
+  pnh.getParam(CONFIG_PARAMETER, filename);
+  pnh.getParam(SIMULATION_PARAMETER, simulation);
+
+  // MTC task
+  using namespace mimik::task_builder;
+  using namespace moveit::task_constructor;
+  using namespace mimik::task_demo;
+
+  sodf::ObjectMap sodf_map;
+  std::vector<moveit_msgs::CollisionObject> collision_objects;
+  buildObjects(sodf_map, collision_objects);
+
+  // Construct Task
+  // --------------
+  Task t;
+  t.stages()->setName("Dispense liquid into well");
+
+  t.loadRobotModel();
+  t.setProperty("group", MOVEIT_PLANNING::PIPETTE_GROUP);
+  t.setProperty("eef", MOVEIT_PLANNING::PIPETTE_EEF);
+
+  moveit::task_constructor::Stage* monitoring_stage_ptr;
+  auto planning_scene = std::make_shared<planning_scene::PlanningScene>(t.getRobotModel());
+  auto& state = planning_scene->getCurrentStateNonConst();
+
+  if (simulation)
+  {
+    // Fixed state
+    {
+      // set valid start state for simulation
+      std::map<std::string, double> positions = {
+        { "ur3_elbow_joint", -1.382301 },         { "ur3_shoulder_lift_joint", -2.02 },
+        { "ur3_shoulder_pan_joint", -1.6468927 }, { "ur3_wrist_1_joint", 5.34175471 },
+        { "ur3_wrist_2_joint", 1.0325368 },       { "ur3_wrist_3_joint", 5.45694644 }
+      };
+
+      for (const auto& position : positions)
+        state.setJointPositions(position.first, &position.second);
+
+      for (const auto& object : collision_objects)
+      {
+        ROS_INFO_STREAM("object id = " << object.id);
+        ROS_INFO_STREAM("frame_id = " << object.header.frame_id);
+
+        if (!planning_scene->processCollisionObjectMsg(object))
+        {
+          ROS_ERROR_STREAM("Cannot process collision object " << object.id);
+          return 0;
+        }
+      }
+
+      auto fixed_state = std::make_unique<stages::FixedState>("fixed state");
+
+      fixed_state->setIgnoreCollisions(true);
+      fixed_state->setState(planning_scene);
+
+      t.add(std::move(fixed_state));
+    }
+  }
+
+  else
+  {
+    // Current State
+    {
+      auto current_state = std::make_unique<stages::CurrentState>("current state");
+
+      t.add(std::move(current_state));
+    }
+
+    {  // Add collision objects
+      auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("Add World");
+
+      for (const auto& object : collision_objects)
+        stage->addObject(object);
+
+      t.add(std::move(stage));
+    }
+  }
+
+  /**
+   * Allow collision newport_base -> every collision objects wrt.
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
+        "Allow collision wrt. newport_tabletop");
+
+    stage->allowCollisions("thermocycler", "newport_base", true);
+    stage->allowCollisions("tip_rack_adapter", "newport_base", true);
+
+    monitoring_stage_ptr = stage.get();  // Forward current_state on to grasp pose generator
+
+    t.add(std::move(stage));
+  }
+
+  // Construct MTC Task
+  // ------------------
+
+  auto pilz_planner_lin =
+      std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
+  pilz_planner_lin->setPlannerId("LIN");
+  pilz_planner_lin->setProperty("max_velocity_scaling_factor", 0.1);
+  pilz_planner_lin->setProperty("max_acceleration_scaling_factor", 0.25);
+
+  const JointPositionControllerID joint_position_id{ .controller = CONTROLLER_ID::JOINT_POSITION_CONTROLLER };
+  const FZICartesianForceControllerID force_controller_id{
+    .start = CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_START,
+    .send_wrench = CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_SEND_WRENCH,
+    .stop = CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_STOP
+  };
+  const RobotiqSensorFT300ID ft_sensor_id{ .send_command = CONTROLLER_ID::FTS_SEND_COMMAND };
+  const CartesianFeedbackID feedback_id{ .start = CONTROLLER_ID::CARTESIAN_FEEDBACK_START,
+                                         .send_goal = CONTROLLER_ID::CARTESIAN_FEEDBACK_SEND_GOAL,
+                                         .stop = CONTROLLER_ID::CARTESIAN_FEEDBACK_STOP };
+  const MoveToSolutionID move_to_solution_id{ .end_trajectory = CONTROLLER_ID::MOVE_TO_SOLUTION_END_TRAJECTORY };
+  const MimikPipetteP200ControllerID pipette_id{ .send_command = CONTROLLER_ID::PIPETTE_SEND_COMMAND };
+
+  InsertTipToPipette insert_tip(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::BASE_LINK,
+                                state, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE, joint_position_id,
+                                force_controller_id, ft_sensor_id, feedback_id, move_to_solution_id);
+
+  AspirateLiquid aspirate_liquid(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::BASE_LINK,
+                                 ROBOT_LINK::PIPETTE_TCP_LINK, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE,
+                                 joint_position_id, force_controller_id, ft_sensor_id, pipette_id, feedback_id,
+                                 move_to_solution_id);
+
+  EjectTipToBin eject_tip(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::PIPETTE_TCP_LINK,
+                          joint_position_id, pipette_id);
+
+  // std::vector<std::string> object_id{
+  //   "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12",
+  // };
+  std::vector<std::string> object_id{ "C1" };
+
+  // std::vector<std::string> object_id{ "C1", "C2" };
+
+  for (std::size_t i = 0; i < object_id.size(); ++i)
+  {
+    /**
+     * Monitoring stage
+     */
+    {
+      auto stage = std::make_unique<stages::NoOp>("monitoring stage");
+
+      monitoring_stage_ptr = stage.get();
+
+      t.add(std::move(stage));
+    }
+
+    // /**
+    //  * Connect to Task
+    //  */
+    // {
+    //   auto stage = std::make_unique<stages::Connect>(
+    //       "move to pre-insert",
+    //       stages::Connect::GroupPlannerVector{ { MOVEIT_PLANNING::PIPETTE_GROUP, pilz_planner_lin } });
+    //   stage->setTimeout(5.0);
+    //   stage->properties().configureInitFrom(Stage::PARENT);
+
+    //   passthrough_controllers::executeTrajectory(stage->properties(), CONTROLLER_ID::JOINT_POSITION_CONTROLLER);
+
+    //   t.add(std::move(stage));
+    // }
+    /**
+     * Insert Tip to Pipette
+     */
+    {
+      std::string from = "pipette_tcp";
+      std::string to = "tip_" + object_id[i] + "/insert/head/top/from";
+      std::string to_parent = "tip_rack";
+
+      insert_tip.setupNoContact(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, sodf_map, from, to);
+    }
+
+    /**
+     * Dispense Liquid to Well
+     */
+    {
+      std::string from = "tip_" + object_id[i] + "/insert/tip/into";
+      std::string to = "pcr/container/" + object_id[i];
+
+      aspirate_liquid.setupNoContact(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, from, to, -0.0045, 0, 0);
+    }
+
+    /**
+     * Eject Tip
+     */
+    {
+      std::string from = "tip_" + object_id[i] + "/insert/tip/into";
+      std::string to = "tip_bin";
+      eject_tip.setup(*t.stages(), pilz_planner_lin, from, to);
+    }
+  }
+
+  t.compute_stage_id();
+  // ----
+  try
+  {
+    if (!t.plan(5))
+    {
+      ROS_WARN("Plan failed");
+
+      ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+      ros::waitForShutdown();
+      return 0;
+    }
+  }
+  catch (moveit::task_constructor::InitStageException e)
+  {
+    ROS_ERROR_STREAM(e);
+
+    ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+    ros::waitForShutdown();
+    return 0;
+  }
+
+  if (simulation)
+  {
+    // Execute in simulation
+    ROS_INFO("Executing solution trajectory (Press ENTER)");
+    moveit_benchmark_suite::waitForKeyPress();
+
+    moveit_msgs::MoveItErrorCodes execute_result;
+
+    execute_result = t.execute(*t.solutions().back());
+
+    if (execute_result.val != moveit_msgs::MoveItErrorCodes::SUCCESS)
+      ROS_ERROR_STREAM("Task execution failed and returned: " << execute_result.val);
+
+    ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+    ros::waitForShutdown();
+    return 0;
+  }
+
+  ROS_INFO("Prepare Best Solution (Press ENTER)");
+  moveit_benchmark_suite::waitForKeyPress();
+
+  // Run Task
+  // --------
+  executeTask(t, nh);
+
+  ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+  ros::waitForShutdown();
+}
