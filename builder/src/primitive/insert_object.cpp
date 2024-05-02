@@ -22,14 +22,16 @@ using namespace moveit::task_constructor;
 namespace mimik {
 namespace task_builder {
 
-  void insertAttachObject(moveit::task_constructor::ContainerBase& container,                  //
+void insertAttachObject(moveit::task_constructor::ContainerBase& container,                  //
                         moveit::task_constructor::solvers::PlannerInterfacePtr solver,       //
                         const std::string& stage_name,                                       //
                         const moveit::core::JointModelGroup& jmg,                            //
                         const std::string& group_name,                                       //
                         const std::string& eef_name,                                         //
                         const std::string& from_object,                                      //
+                        const Eigen::Isometry3d& from_object_offset,                         //
                         const std::string& to_object,                                        //
+                        const Eigen::Isometry3d& to_object_offset,                           //
                         double pre_approach_distance,                                        //
                         double approach_distance,                                            //
                         double pre_retreat_distance,                                         //
@@ -81,7 +83,9 @@ namespace task_builder {
              group_name,                       //
              eef_name,                         //
              from_object,                      //
+             from_object_offset,               //
              to_object,                        //
+             to_object_offset,                 //
              pre_approach_distance,            //
              approach_distance,                //
              std::move(move_to_wrapper),       //
@@ -129,6 +133,7 @@ namespace task_builder {
             solver,                          //
             ik_frame,                        //
             to_object,                       //
+            to_object_offset,                //
             pre_retreat_distance,            //
             retreat_distance,                //
             std::move(pre_retreat_wrapper),  //

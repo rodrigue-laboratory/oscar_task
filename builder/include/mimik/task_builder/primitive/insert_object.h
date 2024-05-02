@@ -16,7 +16,9 @@ void insertAttachObject(moveit::task_constructor::ContainerBase& container,     
                         const std::string& group_name,                                       //
                         const std::string& eef_name,                                         //
                         const std::string& from_object,                                      //
+                        const Eigen::Isometry3d& from_object_offset,                         //
                         const std::string& to_object,                                        //
+                        const Eigen::Isometry3d& to_object_offset,                           //
                         double pre_approach_distance,                                        //
                         double approach_distance,                                            //
                         double pre_retreat_distance,                                         //
