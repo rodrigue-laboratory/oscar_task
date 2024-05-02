@@ -147,9 +147,10 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
     geometry_msgs::PoseStamped goal;
     goal.header.frame_id = to_object;
 
-    tf::poseEigenToMsg(to_object_offset, goal.pose);
-    goal.pose.position.x = goal.pose.position.x - (pre_approach_distance + approach_distance);
+    auto tf = to_object_offset;
+    tf.translate(Eigen::Vector3d(-(pre_approach_distance + approach_distance), 0, 0));
 
+    tf::poseEigenToMsg(tf, goal.pose);
     stage->setGoal(goal);
 
     if (move_to_wrapper)
@@ -169,6 +170,7 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
     direction.header.frame_id = to_object;
     direction.vector.x = pre_approach_distance;
     stage->setDirection(direction);
+    stage->setDirectionOffset(to_object_offset);
 
     // Execute callback
     if (pre_approach_wrapper)
@@ -188,6 +190,7 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
     direction.header.frame_id = to_object;
     direction.vector.x = approach_distance;
     stage->setDirection(direction);
+    stage->setDirectionOffset(to_object_offset);
 
     // Execute callback
     if (approach_wrapper)
