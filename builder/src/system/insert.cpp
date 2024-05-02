@@ -285,14 +285,141 @@ void InsertTipToPipette::setupNoContact(moveit::task_constructor::ContainerBase&
         passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
   }
 
-  insertAttachObject(container,                        //
-                     solver,                           //
-                     "insert object",                  //
-                     *jmg,                             //
-                     planning_group_,                  //
-                     planning_end_effector_,           //
-                     from,                             //
-                     to,                               //
+  insertAttachObject(container,               //
+                     solver,                  //
+                     "insert object",         //
+                     *jmg,                    //
+                     planning_group_,         //
+                     planning_end_effector_,  //
+                     from,                    //
+                     Eigen::Isometry3d::Identity(),
+                     to,  //
+                     Eigen::Isometry3d::Identity(),
+                     pre_approach_max_distance,        //
+                     insert_distance,                  //
+                     pre_retreat_distance,             //
+                     retreat_max_distance,             //
+                     allow_collision_names,            //
+                     attached_object_names,            //
+                     nullptr,                          //
+                     std::move(move_to_wrapper),       //
+                     std::move(pre_approach_wrapper),  //
+                     std::move(approach_wrapper),      //
+                     std::move(pre_retreat_wrapper),   //
+                     std::move(retreat_wrapper));      //
+}
+
+void InsertTipToPipette::setupNoContact(moveit::task_constructor::ContainerBase& container,             //
+                                        moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                                        moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                        sodf::ObjectMap& object_map,                                    //
+                                        const std::string& from,                                        //
+                                        const std::string& to)
+{
+  // split object and element
+  std::string_view from_object_sv, from_element_sv;
+  sodf::splitObjectElement(from, from_object_sv, from_element_sv);
+
+  std::string_view to_object_sv, to_element_sv;
+  sodf::splitObjectElement(to, to_object_sv, to_element_sv);
+
+  // find objects
+  auto from_object = object_map.find(from_object_sv);
+  if (from_object == object_map.end() && !from_element_sv.empty())
+    throw std::runtime_error("Cannot find object: " + std::string(from_object_sv));
+
+  auto to_object = object_map.find(to_object_sv);
+  if (to_object == object_map.end() && !to_element_sv.empty())
+    throw std::runtime_error("Cannot find object: " + std::string(to_object_sv));
+
+  // Compute offset base on object map
+  Eigen::Isometry3d from_offset = Eigen::Isometry3d::Identity();
+  Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
+
+  if (!from_element_sv.empty())
+  {
+    from_offset = from_object->second->displayInRootEigen(std::string(from_element_sv));
+  }
+  if (!to_element_sv.empty())
+  {
+    to_offset = to_object->second->displayInRootEigen(std::string(to_element_sv));
+
+    ROS_ERROR_STREAM("to_element_sv = " << to_element_sv);
+    ROS_ERROR_STREAM("\n" << to_offset.matrix());
+  }
+
+  double angle_delta = 2 * M_PI / 1.0;
+  double pre_approach_min_distance = 0.06;
+  double pre_approach_max_distance = 0.1;
+  double insert_distance = 0.006;  // Need to be closed to compensate for force controller deviation
+                                   // due to load balancer trigerring ...
+  // double pre_retreat_distance = 0.045 + 0.005;  // remove tip from rack + 5mm offset
+  double pre_retreat_distance = insert_distance;
+  double retreat_min_distance = 0.04;
+  double retreat_max_distance = 0.1;
+
+  auto jmg = start_state_.getJointModelGroup(planning_group_);
+  auto object_offset = Eigen::Isometry3d::Identity();
+
+  // Remove subframe delimiter, if any
+  std::string delimiter = "/";
+
+  std::string from_token = from.substr(0, from.find(delimiter));
+  std::string to_token = to.substr(0, to.find(delimiter));
+
+  NamePairs attached_object_names{
+    { to_token, from_token },
+  };
+  NamePairs allow_collision_names{
+    // { to_parent, to_token }
+    // { "tip_rack", "tip_C1" },
+    // { "tip_rack_adapter", "tip_C1" },
+  };
+
+  auto move_to_wrapper = std::make_unique<StageWrapper>();
+  {
+    move_to_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  /// Pre-Approach Wrapper
+  auto pre_approach_wrapper = std::make_unique<StageWrapper>();
+  {
+    pre_approach_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  /// Approach Wrapper
+  auto approach_wrapper = std::make_unique<StageWrapper>();
+  {
+    approach_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  /// Pre-Rtreat Wrapper
+  auto pre_retreat_wrapper = std::make_unique<StageWrapper>();
+  {
+    pre_retreat_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  // Retreat Wrapper
+  auto retreat_wrapper = std::make_unique<StageWrapper>();
+  {
+    retreat_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  insertAttachObject(container,                    //
+                     solver,                       //
+                     "insert object",              //
+                     *jmg,                         //
+                     planning_group_,              //
+                     planning_end_effector_,       //
+                     std::string(from_object_sv),  //
+                     from_offset,
+                     std::string(to_object_sv),        //
+                     to_offset,                        //
                      pre_approach_max_distance,        //
                      insert_distance,                  //
                      pre_retreat_distance,             //

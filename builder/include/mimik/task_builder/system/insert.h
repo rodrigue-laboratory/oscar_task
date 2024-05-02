@@ -8,6 +8,8 @@
 #include <mimik/task_builder/system/controller_id.h>
 #include <mimik/task_builder/robot/fzi_cartesian_controllers.h>
 
+#include <sodf/object.h>
+
 namespace mimik {
 namespace task_builder {
 
@@ -42,6 +44,13 @@ public:
                       const std::string& from,                                        //
                       const std::string& to,                                          //
                       const std::string& to_parent = "");                             //
+
+  void setupNoContact(moveit::task_constructor::ContainerBase& container,             //
+                      moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                      sodf::ObjectMap& object_map,                                    //
+                      const std::string& from,                                        //
+                      const std::string& to);
 
 private:
   const std::string planning_group_;
