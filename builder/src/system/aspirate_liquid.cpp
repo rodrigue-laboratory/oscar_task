@@ -393,7 +393,7 @@ void AspirateLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
   if (object == object_map.end())
     throw std::runtime_error("Cannot find object: " + std::string(to_object));
 
-  auto element = object->second.getElement<sodf::elements::Container>(std::string(to_element));
+  auto element = object->second->getElement<sodf::elements::Container>(std::string(to_element));
   if (!element)
     throw std::runtime_error("Cannot find element: " + std::string(to_element));
 
@@ -494,7 +494,7 @@ void DispenseLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
   if (object == object_map.end())
     throw std::runtime_error("Cannot find object: " + std::string(to_object));
 
-  auto element = object->second.getElement<sodf::elements::Container>(std::string(to_element));
+  auto element = object->second->getElement<sodf::elements::Container>(std::string(to_element));
   if (!element)
     throw std::runtime_error("Cannot find element: " + std::string(to_element));
 
