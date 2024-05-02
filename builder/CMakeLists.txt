@@ -61,6 +61,7 @@ add_library(${PROJECT_NAME}
   src/system/apply_wrench.cpp
   src/system/aspirate_liquid.cpp
   src/system/insert.cpp
+  src/sodf/sodf_to_moveit.cpp
 )
 
 install(TARGETS
