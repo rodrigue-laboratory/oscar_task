@@ -67,6 +67,16 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
              moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
              const std::string& ik_frame,                                    //
              const std::string& from_object,                                 //
+             const Eigen::Isometry3d& from_object_offset,                    //
+             double pre_retreat_distance,                                    //
+             double retreat_distance,                                        //
+             StageWrapper::pointer&& pre_retreat_wrapper,                    //
+             StageWrapper::pointer&& retreat_wrapper);                       //
+
+void retreat(moveit::task_constructor::ContainerBase& container,             //
+             moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+             const std::string& ik_frame,                                    //
+             const std::string& from_object,                                 //
              double pre_retreat_distance,                                    //
              double retreat_distance,                                        //
              StageWrapper::pointer&& pre_retreat_wrapper,                    //

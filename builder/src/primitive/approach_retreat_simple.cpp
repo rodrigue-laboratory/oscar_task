@@ -202,6 +202,57 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
              moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
              const std::string& ik_frame,                                    //
              const std::string& from_object,                                 //
+             const Eigen::Isometry3d& from_object_offset,                    //
+             double pre_retreat_distance,                                    //
+             double retreat_distance,                                        //
+             StageWrapper::pointer&& pre_retreat_wrapper,                    //
+             StageWrapper::pointer&& retreat_wrapper)                        //
+{
+  /**
+   * Pre-Lift Up
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("pre-lift up", solver);
+    stage->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT, { "group" });
+    stage->setIKFrame(ik_frame);
+    stage->properties().set("marker_ns", "lift_object");
+
+    // Set upward direction
+    geometry_msgs::Vector3Stamped vec;
+    vec.header.frame_id = from_object;
+    vec.vector.x = -pre_retreat_distance;
+    stage->setDirection(vec);
+    stage->setDirectionOffset(from_object_offset);
+
+    if (pre_retreat_wrapper)
+      pre_retreat_wrapper->wrapStage(container, std::move(stage));
+  }
+
+  /**
+   * Lift Up
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("lift up", solver);
+    stage->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT, { "group" });
+    stage->setIKFrame(ik_frame);
+    stage->properties().set("marker_ns", "lift_object");
+
+    // Set upward direction
+    geometry_msgs::Vector3Stamped vec;
+    vec.header.frame_id = from_object;
+    vec.vector.x = -retreat_distance;
+    stage->setDirection(vec);
+    stage->setDirectionOffset(from_object_offset);
+
+    if (retreat_wrapper)
+      retreat_wrapper->wrapStage(container, std::move(stage));
+  }
+}
+
+void retreat(moveit::task_constructor::ContainerBase& container,             //
+             moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+             const std::string& ik_frame,                                    //
+             const std::string& from_object,                                 //
              double pre_retreat_distance,                                    //
              double retreat_distance,                                        //
              StageWrapper::pointer&& pre_retreat_wrapper,                    //
@@ -417,10 +468,11 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
    * Retreat
    */
   {
-    retreat(container,    //
-            solver,       //
-            from_object,  //
-            to_object,    //
+    retreat(container,         //
+            solver,            //
+            from_object,       //
+            to_object,         //
+            to_object_offset,  //
             pre_retreat_distance,
             retreat_distance,                //
             std::move(pre_retreat_wrapper),  //
