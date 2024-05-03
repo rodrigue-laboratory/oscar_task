@@ -58,10 +58,10 @@ sodf::ObjectPtr createGilsonPcrPlate96SemiSkirted250(const sodf::ObjectID& id, c
         if (!object->addElement(element_id, std::move(element)))
           return nullptr;
 
-        frame.p.x(frame.p.x() - space);
+        frame.p.y(frame.p.y() - space);
       }
       row_name++;
-      frame.p.y(frame.p.y() - space);
+      frame.p.x(frame.p.x() - space);
     }
   }
 
