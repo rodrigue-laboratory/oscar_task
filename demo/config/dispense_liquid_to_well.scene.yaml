@@ -58,7 +58,8 @@ world:
       header:
         frame_id: newport_tabletop
       pose:
-        position: [-0.1397, 0.3937, 0.11]
+        position: [-0.1, 0.3937, 0.11]
+        # position: [-0.1397, 0.3937, 0.11]
         orientation: [0, 0.7071068, 0, 0.7071068]
       meshes:
         - resource: package://mimik_description/meshes/empty.stl

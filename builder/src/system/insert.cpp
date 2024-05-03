@@ -225,13 +225,13 @@ void InsertTipToPipette::setupNoContact(moveit::task_constructor::ContainerBase&
 {
   double angle_delta = 2 * M_PI / 1.0;
   double pre_approach_min_distance = 0.06;
-  double pre_approach_max_distance = 0.1;
+  double pre_approach_max_distance = 0.2;
   double insert_distance = 0.006;  // Need to be closed to compensate for force controller deviation
                                    // due to load balancer trigerring ...
   // double pre_retreat_distance = 0.045 + 0.005;  // remove tip from rack + 5mm offset
   double pre_retreat_distance = insert_distance;
   double retreat_min_distance = 0.04;
-  double retreat_max_distance = 0.1;
+  double retreat_max_distance = 0.2;
 
   auto jmg = start_state_.getJointModelGroup(planning_group_);
   auto object_offset = Eigen::Isometry3d::Identity();
