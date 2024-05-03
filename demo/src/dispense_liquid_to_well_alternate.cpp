@@ -57,6 +57,7 @@
 #include <mimik/task_builder/sodf/thermocycler.h>
 #include <mimik/task_builder/sodf/tip.h>
 #include <mimik/task_builder/sodf/sodf_to_moveit.h>
+#include <mimik/task_builder/tool/mimik_pipette_p200.h>
 
 #include <sodf/geometry/transform.h>
 #include <sodf/elements/container.h>
@@ -416,6 +417,15 @@ int main(int argc, char** argv)
   // std::vector<std::string> tip_tag{ "C1" };
 
   // std::vector<std::string> object_id{ "C1", "C2" };
+
+  {
+    auto stage = cartesian_feedback::stopFeedback("stop cartesian feedback", feedback_id.stop);
+    t.add(std::move(stage));
+  }
+  {
+    auto stage = pipette_p200::ejectTip("eject tip", pipette_id.send_command, 0.01);
+    t.add(std::move(stage));
+  }
 
   {
     auto joint_interpolation = std::make_shared<moveit::task_constructor::solvers::JointInterpolationPlanner>();
