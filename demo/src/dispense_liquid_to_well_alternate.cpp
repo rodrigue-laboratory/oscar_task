@@ -140,7 +140,8 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   sodf::ObjectPtr thermocycler;
   {
     KDL::Frame frame;
-    frame.p = KDL::Vector(0.1129, 0.2667, 0);
+    frame.p = KDL::Vector(0.1129, 0.2921, 0);
+    // frame.p = KDL::Vector(0.1129, 0.2667, 0);
 
     auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
     thermocycler = createBioradThermocyclerT100("thermocycler", tf);
@@ -169,7 +170,8 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   sodf::ObjectPtr tip_rack_adapter;
   {
     KDL::Frame frame;
-    frame.p = KDL::Vector(-0.2413, 0.1143, 0);
+    frame.p = KDL::Vector(-0.2413, 0.2413, 0);
+    // frame.p = KDL::Vector(-0.2413, 0.1143, 0);
 
     auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
 
@@ -178,7 +180,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     sodfToMoveit(tip_rack_adapter, object_map, collision_objects);
   }
 
-  // Tip Rack Adapter
+  // Tip Rack
   sodf::ObjectPtr tip_rack;
   {
     KDL::Frame frame;
@@ -226,7 +228,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   {
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, 0, 0);
-    frame.p = KDL::Vector(-0.1397, 0.3937, 0.11);
+    frame.p = KDL::Vector(-0.1, 0.3937, 0.11);
 
     auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
 
@@ -297,23 +299,23 @@ int main(int argc, char** argv)
     // Fixed state
     {
       // set valid start state for simulation
-      // std::map<std::string, double> positions = { { "ur3_elbow_joint", 1.810013771057129 },
-      //                                             { "ur3_shoulder_lift_joint", -1.8768027464496058 },
-      //                                             { "ur3_shoulder_pan_joint", 0.4657556712627411 },
-      //                                             {
-      //                                                 "ur3_wrist_1_joint",
-      //                                                 4.082522392272949,
-      //                                             },
-      //                                             {
-      //                                                 "ur3_wrist_2_joint",
-      //                                                 -1.8780882994281214,
-      //                                             },
-      //                                             { "ur3_wrist_3_joint", -4.3649999539004725 } };
-      std::map<std::string, double> positions = {
-        { "ur3_elbow_joint", -1.382301 },         { "ur3_shoulder_lift_joint", -2.02 },
-        { "ur3_shoulder_pan_joint", -1.6468927 }, { "ur3_wrist_1_joint", 5.34175471 },
-        { "ur3_wrist_2_joint", 1.0325368 },       { "ur3_wrist_3_joint", 5.45694644 }
-      };
+      std::map<std::string, double> positions = { { "ur3_elbow_joint", 1.810013771057129 },
+                                                  { "ur3_shoulder_lift_joint", -1.8768027464496058 },
+                                                  { "ur3_shoulder_pan_joint", 0.4657556712627411 },
+                                                  {
+                                                      "ur3_wrist_1_joint",
+                                                      4.082522392272949,
+                                                  },
+                                                  {
+                                                      "ur3_wrist_2_joint",
+                                                      -1.8780882994281214,
+                                                  },
+                                                  { "ur3_wrist_3_joint", -4.3649999539004725 } };
+      // std::map<std::string, double> positions = {
+      //   { "ur3_elbow_joint", -1.382301 },         { "ur3_shoulder_lift_joint", -2.02 },
+      //   { "ur3_shoulder_pan_joint", -1.6468927 }, { "ur3_wrist_1_joint", 5.34175471 },
+      //   { "ur3_wrist_2_joint", 1.0325368 },       { "ur3_wrist_3_joint", 5.45694644 }
+      // };
 
       for (const auto& position : positions)
         state.setJointPositions(position.first, &position.second);
@@ -407,10 +409,13 @@ int main(int argc, char** argv)
   EjectTipToBin eject_tip(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::PIPETTE_TCP_LINK,
                           joint_position_id, pipette_id);
 
-  // std::vector<std::string> tip_tag{
-  //   "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12",
-  // };
-  std::vector<std::string> tip_tag{ "C1" };
+  std::vector<std::string> tip_tag{
+    "C1", "C2", "C3", "C4",  "C5",  "C6",  "C7", "C8", "C9", "C10", "C11", "C12", "D1", "D2", "D3", "D4",  "D5",  "D6",
+    "D7", "D8", "D9", "D10", "D11", "D12", "E1", "E2", "E3", "E4",  "E5",  "E6",  "E7", "E8", "E9", "E10", "E11", "E12",
+    "F1", "F2", "F3", "F4",  "F5",  "F6",  "F7", "F8", "F9", "F10", "F11", "F12", "G1", "G2", "G3", "G4",  "G5",  "G6",
+    "G7", "G8", "G9", "G10", "G11", "G12", "H1", "H2", "H3", "H4",  "H5",  "H6",  "H7", "H8", "H9", "H10", "H11", "H12",
+  };
+  // std::vector<std::string> tip_tag{ "C1" };
 
   // std::vector<std::string> object_id{ "C1", "C2" };
 

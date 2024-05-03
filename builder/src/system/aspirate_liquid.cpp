@@ -147,12 +147,12 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
                                           std::size_t back_and_forth)
 {
   double angle_delta = 2 * M_PI / 1.0;
-  double pre_approach_min_distance = 0.06;
-  double pre_approach_max_distance = 0.1;
+  double pre_approach_min_distance = 0.01;
+  double pre_approach_max_distance = 0.05;
   double approach_distance = 0.005;
   double pre_retreat_distance = approach_distance;
-  double retreat_min_distance = 0.04;
-  double retreat_max_distance = 0.1;
+  double retreat_min_distance = 0.01;
+  double retreat_max_distance = 0.05;
 
   // Move To Start
   auto move_to_wrapper = std::make_unique<StageWrapper>();
