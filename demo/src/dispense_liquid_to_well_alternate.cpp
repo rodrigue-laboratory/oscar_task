@@ -297,6 +297,18 @@ int main(int argc, char** argv)
     // Fixed state
     {
       // set valid start state for simulation
+      // std::map<std::string, double> positions = { { "ur3_elbow_joint", 1.810013771057129 },
+      //                                             { "ur3_shoulder_lift_joint", -1.8768027464496058 },
+      //                                             { "ur3_shoulder_pan_joint", 0.4657556712627411 },
+      //                                             {
+      //                                                 "ur3_wrist_1_joint",
+      //                                                 4.082522392272949,
+      //                                             },
+      //                                             {
+      //                                                 "ur3_wrist_2_joint",
+      //                                                 -1.8780882994281214,
+      //                                             },
+      //                                             { "ur3_wrist_3_joint", -4.3649999539004725 } };
       std::map<std::string, double> positions = {
         { "ur3_elbow_joint", -1.382301 },         { "ur3_shoulder_lift_joint", -2.02 },
         { "ur3_shoulder_pan_joint", -1.6468927 }, { "ur3_wrist_1_joint", 5.34175471 },
@@ -395,14 +407,14 @@ int main(int argc, char** argv)
   EjectTipToBin eject_tip(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::PIPETTE_TCP_LINK,
                           joint_position_id, pipette_id);
 
-  // std::vector<std::string> object_id{
+  // std::vector<std::string> tip_tag{
   //   "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12",
   // };
-  std::vector<std::string> object_id{ "C1" };
+  std::vector<std::string> tip_tag{ "C1" };
 
   // std::vector<std::string> object_id{ "C1", "C2" };
 
-  for (std::size_t i = 0; i < object_id.size(); ++i)
+  for (std::size_t i = 0; i < tip_tag.size(); ++i)
   {
     /**
      * Monitoring stage
@@ -434,7 +446,7 @@ int main(int argc, char** argv)
      */
     {
       std::string from = "pipette_tcp";
-      std::string to = "tip_" + object_id[i] + "/insert/head/top/from";
+      std::string to = "tip_" + tip_tag[i] + "/insert/head/top/from";
       std::string to_parent = "tip_rack";
 
       insert_tip.setupNoContact(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, sodf_map, from, to);
@@ -444,19 +456,28 @@ int main(int argc, char** argv)
      * Dispense Liquid to Well
      */
     {
-      std::string from = "tip_" + object_id[i] + "/insert/tip/into";
-      std::string to = "pcr/container/" + object_id[i];
+      std::string from = "tip_" + tip_tag[i] + "/insert/tip/into";
+      std::string to = "pcr/container/" + tip_tag[i];
 
-      aspirate_liquid.setupNoContact(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, from, to, -0.0045, 0, 0);
+      aspirate_liquid.setupAlternate(*t.stages(),           //
+                                     monitoring_stage_ptr,  //
+                                     pilz_planner_lin,      //
+                                     from,                  //
+                                     to,                    //
+                                     sodf_map,              //
+                                     0.005,                 //
+                                     0.0,                   //
+                                     0.0001,                //
+                                     0);                    //
     }
 
     /**
      * Eject Tip
      */
     {
-      std::string from = "tip_" + object_id[i] + "/insert/tip/into";
-      std::string to = "tip_bin";
-      eject_tip.setup(*t.stages(), pilz_planner_lin, from, to);
+      std::string from = "tip_" + tip_tag[i] + "/insert/tip/into";
+      std::string to = "tip_bin/container";
+      eject_tip.setupNoContact(*t.stages(), pilz_planner_lin, sodf_map, from, to);
     }
   }
 
