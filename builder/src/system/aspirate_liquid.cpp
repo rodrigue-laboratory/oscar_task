@@ -182,7 +182,9 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
                                             from,                                        // offset_to_base
                                             robot_base_link_,                            // base_link
                                             robot_eef_link_,                             // eef_link
-                                            from);                                       // eef_offset
+                                            from,                                        //
+                                            from_offset,                                 //
+                                            from_offset);                                // eef_offset
 
     // Controller Config
     parameters.controller_config.error_scale = 0.4;
@@ -226,7 +228,7 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
                               cartesian_feedback_id_.start,
                               "",  // CTRL_ID_ROBOT_CARTESIAN_FORCE_START
                               cartesian_force_controller_id_.send_wrench, cartesian_feedback_id_.send_goal,
-                              cartesian_force_controller_name_, to, robot_base_link_, from, to);
+                              cartesian_force_controller_name_, to, robot_base_link_, from, to, to_offset, to_offset);
 
     // Controller Config
     parameters.controller_config.error_scale = 0.4;

@@ -60,12 +60,13 @@ void startForceController(moveit::task_constructor::PropertyMap& pmap, const std
 void startForceController(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
                           const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
                           const cartesian_controller_base::CartesianControllerConfig& controller_config,
-                          const std::string& offset_base, const std::string& base_link, const std::string& eef_link,
-                          const std::string& eef_offset)
+                          const std::string& offset_base_name, const std::string& base_link,
+                          const std::string& eef_link, const std::string& eef_offset_name,
+                          const Eigen::Isometry3d& offset_base, const Eigen::Isometry3d& eef_offset)
 
 {
   // Set identity
-  if (offset_base.empty() && eef_offset.empty())
+  if (offset_base_name.empty() && eef_offset_name.empty())
   {
     cartesian_controller_base::SetKinematicChainOffsetsRequest chain_offsets;
 
@@ -82,28 +83,28 @@ void startForceController(moveit::task_constructor::PropertyMap& pmap, const std
 
   // Resolve kinematic chain offsets as a callback (post planning)
   SetKinematicChainOffsetsCallback callback =
-      [offset_base, base_link, eef_link,
+      [offset_base_name, base_link, eef_link, eef_offset_name, offset_base,
        eef_offset](const planning_scene::PlanningScenePtr scene,
                    cartesian_controller_base::SetKinematicChainOffsetsRequest& chain_offsets) {
         // Fill pre chain segment
-        if (!offset_base.empty())
+        if (!offset_base_name.empty())
         {
           if (!scene->knowsFrameTransform(base_link))
           {
             ROS_ERROR("base_link not known in the PlanningScene");
             return false;
           }
-          if (!scene->knowsFrameTransform(offset_base))
+          if (!scene->knowsFrameTransform(offset_base_name))
           {
             ROS_ERROR("new_base_link not known in the PlanningScene");
             return false;
           }
 
           ROS_WARN_STREAM("base_link = " << base_link);
-          ROS_WARN_STREAM("new_base_link = " << offset_base);
+          ROS_WARN_STREAM("new_base_link = " << offset_base_name);
 
           auto& global_to_base = scene->getFrameTransform(base_link);
-          auto& global_to_new_base = scene->getFrameTransform(offset_base);
+          auto& global_to_new_base = scene->getFrameTransform(offset_base_name) * offset_base;
           auto new_base_to_base = global_to_new_base.inverse() * global_to_base;
           // auto new_base_to_base = global_to_root.inverse() * global_to_new_base;
           // new_base_to_root = new_base_to_root.inverse();
@@ -114,21 +115,21 @@ void startForceController(moveit::task_constructor::PropertyMap& pmap, const std
         }
 
         // Fill post chain segment
-        if (!eef_offset.empty())
+        if (!eef_offset_name.empty())
         {
-          if (!scene->knowsFrameTransform(eef_link) || !scene->knowsFrameTransform(eef_offset))
+          if (!scene->knowsFrameTransform(eef_link) || !scene->knowsFrameTransform(eef_offset_name))
           {
             ROS_ERROR("eef_link or eef_offset not known in the PlanningScene");
             return false;
           }
 
           auto& global_to_eef = scene->getFrameTransform(eef_link);
-          auto& global_to_eef_offset = scene->getFrameTransform(eef_offset);
+          auto& global_to_eef_offset = scene->getFrameTransform(eef_offset_name) * eef_offset;
 
           auto eef_to_eef_offset = global_to_eef.inverse() * global_to_eef_offset;
 
           // Update request
-          chain_offsets.post_robot_chain_offset.header.frame_id = eef_offset;
+          chain_offsets.post_robot_chain_offset.header.frame_id = eef_offset_name;
           tf::poseEigenToMsg(eef_to_eef_offset, chain_offsets.post_robot_chain_offset.pose);
         }
 
@@ -165,13 +166,14 @@ moveit::task_constructor::Stage::pointer
 startForceController(const std::string& stage_name, const std::string& controller_id,
                      const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
                      const cartesian_controller_base::CartesianControllerConfig& controller_config,
-                     const std::string& offset_base, const std::string& base_link, const std::string& eef_link,
-                     const std::string& eef_offset)
+                     const std::string& offset_base_name, const std::string& base_link, const std::string& eef_link,
+                     const std::string& eef_offset_name, const Eigen::Isometry3d& offset_base,
+                     const Eigen::Isometry3d& eef_offset)
 
 {
   auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>(stage_name);
-  startForceController(stage->properties(), controller_id, cartesian_pd, controller_config, offset_base, base_link,
-                       eef_link, eef_offset);
+  startForceController(stage->properties(), controller_id, cartesian_pd, controller_config, offset_base_name, base_link,
+                       eef_link, eef_offset_name, offset_base, eef_offset);
   return stage;
 }
 
@@ -232,17 +234,18 @@ StageCallback startForceController(const std::string& controller_id,
 StageCallback startForceController(const std::string& controller_id,
                                    const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
                                    const cartesian_controller_base::CartesianControllerConfig& controller_config,
-                                   const std::string& offset_base, const std::string& base_link,
-                                   const std::string& eef_link, const std::string& eef_offset)
+                                   const std::string& offset_base_name, const std::string& base_link,
+                                   const std::string& eef_link, const std::string& eef_offset_name,
+                                   const Eigen::Isometry3d& offset_base, const Eigen::Isometry3d& eef_offset)
 {
-  return [controller_id, cartesian_pd, controller_config, offset_base, base_link, eef_link,
-          eef_offset](moveit::task_constructor::Stage& stage) {
+  return [controller_id, cartesian_pd, controller_config, offset_base_name, base_link, eef_link, eef_offset_name,
+          offset_base, eef_offset](moveit::task_constructor::Stage& stage) {
     auto& p = stage.properties();
 
     stage.setName(stage.name() + " (FZI Cartesian forceController Start)");
 
-    startForceController(p, controller_id, cartesian_pd, controller_config, offset_base, base_link, eef_link,
-                         eef_offset);
+    startForceController(p, controller_id, cartesian_pd, controller_config, offset_base_name, base_link, eef_link,
+                         eef_offset_name, offset_base, eef_offset);
   };
 }
 }  // namespace fzi_cartesian_controllers

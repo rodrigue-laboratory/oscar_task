@@ -350,10 +350,11 @@ int main(int argc, char** argv)
     {
       StageWrapper* approach_wrapper_ptr = approach_wrapper.get();
 
-      auto parameters = ApplyWrenchParameters(CTRL_ID_FTS, CTRL_ID_CARTESIAN_FEEDBACK_START,
-                                              CTRL_ID_ROBOT_CARTESIAN_FORCE_START, CTRL_ID_ROBOT_SEND_WRENCH,
-                                              CTRL_ID_CARTESIAN_FEEDBACK_GOAL, ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME,
-                                              from_object, FZI_ROBOT_BASE_LINK, from_object, from_object);
+      auto parameters =
+          ApplyWrenchParameters(CTRL_ID_FTS, CTRL_ID_CARTESIAN_FEEDBACK_START, CTRL_ID_ROBOT_CARTESIAN_FORCE_START,
+                                CTRL_ID_ROBOT_SEND_WRENCH, CTRL_ID_CARTESIAN_FEEDBACK_GOAL,
+                                ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME, from_object, FZI_ROBOT_BASE_LINK, from_object,
+                                from_object, Eigen::Isometry3d::Identity(), Eigen::Isometry3d::Identity());
 
       // Controller Config
       parameters.controller_config.error_scale = 0.2;
@@ -380,12 +381,14 @@ int main(int argc, char** argv)
     {
       StageWrapper* pre_retreat_wrapper_ptr = pre_retreat_wrapper.get();
 
-      auto parameters = ApplyWrenchParameters("",  // CTRL_ID_FTS
-                                              CTRL_ID_CARTESIAN_FEEDBACK_START,
-                                              "",  // CTRL_ID_ROBOT_CARTESIAN_FORCE_START
-                                              CTRL_ID_ROBOT_SEND_WRENCH, CTRL_ID_CARTESIAN_FEEDBACK_GOAL,
-                                              ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME, to_object, FZI_ROBOT_BASE_LINK,
-                                              from_object, to_object);
+      auto parameters = ApplyWrenchParameters(
+          "",  // CTRL_ID_FTS
+          CTRL_ID_CARTESIAN_FEEDBACK_START,
+          "",  // CTRL_ID_ROBOT_CARTESIAN_FORCE_START
+          CTRL_ID_ROBOT_SEND_WRENCH, CTRL_ID_CARTESIAN_FEEDBACK_GOAL, ROBOT_CARTESIAN_FORCE_CONTROLLER_NAME, to_object,
+          FZI_ROBOT_BASE_LINK, from_object, to_object, Eigen::Isometry3d::Identity(), Eigen::Isometry3d::Identity()
+
+      );
 
       // Controller Config
       parameters.controller_config.error_scale = 0.2;

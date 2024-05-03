@@ -98,7 +98,9 @@ void InsertTipToPipette::setupInContact(moveit::task_constructor::ContainerBase&
                                             from,                                        //
                                             robot_base_link_,                            //
                                             from,                                        //
-                                            from);                                       //
+                                            from,                                        //
+                                            Eigen::Isometry3d::Identity(),               //
+                                            Eigen::Isometry3d::Identity());              //
 
     // Controller Config
     parameters.controller_config.error_scale = 0.1;
@@ -133,12 +135,18 @@ void InsertTipToPipette::setupInContact(moveit::task_constructor::ContainerBase&
   {
     StageWrapper* pre_retreat_wrapper_ptr = pre_retreat_wrapper.get();
 
-    auto parameters =
-        ApplyWrenchParameters("",  // CTRL_ID_FTS
-                              cartesian_feedback_id_.start,
-                              "",  // CTRL_ID_ROBOT_CARTESIAN_FORCE_START
-                              cartesian_force_controller_id_.send_wrench, cartesian_feedback_id_.send_goal,
-                              cartesian_force_controller_name_, to, robot_base_link_, from, to);
+    auto parameters = ApplyWrenchParameters("",                            // CTRL_ID_FTS
+                                            cartesian_feedback_id_.start,  //
+                                            "",                            // CTRL_ID_ROBOT_CARTESIAN_FORCE_START
+                                            cartesian_force_controller_id_.send_wrench,  //
+                                            cartesian_feedback_id_.send_goal,            //
+                                            cartesian_force_controller_name_,            //
+                                            to,                                          //
+                                            robot_base_link_,                            //
+                                            from,                                        //
+                                            to,                                          //
+                                            Eigen::Isometry3d::Identity(),               //
+                                            Eigen::Isometry3d::Identity());              //
 
     // Controller Config
     parameters.controller_config.error_scale = 0.2;

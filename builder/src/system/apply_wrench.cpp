@@ -13,7 +13,8 @@ ApplyWrenchParameters::ApplyWrenchParameters(
     const std::string& id_send_wrench_controller, const std::string& id_send_goal_feedback,
     const std::string& controller_name, const std::string& controller_robot_offset_base,
     const std::string& controller_robot_base_link, const std::string& controller_robot_eef_link,
-    const std::string& controller_robot_eef_offset)
+    const std::string& controller_robot_eef_offset, const Eigen::Isometry3d controller_robot_offset_base_extra,
+    const Eigen::Isometry3d controller_robot_eef_offset_extra)
 
   : ID_FTS(id_fts)
   , ID_START_CARTESIAN_FEEDBACK(id_start_feedback)
@@ -25,6 +26,9 @@ ApplyWrenchParameters::ApplyWrenchParameters(
   , CONTROLLER_ROBOT_BASE_LINK(controller_robot_base_link)
   , CONTROLLER_ROBOT_EEF_LINK(controller_robot_eef_link)
   , CONTROLLER_ROBOT_EEF_OFFSET(controller_robot_eef_offset)
+  , CONTROLLER_ROBOT_OFFSET_BASE_EXTRA(controller_robot_offset_base_extra)
+  , CONTROLLER_ROBOT_EEF_OFFSET_EXTRA(controller_robot_eef_offset_extra)
+
 {
   controller_spatial_pd_gains.trans_x.p = 0.05;
   controller_spatial_pd_gains.trans_y.p = 0.01;
@@ -52,7 +56,9 @@ ApplyWrenchParameters::ApplyWrenchParameters(
     const std::string& id_send_wrench_controller, const std::string& id_send_goal_feedback,
     const std::string& controller_name, const std::string& controller_robot_offset_base,
     const std::string& controller_robot_base_link, const std::string& controller_robot_eef_link,
-    const std::string& controller_robot_eef_offset,
+    const std::string& controller_robot_eef_offset, const Eigen::Isometry3d controller_robot_offset_base_extra,
+    const Eigen::Isometry3d controller_robot_eef_offset_extra,
+
     const fzi_cartesian_controllers::StateFeedbackTopics& controller_feedback_topics,
     const mimik_task_msgs::CartesianPDGains& controller_spatial_pd_gains,
     const cartesian_controller_base::CartesianControllerConfig& controller_config,
@@ -70,6 +76,8 @@ ApplyWrenchParameters::ApplyWrenchParameters(
   , CONTROLLER_ROBOT_BASE_LINK(controller_robot_base_link)
   , CONTROLLER_ROBOT_EEF_LINK(controller_robot_eef_link)
   , CONTROLLER_ROBOT_EEF_OFFSET(controller_robot_eef_offset)
+  , CONTROLLER_ROBOT_OFFSET_BASE_EXTRA(controller_robot_offset_base_extra)
+  , CONTROLLER_ROBOT_EEF_OFFSET_EXTRA(controller_robot_eef_offset_extra)
   , controller_feedback_topics(controller_feedback_topics)
 
   // Cartesian Feedback
@@ -111,7 +119,9 @@ void applyWrench(StageWrapper* wrapper, const ApplyWrenchParameters& parameters)
                                                                  parameters.CONTROLLER_ROBOT_OFFSET_BASE,   //
                                                                  parameters.CONTROLLER_ROBOT_BASE_LINK,     //
                                                                  parameters.CONTROLLER_ROBOT_EEF_LINK,      //
-                                                                 parameters.CONTROLLER_ROBOT_EEF_OFFSET);
+                                                                 parameters.CONTROLLER_ROBOT_EEF_OFFSET,
+                                                                 parameters.CONTROLLER_ROBOT_OFFSET_BASE_EXTRA,
+                                                                 parameters.CONTROLLER_ROBOT_EEF_OFFSET_EXTRA);
 
     wrapper->insertStageBefore(std::move(stage));
   }

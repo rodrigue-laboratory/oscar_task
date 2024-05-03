@@ -62,8 +62,12 @@ moveit::task_constructor::Stage::pointer
 startForceController(const std::string& stage_name, const std::string& controller_id,
                      const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
                      const cartesian_controller_base::CartesianControllerConfig& controller_config,
-                     const std::string& offset_base, const std::string& base_link, const std::string& eef_link,
-                     const std::string& eef_offset);
+                     const std::string& offset_base_name, const std::string& base_link, const std::string& eef_link,
+                     const std::string& eef_offset_name,
+                     const Eigen::Isometry3d& offset_base = Eigen::Isometry3d::Identity(),
+                     const Eigen::Isometry3d& eef_offset = Eigen::Isometry3d::Identity()
+
+);
 
 moveit::task_constructor::Stage::pointer stopForceController(const std::string& stage_name,
                                                              const std::string& controller_id);
@@ -78,8 +82,12 @@ StageCallback startForceController(const std::string& controller_id,
 StageCallback startForceController(const std::string& controller_id,
                                    const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
                                    const cartesian_controller_base::CartesianControllerConfig& controller_config,
-                                   const std::string& offset_base, const std::string& base_link,
-                                   const std::string& eef_link, const std::string& eef_offset);
+                                   const std::string& offset_base_name, const std::string& base_link,
+                                   const std::string& eef_link, const std::string& eef_offset_name,
+                                   const Eigen::Isometry3d& offset_base = Eigen::Isometry3d::Identity(),
+                                   const Eigen::Isometry3d& eef_offset = Eigen::Isometry3d::Identity()
+
+);
 
 }  // namespace fzi_cartesian_controllers
 }  // namespace task_builder
