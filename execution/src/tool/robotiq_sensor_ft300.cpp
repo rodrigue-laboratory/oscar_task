@@ -30,6 +30,7 @@ ControllerCallback RobotiqSensorFT300::generateCallback(const SubTaskSolution& s
    */
   return [&service_client_ft_sensor = service_client_ft_sensor_,
           req = req](ControllerManager& controller_manager) mutable {
+    ros::Duration(0.2).sleep();
     if (!service_client_ft_sensor->call(req) || !req.response.success)
     {
       ROS_ERROR_STREAM("Failed to tare the ft sensor: " << req.response.res);
@@ -38,7 +39,7 @@ ControllerCallback RobotiqSensorFT300::generateCallback(const SubTaskSolution& s
 
     // TODO create a controller that acts as a timer
     // make sure that the zeroed wrench has been sent and consumed by other nodes
-    ros::Duration(0.2).sleep();
+    ros::Duration(0.4).sleep();
 
     return true;
   };
