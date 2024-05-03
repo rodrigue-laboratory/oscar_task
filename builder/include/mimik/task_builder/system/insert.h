@@ -76,10 +76,16 @@ public:
                 const JointPositionControllerID& joint_position_controller_id,  //
                 const MimikPipetteP200ControllerID& pipette_id);                //
 
-  void setup(moveit::task_constructor::ContainerBase& container,             //
-             moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
-             const std::string& from,                                        //
-             const std::string& to);                                         //
+  void setupNoContact(moveit::task_constructor::ContainerBase& container,             //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                      const std::string& from,                                        //
+                      const std::string& to);                                         //
+
+  void setupNoContact(moveit::task_constructor::ContainerBase& container,             //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                      sodf::ObjectMap& object_map,                                    //
+                      const std::string& from,                                        //
+                      const std::string& to);
 
 private:
   const std::string planning_group_;
