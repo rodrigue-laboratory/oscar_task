@@ -290,8 +290,6 @@ int main(int argc, char** argv)
     "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12",
   };
 
-  // std::vector<std::string> object_id{ "C1", "C2" };
-
   for (std::size_t i = 0; i < object_id.size(); ++i)
   {
     // /**
@@ -337,7 +335,11 @@ int main(int argc, char** argv)
       std::string from = "tip_" + object_id[i] + "/tip/insert/into";
       std::string to = "pcr/container/" + object_id[i];
 
-      aspirate_liquid.setupNoContact(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, from, to, -0.0045, 0, 0);
+      Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
+      to_offset.translate(Eigen::Vector3d(-0.0045, 0, 0));
+
+      aspirate_liquid.setupNoContact(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, from,
+                                     Eigen::Isometry3d::Identity(), to, to_offset, 0, 0);
     }
 
     /**
@@ -346,7 +348,7 @@ int main(int argc, char** argv)
     {
       std::string from = "tip_" + object_id[i] + "/tip/insert/into";
       std::string to = "tip_bin";
-      eject_tip.setup(*t.stages(), pilz_planner_lin, from, to);
+      eject_tip.setupNoContact(*t.stages(), pilz_planner_lin, from, to);
     }
   }
 
