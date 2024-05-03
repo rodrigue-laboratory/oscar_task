@@ -5,7 +5,6 @@
 
 namespace mimik {
 namespace task_builder {
-namespace mimik {
 namespace pipette_p200 {
 
 void sendCommand(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
@@ -163,6 +162,5 @@ moveit::task_constructor::Stage::pointer moveToSecondStop(const std::string& sta
 }
 
 }  // namespace pipette_p200
-}  // namespace mimik
 }  // namespace task_builder
 }  // namespace mimik

@@ -343,7 +343,7 @@ void AspirateLiquid::setupNoContact(moveit::task_constructor::ContainerBase& con
 
 {
   auto post_approach_stage =
-      mimik::pipette_p200::aspirateVolume("aspirate_liquid", pipette_id_.send_command, volume, speed, back_and_forth);
+      pipette_p200::aspirateVolume("aspirate_liquid", pipette_id_.send_command, volume, speed, back_and_forth);
 
   AspirateDispenseBase::setupNoContact(container,                       //
                                        monitoring_stage_ptr,            //
@@ -366,7 +366,7 @@ void AspirateLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
 
 {
   auto post_approach_stage =
-      mimik::pipette_p200::aspirateVolume("aspirate_liquid", pipette_id_.send_command, volume, speed, back_and_forth);
+      pipette_p200::aspirateVolume("aspirate_liquid", pipette_id_.send_command, volume, speed, back_and_forth);
 
   AspirateDispenseBase::setupInContact(container,                       //
                                        monitoring_stage_ptr,            //
@@ -483,7 +483,7 @@ void DispenseLiquid::setupNoContact(moveit::task_constructor::ContainerBase& con
 
 {
   auto post_approach_stage =
-      mimik::pipette_p200::dispenseVolume("dispense_liquid", pipette_id_.send_command, volume, speed, back_and_forth);
+      pipette_p200::dispenseVolume("dispense_liquid", pipette_id_.send_command, volume, speed, back_and_forth);
 
   AspirateDispenseBase::setupNoContact(container,                       //
                                        monitoring_stage_ptr,            //
@@ -506,7 +506,7 @@ void DispenseLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
 
 {
   auto post_approach_stage =
-      mimik::pipette_p200::dispenseVolume("dispense_liquid", pipette_id_.send_command, volume, speed, back_and_forth);
+      pipette_p200::dispenseVolume("dispense_liquid", pipette_id_.send_command, volume, speed, back_and_forth);
 
   AspirateDispenseBase::setupInContact(container,                       //
                                        monitoring_stage_ptr,            //

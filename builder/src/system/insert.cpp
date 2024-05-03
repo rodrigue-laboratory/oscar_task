@@ -486,7 +486,7 @@ void EjectTipToBin::setupNoContact(moveit::task_constructor::ContainerBase& cont
 
   /// Eject Tip
   {
-    auto stage = mimik::pipette_p200::ejectTip("eject tip", pipette_id_.send_command, 0.01);
+    auto stage = pipette_p200::ejectTip("eject tip", pipette_id_.send_command, 0.01);
 
     serial->add(std::move(stage));
   }
@@ -606,7 +606,7 @@ void EjectTipToBin::setupNoContact(moveit::task_constructor::ContainerBase& cont
 
   /// Eject Tip
   {
-    auto stage = mimik::pipette_p200::ejectTip("eject tip", pipette_id_.send_command, 0.01);
+    auto stage = pipette_p200::ejectTip("eject tip", pipette_id_.send_command, 0.01);
 
     serial->add(std::move(stage));
   }

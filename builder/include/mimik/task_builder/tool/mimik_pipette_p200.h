@@ -6,7 +6,6 @@
 
 namespace mimik {
 namespace task_builder {
-namespace mimik {
 namespace pipette_p200 {
 
 constexpr double MAX_SPEED = 0;
@@ -67,6 +66,5 @@ moveit::task_constructor::Stage::pointer moveToSecondStop(const std::string& sta
                                                           const std::string& controller_id, double speed = MAX_SPEED);
 
 }  // namespace pipette_p200
-}  // namespace mimik
 }  // namespace task_builder
 }  // namespace mimik
