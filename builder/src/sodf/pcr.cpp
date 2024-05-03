@@ -7,9 +7,10 @@ using namespace sodf;
 namespace mimik {
 namespace task_builder {
 
-sodf::ObjectPtr createGilsonPcrPlate96SemiSkirted250(const geometry::Transform& tf, const geometry::Mesh& mesh)
+sodf::ObjectPtr createGilsonPcrPlate96SemiSkirted250(const sodf::ObjectID& id, const geometry::Transform& tf,
+                                                     const geometry::Mesh& mesh)
 {
-  auto object = std::make_shared<sodf::Object>(tf, mesh);
+  auto object = std::make_shared<sodf::Object>(id, tf, mesh);
 
   // Element -> Insertion
   {

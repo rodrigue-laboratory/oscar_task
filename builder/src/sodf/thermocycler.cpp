@@ -7,9 +7,10 @@ using namespace sodf;
 namespace mimik {
 namespace task_builder {
 
-sodf::ObjectPtr createBioradThermocyclerT100(const sodf::geometry::Transform& tf, const sodf::geometry::Mesh& mesh)
+sodf::ObjectPtr createBioradThermocyclerT100(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
+                                             const sodf::geometry::Mesh& mesh)
 {
-  auto object = std::make_shared<sodf::Object>(tf, mesh);
+  auto object = std::make_shared<sodf::Object>(id, tf, mesh);
 
   // Element -> Insertion
   {

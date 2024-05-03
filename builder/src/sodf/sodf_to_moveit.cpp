@@ -8,15 +8,11 @@
 namespace mimik {
 namespace task_builder {
 
-bool sodfToMoveit(const std::string& object_id, const sodf::ObjectPtr object, const sodf::ObjectMap& sodf_map,
+bool sodfToMoveit(const sodf::ObjectPtr object, const sodf::ObjectMap& sodf_map,
                   std::vector<moveit_msgs::CollisionObject>& collision_objects)
 {
   std::string_view object_sv, element_sv;
   sodf::splitObjectElement(object->tf().refFrameId(), object_sv, element_sv);
-
-  std::cout << "Object object_id = " << object_id << std::endl;
-  std::cout << "Split Object = " << object_sv << std::endl;
-  std::cout << "Split Element = " << element_sv << std::endl;
 
   geometry_msgs::Pose pose;
 
@@ -47,7 +43,7 @@ bool sodfToMoveit(const std::string& object_id, const sodf::ObjectPtr object, co
   shapes::constructMsgFromShape(shape.get(), shape_msg);
 
   moveit_msgs::CollisionObject co;
-  co.id = object_id;
+  co.id = object->id();
   co.header.frame_id = std::string(object_sv);
   co.operation = co.ADD;
   co.meshes.resize(1);
@@ -66,7 +62,7 @@ bool sodfToMoveit(const sodf::ObjectMap& sodf_map, std::vector<moveit_msgs::Coll
 {
   for (const auto& [key, val] : sodf_map)
   {
-    if (!sodfToMoveit(key, val, sodf_map, collision_objects))
+    if (!sodfToMoveit(val, sodf_map, collision_objects))
       return false;
   }
 

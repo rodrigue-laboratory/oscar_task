@@ -136,18 +136,20 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   using namespace mimik::task_builder;
 
   // Thermocycler
+  sodf::ObjectPtr thermocycler;
   {
     KDL::Frame frame;
     frame.p = KDL::Vector(0.1129, 0.2667, 0);
 
     auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
+    thermocycler = createBioradThermocyclerT100("thermocycler", tf);
+    object_map.emplace(thermocycler->id(), thermocycler);
 
-    auto object = createBioradThermocyclerT100(tf);
-    object_map.emplace("thermocycler", object);
-
-    sodfToMoveit("thermocycler", object, object_map, collision_objects);
+    sodfToMoveit(thermocycler, object_map, collision_objects);
   }
 
+  // PCR
+  sodf::ObjectPtr pcr;
   {
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
@@ -155,31 +157,39 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
 
     auto tf = sodf::geometry::Transform(frame, "", "thermocycler/insert/pcr/from");
 
-    auto object = createGilsonPcrPlate96SemiSkirted250(tf);
-    object_map.emplace("pcr", object);
-    sodfToMoveit("pcr", object, object_map, collision_objects);
+    pcr = createGilsonPcrPlate96SemiSkirted250("pcr", tf);
+    object_map.emplace(pcr->id(), pcr);
+    sodfToMoveit(pcr, object_map, collision_objects);
+    pcr->addParent(thermocycler);
+    thermocycler->addChildren(pcr);
   }
 
+  // Tip Rack Adapter
+  sodf::ObjectPtr tip_rack_adapter;
   {
     KDL::Frame frame;
     frame.p = KDL::Vector(-0.2413, 0.1143, 0);
 
     auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
 
-    auto object = createTipRackAdapter200(tf);
-    object_map.emplace("tip_rack_adapter", object);
-    sodfToMoveit("tip_rack_adapter", object, object_map, collision_objects);
+    tip_rack_adapter = createTipRackAdapter200("tip_rack_adapter", tf);
+    object_map.emplace(tip_rack_adapter->id(), tip_rack_adapter);
+    sodfToMoveit(tip_rack_adapter, object_map, collision_objects);
   }
 
+  // Tip Rack Adapter
+  sodf::ObjectPtr tip_rack;
   {
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
 
     auto tf = sodf::geometry::Transform(frame, "", "tip_rack_adapter/insert/rack/from");
 
-    auto object = createSarstedtTipRack200(tf);
-    object_map.emplace("tip_rack", object);
-    sodfToMoveit("tip_rack", object, object_map, collision_objects);
+    tip_rack = createSarstedtTipRack200("tip_rack", tf);
+    object_map.emplace(tip_rack->id(), tip_rack);
+    sodfToMoveit(tip_rack, object_map, collision_objects);
+    tip_rack->addParent(tip_rack_adapter);
+    tip_rack_adapter->addChildren(tip_rack);
   }
 
   // Tip 96x
@@ -200,9 +210,12 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
 
         auto tf = sodf::geometry::Transform(frame, "", "tip_rack/insert/tip/" + tag + "/from");
 
-        auto object = createSarstedtTip200(tf);
-        object_map.emplace("tip_" + tag, object);
-        sodfToMoveit("tip_" + tag, object, object_map, collision_objects);
+        auto object = createSarstedtTip200("tip_" + tag, tf);
+        object_map.emplace(object->id(), object);
+        sodfToMoveit(object, object_map, collision_objects);
+
+        object->addParent(tip_rack);
+        tip_rack->addChildren(object);
       }
       row_name++;
     }

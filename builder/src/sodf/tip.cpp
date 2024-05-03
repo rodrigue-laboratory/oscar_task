@@ -7,9 +7,10 @@ using namespace sodf;
 namespace mimik {
 namespace task_builder {
 
-sodf::ObjectPtr createSarstedtTipRack200(const sodf::geometry::Transform& tf, const sodf::geometry::Mesh& mesh)
+sodf::ObjectPtr createSarstedtTipRack200(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
+                                         const sodf::geometry::Mesh& mesh)
 {
-  auto object = std::make_shared<sodf::Object>(tf, mesh);
+  auto object = std::make_shared<sodf::Object>(id, tf, mesh);
 
   // Element -> Insertion
   {
@@ -86,9 +87,10 @@ sodf::ObjectPtr createSarstedtTipRack200(const sodf::geometry::Transform& tf, co
   return object;
 }
 
-sodf::ObjectPtr createSarstedtTip200(const sodf::geometry::Transform& tf, const sodf::geometry::Mesh& mesh)
+sodf::ObjectPtr createSarstedtTip200(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
+                                     const sodf::geometry::Mesh& mesh)
 {
-  auto object = std::make_shared<sodf::Object>(tf, mesh);
+  auto object = std::make_shared<sodf::Object>(id, tf, mesh);
 
   // Element -> Insertion
   {
@@ -169,9 +171,10 @@ sodf::ObjectPtr createSarstedtTip200(const sodf::geometry::Transform& tf, const 
   return object;
 }
 
-sodf::ObjectPtr createTipRackAdapter200(const sodf::geometry::Transform& tf, const sodf::geometry::Mesh& mesh)
+sodf::ObjectPtr createTipRackAdapter200(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
+                                        const sodf::geometry::Mesh& mesh)
 {
-  auto object = std::make_shared<sodf::Object>(tf, mesh);
+  auto object = std::make_shared<sodf::Object>(id, tf, mesh);
 
   // Element -> Insertion
   {

@@ -6,7 +6,7 @@
 
 namespace mimik {
 namespace task_builder {
-bool sodfToMoveit(const std::string& object_id, const sodf::ObjectPtr object, const sodf::ObjectMap& sodf_map,
+bool sodfToMoveit(const sodf::ObjectPtr object, const sodf::ObjectMap& sodf_map,
                   std::vector<moveit_msgs::CollisionObject>& collision_objects);
 
 bool sodfToMoveit(const sodf::ObjectMap& sodf_map, std::vector<moveit_msgs::CollisionObject>& collision_objects);
