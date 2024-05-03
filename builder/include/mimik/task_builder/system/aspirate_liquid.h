@@ -34,8 +34,9 @@ protected:
                       moveit::task_constructor::Stage::pointer&& pipette_command_stage,  //
                       moveit::task_constructor::solvers::PlannerInterfacePtr solver,     //
                       const std::string& from,                                           //
+                      const Eigen::Isometry3d& from_offset,                              //
                       const std::string& to,                                             //
-                      double to_offset,                                                  // height wrt. bottom container
+                      const Eigen::Isometry3d& to_offset,                                //
                       double volume, double speed, std::size_t back_and_forth = 0);
 
   void setupInContact(moveit::task_constructor::ContainerBase& container,                //
@@ -43,8 +44,9 @@ protected:
                       moveit::task_constructor::Stage::pointer&& pipette_command_stage,  //
                       moveit::task_constructor::solvers::PlannerInterfacePtr solver,     //
                       const std::string& from,                                           //
+                      const Eigen::Isometry3d& from_offset,                              //
                       const std::string& to,                                             //
-                      double to_offset,                                                  //
+                      const Eigen::Isometry3d& to_offset,                                //
                       double volume, double speed, std::size_t back_and_forth = 0);
 
 protected:
@@ -82,17 +84,17 @@ public:
                       moveit::task_constructor::Stage* monitoring_stage_ptr,          //
                       moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
                       const std::string& from,                                        //
-                      const std::string& to,                                          //
-                      double to_offset,                                               // height wrt. bottom container
-                      double volume, double speed, std::size_t back_and_forth = 0);
+                      const Eigen::Isometry3d& from_offset,
+                      const std::string& to,  //
+                      const Eigen::Isometry3d& to_offset, double volume, double speed, std::size_t back_and_forth = 0);
 
   void setupInContact(moveit::task_constructor::ContainerBase& container,             //
                       moveit::task_constructor::Stage* monitoring_stage_ptr,          //
                       moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
                       const std::string& from,                                        //
-                      const std::string& to,                                          //
-                      double to_offset,                                               //
-                      double volume, double speed, std::size_t back_and_forth = 0);
+                      const Eigen::Isometry3d& from_offset,
+                      const std::string& to,  //
+                      const Eigen::Isometry3d& to_offset, double volume, double speed, std::size_t back_and_forth = 0);
 
   void setupAlternate(moveit::task_constructor::ContainerBase& container,             //
                       moveit::task_constructor::Stage* monitoring_stage_ptr,          //
@@ -123,17 +125,17 @@ public:
                       moveit::task_constructor::Stage* monitoring_stage_ptr,          //
                       moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
                       const std::string& from,                                        //
-                      const std::string& to,                                          //
-                      double to_offset,                                               // height wrt. bottom container
-                      double volume, double speed, std::size_t back_and_forth = 0);
+                      const Eigen::Isometry3d& from_offset,
+                      const std::string& to,  //
+                      const Eigen::Isometry3d& to_offset, double volume, double speed, std::size_t back_and_forth = 0);
 
   void setupInContact(moveit::task_constructor::ContainerBase& container,             //
                       moveit::task_constructor::Stage* monitoring_stage_ptr,          //
                       moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
                       const std::string& from,                                        //
-                      const std::string& to,                                          //
-                      double to_offset,                                               //
-                      double volume, double speed, std::size_t back_and_forth = 0);
+                      const Eigen::Isometry3d& from_offset,
+                      const std::string& to,  //
+                      const Eigen::Isometry3d& to_offset, double volume, double speed, std::size_t back_and_forth = 0);
 
   void setupAlternate(moveit::task_constructor::ContainerBase& container,             //
                       moveit::task_constructor::Stage* monitoring_stage_ptr,          //

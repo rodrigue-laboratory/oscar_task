@@ -48,9 +48,10 @@ void AspirateDispenseBase::setupNoContact(moveit::task_constructor::ContainerBas
                                           moveit::task_constructor::Stage::pointer&& pipette_command_stage,  //
                                           moveit::task_constructor::solvers::PlannerInterfacePtr solver,     //
                                           const std::string& from,                                           //
-                                          const std::string& to,                                             //
-                                          double to_offset,  // height wrt. bottom container
-                                          double volume, double speed, std::size_t back_and_forth)
+                                          const Eigen::Isometry3d& from_offset,
+                                          const std::string& to,  //
+                                          const Eigen::Isometry3d& to_offset, double volume, double speed,
+                                          std::size_t back_and_forth)
 {
   double angle_delta = 2 * M_PI / 8.0;
   double pre_approach_min_distance = 0.06;
@@ -59,9 +60,6 @@ void AspirateDispenseBase::setupNoContact(moveit::task_constructor::ContainerBas
   double pre_retreat_distance = approach_distance;
   double retreat_min_distance = 0.03;
   double retreat_max_distance = 0.06;
-
-  auto to_object_offset = Eigen::Isometry3d::Identity();
-  to_object_offset.translation().x() = to_offset;
 
   // Remove subframe delimiter, if any
   std::string delimiter = "/";
@@ -117,14 +115,15 @@ void AspirateDispenseBase::setupNoContact(moveit::task_constructor::ContainerBas
         passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
   }
 
-  approachRetreat(container,                         //
-                  solver,                            //
-                  "aspirate_liquid_sequence",        //
-                  planning_group_,                   //
-                  planning_end_effector_,            //
-                  from,                              //
+  approachRetreat(container,                   //
+                  solver,                      //
+                  "aspirate_liquid_sequence",  //
+                  planning_group_,             //
+                  planning_end_effector_,      //
+                  from,                        //
+                  from_offset,
                   to,                                //
-                  to_object_offset,                  //
+                  to_offset,                         //
                   pre_approach_max_distance,         //
                   approach_distance,                 //
                   pre_retreat_distance,              //
@@ -142,9 +141,10 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
                                           moveit::task_constructor::Stage::pointer&& pipette_command_stage,  //
                                           moveit::task_constructor::solvers::PlannerInterfacePtr solver,     //
                                           const std::string& from,                                           //
-                                          const std::string& to,                                             //
-                                          double to_offset,                                                  //
-                                          double volume, double speed, std::size_t back_and_forth)
+                                          const Eigen::Isometry3d& from_offset,
+                                          const std::string& to,  //
+                                          const Eigen::Isometry3d& to_offset, double volume, double speed,
+                                          std::size_t back_and_forth)
 {
   double angle_delta = 2 * M_PI / 1.0;
   double pre_approach_min_distance = 0.06;
@@ -153,9 +153,6 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
   double pre_retreat_distance = approach_distance;
   double retreat_min_distance = 0.04;
   double retreat_max_distance = 0.1;
-
-  auto to_object_offset = Eigen::Isometry3d::Identity();
-  to_object_offset.translation().x() = to_offset;
 
   // Move To Start
   auto move_to_wrapper = std::make_unique<StageWrapper>();
@@ -300,8 +297,9 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
                   planning_group_,                   //
                   planning_end_effector_,            //
                   from,                              //
+                  from_offset,                       //
                   to,                                //
-                  to_object_offset,                  //
+                  to_offset,                         //
                   pre_approach_max_distance,         //
                   approach_distance,                 //
                   pre_retreat_distance,              //
@@ -336,8 +334,10 @@ void AspirateLiquid::setupNoContact(moveit::task_constructor::ContainerBase& con
                                     moveit::task_constructor::Stage* monitoring_stage_ptr,          //
                                     moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
                                     const std::string& from,                                        //
-                                    const std::string& to,                                          //
-                                    double to_offset, double volume, double speed, std::size_t back_and_forth)
+                                    const Eigen::Isometry3d& from_offset,
+                                    const std::string& to,  //
+                                    const Eigen::Isometry3d& to_offset, double volume, double speed,
+                                    std::size_t back_and_forth)
 
 {
   auto post_approach_stage =
@@ -348,7 +348,8 @@ void AspirateLiquid::setupNoContact(moveit::task_constructor::ContainerBase& con
                                        std::move(post_approach_stage),  //
                                        solver,                          //
                                        from,                            //
-                                       to,                              //
+                                       from_offset,
+                                       to,  //
                                        to_offset, volume, speed, back_and_forth);
 }
 
@@ -356,9 +357,10 @@ void AspirateLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
                                     moveit::task_constructor::Stage* monitoring_stage_ptr,          //
                                     moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
                                     const std::string& from,                                        //
-                                    const std::string& to,                                          //
-                                    double to_offset,                                               //
-                                    double volume, double speed, std::size_t back_and_forth)
+                                    const Eigen::Isometry3d& from_offset,
+                                    const std::string& to,  //
+                                    const Eigen::Isometry3d& to_offset, double volume, double speed,
+                                    std::size_t back_and_forth)
 
 {
   auto post_approach_stage =
@@ -369,6 +371,7 @@ void AspirateLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
                                        std::move(post_approach_stage),  //
                                        solver,                          //
                                        from,                            //
+                                       from_offset,                     //
                                        to,                              //
                                        to_offset, volume, speed, back_and_forth);
 }
@@ -383,36 +386,70 @@ void AspirateLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
                                     double speed, std::size_t back_and_forth)
 
 {
-  std::string delimiter = "/";
+  // split object and element
+  std::string_view from_object_sv, from_element_sv;
+  sodf::splitObjectElement(from, from_object_sv, from_element_sv);
 
-  std::string_view to_object = std::string_view(to).substr(0, to.find(delimiter));
-  std::string_view to_element =
-      (to_object.size() == to.size()) ? "" : std::string_view(to).substr(to_object.size() + delimiter.size(), -1);
+  std::string_view to_object_sv, to_element_sv;
+  sodf::splitObjectElement(to, to_object_sv, to_element_sv);
 
-  auto object = object_map.find(to_object);
-  if (object == object_map.end())
-    throw std::runtime_error("Cannot find object: " + std::string(to_object));
+  ROS_ERROR_STREAM("to object = " << to_object_sv);
+  ROS_ERROR_STREAM("to element = " << to_element_sv);
 
-  auto element = object->second->getElement<sodf::elements::Container>(std::string(to_element));
-  if (!element)
-    throw std::runtime_error("Cannot find element: " + std::string(to_element));
+  // find objects
+  auto from_object = object_map.find(from_object_sv);
+  if (from_object == object_map.end() && !from_element_sv.empty())
+    throw std::runtime_error("Cannot find object: " + std::string(from_object_sv));
 
+  auto to_object = object_map.find(to_object_sv);
+  if (to_object == object_map.end())
+    throw std::runtime_error("Cannot find object: " + std::string(to_object_sv));
+
+  // Compute offset base on object map
+  Eigen::Isometry3d from_offset = Eigen::Isometry3d::Identity();
+  Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
+
+  if (!from_element_sv.empty())
+  {
+    from_offset = from_object->second->displayInRootEigen(std::string(from_element_sv));
+  }
+  if (!to_element_sv.empty())
+  {
+    to_offset = to_object->second->displayInRootEigen(std::string(to_element_sv));
+
+    ROS_ERROR_STREAM("to_element_sv = " << to_element_sv);
+    ROS_ERROR_STREAM("\n" << to_offset.matrix());
+  }
+
+  ROS_WARN_STREAM("to_offset = \n" << to_offset.matrix());
+
+  // get container
+  auto to_element = to_object->second->getElement<sodf::elements::Container>(std::string(to_element_sv));
+  if (!to_element)
+    throw std::runtime_error("Cannot find element: " + std::string(to_element_sv));
+
+  // modify offset to compensate height of current volume
   double si_volume = volume * 0.001;
 
-  double target_height = element->getHeightFromRemovingVolume(si_volume) - relative_height_under_liquid;
+  double target_height = to_element->getHeightFromRemovingVolume(si_volume) - relative_height_under_liquid;
 
   if (target_height < min_height_from_bottom)
   {
+    ROS_INFO("force control");
     // force control
-    setupInContact(container, monitoring_stage_ptr, solver, from, to, 0.0, volume, speed, back_and_forth);
+    setupInContact(container, monitoring_stage_ptr, solver, std::string(from_object_sv), from_offset,
+                   std::string(to_object_sv), to_offset, volume, speed, back_and_forth);
   }
   else
   {
+    ROS_INFO("position control");
     // position control
-    setupNoContact(container, monitoring_stage_ptr, solver, from, to, -target_height, volume, speed, back_and_forth);
+    to_offset.translate(Eigen::Vector3d(-target_height, 0, 0));
+    setupNoContact(container, monitoring_stage_ptr, solver, std::string(from_object_sv), from_offset,
+                   std::string(to_object_sv), to_offset, volume, speed, back_and_forth);
   }
 
-  element->removeVolume(si_volume);
+  to_element->removeVolume(si_volume);
 }
 
 DispenseLiquid::DispenseLiquid(const std::string& planning_group,                                   //
@@ -437,8 +474,10 @@ void DispenseLiquid::setupNoContact(moveit::task_constructor::ContainerBase& con
                                     moveit::task_constructor::Stage* monitoring_stage_ptr,          //
                                     moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
                                     const std::string& from,                                        //
-                                    const std::string& to,                                          //
-                                    double to_offset, double volume, double speed, std::size_t back_and_forth)
+                                    const Eigen::Isometry3d& from_offset,
+                                    const std::string& to,  //
+                                    const Eigen::Isometry3d& to_offset, double volume, double speed,
+                                    std::size_t back_and_forth)
 
 {
   auto post_approach_stage =
@@ -449,6 +488,7 @@ void DispenseLiquid::setupNoContact(moveit::task_constructor::ContainerBase& con
                                        std::move(post_approach_stage),  //
                                        solver,                          //
                                        from,                            //
+                                       from_offset,                     //
                                        to,                              //
                                        to_offset, volume, speed, back_and_forth);
 }
@@ -457,9 +497,10 @@ void DispenseLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
                                     moveit::task_constructor::Stage* monitoring_stage_ptr,          //
                                     moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
                                     const std::string& from,                                        //
-                                    const std::string& to,                                          //
-                                    double to_offset,                                               //
-                                    double volume, double speed, std::size_t back_and_forth)
+                                    const Eigen::Isometry3d& from_offset,
+                                    const std::string& to,  //
+                                    const Eigen::Isometry3d& to_offset, double volume, double speed,
+                                    std::size_t back_and_forth)
 
 {
   auto post_approach_stage =
@@ -470,7 +511,8 @@ void DispenseLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
                                        std::move(post_approach_stage),  //
                                        solver,                          //
                                        from,                            //
-                                       to,                              //
+                                       from_offset,
+                                       to,  //
                                        to_offset, volume, speed, back_and_forth);
 }
 
@@ -484,36 +526,64 @@ void DispenseLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
                                     double speed, std::size_t back_and_forth)
 
 {
-  std::string delimiter = "/";
+  std::string_view from_object_sv, from_element_sv;
+  sodf::splitObjectElement(from, from_object_sv, from_element_sv);
 
-  std::string_view to_object = std::string_view(to).substr(0, to.find(delimiter));
-  std::string_view to_element =
-      (to_object.size() == to.size()) ? "" : std::string_view(to).substr(to_object.size() + delimiter.size(), -1);
+  std::string_view to_object_sv, to_element_sv;
+  sodf::splitObjectElement(to, to_object_sv, to_element_sv);
 
-  auto object = object_map.find(to_object);
-  if (object == object_map.end())
-    throw std::runtime_error("Cannot find object: " + std::string(to_object));
+  ROS_ERROR_STREAM("to object = " << to_object_sv);
+  ROS_ERROR_STREAM("to element = " << to_element_sv);
 
-  auto element = object->second->getElement<sodf::elements::Container>(std::string(to_element));
-  if (!element)
-    throw std::runtime_error("Cannot find element: " + std::string(to_element));
+  // find objects
+  auto from_object = object_map.find(from_object_sv);
+  if (from_object == object_map.end() && !from_element_sv.empty())
+    throw std::runtime_error("Cannot find object: " + std::string(from_object_sv));
+
+  auto to_object = object_map.find(to_object_sv);
+  if (to_object == object_map.end())
+    throw std::runtime_error("Cannot find object: " + std::string(to_object_sv));
+
+  // Compute offset base on object map
+  Eigen::Isometry3d from_offset = Eigen::Isometry3d::Identity();
+  Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
+
+  if (!from_element_sv.empty())
+  {
+    from_offset = from_object->second->displayInRootEigen(std::string(from_element_sv));
+  }
+  if (!to_element_sv.empty())
+  {
+    to_offset = to_object->second->displayInRootEigen(std::string(to_element_sv));
+
+    ROS_ERROR_STREAM("to_element_sv = " << to_element_sv);
+    ROS_ERROR_STREAM("\n" << to_offset.matrix());
+  }
+
+  // get container
+  auto to_element = to_object->second->getElement<sodf::elements::Container>(std::string(to_element_sv));
+  if (!to_element)
+    throw std::runtime_error("Cannot find element: " + std::string(to_element_sv));
 
   double si_volume = volume * 0.001;
 
-  double target_height = element->getCurrentHeight() - relative_height_under_liquid;
+  double target_height = to_element->getCurrentHeight() - relative_height_under_liquid;
 
   if (target_height < min_height_from_bottom)
   {
     // force control
-    setupInContact(container, monitoring_stage_ptr, solver, from, to, 0.0, volume, speed, back_and_forth);
+    setupInContact(container, monitoring_stage_ptr, solver, std::string(from_object_sv), from_offset,
+                   std::string(to_object_sv), to_offset, volume, speed, back_and_forth);
   }
   else
   {
     // position control
-    setupNoContact(container, monitoring_stage_ptr, solver, from, to, -target_height, volume, speed, back_and_forth);
+    // to_offset.pretranslate(Eigen::Vector3d(-target_height, 0, 0));
+    setupNoContact(container, monitoring_stage_ptr, solver, std::string(from_object_sv), from_offset,
+                   std::string(to_object_sv), to_offset, volume, speed, back_and_forth);
   }
 
-  element->addVolume(si_volume);
+  to_element->addVolume(si_volume);
 }
 
 }  // namespace task_builder
