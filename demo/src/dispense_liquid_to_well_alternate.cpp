@@ -172,7 +172,8 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   sodf::ObjectPtr tip_rack_adapter;
   {
     KDL::Frame frame;
-    frame.p = KDL::Vector(-0.2413, 0.2413, 0);
+    frame.p = KDL::Vector(-0.1905, 0.2921, 0);
+    // frame.p = KDL::Vector(-0.2413, 0.2413, 0);
     // frame.p = KDL::Vector(-0.2413, 0.1143, 0);
 
     auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
