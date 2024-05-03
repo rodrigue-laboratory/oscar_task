@@ -41,6 +41,7 @@
 
 #include <moveit_benchmark_suite/utils.h>
 
+#include <moveit/task_constructor/stages/move_to.h>
 #include <moveit/task_constructor/stages/current_state.h>
 #include <moveit/task_constructor/stages/modify_planning_scene.h>
 #include <moveit/task_constructor/stages/fixed_state.h>
@@ -294,30 +295,27 @@ int main(int argc, char** argv)
   auto planning_scene = std::make_shared<planning_scene::PlanningScene>(t.getRobotModel());
   auto& state = planning_scene->getCurrentStateNonConst();
 
+  std::map<std::string, double> start_joint_constraint = { { "ur3_elbow_joint", 1.3047313690185547 },
+                                                           { "ur3_shoulder_lift_joint", -1.2794840971576136 },
+                                                           {
+                                                               "ur3_shoulder_pan_joint",
+                                                               0.34411317110061646,
+                                                           },
+                                                           {
+                                                               "ur3_wrist_1_joint",
+                                                               3.9373087882995605,
+                                                           },
+                                                           {
+                                                               "ur3_wrist_2_joint",
+                                                               -1.8290942350970667,
+                                                           },
+                                                           { "ur3_wrist_3_joint", -4.463329736386434 } };
+
   if (simulation)
   {
     // Fixed state
     {
-      // set valid start state for simulation
-      std::map<std::string, double> positions = { { "ur3_elbow_joint", 1.810013771057129 },
-                                                  { "ur3_shoulder_lift_joint", -1.8768027464496058 },
-                                                  { "ur3_shoulder_pan_joint", 0.4657556712627411 },
-                                                  {
-                                                      "ur3_wrist_1_joint",
-                                                      4.082522392272949,
-                                                  },
-                                                  {
-                                                      "ur3_wrist_2_joint",
-                                                      -1.8780882994281214,
-                                                  },
-                                                  { "ur3_wrist_3_joint", -4.3649999539004725 } };
-      // std::map<std::string, double> positions = {
-      //   { "ur3_elbow_joint", -1.382301 },         { "ur3_shoulder_lift_joint", -2.02 },
-      //   { "ur3_shoulder_pan_joint", -1.6468927 }, { "ur3_wrist_1_joint", 5.34175471 },
-      //   { "ur3_wrist_2_joint", 1.0325368 },       { "ur3_wrist_3_joint", 5.45694644 }
-      // };
-
-      for (const auto& position : positions)
+      for (const auto& position : start_joint_constraint)
         state.setJointPositions(position.first, &position.second);
 
       for (const auto& object : collision_objects)
@@ -418,6 +416,23 @@ int main(int argc, char** argv)
   // std::vector<std::string> tip_tag{ "C1" };
 
   // std::vector<std::string> object_id{ "C1", "C2" };
+
+  {
+    auto joint_interpolation = std::make_shared<moveit::task_constructor::solvers::JointInterpolationPlanner>();
+    joint_interpolation->setMaxVelocityScalingFactor(0.1);
+    joint_interpolation->setMaxAccelerationScalingFactor(0.25);
+
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("move to start state", joint_interpolation);
+
+    // Set controller id to the post controller id
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+
+    stage->setGoal(start_joint_constraint);
+    stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
+
+    t.add(std::move(stage));
+  }
 
   for (std::size_t i = 0; i < tip_tag.size(); ++i)
   {
