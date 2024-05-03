@@ -58,6 +58,7 @@
 #include <mimik/task_builder/sodf/sodf_to_moveit.h>
 
 #include <sodf/geometry/transform.h>
+#include <sodf/elements/container.h>
 
 #include <mimik/task_execution/task_manager.h>
 #include <mimik/task_execution/robot/mtc_execute_task_solution.h>
@@ -219,6 +220,38 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
       }
       row_name++;
     }
+  }
+
+  // Tip Bin
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, 0, 0);
+    frame.p = KDL::Vector(-0.1397, 0.3937, 0.11);
+
+    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
+
+    auto object = std::make_shared<sodf::Object>("tip_bin", tf,
+                                                 sodf::geometry::Mesh("package://mimik_description/meshes/empty.stl"));
+    // Element -> Insertion
+    {
+      KDL::Frame frame;
+      frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+
+      auto tf = sodf::geometry::Transform(frame, "container", "root");
+      std::string element_id = tf.frameId();
+
+      std::vector<sodf::geometry::BaseVolumePtr> shape;
+      shape.emplace_back(std::make_shared<sodf::geometry::RectangularPrismVolume>(0.1, 0.1, 0.4));
+
+      auto element = std::make_unique<sodf::elements::Container>(shape, tf);
+
+      if (!object->addElement(element_id, std::move(element)))
+        return;
+    }
+    object->init();
+
+    object_map.emplace(object->id(), object);
+    sodfToMoveit(object, object_map, collision_objects);
   }
 }
 
