@@ -6,7 +6,8 @@ world:
       header:
         frame_id: newport_tabletop
       pose:
-        position: [0.1129, 0.2667, 0]
+        # position: [0.1129, 0.2667, 0]
+        position: [0.1129, 0.2921, 0]
         orientation: [0, 0, 0, 1]
       meshes:
         - resource: package://mimik_description/meshes/biorad/thermocycler_t100/collision/base_1k.stl

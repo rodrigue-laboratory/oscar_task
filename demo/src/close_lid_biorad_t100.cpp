@@ -136,11 +136,23 @@ int main(int argc, char** argv)
   auto& state = scene->getCurrentState();
 
   // set valid start state for simulation
-  std::map<std::string, double> positions = {
-    { "ur3_elbow_joint", -0.86027279 },       { "ur3_shoulder_lift_joint", -1.84498755 },
-    { "ur3_shoulder_pan_joint", -1.7373007 }, { "ur3_wrist_1_joint", 5.05552071 },
-    { "ur3_wrist_2_joint", 1.689479 },        { "ur3_wrist_3_joint", 4.59492832 }
-  };
+  // std::map<std::string, double> positions = {
+  //   { "ur3_elbow_joint", -0.86027279 },       { "ur3_shoulder_lift_joint", -1.84498755 },
+  //   { "ur3_shoulder_pan_joint", -1.7373007 }, { "ur3_wrist_1_joint", 5.05552071 },
+  //   { "ur3_wrist_2_joint", 1.689479 },        { "ur3_wrist_3_joint", 4.59492832 }
+  // };
+  std::map<std::string, double> positions = { { "ur3_elbow_joint", 1.810013 },
+                                              { "ur3_shoulder_lift_joint", -1.876802 },
+                                              { "ur3_shoulder_pan_joint", 0.465755 },
+                                              {
+                                                  "ur3_wrist_1_joint",
+                                                  4.082522,
+                                              },
+                                              {
+                                                  "ur3_wrist_2_joint",
+                                                  -1.878088,
+                                              },
+                                              { "ur3_wrist_3_joint", -4.365 } };
 
   for (const auto& position : positions)
     state.setJointPositions(position.first, &position.second);
