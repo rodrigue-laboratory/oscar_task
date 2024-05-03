@@ -510,6 +510,9 @@ ControllerCallback SendGoal::generateCallback(const SubTaskSolution& solution)
                                       wrench_feedback_msg.response.wrench_feedback.max.wrench.torque.z,
                                       wrench.goal.wrench.torque.z);
 
+      ROS_ERROR_STREAM("wrench goal:\n" << wrench);
+      ROS_ERROR_STREAM("wrench feedback:\n" << wrench_feedback_msg.response.wrench_feedback);
+
       return false;
     }
 
