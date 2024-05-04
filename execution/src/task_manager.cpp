@@ -26,7 +26,9 @@ void TaskManager::addController(const std::string& id, ControllerBasePtr control
     ROS_WARN("Previous callback was overwritten");
 }
 
-std::vector<ControllerCallbackPair> TaskManager::generateCallbacks(moveit::task_constructor::Task& task)
+std::vector<ControllerCallbackPair> TaskManager::generateCallbacks(moveit::task_constructor::Task& task,
+                                                                   planning_scene::PlanningScenePtr start_scene,
+                                                                   bool skip_1st_diff)
 {
   std::vector<ControllerCallbackPair> controller_callbacks;
 
@@ -52,8 +54,11 @@ std::vector<ControllerCallbackPair> TaskManager::generateCallbacks(moveit::task_
   }
   std::cout << "-------------" << std::endl;
 
-  auto start_scene = std::make_shared<planning_scene::PlanningScene>(task.getRobotModel());
-  start_scene->setPlanningSceneMsg(solution_msg.start_scene);
+  if (!start_scene)
+  {
+    start_scene = std::make_shared<planning_scene::PlanningScene>(task.getRobotModel());
+    start_scene->setPlanningSceneMsg(solution_msg.start_scene);
+  }
 
   for (const auto& sub_trajectory : solution_msg.sub_trajectory)
   {
@@ -70,7 +75,8 @@ std::vector<ControllerCallbackPair> TaskManager::generateCallbacks(moveit::task_
       continue;
 
     // Create full scene for this subtrajectory
-    start_scene->setPlanningSceneDiffMsg(sub_trajectory.scene_diff);
+    if (id != 1 || !skip_1st_diff)
+      start_scene->setPlanningSceneDiffMsg(sub_trajectory.scene_diff);
 
     std::string stage_name = stage->name();
     std::cout << "stage_name: " << stage_name << std::endl;

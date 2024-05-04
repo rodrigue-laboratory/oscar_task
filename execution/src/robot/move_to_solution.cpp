@@ -213,7 +213,7 @@ ControllerCallback MoveToEndTrajectory::generateCallback(const SubTaskSolution& 
     /**
      * Execute
      */
-    auto callbacks = task_manager->generateCallbacks(t);
+    auto callbacks = task_manager->generateCallbacks(t, scene, true);
 
     if (!task_manager->execute(callbacks))
     {
