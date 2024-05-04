@@ -1,0 +1,136 @@
+#include <mimik/task_builder/sodf/tube.h>
+#include <sodf/elements/insertion.h>
+#include <sodf/elements/container.h>
+
+using namespace sodf;
+
+namespace mimik {
+namespace task_builder {
+
+sodf::ObjectPtr createAxygenMicroTube1p7mL(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
+                                           const sodf::geometry::Mesh& mesh)
+{
+  auto object = std::make_shared<sodf::Object>(id, tf, mesh);
+
+  // Element -> Insertion
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+
+    auto tf = geometry::Transform(frame, "insert/into", "root");
+    std::string element_id = tf.frameId();
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(element_id, std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Container X96
+  {
+    // Shape for all containers
+    std::vector<geometry::BaseVolumePtr> shape;
+    shape.push_back(std::make_shared<geometry::SphericalCapVolume>(0.0017, 0.001));
+    shape.push_back(std::make_shared<geometry::TruncatedConeVolume>(0.0017, 0.0044, 0.016));
+    shape.push_back(std::make_shared<geometry::TruncatedConeVolume>(0.0044, 0.0045, 0.021));
+
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+    frame.p = KDL::Vector(0, 0, 0.001);
+
+    auto tf = geometry::Transform(frame, "container", "root");
+    std::string element_id = tf.frameId();
+
+    auto element = std::make_unique<elements::Container>(shape, tf);
+
+    if (!object->addElement(element_id, std::move(element)))
+      return nullptr;
+  }
+
+  object->init();
+  return object;
+}
+
+sodf::ObjectPtr createUdeSAluminumTubeRack(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
+                                           const sodf::geometry::Mesh& mesh)
+{
+  auto object = std::make_shared<sodf::Object>(id, tf, mesh);
+
+  // Element -> Insertion
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+
+    auto tf = geometry::Transform(frame, "insert/into", "root");
+    std::string element_id = tf.frameId();
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(element_id, std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Container
+  {
+    std::vector<geometry::BaseVolumePtr> shape;
+    shape.push_back(std::make_shared<geometry::CylinderVolume>(0.011, 0.03175));
+
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+    frame.p = KDL::Vector(0.056178, 0.041402, 0.003175);
+
+    std::vector<double> col_spaces = { 0.02035, 0.020351, 0.02035, 0.020351, 0 };
+    double row_space = 0.020116;
+
+    char row_name = 'A';
+    for (std::size_t row = 1; row < 7; ++row)
+    {
+      frame.p.y(0.041402);
+
+      for (std::size_t col = 1; col < 6; ++col)
+      {
+        std::string tag = row_name + std::to_string(col);
+        auto tf = geometry::Transform(frame, "container/" + tag, "root");
+        std::string element_id = tf.frameId();
+
+        auto element = std::make_unique<elements::Container>(shape, tf);
+
+        if (!object->addElement(element_id, std::move(element)))
+          return nullptr;
+
+        frame.p.y(frame.p.y() - col_spaces[col]);
+      }
+      row_name++;
+      frame.p.x(frame.p.x() - row_space);
+    }
+  }
+
+  object->init();
+  return object;
+}
+
+sodf::ObjectPtr createUdeSAluminumTubeRackAdapter(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
+                                                  const sodf::geometry::Mesh& mesh)
+{
+  auto object = std::make_shared<sodf::Object>(id, tf, mesh);
+
+  // Element -> Insertion
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+
+    auto tf = geometry::Transform(frame, "insert/tube_rack/from", "root");
+    std::string element_id = tf.frameId();
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(element_id, std::move(element)))
+      return nullptr;
+  }
+
+  object->init();
+  return object;
+}
+
+}  // namespace task_builder
+}  // namespace mimik

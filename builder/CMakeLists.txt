@@ -65,6 +65,7 @@ add_library(${PROJECT_NAME}
   src/sodf/pcr.cpp
   src/sodf/thermocycler.cpp
   src/sodf/tip.cpp
+  src/sodf/tube.cpp
   src/sodf/sodf_to_moveit.cpp
 )
 
