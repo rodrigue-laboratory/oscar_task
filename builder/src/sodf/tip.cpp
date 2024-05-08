@@ -97,17 +97,6 @@ sodf::ObjectPtr createSarstedtTip200(const sodf::ObjectID& id, const sodf::geome
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
 
-    std::cout << frame.M.data[0] << ". " << frame.M.data[1] << ". " << frame.M.data[2] << std::endl
-              << frame.M.data[3] << ". " << frame.M.data[4] << ". " << frame.M.data[5] << std::endl
-              << frame.M.data[6] << ". " << frame.M.data[7] << ". " << frame.M.data[8] << std::endl;
-
-    double x, y, z, w;
-    frame.M.GetQuaternion(x, y, z, w);
-
-    std::cout << x << ", " << y << ", " << z << ", " << w << std::endl;
-
-    std::cout << "allo" << std::endl;
-
     auto tf = geometry::Transform(frame, "insert/tip/into", "root");
     std::string element_id = tf.frameId();
 

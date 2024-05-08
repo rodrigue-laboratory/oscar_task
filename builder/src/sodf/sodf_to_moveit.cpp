@@ -51,8 +51,6 @@ bool sodfToMoveit(const sodf::ObjectPtr object, const sodf::ObjectMap& sodf_map,
   co.mesh_poses.resize(1);
   co.mesh_poses[0] = pose;
 
-  // std::cout << co << std::endl;
-
   collision_objects.emplace_back(co);
 
   return true;
