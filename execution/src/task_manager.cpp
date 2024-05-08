@@ -101,6 +101,7 @@ std::vector<ControllerCallbackPair> TaskManager::generateCallbacks(moveit::task_
     if (it == controller_map_.end())
     {
       ROS_ERROR_STREAM("Cannot find " << controller_id << ". Did you forget to add the subtask?");
+      controller_callbacks.clear();
       return controller_callbacks;
     }
 
