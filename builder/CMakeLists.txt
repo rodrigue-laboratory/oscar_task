@@ -67,6 +67,7 @@ add_library(${PROJECT_NAME}
   src/sodf/tip.cpp
   src/sodf/tube.cpp
   src/sodf/sodf_to_moveit.cpp
+  src/sodf/stylus.cpp
 )
 
 install(TARGETS

@@ -1,0 +1,74 @@
+#include <mimik/task_builder/sodf/pcr.h>
+#include <sodf/elements/container.h>
+#include <sodf/elements/insertion.h>
+#include <sodf/elements/grasp.h>
+
+using namespace sodf;
+
+namespace mimik {
+namespace task_builder {
+
+sodf::ObjectPtr createUdeSStylus(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
+                                 const sodf::geometry::Mesh& mesh)
+{
+  auto object = std::make_shared<sodf::Object>(id, tf, mesh);
+
+  // Element -> Insertion
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+
+    auto tf = geometry::Transform(frame, "insert/tip/into", "root");
+    std::string element_id = tf.frameId();
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(element_id, std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Grasp
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+    frame.p = KDL::Vector(0, 0, 0.06);
+
+    auto tf = geometry::Transform(frame, "grasp/head", "root");
+    std::string element_id = tf.frameId();
+
+    auto element = std::make_unique<elements::Grasp>(tf, 0.03, 0.05, 4.0, elements::GraspType::PARALLEL_EXTERNAL);
+
+    if (!object->addElement(element_id, std::move(element)))
+      return nullptr;
+  }
+
+  object->init();
+  return object;
+}
+
+sodf::ObjectPtr createUdeSStylusAdapter(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
+                                        const sodf::geometry::Mesh& mesh)
+{
+  auto object = std::make_shared<sodf::Object>(id, tf, mesh);
+
+  // Element -> Insertion
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+    frame.p = KDL::Vector(0, 0, 0.01);
+
+    auto tf = geometry::Transform(frame, "insert/stylus/tip/from", "root");
+    std::string element_id = tf.frameId();
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.055);
+
+    if (!object->addElement(element_id, std::move(element)))
+      return nullptr;
+  }
+
+  object->init();
+  return object;
+}
+
+}  // namespace task_builder
+}  // namespace mimik
