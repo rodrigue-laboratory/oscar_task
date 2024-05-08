@@ -398,35 +398,20 @@ void closeLid(moveit::task_constructor::Task& task, moveit::task_constructor::St
     close->add(std::move(stage));
   }
 
-  // {
-  //   geometry_msgs::PoseStamped goal;
-  //   goal.header.frame_id = collision_object_name;
-  //   // robotiq_2f140_tcp wrt. the cad (no calibration)
-  //   // goal.pose.position.x = 0.0067;
-  //   // goal.pose.position.y = 0.0;
-  //   // goal.pose.position.z = 0.3226;
-  //   // goal.pose.orientation.x = 0.7071549058331522;
-  //   // goal.pose.orientation.y = -6.780490143137863e-05;
-  //   // goal.pose.orientation.z = -0.7070586442641341;
-  //   // goal.pose.orientation.w = -9.016632817826499e-05;
+  // Move to Pre-Close Mid 1st lid
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
+        "Pre-Close Mid 1st Lid (x - 0.028, z - 0.030) wrt. " + collision_object_name, pilz_planner_lin);
+    stage->setProperty(property_name::CONTROLLER_ID, controller_id);
+    stage->setGroup(ARM_GROUP_NAME);
 
-  //   // robotiq_2f140_tcp wrt. the calibration
-  //   goal.pose.position.x = 0.008855315828432;
-  //   goal.pose.position.y = 0.0;
-  //   goal.pose.position.z = 0.320995100917415;
-  //   goal.pose.orientation.x = 0.7071549058331522;
-  //   goal.pose.orientation.y = -6.780490143137863e-05;
-  //   goal.pose.orientation.z = -0.7070586442641341;
-  //   goal.pose.orientation.w = -9.016632817826499e-05;
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = collision_object_name;
+    direction.vector.z = -0.0407;
+    stage->setDirection(direction);
 
-  //   auto stage =
-  //       std::make_unique<moveit::task_constructor::stages::MoveTo>("MoveTo Pre-Close 1st Lid", pilz_planner_ptp);
-  //   stage->setProperty(CONTROLLER_ID_PROPERTY, controller_id);
-  //   stage->setGroup(ARM_GROUP_NAME);
-  //   stage->setGoal(goal);
-
-  //   close->add(std::move(stage));
-  // }
+    close->add(std::move(stage));
+  }
 
   // Planning Scene Lid: Open2 -> Open1
   {
@@ -454,7 +439,7 @@ void closeLid(moveit::task_constructor::Task& task, moveit::task_constructor::St
     close->add(std::move(stage));
   }
 
-  // Move to Pre-Close Mid 1st lid
+  // Move to Pre - Close Mid 1st lid
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Pre-Close Mid 1st Lid (x - 0.028, z - 0.030) wrt. " + collision_object_name, pilz_planner_lin);
