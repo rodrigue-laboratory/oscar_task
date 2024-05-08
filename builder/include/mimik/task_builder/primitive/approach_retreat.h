@@ -33,8 +33,9 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
               const std::string& group_name,                                  //
               const std::string& eef_name,                                    //
               const std::string& from_object,                                 //
+              const Eigen::Isometry3d& from_object_offset,                    //
               const std::string& to_object,                                   //
-              const Eigen::Isometry3d& object_offset,                         //
+              const Eigen::Isometry3d& to_object_offset,                      //
               double angle_delta,                                             //
               double approach_min_distance,                                   //
               double approach_max_distance,                                   //
@@ -68,8 +69,9 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
               const std::string& group_name,                                  //
               const std::string& eef_name,                                    //
               const std::string& from_object,                                 //
+              const Eigen::Isometry3d& from_object_offset,                    //
               const std::string& to_object,                                   //
-              const Eigen::Isometry3d& object_offset,                         //
+              const Eigen::Isometry3d& to_object_offset,                      //
               double angle_delta,                                             //
               double pre_approach_min_distance,                               //
               double pre_approach_max_distance,                               //
@@ -93,7 +95,9 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
 void retreat(moveit::task_constructor::ContainerBase& container,             //
              moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
              const std::string& ik_frame,                                    //
+             const Eigen::Isometry3d& ik_frame_offset,                       //
              const std::string& from_object,                                 //
+             const Eigen::Isometry3d& from_object_offset,                    //
              double retreat_min_distance,                                    //
              double retreat_max_distance,                                    //
              StageWrapper::pointer&& retreat_stage_cb = nullptr);            //
@@ -116,7 +120,9 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
 void retreat(moveit::task_constructor::ContainerBase& container,             //
              moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
              const std::string& ik_frame,                                    //
+             const Eigen::Isometry3d& ik_frame_offset,                       //
              const std::string& from_object,                                 //
+             const Eigen::Isometry3d& from_object_offset,                    //
              double pre_retreat_distance,                                    //
              double retreat_min_distance,                                    //
              double retreat_max_distance,                                    //
@@ -159,8 +165,9 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
                      const std::string& group_name,                                       //
                      const std::string& eef_name,                                         //
                      const std::string& from_object,                                      //
+                     const Eigen::Isometry3d& from_object_offset,                         //
                      const std::string& to_object,                                        //
-                     const Eigen::Isometry3d& object_offset,                              //
+                     const Eigen::Isometry3d& to_object_offset,                           //
                      double angle_delta,                                                  //
                      double pre_approach_min_distance,                                    //
                      double pre_approach_max_distance,                                    //

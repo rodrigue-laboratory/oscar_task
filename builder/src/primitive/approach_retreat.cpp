@@ -29,8 +29,9 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
               const std::string& group_name,                                  //
               const std::string& eef_name,                                    //
               const std::string& from_object,                                 //
+              const Eigen::Isometry3d& from_object_offset,                    //
               const std::string& to_object,                                   //
-              const Eigen::Isometry3d& object_offset,                         //
+              const Eigen::Isometry3d& to_object_offset,                      //
               double angle_delta,                                             //
               double approach_min_distance,                                   //
               double approach_max_distance,                                   //
@@ -65,13 +66,14 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
     stage->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT, { "group" });
     stage->setMinMaxDistance(approach_min_distance, approach_max_distance);
 
-    stage->setIKFrame(from_object);
+    stage->setIKFrame(from_object_offset, from_object);
 
     // Set hand forward direction
     geometry_msgs::Vector3Stamped vec;
     vec.header.frame_id = to_object;
     vec.vector.x = 1.0;
     stage->setDirection(vec);
+    stage->setDirectionOffset(to_object_offset);
 
     // Execute callback
     if (approach_wrapper)
@@ -88,7 +90,7 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
     stage->properties().set("marker_ns", "grasp_pose");
 
     stage->setObject(to_object);
-    stage->setObjectOffset(object_offset);
+    stage->setObjectOffset(to_object_offset);
     stage->setAngleDelta(angle_delta);
     stage->setMonitoredStage(monitoring_stage_ptr);  // hook into successful initial-phase solutions
     stage->setRotationAxis(Eigen::Vector3d::UnitX());
@@ -98,7 +100,7 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
     wrapper->setMaxIKSolutions(1);
     wrapper->setMinSolutionDistance(1.0);
 
-    wrapper->setIKFrame(from_object);
+    wrapper->setIKFrame(from_object_offset, from_object);
 
     wrapper->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT, { "eef", "group" });
     wrapper->properties().configureInitFrom(moveit::task_constructor::Stage::INTERFACE, { "target_pose" });
@@ -114,8 +116,9 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
               const std::string& group_name,                                  //
               const std::string& eef_name,                                    //
               const std::string& from_object,                                 //
+              const Eigen::Isometry3d& from_object_offset,                    //
               const std::string& to_object,                                   //
-              const Eigen::Isometry3d& object_offset,                         //
+              const Eigen::Isometry3d& to_object_offset,                      //
               double angle_delta,                                             //
               double pre_approach_min_distance,                               //
               double pre_approach_max_distance,                               //
@@ -133,7 +136,7 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
   std::string to_object_token = to_object.substr(0, to_object.find(delimiter));
 
   // Compute pre-approach frame
-  Eigen::Isometry3d pre_approach = object_offset;
+  Eigen::Isometry3d pre_approach = to_object_offset;
   pre_approach.translate(Eigen::Vector3d(-approach_distance, 0, 0));
 
   /**
@@ -152,6 +155,7 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
              group_name,                        //
              eef_name,                          //
              from_object,                       //
+             from_object_offset,                //
              to_object,                         //
              pre_approach,                      // use pre-approach frame instead of object
              angle_delta,                       //
@@ -167,12 +171,13 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("move to approach", solver);
     stage->setGroup(group_name);
 
-    stage->setIKFrame(from_object);
+    stage->setIKFrame(from_object_offset, from_object);
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = to_object;
     direction.vector.x = approach_distance;
     stage->setDirection(direction);
+    stage->setDirectionOffset(to_object_offset);
 
     // Execute callback
     if (approach_wrapper)
@@ -183,7 +188,9 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
 void retreat(moveit::task_constructor::ContainerBase& container,             //
              moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
              const std::string& ik_frame,                                    //
+             const Eigen::Isometry3d& ik_frame_offset,                       //
              const std::string& from_object,                                 //
+             const Eigen::Isometry3d& from_object_offset,                    //
              double retreat_min_distance,                                    //
              double retreat_max_distance,                                    //
              StageWrapper::pointer&& retreat_wrapper)                        //
@@ -195,7 +202,7 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("lift up", solver);
     stage->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT, { "group" });
     stage->setMinMaxDistance(retreat_min_distance, retreat_max_distance);
-    stage->setIKFrame(ik_frame);
+    stage->setIKFrame(ik_frame_offset, ik_frame);
     stage->properties().set("marker_ns", "lift_object");
 
     // Set upward direction
@@ -203,6 +210,7 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
     vec.header.frame_id = from_object;
     vec.vector.x = -1.0;
     stage->setDirection(vec);
+    stage->setDirectionOffset(from_object_offset);
 
     if (retreat_wrapper)
       retreat_wrapper->wrapStage(container, std::move(stage));
@@ -212,7 +220,9 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
 void retreat(moveit::task_constructor::ContainerBase& container,             //
              moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
              const std::string& ik_frame,                                    //
+             const Eigen::Isometry3d& ik_frame_offset,                       //
              const std::string& from_object,                                 //
+             const Eigen::Isometry3d& from_object_offset,                    //
              double pre_retreat_distance,                                    //
              double retreat_min_distance,                                    //
              double retreat_max_distance,                                    //
@@ -225,7 +235,7 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("pre-lift up", solver);
     stage->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT, { "group" });
-    stage->setIKFrame(ik_frame);
+    stage->setIKFrame(ik_frame_offset, ik_frame);
     stage->properties().set("marker_ns", "lift_object");
 
     // Set upward direction
@@ -233,6 +243,7 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
     vec.header.frame_id = from_object;
     vec.vector.x = -pre_retreat_distance;
     stage->setDirection(vec);
+    stage->setDirectionOffset(from_object_offset);
 
     if (pre_retreat_wrapper)
       pre_retreat_wrapper->wrapStage(container, std::move(stage));
@@ -245,7 +256,7 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("lift up", solver);
     stage->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT, { "group" });
     stage->setMinMaxDistance(retreat_min_distance, retreat_max_distance);
-    stage->setIKFrame(ik_frame);
+    stage->setIKFrame(ik_frame_offset, ik_frame);
     stage->properties().set("marker_ns", "lift_object");
 
     // Set upward direction
@@ -253,6 +264,7 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
     vec.header.frame_id = from_object;
     vec.vector.x = -1.0;
     stage->setDirection(vec);
+    stage->setDirectionOffset(from_object_offset);
 
     if (retreat_wrapper)
       retreat_wrapper->wrapStage(container, std::move(stage));
@@ -266,8 +278,9 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
                      const std::string& group_name,                                       //
                      const std::string& eef_name,                                         //
                      const std::string& from_object,                                      //
+                     const Eigen::Isometry3d& from_object_offset,                         //
                      const std::string& to_object,                                        //
-                     const Eigen::Isometry3d& object_offset,                              //
+                     const Eigen::Isometry3d& to_object_offset,                           //
                      double angle_delta,                                                  //
                      double pre_approach_min_distance,                                    //
                      double pre_approach_max_distance,                                    //
@@ -285,15 +298,16 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
    * Approach
    */
   {
-    approach(container,                        //
-             monitoring_stage_ptr,             //
-             solver,                           //
-             stage_name,                       //
-             group_name,                       //
-             eef_name,                         //
-             from_object,                      //
+    approach(container,             //
+             monitoring_stage_ptr,  //
+             solver,                //
+             stage_name,            //
+             group_name,            //
+             eef_name,              //
+             from_object,           //
+             from_object_offset,
              to_object,                        //
-             object_offset,                    //
+             to_object_offset,                 //
              angle_delta,                      //
              pre_approach_min_distance,        //
              pre_approach_max_distance,        //
@@ -313,10 +327,12 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
    * Retreat
    */
   {
-    retreat(container,    //
-            solver,       //
-            from_object,  //
-            to_object,    //
+    retreat(container,           //
+            solver,              //
+            from_object,         //
+            from_object_offset,  //
+            to_object,           //
+            to_object_offset,    //
             pre_retreat_distance,
             retreat_min_distance,            //
             retreat_max_distance,            //
