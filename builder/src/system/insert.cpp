@@ -60,7 +60,8 @@ void InsertTipToPipette::setupInContact(moveit::task_constructor::ContainerBase&
   double retreat_max_distance = 0.1;
 
   auto jmg = start_state_.getJointModelGroup(planning_group_);
-  auto object_offset = Eigen::Isometry3d::Identity();
+  auto to_offset = Eigen::Isometry3d::Identity();
+  auto from_offset = Eigen::Isometry3d::Identity();
 
   // Remove subframe delimiter, if any
   std::string delimiter = "/";
@@ -200,16 +201,17 @@ void InsertTipToPipette::setupInContact(moveit::task_constructor::ContainerBase&
         passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
   }
 
-  insertAttachObject(container,                        //
-                     monitoring_stage_ptr,             //
-                     solver,                           //
-                     "insert object",                  //
-                     *jmg,                             //
-                     planning_group_,                  //
-                     planning_end_effector_,           //
-                     from,                             //
+  insertAttachObject(container,               //
+                     monitoring_stage_ptr,    //
+                     solver,                  //
+                     "insert object",         //
+                     *jmg,                    //
+                     planning_group_,         //
+                     planning_end_effector_,  //
+                     from,                    //
+                     from_offset,
                      to,                               //
-                     object_offset,                    //
+                     to_offset,                        //
                      angle_delta,                      //
                      pre_approach_min_distance,        //
                      pre_approach_max_distance,        //

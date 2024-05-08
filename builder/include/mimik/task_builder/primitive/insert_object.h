@@ -69,8 +69,9 @@ void insertAttachObject(moveit::task_constructor::ContainerBase& container,     
                         const std::string& group_name,                                                 //
                         const std::string& eef_name,                                                   //
                         const std::string& from_object,                                                //
+                        const Eigen::Isometry3d& from_object_offset,                                   //
                         const std::string& to_object,                                                  //
-                        const Eigen::Isometry3d& object_offset,                                        //
+                        const Eigen::Isometry3d& to_object_offset,                                     //
                         double angle_delta,                                                            //
                         double pre_approach_min_distance,                                              //
                         double pre_approach_max_distance,                                              //
@@ -123,8 +124,9 @@ void insertReleaseObject(moveit::task_constructor::ContainerBase& container,    
                          const std::string& group_name,                                                  //
                          const std::string& eef_name,                                                    //
                          const std::string& from_object,                                                 //
+                         const Eigen::Isometry3d& from_object_offset,                                    //
                          const std::string& to_object,                                                   //
-                         const Eigen::Isometry3d& object_offset,                                         //
+                         const Eigen::Isometry3d& to_object_offset,                                      //
                          double angle_delta,                                                             //
                          double pre_approach_min_distance,                                               //
                          double pre_approach_max_distance,                                               //
@@ -135,6 +137,30 @@ void insertReleaseObject(moveit::task_constructor::ContainerBase& container,    
                          NamePairs& diallow_collision_names,                                             //
                          NamePairs& detached_object_names,                                               //
                          moveit::task_constructor::Stage::pointer&& release_object_stage_ptr = nullptr,  //
+                         StageWrapper::pointer&& pre_approach_wrapper = nullptr,                         //
+                         StageWrapper::pointer&& approach_wrapper = nullptr,                             //
+                         StageWrapper::pointer&& pre_retreat_wrapper = nullptr,                          //
+                         StageWrapper::pointer&& retreat_wrapper = nullptr);                             //
+
+void insertReleaseObject(moveit::task_constructor::ContainerBase& container,                             //
+                         moveit::task_constructor::solvers::PlannerInterfacePtr solver,                  //
+                         const std::string& stage_name,                                                  //
+                         const std::string& group_name,                                                  //
+                         const std::string& eef_name,                                                    //
+                         const std::string& ik_frame,                                                    //
+                         const std::string& from_object,                                                 //
+                         const Eigen::Isometry3d& from_object_offset,                                    //
+                         const std::string& to_object,                                                   //
+                         const Eigen::Isometry3d& to_object_offset,                                      //
+                         double pre_approach_distance,                                                   //
+                         double approach_distance,                                                       //
+                         double pre_retreat_distance,                                                    //
+                         double retreat_distance,                                                        //
+                         NamePairs& approach_allow_collision_names,                                      //
+                         NamePairs& detach_object_names,                                                 //
+                         NamePairs& retreat_disallow_collision_names,                                    //
+                         moveit::task_constructor::Stage::pointer&& release_object_stage_ptr = nullptr,  //
+                         StageWrapper::pointer&& move_to = nullptr,                                      //
                          StageWrapper::pointer&& pre_approach_wrapper = nullptr,                         //
                          StageWrapper::pointer&& approach_wrapper = nullptr,                             //
                          StageWrapper::pointer&& pre_retreat_wrapper = nullptr,                          //
