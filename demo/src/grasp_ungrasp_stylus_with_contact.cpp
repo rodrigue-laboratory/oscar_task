@@ -355,8 +355,8 @@ int main(int argc, char** argv)
 
     auto jmg = state.getJointModelGroup(group_name);
 
-    auto object_offset = Eigen::Isometry3d::Identity();
-    object_offset.translation() = Eigen::Vector3d(tcp_frame_offset + 0.025, 0, 0);
+    auto to_object_offset = Eigen::Isometry3d::Identity();
+    to_object_offset.translation() = Eigen::Vector3d(tcp_frame_offset + 0.025, 0, 0);
 
     NamePairs attached_object_names{
       { "stylus", from_object },
@@ -376,15 +376,16 @@ int main(int argc, char** argv)
     auto grasp_stage =
         robotiq::gripper_2f140::moveToGap("grasping object", CTRL_ID_GRIPPER, gap_size, gap_size_offset, 0.25, 1.0);
 
-    graspObject(*t.stages(),                  //
-                monitoring_stage_ptr,         //
-                pilz_planner_lin,             //
-                "grasp stylus",               //
-                group_name,                   //
-                eef_name,                     //
-                from_object,                  //
+    graspObject(*t.stages(),           //
+                monitoring_stage_ptr,  //
+                pilz_planner_lin,      //
+                "grasp stylus",        //
+                group_name,            //
+                eef_name,              //
+                from_object,           //
+                Eigen::Isometry3d::Identity(),
                 to_object,                    //
-                object_offset,                //
+                to_object_offset,             //
                 angle_delta,                  //
                 approach_min_distance,        //
                 approach_max_distance,        //
@@ -440,7 +441,8 @@ int main(int argc, char** argv)
     double retreat_max_distance = 0.1;
 
     auto jmg = state.getJointModelGroup(group_name);
-    auto object_offset = Eigen::Isometry3d::Identity();
+    auto from_object_offset = Eigen::Isometry3d::Identity();
+    auto to_object_offset = Eigen::Isometry3d::Identity();
 
     NamePairs detach_object_names{
       { "stylus", eef_link_name },
@@ -492,9 +494,10 @@ int main(int argc, char** argv)
         controller_config.iterations = 5;
         controller_config.publish_state_feedback = true;
 
-        auto callback = fzi_cartesian_controllers::startForceController(CTRL_ID_ROBOT_CARTESIAN_FORCE_START,
-                                                                        cartesian_pd_gains, controller_config,
-                                                                        new_base_ref, base_link, eef_link, eef_offset);
+        auto callback =
+            fzi_cartesian_controllers::startForceController(CTRL_ID_ROBOT_CARTESIAN_FORCE_START, cartesian_pd_gains,
+                                                            controller_config, new_base_ref, base_link, eef_link,
+                                                            eef_offset, from_object_offset, from_object_offset);
 
         approach_wrapper->insertCallback(callback);
       }
@@ -612,10 +615,9 @@ int main(int argc, char** argv)
         controller_config.iterations = 5;
         controller_config.publish_state_feedback = true;
 
-        auto stage =
-            fzi_cartesian_controllers::startForceController("start fzi-controller", CTRL_ID_ROBOT_CARTESIAN_FORCE_START,
-                                                            cartesian_pd_gains, controller_config, new_base_ref,
-                                                            base_link, eef_link, eef_offset);
+        auto stage = fzi_cartesian_controllers::startForceController(
+            "start fzi-controller", CTRL_ID_ROBOT_CARTESIAN_FORCE_START, cartesian_pd_gains, controller_config,
+            new_base_ref, base_link, eef_link, eef_offset, from_object_offset, from_object_offset);
 
         pre_retreat_wrapper->insertStageBefore(std::move(stage));
       }
@@ -708,8 +710,9 @@ int main(int argc, char** argv)
                         group_name,                       //
                         eef_name,                         //
                         from_object,                      //
+                        from_object_offset,               //
                         to_object,                        //
-                        object_offset,                    //
+                        to_object_offset,                 //
                         angle_delta,                      //
                         pre_approach_min_distance,        //
                         pre_approach_max_distance,        //

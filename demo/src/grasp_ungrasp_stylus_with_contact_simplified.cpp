@@ -356,8 +356,9 @@ int main(int argc, char** argv)
 
     auto jmg = state.getJointModelGroup(group_name);
 
-    auto object_offset = Eigen::Isometry3d::Identity();
-    object_offset.translation() = Eigen::Vector3d(tcp_frame_offset + 0.025, 0, 0);
+    auto from_object_offset = Eigen::Isometry3d::Identity();
+    auto to_object_offset = Eigen::Isometry3d::Identity();
+    to_object_offset.translation() = Eigen::Vector3d(tcp_frame_offset + 0.025, 0, 0);
 
     NamePairs attached_object_names{
       { "stylus", from_object },
@@ -384,8 +385,9 @@ int main(int argc, char** argv)
                 group_name,                   //
                 eef_name,                     //
                 from_object,                  //
+                from_object_offset,           //
                 to_object,                    //
-                object_offset,                //
+                to_object_offset,             //
                 angle_delta,                  //
                 approach_min_distance,        //
                 approach_max_distance,        //
@@ -441,7 +443,8 @@ int main(int argc, char** argv)
     double retreat_max_distance = 0.1;
 
     auto jmg = state.getJointModelGroup(group_name);
-    auto object_offset = Eigen::Isometry3d::Identity();
+    auto from_object_offset = Eigen::Isometry3d::Identity();
+    auto to_object_offset = Eigen::Isometry3d::Identity();
 
     NamePairs detach_object_names{
       { "stylus", eef_link_name },
@@ -557,8 +560,9 @@ int main(int argc, char** argv)
                         group_name,                       //
                         eef_name,                         //
                         from_object,                      //
+                        from_object_offset,               //
                         to_object,                        //
-                        object_offset,                    //
+                        to_object_offset,                 //
                         angle_delta,                      //
                         pre_approach_min_distance,        //
                         pre_approach_max_distance,        //
