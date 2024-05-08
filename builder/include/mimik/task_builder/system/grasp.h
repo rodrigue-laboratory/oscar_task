@@ -62,8 +62,8 @@ public:
                       const Eigen::Isometry3d& from_offset,                           //
                       const std::string& to,                                          //
                       const Eigen::Isometry3d& to_offset, double pre_approach_distance, double insert_distance,
-                      double pre_retreat_distance,
-                      double retreat_distance);  //
+                      double pre_retreat_distance, double retreat_distance, double target_force,
+                      double acceleration_scaling);  //
 
 private:
   const std::string planning_group_;

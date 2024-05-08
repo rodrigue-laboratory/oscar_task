@@ -199,7 +199,8 @@ void UngraspObjectFromGripper::setupInContact(moveit::task_constructor::Containe
                                               const std::string& to,                                          //
                                               const Eigen::Isometry3d& to_offset, double pre_approach_distance,
                                               double insert_distance, double pre_retreat_distance,
-                                              double retreat_distance)  //
+                                              double retreat_distance, double target_force,
+                                              double error_scaling)  //
 {
   // split object and element
   std::string from_object_name, from_element_name;
@@ -279,7 +280,7 @@ void UngraspObjectFromGripper::setupInContact(moveit::task_constructor::Containe
                                             from_object_offset);                         //
 
     // Target wrench
-    parameters.controller_target_wrench.wrench.force.x = 20.0;
+    parameters.controller_target_wrench.wrench.force.x = target_force;
 
     // PID
     parameters.controller_spatial_pd_gains.trans_x.p = 0.05;
@@ -290,14 +291,15 @@ void UngraspObjectFromGripper::setupInContact(moveit::task_constructor::Containe
     parameters.controller_spatial_pd_gains.rot_z.p = 0.0001;
 
     // Solver config
-    parameters.controller_config.error_scale = 0.4;
+    parameters.controller_config.error_scale = error_scaling;
     parameters.controller_config.iterations = 5;
     parameters.controller_config.publish_state_feedback = true;
 
     // Wait until feedback is reached
     parameters.feedback_wrench_goal.topic_name = controller_feedback_topics_.sensor_wrench;
     parameters.feedback_wrench_goal.check_force_x = true;
-    parameters.feedback_wrench_goal.goal.wrench.force.x = 18;  // Must be a little lower then the traget wrench
+    parameters.feedback_wrench_goal.goal.wrench.force.x =
+        target_force - 1.5;  // Must be a little lower then the traget wrench
 
     applyWrench(approach_wrapper_ptr, parameters);
 
@@ -333,7 +335,7 @@ void UngraspObjectFromGripper::setupInContact(moveit::task_constructor::Containe
                                             from_object_offset);                         //
 
     // Target wrench
-    parameters.controller_target_wrench.wrench.force.x = -20.0;
+    parameters.controller_target_wrench.wrench.force.x = -target_force;
 
     // PID
     parameters.controller_spatial_pd_gains.trans_x.p = 0.05;
@@ -344,7 +346,7 @@ void UngraspObjectFromGripper::setupInContact(moveit::task_constructor::Containe
     parameters.controller_spatial_pd_gains.rot_z.p = 0.0001;
 
     // Solver config
-    parameters.controller_config.error_scale = 0.4;
+    parameters.controller_config.error_scale = error_scaling;
     parameters.controller_config.iterations = 5;
     parameters.controller_config.publish_state_feedback = true;
 
