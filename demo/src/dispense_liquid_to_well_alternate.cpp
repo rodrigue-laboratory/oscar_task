@@ -506,7 +506,7 @@ int main(int argc, char** argv)
      * Eject Tip
      */
     {
-      std::string from = "tip_" + tip_tag[i] + "/insert/tip/into";
+      std::string from = "tip_" + tip_tag[i] + "/insert/bottom/into";
       std::string to = "tip_bin/container";
       eject_tip.setupNoContact(*t.stages(), pilz_planner_lin, sodf_map, from, to);
     }
