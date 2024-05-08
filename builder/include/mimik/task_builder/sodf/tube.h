@@ -8,8 +8,8 @@ namespace task_builder {
 
 sodf::ObjectPtr createAxygenMicroTube1p7mL(
     const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
-    const sodf::geometry::Mesh& mesh = sodf::geometry::Mesh("package://mimik_description/meshes/sarstedt/"
-                                                            "tip_rack_200ul/collision/sarstedt_tip_rack_200ul.stl"));
+    const sodf::geometry::Mesh& mesh = sodf::geometry::Mesh("package://mimik_description/meshes/axygen/"
+                                                            "microtube_mct175c/collision/44.stl"));
 
 sodf::ObjectPtr createUdeSAluminumTubeRack(
     const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
