@@ -235,8 +235,7 @@ void UngraspObjectFromGripper::setupInContact(moveit::task_constructor::Containe
   NamePairs approach_allow_collision_names{ { to_object_name, from_object_name } };
 
   NamePairs detach_object_names;
-  if (from_object->second->parent())
-    detach_object_names.emplace_back(from_object->second->id(), from_object->second->parent()->id());
+  detach_object_names.emplace_back(from_object->second->id(), robot_eef_link_);
 
   // detach children
   for (const auto& child : from_object->second->children())
