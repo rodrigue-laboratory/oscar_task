@@ -20,12 +20,6 @@ namespace gripper_2f140 {
 
 constexpr char actuated_joint_name[] = "robotiq_2f140_left_outer_knuckle_joint";
 
-constexpr double MIN_SPEED = 0.030;  // [m/s]
-constexpr double MAX_SPEED = 0.250;  // [m/s]
-
-constexpr double MIN_GAP_SIZE = 0.0;    // [m]
-constexpr double MAX_GAP_SIZE = 0.140;  // [m]
-
 namespace {
 
 moveit::task_constructor::Stage::pointer createStage(const std::string& stage_name,

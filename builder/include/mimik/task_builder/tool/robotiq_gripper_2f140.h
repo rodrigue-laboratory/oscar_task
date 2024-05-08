@@ -7,6 +7,12 @@ namespace task_builder {
 namespace robotiq {
 namespace gripper_2f140 {
 
+constexpr double MIN_SPEED = 0.030;  // [m/s]
+constexpr double MAX_SPEED = 0.250;  // [m/s]
+
+constexpr double MIN_GAP_SIZE = 0.0;    // [m]
+constexpr double MAX_GAP_SIZE = 0.140;  // [m]
+
 void moveToGap(moveit::task_constructor::ContainerBase& task, const std::string& stage_name,
                const std::string& controller_name, double gap_size, double gap_size_offset, double speed,
                double effort_scaling);
