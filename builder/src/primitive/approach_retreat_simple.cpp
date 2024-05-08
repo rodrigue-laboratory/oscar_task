@@ -184,7 +184,63 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("move rel approach", solver);
     stage->setGroup(group_name);
 
-    stage->setIKFrame(from_object);
+    stage->setIKFrame(from_object_offset, from_object);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = to_object;
+    direction.vector.x = approach_distance;
+    stage->setDirection(direction);
+    stage->setDirectionOffset(to_object_offset);
+
+    // Execute callback
+    if (approach_wrapper)
+      approach_wrapper->wrapStage(container, std::move(stage));
+  }
+}
+
+void approach(moveit::task_constructor::ContainerBase& container,             //
+              moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+              const std::string& stage_name,                                  //
+              const std::string& group_name,                                  //
+              const std::string& eef_name,                                    //
+              const std::string& from_object,                                 //
+              const Eigen::Isometry3d& from_object_offset,                    //
+              const std::string& to_object,                                   //
+              const Eigen::Isometry3d& to_object_offset,                      //
+              double approach_distance,                                       //
+              StageWrapper::pointer&& move_to_wrapper,                        //
+              StageWrapper::pointer&& approach_wrapper)                       //
+{
+  /**
+   * Move To Begining
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("move to", solver);
+    stage->setGroup(group_name);
+    stage->setIKFrame(from_object_offset, from_object);
+
+    // Set Goal as the start of the pre retreat + approach distance
+    geometry_msgs::PoseStamped goal;
+    goal.header.frame_id = to_object;
+
+    auto tf = to_object_offset;
+    tf.translate(Eigen::Vector3d(-approach_distance, 0, 0));
+
+    tf::poseEigenToMsg(tf, goal.pose);
+    stage->setGoal(goal);
+
+    if (move_to_wrapper)
+      move_to_wrapper->wrapStage(container, std::move(stage));
+  }
+
+  /**
+   * Move Relative Approach
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("move rel approach", solver);
+    stage->setGroup(group_name);
+
+    stage->setIKFrame(from_object_offset, from_object);
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = to_object;
@@ -201,6 +257,7 @@ void approach(moveit::task_constructor::ContainerBase& container,             //
 void retreat(moveit::task_constructor::ContainerBase& container,             //
              moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
              const std::string& ik_frame,                                    //
+             const Eigen::Isometry3d& ik_frame_offset,                       //
              const std::string& from_object,                                 //
              const Eigen::Isometry3d& from_object_offset,                    //
              double pre_retreat_distance,                                    //
@@ -214,7 +271,7 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("pre-lift up", solver);
     stage->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT, { "group" });
-    stage->setIKFrame(ik_frame);
+    stage->setIKFrame(ik_frame_offset, ik_frame);
     stage->properties().set("marker_ns", "lift_object");
 
     // Set upward direction
@@ -234,7 +291,37 @@ void retreat(moveit::task_constructor::ContainerBase& container,             //
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("lift up", solver);
     stage->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT, { "group" });
-    stage->setIKFrame(ik_frame);
+    stage->setIKFrame(ik_frame_offset, ik_frame);
+    stage->properties().set("marker_ns", "lift_object");
+
+    // Set upward direction
+    geometry_msgs::Vector3Stamped vec;
+    vec.header.frame_id = from_object;
+    vec.vector.x = -retreat_distance;
+    stage->setDirection(vec);
+    stage->setDirectionOffset(from_object_offset);
+
+    if (retreat_wrapper)
+      retreat_wrapper->wrapStage(container, std::move(stage));
+  }
+}
+
+void retreat(moveit::task_constructor::ContainerBase& container,             //
+             moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+             const std::string& ik_frame,                                    //
+             const Eigen::Isometry3d& ik_frame_offset,                       //
+             const std::string& from_object,                                 //
+             const Eigen::Isometry3d& from_object_offset,                    //
+             double retreat_distance,                                        //
+             StageWrapper::pointer&& retreat_wrapper)                        //
+{
+  /**
+   * Lift Up
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("lift up", solver);
+    stage->properties().configureInitFrom(moveit::task_constructor::Stage::PARENT, { "group" });
+    stage->setIKFrame(ik_frame_offset, ik_frame);
     stage->properties().set("marker_ns", "lift_object");
 
     // Set upward direction
@@ -468,11 +555,12 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
    * Retreat
    */
   {
-    retreat(container,         //
-            solver,            //
-            from_object,       //
-            to_object,         //
-            to_object_offset,  //
+    retreat(container,           //
+            solver,              //
+            from_object,         //
+            from_object_offset,  //
+            to_object,           //
+            to_object_offset,    //
             pre_retreat_distance,
             retreat_distance,                //
             std::move(pre_retreat_wrapper),  //
