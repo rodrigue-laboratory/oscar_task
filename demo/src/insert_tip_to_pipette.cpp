@@ -263,7 +263,8 @@ int main(int argc, char** argv)
     double retreat_max_distance = 0.1;
 
     auto jmg = state.getJointModelGroup(group_name);
-    auto object_offset = Eigen::Isometry3d::Identity();
+    auto from_object_offset = Eigen::Isometry3d::Identity();
+    auto to_object_offset = Eigen::Isometry3d::Identity();
 
     NamePairs attached_object_names{
       { "tip_C1", from_object },
@@ -291,8 +292,9 @@ int main(int argc, char** argv)
                        group_name,                       //
                        eef_name,                         //
                        from_object,                      //
+                       from_object_offset,               //
                        to_object,                        //
-                       object_offset,                    //
+                       to_object_offset,                 //
                        angle_delta,                      //
                        pre_approach_min_distance,        //
                        pre_approach_max_distance,        //
