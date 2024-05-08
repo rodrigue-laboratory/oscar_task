@@ -41,6 +41,7 @@ void graspObject(moveit::task_constructor::ContainerBase& container,            
                  const std::string& group_name,                                          //
                  const std::string& eef_name,                                            //
                  const std::string& ik_frame,                                            //
+                 const Eigen::Isometry3d& ik_frame_offset,                               //
                  const std::string& object,                                              //
                  const Eigen::Isometry3d& object_offset,                                 //
                  double angle_delta,                                                     //
@@ -53,6 +54,24 @@ void graspObject(moveit::task_constructor::ContainerBase& container,            
                  moveit::task_constructor::Stage::pointer&& grasp_object_ptr = nullptr,  //
                  StageWrapper::pointer&& approach_wrapper = nullptr,                     //
                  StageWrapper::pointer&& retreat_wrapper = nullptr);                     //
+
+void graspObject(moveit::task_constructor::ContainerBase& container,             //
+                 moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                 const std::string& stage_name,                                  //
+                 const std::string& group_name,                                  //
+                 const std::string& eef_name,                                    //
+                 const std::string& ik_frame,                                    //
+                 const Eigen::Isometry3d& ik_frame_offset,                       //
+                 const std::string& object,                                      //
+                 const Eigen::Isometry3d& object_offset,                         //
+                 double approach_distance,                                       //
+                 double retreat_distance,                                        //
+                 NamePairs& allow_collision_names,                               //
+                 NamePairs& attached_object_names,                               //
+                 moveit::task_constructor::Stage::pointer&& grasp_object_ptr,    //
+                 StageWrapper::pointer&& move_to_wrapper,                        //
+                 StageWrapper::pointer&& approach_wrapper,                       //
+                 StageWrapper::pointer&& retreat_wrapper);                       //
 
 }  // namespace task_builder
 }  // namespace mimik
