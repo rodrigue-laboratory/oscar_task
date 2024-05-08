@@ -61,6 +61,7 @@ add_library(${PROJECT_NAME}
   src/system/apply_wrench.cpp
   src/system/aspirate_liquid.cpp
   src/system/insert.cpp
+  src/system/grasp.cpp
 
   src/sodf/pcr.cpp
   src/sodf/thermocycler.cpp
