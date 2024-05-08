@@ -91,12 +91,19 @@ void executeTask(moveit::task_constructor::Task& task, ros::NodeHandle& nh)
   // Robot
   auto joint_position_controller = std::make_shared<MtcExecuteTaskSolution>(ROS_CONTROLLER::JOINT_POSITION_CONTROLLER,
                                                                             ROS_SERVER::MTC_ACTION_SERVER);
-  auto start_force_controller = std::make_shared<fzi_cartesian_controllers::StartForceController>(
+  auto start_force_controller_pipette = std::make_shared<fzi_cartesian_controllers::StartForceController>(
       nh, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE);
-  auto send_wrench =
+  auto send_wrench_pipette =
       std::make_shared<fzi_cartesian_controllers::SendWrench>(nh, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE);
-  auto stop_force_controller = std::make_shared<fzi_cartesian_controllers::StopForceController>(
+  auto stop_force_controller_pipette = std::make_shared<fzi_cartesian_controllers::StopForceController>(
       ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE);
+
+  auto start_force_controller_gripper = std::make_shared<fzi_cartesian_controllers::StartForceController>(
+      nh, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_GRIPPER);
+  auto send_wrench_gripper =
+      std::make_shared<fzi_cartesian_controllers::SendWrench>(nh, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_GRIPPER);
+  auto stop_force_controller_gripper = std::make_shared<fzi_cartesian_controllers::StopForceController>(
+      ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_GRIPPER);
 
   auto move_to_end_solution =
       std::make_shared<move_to_solution::MoveToEndTrajectory>(manager, CONTROLLER_ID::JOINT_POSITION_CONTROLLER);
@@ -118,9 +125,12 @@ void executeTask(moveit::task_constructor::Task& task, ros::NodeHandle& nh)
 
   // Add controllers
   manager->addController(CONTROLLER_ID::JOINT_POSITION_CONTROLLER, joint_position_controller);
-  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_START, start_force_controller);
-  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_STOP, stop_force_controller);
-  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_SEND_WRENCH, send_wrench);
+  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_START, start_force_controller_pipette);
+  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_STOP, stop_force_controller_pipette);
+  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_SEND_WRENCH, send_wrench_pipette);
+  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_GRIPPER_START, start_force_controller_gripper);
+  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_GRIPPER_STOP, stop_force_controller_gripper);
+  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_GRIPPER_SEND_WRENCH, send_wrench_gripper);
   manager->addController(CONTROLLER_ID::MOVE_TO_SOLUTION_END_TRAJECTORY, move_to_end_solution);
   manager->addController(CONTROLLER_ID::GRIPPER_SEND_COMMAND, gripper_controller);
   manager->addController(CONTROLLER_ID::FTS_SEND_COMMAND, fts_controller);
@@ -410,10 +420,15 @@ int main(int argc, char** argv)
   pilz_planner_lin->setProperty("max_acceleration_scaling_factor", 0.25);
 
   const JointPositionControllerID joint_position_id{ .controller = CONTROLLER_ID::JOINT_POSITION_CONTROLLER };
-  const FZICartesianForceControllerID force_controller_id{
+  const FZICartesianForceControllerID force_controller_pipette_id{
     .start = CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_START,
     .send_wrench = CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_SEND_WRENCH,
     .stop = CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_STOP
+  };
+  const FZICartesianForceControllerID force_controller_gripper_id{
+    .start = CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_GRIPPER_START,
+    .send_wrench = CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_GRIPPER_SEND_WRENCH,
+    .stop = CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_GRIPPER_STOP
   };
   const RobotiqSensorFT300ID ft_sensor_id{ .send_command = CONTROLLER_ID::FTS_SEND_COMMAND };
   const CartesianFeedbackID feedback_id{ .start = CONTROLLER_ID::CARTESIAN_FEEDBACK_START,
@@ -426,11 +441,11 @@ int main(int argc, char** argv)
 
   InsertTipToPipette insert_tip(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::BASE_LINK,
                                 state, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE, joint_position_id,
-                                force_controller_id, ft_sensor_id, feedback_id, move_to_solution_id);
+                                force_controller_pipette_id, ft_sensor_id, feedback_id, move_to_solution_id);
 
   AspirateLiquid aspirate_liquid(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::BASE_LINK,
                                  ROBOT_LINK::PIPETTE_TCP_LINK, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE,
-                                 joint_position_id, force_controller_id, ft_sensor_id, pipette_id, feedback_id,
+                                 joint_position_id, force_controller_pipette_id, ft_sensor_id, pipette_id, feedback_id,
                                  move_to_solution_id);
 
   EjectTipToBin eject_tip(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::PIPETTE_TCP_LINK,
