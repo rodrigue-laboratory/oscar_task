@@ -16,7 +16,7 @@ constexpr char GRIPPER_TCP_LINK[] = "robotiq_2f140_tcp";
 
 namespace MOVEIT_PLANNING {
 
-constexpr char gripper_group[] = "eef_gripper";
+constexpr char GRIPPER_GROUP[] = "eef_gripper";
 constexpr char GRIPPER_EEF[] = "gripper";
 
 constexpr char PIPETTE_GROUP[] = "eef_pipette";
