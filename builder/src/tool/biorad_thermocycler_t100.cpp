@@ -37,11 +37,11 @@ void openLid(moveit::task_constructor::Task& task, const std::string& collision_
   // TODO check that the gripper is closed
 
   // Prepare the planners
-  auto pilz_planner_ptp =
-      std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
-  pilz_planner_ptp->setPlannerId("PTP");
-  pilz_planner_ptp->setProperty("max_velocity_scaling_factor", 0.1);
-  pilz_planner_ptp->setProperty("max_acceleration_scaling_factor", 0.25);
+  // auto pilz_planner_ptp =
+  //     std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
+  // pilz_planner_ptp->setPlannerId("PTP");
+  // pilz_planner_ptp->setProperty("max_velocity_scaling_factor", 0.1);
+  // pilz_planner_ptp->setProperty("max_acceleration_scaling_factor", 0.25);
 
   auto pilz_planner_lin =
       std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
@@ -81,7 +81,7 @@ void openLid(moveit::task_constructor::Task& task, const std::string& collision_
     goal.pose.orientation.z = -0.18301542640870094;
     goal.pose.orientation.w = 0.6829579401606336;
 
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("Approach Pre-Open", pilz_planner_ptp);
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("Approach Pre-Open", pilz_planner_lin);
     stage->setProperty(property_name::CONTROLLER_ID, controller_id);
     stage->setGroup(ARM_GROUP_NAME);
     stage->setGoal(goal);
