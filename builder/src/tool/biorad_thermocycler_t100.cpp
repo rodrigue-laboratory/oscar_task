@@ -384,6 +384,7 @@ void closeLid(moveit::task_constructor::Task& task, moveit::task_constructor::St
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("rz +45°", pilz_planner_lin);
     stage->setGroup(ARM_GROUP_NAME);
+    stage->setProperty(property_name::CONTROLLER_ID, controller_id);
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = collision_object_name;
