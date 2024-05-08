@@ -1,6 +1,7 @@
 #include <mimik/task_builder/sodf/pcr.h>
 #include <sodf/elements/container.h>
 #include <sodf/elements/insertion.h>
+#include <sodf/elements/grasp.h>
 
 using namespace sodf;
 
@@ -17,10 +18,70 @@ sodf::ObjectPtr createGilsonPcrPlate96SemiSkirted250(const sodf::ObjectID& id, c
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
 
-    auto tf = geometry::Transform(frame, "insert/pcr/into", "root");
+    auto tf = geometry::Transform(frame, "insert/bottom/into", "root");
     std::string element_id = tf.frameId();
 
     auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(element_id, std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Insertion
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
+    frame.p = KDL::Vector(0, 0, 0.0203);
+
+    auto tf = geometry::Transform(frame, "insert/top/into", "root");
+    std::string element_id = tf.frameId();
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(element_id, std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Insertion
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+    frame.p = KDL::Vector(0, 0, 0.0203);
+
+    auto tf = geometry::Transform(frame, "insert/top/from", "root");
+    std::string element_id = tf.frameId();
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(element_id, std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Grasp
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, M_PI_2, M_PI_2);
+    frame.p = KDL::Vector(0, 0, 0.01585);
+
+    auto tf = geometry::Transform(frame, "grasp/narrow", "root");
+    std::string element_id = tf.frameId();
+
+    auto element = std::make_unique<elements::Grasp>(tf, 0.0822, 0.0077, 2.0, elements::GraspType::PARALLEL_EXTERNAL);
+
+    if (!object->addElement(element_id, std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Grasp
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+    frame.p = KDL::Vector(0, 0, 0.01585);
+
+    auto tf = geometry::Transform(frame, "grasp/wide", "root");
+    std::string element_id = tf.frameId();
+
+    auto element = std::make_unique<elements::Grasp>(tf, 0.1237, 0.0077, 2.0, elements::GraspType::PARALLEL_EXTERNAL);
 
     if (!object->addElement(element_id, std::move(element)))
       return nullptr;
@@ -63,6 +124,74 @@ sodf::ObjectPtr createGilsonPcrPlate96SemiSkirted250(const sodf::ObjectID& id, c
       row_name++;
       frame.p.x(frame.p.x() - space);
     }
+  }
+
+  object->init();
+  return object;
+}
+
+sodf::ObjectPtr createBioradArchedPCRLid96(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
+                                           const sodf::geometry::Mesh& mesh)
+{
+  auto object = std::make_shared<sodf::Object>(id, tf, mesh);
+
+  // Element -> Insertion
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+
+    auto tf = geometry::Transform(frame, "insert/bottom/into", "root");
+    std::string element_id = tf.frameId();
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(element_id, std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Insertion
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+    frame.p = KDL::Vector(0, 0, 0.00475);
+
+    auto tf = geometry::Transform(frame, "insert/lid/bottom/into", "root");
+    std::string element_id = tf.frameId();
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(element_id, std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Grasp
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, M_PI_2, M_PI_2);
+    frame.p = KDL::Vector(0, 0, 0.00475);
+
+    auto tf = geometry::Transform(frame, "grasp/narrow", "root");
+    std::string element_id = tf.frameId();
+
+    auto element = std::make_unique<elements::Grasp>(tf, 0.0828, 0.007625, 2.0, elements::GraspType::PARALLEL_EXTERNAL);
+
+    if (!object->addElement(element_id, std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Grasp
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+    frame.p = KDL::Vector(0, 0, 0.00475);
+
+    auto tf = geometry::Transform(frame, "grasp/wide", "root");
+    std::string element_id = tf.frameId();
+
+    auto element = std::make_unique<elements::Grasp>(tf, 0.124, 0.007625, 2.0, elements::GraspType::PARALLEL_EXTERNAL);
+
+    if (!object->addElement(element_id, std::move(element)))
+      return nullptr;
   }
 
   object->init();
