@@ -1,16 +1,30 @@
 #include <mimik/task_builder/sodf/tip.h>
 
 #include <sodf/elements/insertion.h>
+#include <sodf/elements/mesh.h>
 
 using namespace sodf;
 
 namespace mimik {
 namespace task_builder {
 
-sodf::ObjectPtr createSarstedtTipRack200(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
-                                         const sodf::geometry::Mesh& mesh)
+sodf::ObjectPtr createSarstedtTipRack200(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
 {
-  auto object = std::make_shared<sodf::Object>(id, tf, mesh);
+  auto object = std::make_shared<sodf::Object>(id, tf);
+
+  // Element -> Mesh
+  {
+    KDL::Frame frame;
+
+    auto tf = geometry::Transform(frame, "mesh", "root");
+    std::string url =
+        "package://mimik_description/meshes/sarstedt/tip_rack_200ul/collision/sarstedt_tip_rack_200ul.stl";
+
+    auto element = std::make_unique<elements::Mesh>(tf, url);
+
+    if (!object->addElement("mesh", std::move(element)))
+      return nullptr;
+  }
 
   // Element -> Insertion
   {
@@ -87,10 +101,22 @@ sodf::ObjectPtr createSarstedtTipRack200(const sodf::ObjectID& id, const sodf::g
   return object;
 }
 
-sodf::ObjectPtr createSarstedtTip200(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
-                                     const sodf::geometry::Mesh& mesh)
+sodf::ObjectPtr createSarstedtTip200(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
 {
-  auto object = std::make_shared<sodf::Object>(id, tf, mesh);
+  auto object = std::make_shared<sodf::Object>(id, tf);
+
+  // Element -> Mesh
+  {
+    KDL::Frame frame;
+
+    auto tf = geometry::Transform(frame, "mesh", "root");
+    std::string url = "package://mimik_description/meshes/sarstedt/tip_200ul/collision/coarse_70p3030_vB.stl";
+
+    auto element = std::make_unique<elements::Mesh>(tf, url);
+
+    if (!object->addElement("mesh", std::move(element)))
+      return nullptr;
+  }
 
   // Element -> Insertion
   {
@@ -160,10 +186,23 @@ sodf::ObjectPtr createSarstedtTip200(const sodf::ObjectID& id, const sodf::geome
   return object;
 }
 
-sodf::ObjectPtr createTipRackAdapter200(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
-                                        const sodf::geometry::Mesh& mesh)
+sodf::ObjectPtr createTipRackAdapter200(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
 {
-  auto object = std::make_shared<sodf::Object>(id, tf, mesh);
+  auto object = std::make_shared<sodf::Object>(id, tf);
+
+  // Element -> Mesh
+  {
+    KDL::Frame frame;
+
+    auto tf = geometry::Transform(frame, "mesh", "root");
+    std::string url = "package://mimik_description/meshes/mimik/sarstedt_tip_rack_200ul_adapter/collision/"
+                      "sarstedt_tip_rack_200ul_adapter.stl";
+
+    auto element = std::make_unique<elements::Mesh>(tf, url);
+
+    if (!object->addElement("mesh", std::move(element)))
+      return nullptr;
+  }
 
   // Element -> Insertion
   {

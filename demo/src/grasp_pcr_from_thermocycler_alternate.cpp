@@ -61,6 +61,7 @@
 #include <mimik/task_builder/tool/mimik_pipette_p200.h>
 
 #include <sodf/geometry/transform.h>
+#include <sodf/elements/mesh.h>
 #include <sodf/elements/container.h>
 #include <sodf/conversion.h>
 
@@ -190,8 +191,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     auto tf = sodf::geometry::Transform(frame, "", "pcr/insert/top/from");
 
     pcr_lid = createBioradArchedPCRLid96(
-        "pcr_lid", tf,
-        sodf::geometry::Mesh("package://mimik_description/meshes/biorad/arched_pcr_lid_96_well/collision/4k.stl"));
+        "pcr_lid", tf, "package://mimik_description/meshes/biorad/arched_pcr_lid_96_well/collision/4k.stl");
     object_map.emplace(pcr_lid->id(), pcr_lid);
     sodfToMoveit(pcr_lid, object_map, collision_objects);
     pcr_lid->addParent(pcr);
@@ -265,8 +265,19 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
 
     auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
 
-    auto object = std::make_shared<sodf::Object>("tip_bin", tf,
-                                                 sodf::geometry::Mesh("package://mimik_description/meshes/empty.stl"));
+    auto object = std::make_shared<sodf::Object>("tip_bin", tf);
+    // Element -> Mesh
+    {
+      KDL::Frame frame;
+
+      auto tf = sodf::geometry::Transform(frame, "mesh", "root");
+      std::string url = "package://mimik_description/meshes/empty.stl";
+
+      auto element = std::make_unique<sodf::elements::Mesh>(tf, url);
+
+      if (!object->addElement("mesh", std::move(element)))
+        return;
+    }
     // Element -> Insertion
     {
       KDL::Frame frame;

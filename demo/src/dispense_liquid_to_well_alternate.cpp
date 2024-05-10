@@ -61,6 +61,7 @@
 
 #include <sodf/geometry/transform.h>
 #include <sodf/elements/container.h>
+#include <sodf/elements/mesh.h>
 
 #include <mimik/task_execution/task_manager.h>
 #include <mimik/task_execution/robot/mtc_execute_task_solution.h>
@@ -235,8 +236,19 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
 
     auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
 
-    auto object = std::make_shared<sodf::Object>("tip_bin", tf,
-                                                 sodf::geometry::Mesh("package://mimik_description/meshes/empty.stl"));
+    auto object = std::make_shared<sodf::Object>("tip_bin", tf);
+    // Element -> Mesh
+    {
+      KDL::Frame frame;
+
+      auto tf = sodf::geometry::Transform(frame, "mesh", "root");
+      std::string url = "package://mimik_description/meshes/empty.stl";
+
+      auto element = std::make_unique<sodf::elements::Mesh>(tf, url);
+
+      if (!object->addElement("mesh", std::move(element)))
+        return;
+    }
     // Element -> Insertion
     {
       KDL::Frame frame;

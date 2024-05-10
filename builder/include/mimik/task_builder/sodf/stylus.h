@@ -6,15 +6,9 @@
 namespace mimik {
 namespace task_builder {
 
-sodf::ObjectPtr
-createUdeSStylus(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
-                 const sodf::geometry::Mesh& mesh = sodf::geometry::Mesh("package://mimik_description/meshes/mimik/"
-                                                                         "stylus_robot_tool/collision/60.stl"));
+sodf::ObjectPtr createUdeSStylus(const sodf::ObjectID& id, const sodf::geometry::Transform& tf);
 
-sodf::ObjectPtr createUdeSStylusAdapter(
-    const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
-    const sodf::geometry::Mesh& mesh = sodf::geometry::Mesh("package://mimik_description/meshes/mimik/stylus_adapter/"
-                                                            "collision/44.stl"));
+sodf::ObjectPtr createUdeSStylusAdapter(const sodf::ObjectID& id, const sodf::geometry::Transform& tf);
 
 }  // namespace task_builder
 }  // namespace mimik

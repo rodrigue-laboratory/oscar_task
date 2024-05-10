@@ -1,16 +1,29 @@
 #include <mimik/task_builder/sodf/tube.h>
 #include <sodf/elements/insertion.h>
 #include <sodf/elements/container.h>
+#include <sodf/elements/mesh.h>
 
 using namespace sodf;
 
 namespace mimik {
 namespace task_builder {
 
-sodf::ObjectPtr createAxygenMicroTube1p7mL(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
-                                           const sodf::geometry::Mesh& mesh)
+sodf::ObjectPtr createAxygenMicroTube1p7mL(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
 {
-  auto object = std::make_shared<sodf::Object>(id, tf, mesh);
+  auto object = std::make_shared<sodf::Object>(id, tf);
+
+  // Element -> Mesh
+  {
+    KDL::Frame frame;
+
+    auto tf = geometry::Transform(frame, "mesh", "root");
+    std::string url = "package://mimik_description/meshes/axygen/microtube_mct175c/collision/44.stl";
+
+    auto element = std::make_unique<elements::Mesh>(tf, url);
+
+    if (!object->addElement("mesh", std::move(element)))
+      return nullptr;
+  }
 
   // Element -> Insertion
   {
@@ -51,10 +64,21 @@ sodf::ObjectPtr createAxygenMicroTube1p7mL(const sodf::ObjectID& id, const sodf:
   return object;
 }
 
-sodf::ObjectPtr createUdeSAluminumTubeRack(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
-                                           const sodf::geometry::Mesh& mesh)
+sodf::ObjectPtr createUdeSAluminumTubeRack(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
 {
-  auto object = std::make_shared<sodf::Object>(id, tf, mesh);
+  auto object = std::make_shared<sodf::Object>(id, tf);
+  // Element -> Mesh
+  {
+    KDL::Frame frame;
+
+    auto tf = geometry::Transform(frame, "mesh", "root");
+    std::string url = "package://mimik_description/meshes/udes/aluminium_tube_rack/collision/596.stl";
+
+    auto element = std::make_unique<elements::Mesh>(tf, url);
+
+    if (!object->addElement("mesh", std::move(element)))
+      return nullptr;
+  }
 
   // Element -> Insertion
   {
@@ -109,10 +133,21 @@ sodf::ObjectPtr createUdeSAluminumTubeRack(const sodf::ObjectID& id, const sodf:
   return object;
 }
 
-sodf::ObjectPtr createUdeSAluminumTubeRackAdapter(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
-                                                  const sodf::geometry::Mesh& mesh)
+sodf::ObjectPtr createUdeSAluminumTubeRackAdapter(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
 {
-  auto object = std::make_shared<sodf::Object>(id, tf, mesh);
+  auto object = std::make_shared<sodf::Object>(id, tf);
+  // Element -> Mesh
+  {
+    KDL::Frame frame;
+
+    auto tf = geometry::Transform(frame, "mesh", "root");
+    std::string url = "package://mimik_description/meshes/udes/aluminium_tube_rack_adapter/collision/44.stl";
+
+    auto element = std::make_unique<elements::Mesh>(tf, url);
+
+    if (!object->addElement("mesh", std::move(element)))
+      return nullptr;
+  }
 
   // Element -> Insertion
   {

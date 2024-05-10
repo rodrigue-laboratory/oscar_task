@@ -2,16 +2,29 @@
 #include <sodf/elements/container.h>
 #include <sodf/elements/insertion.h>
 #include <sodf/elements/grasp.h>
+#include <sodf/elements/mesh.h>
 
 using namespace sodf;
 
 namespace mimik {
 namespace task_builder {
 
-sodf::ObjectPtr createUdeSStylus(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
-                                 const sodf::geometry::Mesh& mesh)
+sodf::ObjectPtr createUdeSStylus(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
 {
-  auto object = std::make_shared<sodf::Object>(id, tf, mesh);
+  auto object = std::make_shared<sodf::Object>(id, tf);
+
+  // Element -> Mesh
+  {
+    KDL::Frame frame;
+
+    auto tf = geometry::Transform(frame, "mesh", "root");
+    std::string url = "package://mimik_description/meshes/mimik/stylus_robot_tool/collision/60.stl";
+
+    auto element = std::make_unique<elements::Mesh>(tf, url);
+
+    if (!object->addElement("mesh", std::move(element)))
+      return nullptr;
+  }
 
   // Element -> Insertion
   {
@@ -46,10 +59,22 @@ sodf::ObjectPtr createUdeSStylus(const sodf::ObjectID& id, const sodf::geometry:
   return object;
 }
 
-sodf::ObjectPtr createUdeSStylusAdapter(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
-                                        const sodf::geometry::Mesh& mesh)
+sodf::ObjectPtr createUdeSStylusAdapter(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
 {
-  auto object = std::make_shared<sodf::Object>(id, tf, mesh);
+  auto object = std::make_shared<sodf::Object>(id, tf);
+
+  // Element -> Mesh
+  {
+    KDL::Frame frame;
+
+    auto tf = geometry::Transform(frame, "mesh", "root");
+    std::string url = "package://mimik_description/meshes/mimik/stylus_adapter/collision/44.stl";
+
+    auto element = std::make_unique<elements::Mesh>(tf, url);
+
+    if (!object->addElement("mesh", std::move(element)))
+      return nullptr;
+  }
 
   // Element -> Insertion
   {
