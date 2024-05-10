@@ -9,7 +9,8 @@ using namespace sodf;
 namespace mimik {
 namespace task_builder {
 
-sodf::ObjectPtr createBioradThermocyclerT100(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
+sodf::ObjectPtr createBioradThermocyclerT100(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
+                                             ThermocyclerState state)
 {
   auto object = std::make_shared<sodf::Object>(id, tf);
 
@@ -145,6 +146,13 @@ sodf::ObjectPtr createBioradThermocyclerT100(const sodf::ObjectID& id, const sod
   }
 
   object->init();
+
+  if (state == ThermocyclerState::OPEN)
+  {
+    object->updateJointPosition("joint/lid", "open");
+    object->updateJointPosition("joint/handle", "open");
+  }
+
   return object;
 }
 
