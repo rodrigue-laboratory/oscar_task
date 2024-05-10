@@ -3,64 +3,86 @@
 #include <geometric_shapes/mesh_operations.h>
 #include <geometric_shapes/shape_operations.h>
 
+#include <sodf/elements/mesh.h>
+
 #include <kdl_conversions/kdl_msg.h>
 
 namespace mimik {
 namespace task_builder {
 
 bool sodfToMoveit(const sodf::ObjectPtr object, const sodf::ObjectMap& sodf_map,
-                  std::vector<moveit_msgs::CollisionObject>& collision_objects)
+                  std::vector<moveit_msgs::CollisionObject>& collision_objects, bool compute_mesh)
 {
-  std::string_view object_sv, element_sv;
-  sodf::splitObjectElement(object->tf().refFrameId(), object_sv, element_sv);
+  // Get this object reference frame
+  KDL::Frame ref_frame;
 
-  geometry_msgs::Pose pose;
+  std::string ref_object_name, ref_element_name;
+  sodf::splitObjectElement(object->tf().refFrameId(), ref_object_name, ref_element_name);
 
-  // wrt. an element
-  if (!element_sv.empty())
+  if (!ref_element_name.empty())
   {
-    const auto& it = sodf_map.find(object_sv);
+    const auto& it = sodf_map.find(ref_object_name);
     if (it == sodf_map.end())
       return false;
 
-    auto element_frame = it->second->displayInRoot(std::string(element_sv));
-    KDL::Frame obj_to_element = element_frame * object->tf().frame();
+    ref_frame = it->second->displayInRoot(ref_element_name);
+  }
 
-    tf::poseKDLToMsg(obj_to_element, pose);
-  }
-  // wrt. the object origin
-  else
-  {
-    tf::poseKDLToMsg(object->tf().frame(), pose);
-  }
+  KDL::Frame header_frame_to_object = ref_frame * object->tf().frame();
+  geometry_msgs::Pose header_frame_to_object_msg;
+  tf::poseKDLToMsg(header_frame_to_object, header_frame_to_object_msg);
 
   // Mesh
-  shapes::ShapeMsg shape_msg;
-  auto scaling = Eigen::Vector3d(1.0, 1.0, 1.0);
-
-  std::unique_ptr<const shapes::Shape> shape =
-      std::unique_ptr<const shapes::Shape>(shapes::createMeshFromResource(object->mesh().url(), scaling));
-  shapes::constructMsgFromShape(shape.get(), shape_msg);
-
   moveit_msgs::CollisionObject co;
   co.id = object->id();
-  co.header.frame_id = std::string(object_sv);
+  co.header.frame_id = ref_object_name;
   co.operation = co.ADD;
-  co.meshes.resize(1);
-  co.meshes[0] = boost::get<shape_msgs::Mesh>(shape_msg);
-  co.mesh_poses.resize(1);
-  co.mesh_poses[0] = pose;
+  co.pose = header_frame_to_object_msg;
 
-  collision_objects.emplace_back(co);
+  // co.meshes.resize(object->meshes().size());
+  // co.mesh_poses.resize(object->meshes().size());
+
+  auto scaling = Eigen::Vector3d(1.0, 1.0, 1.0);
+  for (const auto& mesh_id : object->meshes())
+  {
+    sodf::elements::Mesh* mesh = object->getElement<sodf::elements::Mesh>(mesh_id);
+    if (!mesh)
+      return false;
+
+    // mesh
+    if (compute_mesh)
+    {
+      shapes::ShapeMsg shape_msg;
+
+      std::unique_ptr<const shapes::Shape> shape =
+          std::unique_ptr<const shapes::Shape>(shapes::createMeshFromResource(mesh->url(), scaling));
+      shapes::constructMsgFromShape(shape.get(), shape_msg);
+      co.meshes.push_back(boost::get<shape_msgs::Mesh>(shape_msg));
+    }
+    // mesh pose
+    KDL::Frame frame;
+    geometry_msgs::Pose pose;
+
+    frame = object->displayInRoot(mesh_id);
+    tf::poseKDLToMsg(frame, pose);
+
+    std::cout << "mesh_id pose " << mesh_id << std::endl;
+    std::cout << pose << std::endl;
+
+    co.mesh_poses.push_back(pose);
+  }
+
+  collision_objects.push_back(co);
 
   return true;
 }
 
-bool sodfToMoveit(const sodf::ObjectMap& sodf_map, std::vector<moveit_msgs::CollisionObject>& collision_objects)
+bool sodfToMoveit(const sodf::ObjectMap& sodf_map, std::vector<moveit_msgs::CollisionObject>& collision_objects,
+                  bool compute_mesh)
 {
   for (const auto& [key, val] : sodf_map)
   {
-    if (!sodfToMoveit(val, sodf_map, collision_objects))
+    if (!sodfToMoveit(val, sodf_map, collision_objects, compute_mesh))
       return false;
   }
 
