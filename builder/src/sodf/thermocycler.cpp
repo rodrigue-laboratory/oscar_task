@@ -1,6 +1,7 @@
 #include <mimik/task_builder/sodf/thermocycler.h>
 #include <sodf/elements/touchscreen.h>
 #include <sodf/elements/insertion.h>
+#include <sodf/elements/joint.h>
 #include <sodf/elements/mesh.h>
 
 using namespace sodf;
@@ -25,6 +26,24 @@ sodf::ObjectPtr createBioradThermocyclerT100(const sodf::ObjectID& id, const sod
       return nullptr;
   }
 
+  // Element -> PassiveJoint
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, 0.0, M_PI);
+    frame.p = KDL::Vector(0.17011937992, 0.0, 0.21267464676);
+
+    auto tf = geometry::Transform(frame, "joint/lid", "root");
+    auto joint = KDL::Joint(KDL::Joint::RotY);
+    std::map<std::string, double> position_map{
+      { "close", 0.0 }, { "open", -M_PI_2 - 0.174533 },  // -100 degrees
+    };
+
+    auto element = std::make_unique<elements::PassiveJoint>(tf, joint, position_map);
+
+    if (!object->addElement("joint/lid", std::move(element)))
+      return nullptr;
+  }
+
   // Element -> Mesh
   {
     auto joint = object->getElement<elements::PassiveJoint>("joint/lid");
@@ -43,6 +62,25 @@ sodf::ObjectPtr createBioradThermocyclerT100(const sodf::ObjectID& id, const sod
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
     if (!object->addElement("mesh/lid", std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> PassiveJoint
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, 0.0, 0.0);
+    frame.p = KDL::Vector(0.08556154884, 0.0, -0.0015419616);
+
+    auto tf = geometry::Transform(frame, "joint/handle", "joint/lid");
+    auto joint = KDL::Joint(KDL::Joint::RotY);
+    std::map<std::string, double> position_map{
+      { "close", 0.0 },
+      { "open", -M_PI_4 },
+    };
+
+    auto element = std::make_unique<elements::PassiveJoint>(tf, joint, position_map);
+
+    if (!object->addElement("joint/handle", std::move(element)))
       return nullptr;
   }
 
