@@ -10,6 +10,12 @@
 #include <moveit/task_constructor/stages/generate_pose.h>
 
 #include <moveit/task_constructor/solvers/pipeline_planner.h>
+#include <mimik/task_builder/robot/passthrough_controllers.h>
+
+#include <sodf/elements/mesh.h>
+
+#include <mimik/task_builder/tool/robotiq_gripper_2f140.h>
+#include <mimik/task_builder/sodf/sodf_to_moveit.h>
 
 namespace mimik {
 namespace task_builder {
@@ -27,6 +33,476 @@ constexpr char LID_OPEN1_MESH_RESOURCE[] = "package://mimik_description/meshes/b
                                            "collision/lid1_open_1k.stl";
 constexpr char LID_OPEN2_MESH_RESOURCE[] = "package://mimik_description/meshes/biorad/thermocycler_t100/"
                                            "collision/lid2_open_1k.stl";
+
+void openLid(moveit::task_constructor::ContainerBase& container, const std::string& planning_group,
+             const std::string& robot_eef_link, moveit::task_constructor::solvers::PlannerInterfacePtr solver_lin,
+             moveit::task_constructor::solvers::PlannerInterfacePtr solver_circ,
+             const JointPositionControllerID& joint_position_id, const RobotiqGripper2f140ID& gripper_id,
+             sodf::ObjectMap& object_map, sodf::ObjectID object_id)
+{
+  // find object
+  auto object_it = object_map.find(object_id);
+  if (object_it == object_map.end())
+    throw std::runtime_error("Cannot find object: " + object_id);
+
+  auto& object = object_it->second;
+
+  // Close gripper
+  {
+    robotiq::gripper_2f140::closeGripper(container, gripper_id.send_command, 0.25, 1.0);
+  }
+
+  // Open Lid as a sequence
+  auto open = std::make_unique<moveit::task_constructor::SerialContainer>("open lid task");
+
+  // Move to Approach Pre-Open 1st Lid
+  {
+    geometry_msgs::PoseStamped goal;
+    goal.header.frame_id = object_id;
+
+    // robotiq_2f140_tcp wrt. the calibratation
+    goal.pose.position.x = -0.09558;
+    goal.pose.position.y = 0.0;
+    goal.pose.position.z = 0.2;
+    goal.pose.orientation.x = 0.6830775088585139;
+    goal.pose.orientation.y = 0.18297246393824848;
+    goal.pose.orientation.z = -0.18301542640870094;
+    goal.pose.orientation.w = 0.6829579401606336;
+
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("Approach Pre-Open", solver_lin);
+    stage->setGroup(planning_group);
+    stage->setGoal(goal);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    open->add(std::move(stage));
+  }
+
+  // Allow collision: fingert_tip -> thermocycler
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
+        "allow collision (thermocycler, gripper fingers)");
+    stage->allowCollisions(object_id, "robotiq_2f140_right_fingertip", true);
+    stage->allowCollisions(object_id, "robotiq_2f140_right_fingertip_pad", true);
+    stage->allowCollisions(object_id, "robotiq_2f140_left_fingertip", true);
+    stage->allowCollisions(object_id, "robotiq_2f140_left_fingertip_pad", true);
+
+    open->add(std::move(stage));
+  }
+
+  // Move to Pre-Open 1st Lid
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
+        "Pre-Open (x + 0.06) wrt. the " + object_id, solver_lin);
+
+    stage->setGroup(planning_group);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = object_id;
+    direction.vector.x = 0.06;
+
+    stage->setDirection(direction);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    open->add(std::move(stage));
+  }
+
+  // Move to Open1
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
+        "Open 1st Lid (z + 0.1) wrt. " + object_id, solver_lin);
+    stage->setGroup(planning_group);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = object_id;
+    direction.vector.z = 0.1;
+    stage->setDirection(direction);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    open->add(std::move(stage));
+  }
+
+  // PlanningScene -> Open Handle
+  {
+    std::string joint_element = "joint/handle";
+    std::string joint_position = "open";
+
+    if (!object->updateJointPosition(joint_element, joint_position))
+      throw std::runtime_error("Failed to update joint " + joint_element + " with position " + joint_position);
+
+    std::vector<moveit_msgs::CollisionObject> collision_objects;
+    if (!sodfToMoveit(object, object_map, collision_objects, false) || collision_objects.size() != 1)
+      throw std::runtime_error("Failed to compute mesh poses");
+
+    collision_objects[0].operation = moveit_msgs::CollisionObject::MOVE;
+
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("Move Mesh: " + object_id);
+
+    stage->moveObject(collision_objects[0]);
+    open->add(std::move(stage));
+  }
+
+  // Move to Pre-Open2
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
+        "Pre-Open2 (x + 0.045) wrt. " + object_id, solver_lin);
+    stage->setGroup(planning_group);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = object_id;
+    direction.vector.x = 0.045;
+    stage->setDirection(direction);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    open->add(std::move(stage));
+  }
+
+  // Open 2nd Lid
+  {
+    geometry_msgs::PoseStamped goal;
+    goal.header.frame_id = object_id;
+    goal.pose.position.x = 0.2821;
+    goal.pose.position.y = 0.0;
+    goal.pose.position.z = 0.369;
+    goal.pose.orientation.x = 0.6830775088585139;
+    goal.pose.orientation.y = 0.18297246393824848;
+    goal.pose.orientation.z = -0.18301542640870094;
+    goal.pose.orientation.w = 0.6829579401606336;
+
+    // position of the center point
+    moveit_msgs::Constraints path_constraints;
+    path_constraints.name = "center";
+    path_constraints.position_constraints.emplace_back();
+
+    auto& pc = path_constraints.position_constraints.front();
+    pc.header.frame_id = object_id;
+    pc.link_name = robot_eef_link;
+    pc.weight = 1.0;
+    pc.constraint_region.primitive_poses.emplace_back();
+    pc.constraint_region.primitive_poses.front().position.x = 0.172;
+    pc.constraint_region.primitive_poses.front().position.y = 0.0;
+    pc.constraint_region.primitive_poses.front().position.z = 0.2263;
+
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("Open 2nd Lid (CIRC)", solver_circ);
+    stage->setGroup(planning_group);
+    stage->setGoal(goal);
+    stage->setPathConstraints(path_constraints);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    open->add(std::move(stage));
+  }
+
+  // Move to Post-Open2
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
+        "Post-Open2 (z + 0.03) wrt. " + object_id, solver_lin);
+    stage->setGroup(planning_group);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = object_id;
+    // direction.vector.z = 0.03;
+    direction.vector.z = 0.07;
+    stage->setDirection(direction);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    open->add(std::move(stage));
+  }
+
+  // PlanningScene -> Open Lid
+  {
+    std::string joint_element = "joint/lid";
+    std::string joint_position = "open";
+
+    if (!object->updateJointPosition(joint_element, joint_position))
+      throw std::runtime_error("Failed to update joint " + joint_element + " with position " + joint_position);
+
+    moveit_msgs::CollisionObject co;
+    co.id = object_id;
+
+    if (object->meshes().empty())
+      throw std::runtime_error("Expected meshes in object: " + object_id);
+
+    std::vector<moveit_msgs::CollisionObject> collision_objects;
+    if (!sodfToMoveit(object, object_map, collision_objects, false) || collision_objects.size() != 1)
+      throw std::runtime_error("Failed to compute mesh poses");
+
+    collision_objects[0].operation = moveit_msgs::CollisionObject::MOVE;
+
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("Move Mesh: " + object_id);
+
+    stage->moveObject(collision_objects[0]);
+    open->add(std::move(stage));
+  }
+
+  // Disallow collision: fingert_tip -> thermocycler
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
+        "disallow collision (thermocycler, gripper)");
+    stage->allowCollisions(object_id, "robotiq_2f140_right_fingertip", false);
+    stage->allowCollisions(object_id, "robotiq_2f140_right_fingertip_pad", false);
+    stage->allowCollisions(object_id, "robotiq_2f140_left_fingertip", false);
+    stage->allowCollisions(object_id, "robotiq_2f140_left_fingertip_pad", false);
+
+    open->add(std::move(stage));
+  }
+
+  // Move to Post-Open2
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move to center" + object_id, solver_lin);
+    stage->setGroup(planning_group);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = object_id;
+    direction.vector.x = -0.14;
+    direction.vector.z = -0.05;
+    stage->setDirection(direction);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    open->add(std::move(stage));
+  }
+
+  // Move to Post-Open2
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move to center" + object_id, solver_lin);
+    stage->setGroup(planning_group);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = object_id;
+    direction.vector.x = -0.2;
+    direction.vector.z = -0.1;
+    stage->setDirection(direction);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    open->add(std::move(stage));
+  }
+
+  container.add(std::move(open));
+}
+
+void closeLid(moveit::task_constructor::ContainerBase& container, const std::string& planning_group,
+              const std::string& planning_eef, const std::string& robot_eef_link,
+              moveit::task_constructor::solvers::PlannerInterfacePtr solver_lin,
+              const JointPositionControllerID& joint_position_id, const RobotiqGripper2f140ID& gripper_id,
+              sodf::ObjectMap& object_map, sodf::ObjectID object_id)
+{
+  // find object
+  auto object_it = object_map.find(object_id);
+  if (object_it == object_map.end())
+    throw std::runtime_error("Cannot find object: " + object_id);
+
+  auto& object = object_it->second;
+
+  // Close gripper
+  {
+    robotiq::gripper_2f140::closeGripper(container, gripper_id.send_command, 0.25, 1.0);
+  }
+
+  // Close Lid as a sequence
+  auto close = std::make_unique<moveit::task_constructor::SerialContainer>("close lid task");
+  close->setProperty("eef", planning_eef);
+  close->setProperty("group", planning_group);
+
+  // Move to Approach Pre-Close
+  {
+    geometry_msgs::PoseStamped goal;
+    goal.header.frame_id = object_id;
+
+    goal.pose.position.x = -0.03609571304;
+    goal.pose.position.y = 0.0;
+    goal.pose.position.z = 0.3973649;
+    goal.pose.orientation.x = 0.8521443828650116;
+    goal.pose.orientation.y = 0.0010345749816142449;
+    goal.pose.orientation.z = -0.523298247472117;
+    goal.pose.orientation.w = 0.0027972484387657768;
+
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("Approach Pre-Open", solver_lin);
+    stage->setGroup(planning_group);
+    stage->setGoal(goal);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    close->add(std::move(stage));
+  }
+
+  // MoveRelative to Approach2
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
+        "Approach2 Pre-Close 2nd Lid (x + 0.34066) wrt. the " + object_id, solver_lin);
+    stage->setGroup(planning_group);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = object_id;
+    direction.vector.x = 0.34066;
+
+    stage->setDirection(direction);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    close->add(std::move(stage));
+  }
+
+  // MoveRelative to Approach3
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
+        "Approach3 Pre-Close 2nd Lid (x + 0.04) wrt. the " + std::string(GRIPPER_EEF_LINK), solver_lin);
+    stage->setGroup(planning_group);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = GRIPPER_EEF_LINK;
+    direction.vector.x = 0.04;
+
+    stage->setDirection(direction);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    close->add(std::move(stage));
+  }
+
+  // Allow collision: fingert_tip -> thermocycler
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
+        "allow collision (thermocycler, gripper fingers)");
+    stage->allowCollisions(object_id, "robotiq_2f140_right_fingertip", true);
+    stage->allowCollisions(object_id, "robotiq_2f140_right_fingertip_pad", true);
+    stage->allowCollisions(object_id, "robotiq_2f140_left_fingertip", true);
+    stage->allowCollisions(object_id, "robotiq_2f140_left_fingertip_pad", true);
+
+    close->add(std::move(stage));
+  }
+
+  // Close 2nd Lid
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
+        "Close 2nd Lid (x - 0.3133) wrt. the " + object_id, solver_lin);
+    stage->setGroup(planning_group);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = object_id;
+    direction.vector.x = -0.3133;
+
+    stage->setDirection(direction);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    close->add(std::move(stage));
+  }
+
+  // Move to Pre-Close 1st Lid
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("rz +45°", solver_lin);
+    stage->setGroup(planning_group);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = object_id;
+    twist.twist.angular.x = 0;
+    twist.twist.angular.y = 0.4693874772014;
+    twist.twist.angular.z = 0;
+    stage->setDirection(twist);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    close->add(std::move(stage));
+  }
+
+  // Move to Pre-Close Mid 1st lid
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
+        "Pre-Close Mid 1st Lid (x - 0.028, z - 0.030) wrt. " + object_id, solver_lin);
+    stage->setGroup(planning_group);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = object_id;
+    direction.vector.z = -0.0407;
+    stage->setDirection(direction);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    close->add(std::move(stage));
+  }
+
+  // PlanningScene -> Close Lid
+  {
+    std::string joint_element = "joint/lid";
+    std::string joint_position = "close";
+
+    if (!object->updateJointPosition(joint_element, joint_position))
+      throw std::runtime_error("Failed to update joint " + joint_element + " with position " + joint_position);
+
+    std::vector<moveit_msgs::CollisionObject> collision_objects;
+    if (!sodfToMoveit(object, object_map, collision_objects, false) || collision_objects.size() != 1)
+      throw std::runtime_error("Failed to compute mesh poses");
+
+    collision_objects[0].operation = moveit_msgs::CollisionObject::MOVE;
+
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("Move Mesh: " + object_id);
+
+    stage->moveObject(collision_objects[0]);
+    close->add(std::move(stage));
+  }
+
+  // Move to Pre - Close Mid 1st lid
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
+        "Pre-Close Mid 1st Lid (x - 0.028, z - 0.030) wrt. " + object_id, solver_lin);
+    stage->setGroup(planning_group);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = object_id;
+    direction.vector.x = -0.028;
+    direction.vector.z = -0.027;
+    stage->setDirection(direction);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    close->add(std::move(stage));
+  }
+
+  // PlanningScene -> Close Handle
+  {
+    std::string joint_element = "joint/handle";
+    std::string joint_position = "close";
+
+    if (!object->updateJointPosition(joint_element, joint_position))
+      throw std::runtime_error("Failed to update joint " + joint_element + " with position " + joint_position);
+
+    std::vector<moveit_msgs::CollisionObject> collision_objects;
+    if (!sodfToMoveit(object, object_map, collision_objects, false) || collision_objects.size() != 1)
+      throw std::runtime_error("Failed to compute mesh poses");
+
+    collision_objects[0].operation = moveit_msgs::CollisionObject::MOVE;
+
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("Move Mesh: " + object_id);
+
+    stage->moveObject(collision_objects[0]);
+    close->add(std::move(stage));
+  }
+
+  // Close 2nd Lid
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
+        "Close 2nd Lid (z - 0.06685) wrt. " + object_id, solver_lin);
+    stage->setGroup(planning_group);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = object_id;
+    direction.vector.z = -0.06685;
+    stage->setDirection(direction);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    close->add(std::move(stage));
+  }
+
+  // Retreat
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
+        "Retreat Up (z + 0.09) wrt. " + object_id, solver_lin);
+    stage->setGroup(planning_group);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = object_id;
+    direction.vector.z = 0.09;
+    stage->setDirection(direction);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    close->add(std::move(stage));
+  }
+
+  container.add(std::move(close));
+}
 
 void openLid(moveit::task_constructor::Task& task, const std::string& collision_object_name,
              const std::vector<moveit_msgs::CollisionObject>& lids, const std::string& controller_id)
