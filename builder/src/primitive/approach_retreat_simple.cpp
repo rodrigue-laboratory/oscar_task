@@ -568,5 +568,62 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
   }
 }
 
+void approachRetreat(moveit::task_constructor::ContainerBase& container,                  //
+                     moveit::task_constructor::solvers::PlannerInterfacePtr solver,       //
+                     const std::string& stage_name,                                       //
+                     const std::string& group_name,                                       //
+                     const std::string& eef_name,                                         //
+                     const std::string& from_object,                                      //
+                     const Eigen::Isometry3d& from_object_offset,                         //
+                     const std::string& to_object,                                        //
+                     const Eigen::Isometry3d& to_object_offset,                           //
+                     double approach_distance,                                            //
+                     double retreat_distance,                                             //
+                     moveit::task_constructor::Stage::pointer&& post_approach_stage_ptr,  //
+                     StageWrapper::pointer&& move_to_wrapper,                             //
+                     StageWrapper::pointer&& approach_wrapper,                            //
+                     StageWrapper::pointer&& retreat_wrapper)                             //
+{
+  /**
+   * Approach
+   */
+  {
+    approach(container,                     //
+             solver,                        //
+             stage_name,                    //
+             group_name,                    //
+             eef_name,                      //
+             from_object,                   //
+             from_object_offset,            //
+             to_object,                     //
+             to_object_offset,              //
+             approach_distance,             //
+             std::move(move_to_wrapper),    //
+             std::move(approach_wrapper));  //
+  }
+
+  /**
+   * Post-Approach
+   */
+  {
+    if (post_approach_stage_ptr)
+      container.insert(std::move(post_approach_stage_ptr));
+  }
+
+  /**
+   * Retreat
+   */
+  {
+    retreat(container,                    //
+            solver,                       //
+            from_object,                  //
+            from_object_offset,           //
+            to_object,                    //
+            to_object_offset,             //
+            retreat_distance,             //
+            std::move(retreat_wrapper));  //
+  }
+}
+
 }  // namespace task_builder
 }  // namespace mimik

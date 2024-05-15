@@ -181,5 +181,21 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
                      StageWrapper::pointer&& pre_retreat_wrapper,                         //
                      StageWrapper::pointer&& retreat_wrapper);                            //
 
+void approachRetreat(moveit::task_constructor::ContainerBase& container,                  //
+                     moveit::task_constructor::solvers::PlannerInterfacePtr solver,       //
+                     const std::string& stage_name,                                       //
+                     const std::string& group_name,                                       //
+                     const std::string& eef_name,                                         //
+                     const std::string& from_object,                                      //
+                     const Eigen::Isometry3d& from_object_offset,                         //
+                     const std::string& to_object,                                        //
+                     const Eigen::Isometry3d& to_object_offset,                           //
+                     double approach_distance,                                            //
+                     double retreat_distance,                                             //
+                     moveit::task_constructor::Stage::pointer&& post_approach_stage_ptr,  //
+                     StageWrapper::pointer&& move_to_wrapper,                             //
+                     StageWrapper::pointer&& approach_wrapper,                            //
+                     StageWrapper::pointer&& retreat_wrapper);                            //
+
 }  // namespace task_builder
 }  // namespace mimik
