@@ -66,9 +66,6 @@ void PushButtonFromStylus::pushTouchscreenButtonSequence(
 
   auto actions = touchscreen->computeActions(end_state, end_actions);
 
-  for (const auto& a : actions.elements)
-    std::cout << a << std::endl;
-
   for (const auto& element_name : actions.elements)
   {
     // Get Button

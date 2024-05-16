@@ -66,9 +66,6 @@ bool sodfToMoveit(const sodf::ObjectPtr object, const sodf::ObjectMap& sodf_map,
     frame = object->displayInRoot(mesh_id);
     tf::poseKDLToMsg(frame, pose);
 
-    std::cout << "mesh_id pose " << mesh_id << std::endl;
-    std::cout << pose << std::endl;
-
     co.mesh_poses.push_back(pose);
   }
 

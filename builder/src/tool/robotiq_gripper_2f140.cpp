@@ -72,8 +72,6 @@ moveit::task_constructor::Stage::pointer moveToGap(const std::string& stage_name
 {
   double joint_position = Robotiq2f140::gap_to_joint_pos(gap_size);
 
-  std::cout << "joint_position = " << joint_position << std::endl;
-
   moveit_msgs::RobotState robot_state;
   {  // Open Hand
     robot_state.is_diff = true;

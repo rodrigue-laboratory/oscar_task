@@ -70,27 +70,17 @@ behavior::State stateFromStringCallback(const std::string& state_string)
 
 ElementID hmiActionToElement(behavior::Action integral)
 {
-  std::cout << "peach" << std::endl;
   HMIActions action = HMIActions::_from_integral(integral);
-  std::cout << "zelda" << std::endl;
 
-  // return hmiActionToElement(action);
   const std::string tag = "button/";
   return tag + action._to_string();
 }
-
-// ElementID hmiActionToElement(HMIActions action)
-// {
-//   std::cout << "oh my" << std::endl;
-// }
 
 bool createHMIButtons(sodf::ObjectPtr& object)
 {
   for (HMIActions action : HMIActions::_values())
   {
-    std::cout << "jog" << std::endl;
     auto button_element = hmiActionToElement(action._to_integral());
-    std::cout << "mario" << std::endl;
 
     KDL::Frame frame;
 
@@ -347,9 +337,6 @@ bool addTouchscreenElements(sodf::ObjectPtr& object)
     frame.p = KDL::Vector(-0.10357994592, 0, 0.1385657087);
 
     auto tf = geometry::Transform(frame, "touchscreen/center", "root");
-
-    std::cout << "ok" << std::endl;
-
     auto element =
         std::make_unique<elements::Touchscreen>(tf,                                                                 //
                                                 0.1178,                                                             //
@@ -357,8 +344,6 @@ bool addTouchscreenElements(sodf::ObjectPtr& object)
                                                 HMIStates::home,                                                    //
                                                 std::move(sm),                                                      //
                                                 static_cast<ElementID (*)(behavior::Action)>(hmiActionToElement));  //
-
-    std::cout << "rolf" << std::endl;
 
     if (!object->addElement("touchscreen/center", std::move(element)))
       return false;
