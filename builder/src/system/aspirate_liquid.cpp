@@ -148,7 +148,7 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
 {
   double angle_delta = 2 * M_PI / 1.0;
   double pre_approach_min_distance = 0.01;
-  double pre_approach_max_distance = 0.05;
+  double pre_approach_max_distance = 0.055;
   double approach_distance = 0.005;
   double pre_retreat_distance = approach_distance;
   double retreat_min_distance = 0.01;
