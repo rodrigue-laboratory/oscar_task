@@ -19,4 +19,5 @@
     <depend>moveit_task_constructor_core</depend>
     <depend>task_space_feedback</depend>
     <depend>sodf</depend>
+    <depend>ur_msgs</depend>
 </package>

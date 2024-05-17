@@ -44,6 +44,7 @@ add_library(${PROJECT_NAME}
   src/robot/fzi_cartesian_controllers.cpp
   src/robot/cartesian_feedback.cpp
   src/robot/move_to_solution.cpp
+  src/robot/ur_robot_controllers.cpp
   src/tool/robotiq_gripper_2f140.cpp
   src/tool/robotiq_sensor_ft300.cpp
   src/tool/mimik_pipette_p200.cpp

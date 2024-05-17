@@ -13,6 +13,7 @@ find_package(catkin REQUIRED
   ros_robotic_tools
   task_space_feedback
   sodf
+  ur_msgs
 )
 
 catkin_package(
@@ -30,6 +31,7 @@ catkin_package(
     ros_robotic_tools
     task_space_feedback
     sodf
+    ur_msgs
 )
 
 
@@ -52,6 +54,7 @@ add_library(${PROJECT_NAME}
   src/robot/fzi_cartesian_controllers.cpp
   src/robot/passthrough_controllers.cpp
   src/robot/move_to_solution.cpp
+  src/robot/ur_robot_controllers.cpp
 
   src/tool/biorad_thermocycler_t100.cpp
   src/tool/robotiq_gripper_2f140.cpp
