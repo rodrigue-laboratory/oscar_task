@@ -11,6 +11,13 @@ using namespace sodf;
 namespace mimik {
 namespace task_builder {
 
+namespace {
+// Buttons were taking relative to the leftmost and downmost sides
+constexpr double HMI_HALF_WIDTH = 0.1176 / 2.0;
+constexpr double HMI_HALF_HEIGHT = 0.08888 / 2.0;
+
+}  // namespace
+
 BETTER_ENUM(HMIStates,                           //
             int,                                 //
             home = 0,                            //
@@ -18,10 +25,12 @@ BETTER_ENUM(HMIStates,                           //
             saved_protocols,                     //
             incubate_bloc_temperature_keyboard,  //
             incubate_hold_time_keyboard,         //
-            incubate_lid_time_keyboard,          //
+            incubate_lid_temperature_keyboard,   //
             run,                                 //
             run_cancelled,                       //
-            popup_before_canceling_run           //
+            popup_before_canceling_run,          //
+            popup_set_run_volume,                //
+            popup_set_run_volume_keyboard        //
 );
 
 BETTER_ENUM(HMIActions,
@@ -29,30 +38,68 @@ BETTER_ENUM(HMIActions,
             // home
             incubate = HMIStates::_size(),  //
             saved_protocols,                //
-            run,                            //
+
+            // Bottom UI
+            home,        //
+            view_clock,  //
+            pause,       //
+            skip_step,   //
+            run,         //
+            cancel_run,  //
+
+            // popup
+            yes,  //
+            no,   //
+
+            // Saved Protocols
+            folder_options,  //
+            file_options,    //
+            edit,            //
+            folder_up,       //
+            folder_down,     //
+            recent_folders,  //
+            main_folder,     //
+            folder_1,        // same as recent_folders
+            folder_2,        // same as main_folder
+            folder_3,        //
+            folder_4,        //
+            folder_5,        //
+
+            file_up,    //
+            file_down,  //
+            file_1,     //
+            file_2,     //
+            file_3,     //
+            file_4,     //
+            file_5,     //
 
             // General Numeric Keyboard
-            zero,        //
-            one,         //
-            two,         //
-            three,       //
-            four,        //
-            five,        //
-            six,         //
-            seven,       //
-            eight,       //
-            nine,        //
-            dot,         //
-            infinity,    //
-            plus_minus,  //
-            backspace,
-            cancel,  //
-            ok,      //
+            zero,       //
+            one,        //
+            two,        //
+            three,      //
+            four,       //
+            five,       //
+            six,        //
+            seven,      //
+            eight,      //
+            nine,       //
+            dot,        //
+            infinity,   //
+            backspace,  //
+            off,        //
+            ok,         //
+            cancel,     //
+
+            // Popup
+            volume,
+            ok_popup,      //
+            cancel_popup,  //
 
             // Incubate
             bloc_temperature,  //
             hold_time,         //
-            lid_time);         //
+            lid_temperature);  //
 
 behavior::Action actionFromStringCallback(const std::string& action_string)
 {
@@ -99,38 +146,172 @@ bool createHMIButtons(sodf::ObjectPtr& object)
 
     switch (action)
     {
+      // home state
       case HMIActions::incubate:
         frame.p = KDL::Vector(0, -0.01425, -0.0026);
         break;
       case HMIActions::saved_protocols:
         frame.p = KDL::Vector(0, 0.01325, -0.0026);
         break;
+
+      // bottom tab
+      case HMIActions::home:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.013, 0.0065 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::view_clock:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0365, 0.0065 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::pause:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0595, 0.0065 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::skip_step:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0825, 0.0065 - HMI_HALF_HEIGHT);
+        break;
       case HMIActions::run:
-        frame.p = KDL::Vector(0, -0.04675, -0.0379);
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.1055, 0.0065 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::cancel_run:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.1055, 0.0065 - HMI_HALF_HEIGHT);
         break;
 
-      // Not tested
+        // popup
+      case HMIActions::yes:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.048, 0.0335 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::no:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.071, 0.0335 - HMI_HALF_HEIGHT);
+        break;
+
+        // virtual keyboard
       case HMIActions::zero:
-        frame.p = KDL::Vector(0, 0, -0.01);
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.059, 0.0245 - HMI_HALF_HEIGHT);
         break;
       case HMIActions::one:
-        frame.p = KDL::Vector(0, 0.01, 0.015);
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.047, 0.0605 - HMI_HALF_HEIGHT);
         break;
       case HMIActions::two:
-        frame.p = KDL::Vector(0, 0, 0.015);
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.059, 0.0605 - HMI_HALF_HEIGHT);
         break;
       case HMIActions::three:
-        frame.p = KDL::Vector(0, -0.01, 0.015);
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.071, 0.0605 - HMI_HALF_HEIGHT);
         break;
-      // Not tested
+      case HMIActions::four:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.047, 0.0485 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::five:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.059, 0.0485 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::six:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.071, 0.0485 - HMI_HALF_HEIGHT);
+        break;
       case HMIActions::seven:
-        frame.p = KDL::Vector(0, 0.01, -0.005);
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.077, 0.0365 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::eight:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.059, 0.0365 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::nine:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.071, 0.0365 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::dot:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.047, 0.0245 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::backspace:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.071, 0.0245 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::infinity:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.047, 0.0245 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::off:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.047, 0.0245 - HMI_HALF_HEIGHT);
         break;
       case HMIActions::ok:
-        frame.p = KDL::Vector(0, -0.01, -0.025);
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0475, 0.0125 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::cancel:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.0125 - HMI_HALF_HEIGHT);
+        break;
+
+      // incubate state
+      case HMIActions::bloc_temperature:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0755, 0.056 - HMI_HALF_HEIGHT);
         break;
       case HMIActions::hold_time:
-        frame.p = KDL::Vector(0, 0.01, -0.005);
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0755, 0.0455 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::lid_temperature:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0755, 0.035 - HMI_HALF_HEIGHT);
+        break;
+
+      // popup saved protocols run
+      case HMIActions::volume:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.065, 0.0445 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::ok_popup:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0475, 0.03 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::cancel_popup:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
+        break;
+
+      // saved protocols
+      case HMIActions::folder_options:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.065, 0.0445 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::file_options:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0475, 0.03 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::edit:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::folder_up:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::folder_down:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::recent_folders:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::main_folder:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::folder_1:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::folder_2:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::folder_3:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::folder_4:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::folder_5:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
+        break;
+
+      case HMIActions::file_up:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::file_down:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::file_1:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::file_2:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::file_3:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::file_4:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
+        break;
+      case HMIActions::file_5:
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
         break;
     }
 
@@ -300,7 +481,8 @@ bool addTouchscreenElements(sodf::ObjectPtr& object)
       sodf::behavior::StateNode node(HMIStates::incubate);
       node.addActionTransition(HMIActions::bloc_temperature, HMIStates::incubate_bloc_temperature_keyboard);
       node.addActionTransition(HMIActions::hold_time, HMIStates::incubate_hold_time_keyboard);
-      node.addActionTransition(HMIActions::lid_time, HMIStates::incubate_lid_time_keyboard);
+      node.addActionTransition(HMIActions::lid_temperature, HMIStates::incubate_lid_temperature_keyboard);
+      node.addActionTransition(HMIActions::run, HMIStates::run);
 
       node_map.emplace(node.state(), std::move(node));
     }
@@ -319,7 +501,9 @@ bool addTouchscreenElements(sodf::ObjectPtr& object)
       node.addActionTransition(HMIActions::eight, HMIStates::incubate_bloc_temperature_keyboard);
       node.addActionTransition(HMIActions::nine, HMIStates::incubate_bloc_temperature_keyboard);
       node.addActionTransition(HMIActions::dot, HMIStates::incubate_bloc_temperature_keyboard);
+      node.addActionTransition(HMIActions::backspace, HMIStates::incubate_bloc_temperature_keyboard);
       node.addActionTransition(HMIActions::ok, HMIStates::incubate);
+      node.addActionTransition(HMIActions::cancel, HMIStates::incubate);
 
       node_map.emplace(node.state(), std::move(node));
     }
@@ -337,8 +521,98 @@ bool addTouchscreenElements(sodf::ObjectPtr& object)
       node.addActionTransition(HMIActions::seven, HMIStates::incubate_hold_time_keyboard);
       node.addActionTransition(HMIActions::eight, HMIStates::incubate_hold_time_keyboard);
       node.addActionTransition(HMIActions::nine, HMIStates::incubate_hold_time_keyboard);
-      node.addActionTransition(HMIActions::dot, HMIStates::incubate_hold_time_keyboard);
+      node.addActionTransition(HMIActions::infinity, HMIStates::incubate_hold_time_keyboard);
+      node.addActionTransition(HMIActions::backspace, HMIStates::incubate_hold_time_keyboard);
       node.addActionTransition(HMIActions::ok, HMIStates::incubate);
+      node.addActionTransition(HMIActions::cancel, HMIStates::incubate);
+
+      node_map.emplace(node.state(), std::move(node));
+    }
+
+    // State Incubate Lid Temperature Keyboard
+    {
+      sodf::behavior::StateNode node(HMIStates::incubate_lid_temperature_keyboard);
+      node.addActionTransition(HMIActions::zero, HMIStates::incubate_lid_temperature_keyboard);
+      node.addActionTransition(HMIActions::one, HMIStates::incubate_lid_temperature_keyboard);
+      node.addActionTransition(HMIActions::two, HMIStates::incubate_lid_temperature_keyboard);
+      node.addActionTransition(HMIActions::three, HMIStates::incubate_lid_temperature_keyboard);
+      node.addActionTransition(HMIActions::four, HMIStates::incubate_lid_temperature_keyboard);
+      node.addActionTransition(HMIActions::five, HMIStates::incubate_lid_temperature_keyboard);
+      node.addActionTransition(HMIActions::six, HMIStates::incubate_lid_temperature_keyboard);
+      node.addActionTransition(HMIActions::seven, HMIStates::incubate_lid_temperature_keyboard);
+      node.addActionTransition(HMIActions::eight, HMIStates::incubate_lid_temperature_keyboard);
+      node.addActionTransition(HMIActions::nine, HMIStates::incubate_lid_temperature_keyboard);
+      node.addActionTransition(HMIActions::off, HMIStates::incubate_lid_temperature_keyboard);
+      node.addActionTransition(HMIActions::backspace, HMIStates::incubate_lid_temperature_keyboard);
+      node.addActionTransition(HMIActions::ok, HMIStates::incubate);
+      node.addActionTransition(HMIActions::cancel, HMIStates::incubate);
+
+      node_map.emplace(node.state(), std::move(node));
+    }
+
+    // State Run
+    {
+      sodf::behavior::StateNode node(HMIStates::run);
+      node.addActionTransition(HMIActions::cancel_run, HMIStates::popup_before_canceling_run);
+
+      node_map.emplace(node.state(), std::move(node));
+    }
+
+    // Popup Before cancelling run
+    {
+      sodf::behavior::StateNode node(HMIStates::popup_before_canceling_run);
+      node.addActionTransition(HMIActions::yes, HMIStates::run_cancelled);
+      node.addActionTransition(HMIActions::no, HMIStates::popup_before_canceling_run);
+
+      node_map.emplace(node.state(), std::move(node));
+    }
+
+    // Cancelled Run
+    {
+      sodf::behavior::StateNode node(HMIStates::run_cancelled);
+      node.addActionTransition(HMIActions::home, HMIStates::home);
+
+      node_map.emplace(node.state(), std::move(node));
+    }
+
+    // State Saved protocols
+    {
+      sodf::behavior::StateNode node(HMIStates::saved_protocols);
+      node.addActionTransition(HMIActions::home, HMIStates::home);
+      node.addActionTransition(HMIActions::main_folder, HMIStates::saved_protocols);
+      node.addActionTransition(HMIActions::file_1, HMIStates::saved_protocols);
+      node.addActionTransition(HMIActions::run, HMIStates::popup_set_run_volume);
+
+      node_map.emplace(node.state(), std::move(node));
+    }
+
+    // State Poprun set run volume
+    {
+      sodf::behavior::StateNode node(HMIStates::popup_set_run_volume);
+      node.addActionTransition(HMIActions::volume, HMIStates::popup_set_run_volume_keyboard);
+      node.addActionTransition(HMIActions::ok_popup, HMIStates::run);
+      node.addActionTransition(HMIActions::cancel_popup, HMIStates::saved_protocols);
+      node.addActionTransition(HMIActions::run, HMIStates::popup_set_run_volume);
+
+      node_map.emplace(node.state(), std::move(node));
+    }
+
+    // State Poprun set run volume keyboard
+    {
+      sodf::behavior::StateNode node(HMIStates::popup_set_run_volume_keyboard);
+      node.addActionTransition(HMIActions::zero, HMIStates::popup_set_run_volume_keyboard);
+      node.addActionTransition(HMIActions::one, HMIStates::popup_set_run_volume_keyboard);
+      node.addActionTransition(HMIActions::two, HMIStates::popup_set_run_volume_keyboard);
+      node.addActionTransition(HMIActions::three, HMIStates::popup_set_run_volume_keyboard);
+      node.addActionTransition(HMIActions::four, HMIStates::popup_set_run_volume_keyboard);
+      node.addActionTransition(HMIActions::five, HMIStates::popup_set_run_volume_keyboard);
+      node.addActionTransition(HMIActions::six, HMIStates::popup_set_run_volume_keyboard);
+      node.addActionTransition(HMIActions::seven, HMIStates::popup_set_run_volume_keyboard);
+      node.addActionTransition(HMIActions::eight, HMIStates::popup_set_run_volume_keyboard);
+      node.addActionTransition(HMIActions::nine, HMIStates::popup_set_run_volume_keyboard);
+      node.addActionTransition(HMIActions::backspace, HMIStates::popup_set_run_volume_keyboard);
+      node.addActionTransition(HMIActions::ok, HMIStates::run);
+      node.addActionTransition(HMIActions::cancel, HMIStates::saved_protocols);
 
       node_map.emplace(node.state(), std::move(node));
     }
