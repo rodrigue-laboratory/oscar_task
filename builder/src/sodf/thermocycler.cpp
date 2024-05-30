@@ -56,16 +56,29 @@ BETTER_ENUM(HMIActions,
 
 behavior::Action actionFromStringCallback(const std::string& action_string)
 {
-  auto action = HMIActions::_from_string(action_string.c_str());
-
-  return action._to_integral();
+  try
+  {
+    auto action = HMIActions::_from_string(action_string.c_str());
+    return action._to_integral();
+  }
+  catch (const std::exception& e)
+  {
+    throw std::runtime_error("invalid argument '" + action_string + "'");
+  }
 }
 
 behavior::State stateFromStringCallback(const std::string& state_string)
 {
-  auto state = HMIStates::_from_string(state_string.c_str());
+  try
+  {
+    auto state = HMIStates::_from_string(state_string.c_str());
 
-  return state._to_integral();
+    return state._to_integral();
+  }
+  catch (const std::exception& e)
+  {
+    throw std::runtime_error("invalid argument '" + state_string + "'");
+  }
 }
 
 ElementID hmiActionToElement(behavior::Action integral)
