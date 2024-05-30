@@ -153,6 +153,7 @@ sodf::ObjectPtr createUdeSAluminumTubeRackAdapter(const sodf::ObjectID& id, cons
   {
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+    frame.p = KDL::Vector(0, 0, 0.005);
 
     auto tf = geometry::Transform(frame, "insert/tube_rack/from", "root");
     std::string element_id = tf.frameId();
