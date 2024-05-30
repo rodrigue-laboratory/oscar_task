@@ -490,24 +490,46 @@ int main(int argc, char** argv)
     {
       std::string from = "pipette_tcp";
       std::string to = "tip_" + tip_tag[i] + "/insert/head/top/from";
-      std::string to_parent = "tip_rack";
 
-      insert_tip.setupNoContact(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, sodf_map, from, to);
+      double pre_approach = 0.06;
+      double approach = 0.006;
+      double pre_retreat = approach;
+      double retreat = 0.1;
+
+      insert_tip.setupNoContact(*t.stages(),           //
+                                monitoring_stage_ptr,  //
+                                pilz_planner_lin,      //
+                                sodf_map,              //
+                                from,                  //
+                                to,
+                                pre_approach,  //
+                                approach,      //
+                                pre_retreat,   //
+                                retreat);      //
     }
 
     /**
      * Dispense Liquid to Well
      */
     {
+      double pre_approach = 0.1;
+      double approach = 0.005;
+      double pre_retreat = approach;
+      double retreat = 0.06;
+
       std::string from = "tip_" + tip_tag[i] + "/insert/tip/into";
       std::string to = "pcr/container/" + tip_tag[i];
 
       aspirate_liquid.setupAlternate(*t.stages(),           //
                                      monitoring_stage_ptr,  //
                                      pilz_planner_lin,      //
+                                     sodf_map,              //
                                      from,                  //
                                      to,                    //
-                                     sodf_map,              //
+                                     pre_approach,          //
+                                     approach,              //
+                                     pre_retreat,           //
+                                     retreat,               //
                                      0.005,                 //
                                      0.0,                   //
                                      0.0001,                //
@@ -520,7 +542,19 @@ int main(int argc, char** argv)
     {
       std::string from = "tip_" + tip_tag[i] + "/insert/tip/into";
       std::string to = "tip_bin/container";
-      eject_tip.setupNoContact(*t.stages(), pilz_planner_lin, sodf_map, from, to);
+      double pre_approach = 0.04;
+      double approach = 0.04;
+      double pre_retreat = 0.01;
+      double retreat = 0.01;
+      eject_tip.setupNoContact(*t.stages(),       //
+                               pilz_planner_lin,  //
+                               sodf_map,          //
+                               from,              //
+                               to,
+                               pre_approach,  //
+                               approach,      //
+                               pre_retreat,   //
+                               retreat);
     }
   }
 

@@ -324,7 +324,12 @@ void InsertTipToPipette::setupNoContact(moveit::task_constructor::ContainerBase&
                                         moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
                                         sodf::ObjectMap& object_map,                                    //
                                         const std::string& from,                                        //
-                                        const std::string& to)
+                                        const std::string& to,                                          //
+                                        double pre_approach,                                            //
+                                        double approach,                                                //
+                                        double pre_retreat,                                             //
+                                        double retreat)
+
 {
   // split object and element
   std::string_view from_object_sv, from_element_sv;
@@ -350,16 +355,6 @@ void InsertTipToPipette::setupNoContact(moveit::task_constructor::ContainerBase&
     from_offset = from_object->second->displayInRootEigen(std::string(from_element_sv));
   if (!to_element_sv.empty())
     to_offset = to_object->second->displayInRootEigen(std::string(to_element_sv));
-
-  double angle_delta = 2 * M_PI / 1.0;
-  double pre_approach_min_distance = 0.06;
-  double pre_approach_max_distance = 0.2;
-  double insert_distance = 0.006;  // Need to be closed to compensate for force controller deviation
-                                   // due to load balancer trigerring ...
-  // double pre_retreat_distance = 0.045 + 0.005;  // remove tip from rack + 5mm offset
-  double pre_retreat_distance = insert_distance;
-  double retreat_min_distance = 0.04;
-  double retreat_max_distance = 0.2;
 
   auto jmg = start_state_.getJointModelGroup(planning_group_);
   auto object_offset = Eigen::Isometry3d::Identity();
@@ -403,20 +398,20 @@ void InsertTipToPipette::setupNoContact(moveit::task_constructor::ContainerBase&
         passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
   }
 
-  insertAttachObject(container,                    //
-                     solver,                       //
-                     "insert object",              //
-                     *jmg,                         //
-                     planning_group_,              //
-                     planning_end_effector_,       //
-                     std::string(from_object_sv),  //
-                     from_offset,
+  insertAttachObject(container,                        //
+                     solver,                           //
+                     "insert object",                  //
+                     *jmg,                             //
+                     planning_group_,                  //
+                     planning_end_effector_,           //
+                     std::string(from_object_sv),      //
+                     from_offset,                      //
                      std::string(to_object_sv),        //
                      to_offset,                        //
-                     pre_approach_max_distance,        //
-                     insert_distance,                  //
-                     pre_retreat_distance,             //
-                     retreat_max_distance,             //
+                     pre_approach,                     //
+                     approach,                         //
+                     pre_retreat,                      //
+                     retreat,                          //
                      allow_collision_names,            //
                      attached_object_names,            //
                      nullptr,                          //
@@ -443,13 +438,12 @@ EjectTipToBin::EjectTipToBin(const std::string& planning_group,                 
 void EjectTipToBin::setupNoContact(moveit::task_constructor::ContainerBase& container,             //
                                    moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
                                    const std::string& from,                                        //
-                                   const std::string& to)                                          //
+                                   const std::string& to,                                          //
+                                   double pre_approach,                                            //
+                                   double approach,                                                //
+                                   double pre_retreat,                                             //
+                                   double retreat)
 {
-  double pre_approach_distance = 0.04;
-  double approach_distance = 0.04;
-  double pre_retreat_distance = 0.04;
-  double retreat_distance = 0.04;
-
   auto move_to_wrapper = std::make_unique<StageWrapper>();
   {
     move_to_wrapper->insertCallback(
@@ -500,10 +494,10 @@ void EjectTipToBin::setupNoContact(moveit::task_constructor::ContainerBase& cont
                   planning_end_effector_,           //
                   from,                             //
                   to,                               //
-                  pre_approach_distance,            //
-                  approach_distance,                //
-                  pre_retreat_distance,             //
-                  retreat_distance,                 //
+                  pre_approach,                     //
+                  approach,                         //
+                  pre_retreat,                      //
+                  retreat,                          //
                   std::move(serial),                //
                   std::move(move_to_wrapper),       //
                   std::move(pre_approach_wrapper),  //
@@ -535,13 +529,12 @@ void EjectTipToBin::setupNoContact(moveit::task_constructor::ContainerBase& cont
                                    moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
                                    sodf::ObjectMap& object_map,                                    //
                                    const std::string& from,                                        //
-                                   const std::string& to)
+                                   const std::string& to,
+                                   double pre_approach,  //
+                                   double approach,      //
+                                   double pre_retreat,   //
+                                   double retreat)
 {
-  double pre_approach_distance = 0.04;
-  double approach_distance = 0.04;
-  double pre_retreat_distance = 0.01;
-  double retreat_distance = 0.01;
-
   // split object and element
   std::string_view from_object_sv, from_element_sv;
   sodf::splitObjectElement(from, from_object_sv, from_element_sv);
@@ -622,10 +615,10 @@ void EjectTipToBin::setupNoContact(moveit::task_constructor::ContainerBase& cont
                   from_offset,                      //
                   std::string(to_object_sv),        //
                   to_offset,                        //
-                  pre_approach_distance,            //
-                  approach_distance,                //
-                  pre_retreat_distance,             //
-                  retreat_distance,                 //
+                  pre_approach,                     //
+                  approach,                         //
+                  pre_retreat,                      //
+                  retreat,                          //
                   std::move(serial),                //
                   std::move(move_to_wrapper),       //
                   std::move(pre_approach_wrapper),  //

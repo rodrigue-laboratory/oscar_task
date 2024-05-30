@@ -352,8 +352,24 @@ int main(int argc, char** argv)
       Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
       to_offset.translate(Eigen::Vector3d(-0.0045, 0, 0));
 
-      aspirate_liquid.setupNoContact(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, from,
-                                     Eigen::Isometry3d::Identity(), to, to_offset, 0, 0);
+      double pre_approach = 0.1;
+      double approach = 0.005;
+      double pre_retreat = approach;
+      double retreat = 0.06;
+
+      aspirate_liquid.setupNoContact(*t.stages(),                    //
+                                     monitoring_stage_ptr,           //
+                                     pilz_planner_lin,               //
+                                     from,                           //
+                                     Eigen::Isometry3d::Identity(),  //
+                                     to,                             //
+                                     to_offset,                      //
+                                     pre_approach,                   //
+                                     approach,                       //
+                                     pre_retreat,                    //
+                                     retreat,                        //
+                                     0,                              //
+                                     0);
     }
 
     /**
@@ -362,7 +378,18 @@ int main(int argc, char** argv)
     {
       std::string from = "tip_" + object_id[i] + "/tip/insert/into";
       std::string to = "tip_bin";
-      eject_tip.setupNoContact(*t.stages(), pilz_planner_lin, from, to);
+      double pre_approach = 0.04;
+      double approach = 0.04;
+      double pre_retreat = 0.01;
+      double retreat = 0.01;
+      eject_tip.setupNoContact(*t.stages(),       //
+                               pilz_planner_lin,  //
+                               from,              //
+                               to,
+                               pre_approach,  //
+                               approach,      //
+                               pre_retreat,   //
+                               retreat);
     }
   }
 

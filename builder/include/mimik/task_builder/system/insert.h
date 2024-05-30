@@ -50,7 +50,11 @@ public:
                       moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
                       sodf::ObjectMap& object_map,                                    //
                       const std::string& from,                                        //
-                      const std::string& to);
+                      const std::string& to,                                          //
+                      double pre_approach,                                            //
+                      double approach,                                                //
+                      double pre_retreat,                                             //
+                      double retreat);
 
 private:
   const std::string planning_group_;
@@ -79,13 +83,21 @@ public:
   void setupNoContact(moveit::task_constructor::ContainerBase& container,             //
                       moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
                       const std::string& from,                                        //
-                      const std::string& to);                                         //
+                      const std::string& to,  //                                         //
+                      double pre_approach,    //
+                      double approach,        //
+                      double pre_retreat,     //
+                      double retreat);
 
   void setupNoContact(moveit::task_constructor::ContainerBase& container,             //
                       moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
                       sodf::ObjectMap& object_map,                                    //
                       const std::string& from,                                        //
-                      const std::string& to);
+                      const std::string& to,                                          //
+                      double pre_approach,                                            //
+                      double approach,                                                //
+                      double pre_retreat,                                             //
+                      double retreat);
 
 private:
   const std::string planning_group_;
