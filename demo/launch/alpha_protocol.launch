@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="simulation" default="true" doc="turns on (simulation) an off (real robot)"/>
+
+  <!-- By default, we are not in debug mode -->
+  <arg name="debug" default="false"/>
+  <arg unless="$(arg debug)" name="launch_prefix" value=""/>
+  <arg if="$(arg debug)" name="launch_prefix" value="gdb --args"/>
+
+  <node name="mimik_demo" pkg="mimik_task_demo" type="alpha_protocol" output="screen" required="true" launch-prefix="$(arg launch_prefix)">
+    <param name="simulation" value="$(arg simulation)"/>
+  </node>
+</launch>

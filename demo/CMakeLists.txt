@@ -73,6 +73,7 @@ demo(grasp_ungrasp_stylus_with_contact_simplified)
 demo(grasp_ungrasp_stylus_with_contact_alternate)
 demo(dispense_liquid_to_well)
 demo(dispense_liquid_to_well_alternate)
+demo(alpha_protocol)
 demo(grasp_ungrasp_stylus_open_close_thermocycler)
 # demo(dispense_1uL_to_empty_well)
 
