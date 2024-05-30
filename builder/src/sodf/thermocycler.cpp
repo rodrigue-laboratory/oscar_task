@@ -158,7 +158,7 @@ sodf::ObjectPtr createBioradThermocyclerT100(const sodf::ObjectID& id, const sod
     KDL::Frame frame;
 
     auto tf = geometry::Transform(frame, "mesh/base", "root");
-    std::string url = "package://mimik_description/meshes/biorad/thermocycler_t100/collision/base_1k_4.stl";
+    std::string url = "package://mimik_description/meshes/biorad/thermocycler_t100/collision/base_161k.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
