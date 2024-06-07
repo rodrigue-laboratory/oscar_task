@@ -865,7 +865,7 @@ int main(int argc, char** argv)
         std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
 
     std::map<std::string, double> joint;
-    joint.emplace("ur3_wrist_3_joint", M_PI);
+    joint.emplace("ur3_wrist_3_joint", -M_PI);
     stage->setDirection(joint);
     stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
 
