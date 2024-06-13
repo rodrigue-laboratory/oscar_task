@@ -4,18 +4,18 @@
   <arg name="rviz_config" default="$(find mimik_task_demo)/etc/demo.rviz" doc="path to the RViz configuration"/>
 
   <group if="$(arg simulation)">
-    <include file="$(find mimik_ur3_lab_mobile_moveit_config)/launch/demo.launch">
+    <include file="$(find mimik_ur3_lab3023_moveit_config)/launch/demo.launch">
       <arg name="use_rviz" value="false"/>
     </include>
     <param name="move_group/capabilities" value="move_group/ExecuteTaskSolutionCapability"/>
   </group>
 
   <group unless="$(arg simulation)">
-    <include file="$(find mimik_ur3_setup_bringup)/launch/mimik_ur3_lab_mobile_bringup_move_group.launch"/>
+    <include file="$(find mimik_ur3_setup_bringup)/launch/mimik_ur3_lab3023_bringup_move_group.launch"/>
   </group>
 
   <!-- Run rviz with prepared config -->
-  <include file="$(find mimik_ur3_lab_mobile_moveit_config)/launch/moveit_rviz.launch">
+  <include file="$(find mimik_ur3_lab3023_moveit_config)/launch/moveit_rviz.launch">
     <arg name="rviz_config" value="$(arg rviz_config)"/>
   </include>
 </launch>
