@@ -162,7 +162,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   sodf::ObjectPtr thermocycler;
   {
     KDL::Frame frame;
-    frame.p = KDL::Vector(0.1129, 0.2921, 0);
+    frame.p = KDL::Vector(0.1129 - 0.0508, 0.2921 + 0.0508, 0);
     // frame.p = KDL::Vector(0.1129, 0.2667, 0);
 
     auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
@@ -224,7 +224,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   sodf::ObjectPtr tip_rack_adapter;
   {
     KDL::Frame frame;
-    frame.p = KDL::Vector(-0.1905, 0.2921, 0);
+    frame.p = KDL::Vector(-0.1905 - 0.0508, 0.2921 + 0.0508, 0);
     // frame.p = KDL::Vector(-0.2413, 0.2413, 0);
     // frame.p = KDL::Vector(-0.2413, 0.1143, 0);
 
@@ -283,7 +283,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   {
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, 0, 0);
-    frame.p = KDL::Vector(-0.1, 0.3937, 0.11);
+    frame.p = KDL::Vector(-0.1 - 0.0508, 0.3937 + 0.0508, 0.11);
 
     auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
 
@@ -326,7 +326,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   sodf::ObjectPtr stylus_adapter;
   {
     KDL::Frame frame;
-    frame.p = KDL::Vector(-0.2921, -0.0127, 0);
+    frame.p = KDL::Vector(-0.2921 - 0.0508, -0.0127 + 0.0508, 0);
 
     auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
 
@@ -354,7 +354,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   sodf::ObjectPtr tube_rack_adapter;
   {
     KDL::Frame frame;
-    frame.p = KDL::Vector(-0.2413, 0.1143, 0);
+    frame.p = KDL::Vector(-0.2413 - 0.0508, 0.1143 + 0.0508, 0);
 
     auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
 
