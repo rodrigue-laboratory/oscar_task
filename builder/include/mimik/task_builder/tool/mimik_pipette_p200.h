@@ -23,7 +23,7 @@ void dispenseVolume(moveit::task_constructor::PropertyMap& pmap, const std::stri
 void ejectTip(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id, double speed);
 
 void moveToFirstStop(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
-                     double speed = MAX_SPEED, double upward_volume_offset = 0);
+                     double upward_volume_offset, double speed = MAX_SPEED);
 
 void moveToSecondStop(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
                       double speed = MAX_SPEED);
@@ -41,7 +41,7 @@ void ejectTip(moveit::task_constructor::ContainerBase& mtc_container, const std:
               const std::string& controller_id, double speed);
 
 void moveToFirstStop(moveit::task_constructor::ContainerBase& mtc_container, const std::string& stage_name,
-                     const std::string& controller_id, double speed = MAX_SPEED, double upward_volume_offset = 0);
+                     const std::string& controller_id, double upward_volume_offset, double speed = MAX_SPEED);
 
 void moveToSecondStop(moveit::task_constructor::ContainerBase& mtc_container, const std::string& stage_name,
                       const std::string& controller_id, double speed = MAX_SPEED);
@@ -59,8 +59,8 @@ moveit::task_constructor::Stage::pointer ejectTip(const std::string& stage_name,
                                                   double speed);
 
 moveit::task_constructor::Stage::pointer moveToFirstStop(const std::string& stage_name,
-                                                         const std::string& controller_id, double speed = MAX_SPEED,
-                                                         double upward_volume_offset = 0);
+                                                         const std::string& controller_id, double upward_volume_offset,
+                                                         double speed = MAX_SPEED);
 
 moveit::task_constructor::Stage::pointer moveToSecondStop(const std::string& stage_name,
                                                           const std::string& controller_id, double speed = MAX_SPEED);

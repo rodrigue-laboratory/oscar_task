@@ -47,8 +47,9 @@ void ejectTip(moveit::task_constructor::PropertyMap& pmap, const std::string& co
   sendCommand(pmap, controller_id, command);
 }
 
-void moveToFirstStop(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id, double speed,
-                     double upward_volume_offset)
+void moveToFirstStop(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
+                     double upward_volume_offset, double speed)
+
 {
   ros_robotic_tools::PipetteCommand command;
   command.action = command.ACTION_MOVE_TO_1ST_STOP;
@@ -99,9 +100,10 @@ void ejectTip(moveit::task_constructor::ContainerBase& container, const std::str
 }
 
 void moveToFirstStop(moveit::task_constructor::ContainerBase& container, const std::string& stage_name,
-                     const std::string& controller_id, double speed, double upward_volume_offset)
+                     const std::string& controller_id, double upward_volume_offset, double speed)
+
 {
-  auto stage = moveToFirstStop(stage_name, controller_id, speed, upward_volume_offset);
+  auto stage = moveToFirstStop(stage_name, controller_id, upward_volume_offset, speed);
   container.add(std::move(stage));
 }
 
@@ -145,11 +147,12 @@ moveit::task_constructor::Stage::pointer ejectTip(const std::string& stage_name,
 }
 
 moveit::task_constructor::Stage::pointer moveToFirstStop(const std::string& stage_name,
-                                                         const std::string& controller_id, double speed,
-                                                         double upward_volume_offset)
+                                                         const std::string& controller_id, double upward_volume_offset,
+                                                         double speed)
+
 {
   auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>(stage_name);
-  moveToFirstStop(stage->properties(), controller_id, speed, upward_volume_offset);
+  moveToFirstStop(stage->properties(), controller_id, upward_volume_offset, speed);
   return stage;
 }
 
