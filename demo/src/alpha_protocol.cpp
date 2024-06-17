@@ -577,9 +577,11 @@ int main(int argc, char** argv)
     auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
         "Allow collision wrt. newport_tabletop");
 
-    stage->allowCollisions("thermocycler", "newport_base", true);
-    stage->allowCollisions("tip_rack_adapter", "newport_base", true);
-
+    for (const auto& co : collision_objects)
+    {
+      if (co.header.frame_id == "newport_tabletop")
+        stage->allowCollisions(co.id, "newport_base", true);
+    }
     monitoring_stage_ptr = stage.get();  // Forward current_state on to grasp pose generator
 
     t.add(std::move(stage));
