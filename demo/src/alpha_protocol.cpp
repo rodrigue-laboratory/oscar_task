@@ -661,6 +661,8 @@ int main(int argc, char** argv)
                                                           MOVEIT_PLANNING::GRIPPER_EEF,    //
                                                           joint_position_id);
 
+  // Params
+  const double volume_offset_1st_stop = 30e-06;  // 30 uL
 
   {
     auto stage = cartesian_feedback::stopFeedback("stop cartesian feedback", feedback_id.stop);
@@ -884,6 +886,15 @@ int main(int argc, char** argv)
                               approach,      //
                               pre_retreat,   //
                               retreat);      //
+  }
+
+  /**
+   * Move to First Stop Pipette
+   */
+  {
+    auto stage = pipette_p200::moveToFirstStop("move to 1st stop", pipette_id.send_command, volume_offset_1st_stop,
+                                               pipette_p200::MAX_SPEED);
+    t.add(std::move(stage));
   }
 
   /**
