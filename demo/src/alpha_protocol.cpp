@@ -70,6 +70,7 @@
 #include <sodf/geometry/transform.h>
 #include <sodf/elements/mesh.h>
 #include <sodf/elements/container.h>
+#include <sodf/elements/transform.h>
 #include <sodf/conversion.h>
 
 #include <mimik/task_execution/task_manager.h>
@@ -282,8 +283,8 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   // Tip Bin
   {
     KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0, 0, 0);
-    frame.p = KDL::Vector(-0.1 - 0.0508, 0.3937 + 0.0508, 0.11);
+    frame.M = KDL::Rotation::RPY(0.0, 0, 0);
+    frame.p = KDL::Vector(-9.5 * 0.0254, 22.5 * 0.0254 + 0.096, 0.0);
 
     auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
 
@@ -298,6 +299,20 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
       auto element = std::make_unique<sodf::elements::Mesh>(tf, url);
 
       if (!object->addElement("mesh", std::move(element)))
+        return;
+    }
+    // Element -> Transform
+    {
+      KDL::Frame frame;
+      frame.M = KDL::Rotation::RPY(0.0, M_PI / 3.0, M_PI_2);
+      frame.p = KDL::Vector(0, 0, 0.052);
+
+      auto tf = sodf::geometry::Transform(frame, "top", "root");
+      std::string element_id = tf.frameId();
+
+      auto element = std::make_unique<sodf::elements::Transform>(tf);
+
+      if (!object->addElement(element_id, std::move(element)))
         return;
     }
     // Element -> Insertion
@@ -972,11 +987,11 @@ int main(int argc, char** argv)
    */
   {
     std::string from = "tip_C1/insert/tip/into";
-    std::string to = "tip_bin/container";
-    double pre_approach = 0.04;
-    double approach = 0.04;
-    double pre_retreat = 0.04;
-    double retreat = 0.04;
+    std::string to = "tip_bin/top";
+    double pre_approach = 0.0;
+    double approach = 0.1;
+    double pre_retreat = 0.0;
+    double retreat = 0.1;
     eject_tip.setupNoContact(*t.stages(),       //
                              pilz_planner_lin,  //
                              sodf_map,          //
