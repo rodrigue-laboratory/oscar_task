@@ -911,7 +911,7 @@ int main(int argc, char** argv)
 
     double min_height_from_bottom = 0.005;
     double relative_height_under_liquid = 0.005;
-    double volume = 0.0000125;
+    double volume = 12.5e-06;
     double speed = 0.001;
     size_t back_and_forth = 0;
 
@@ -946,7 +946,7 @@ int main(int argc, char** argv)
 
     double min_height_from_bottom = 0.005;
     double relative_height_under_liquid = 0.005;
-    double volume = 0.0000125;
+    double volume = 12.5e-06 + volume_offset_1st_stop;
     double speed = 0.001;
     size_t back_and_forth = 0;
 
