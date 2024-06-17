@@ -72,6 +72,7 @@ void openLid(moveit::task_constructor::ContainerBase& container, const std::stri
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("Approach Pre-Open", solver_lin);
     stage->setGroup(planning_group);
     stage->setGoal(goal);
+    stage->setIKFrame(robot_eef_link);
 
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
     open->add(std::move(stage));
@@ -101,6 +102,7 @@ void openLid(moveit::task_constructor::ContainerBase& container, const std::stri
     direction.vector.x = 0.06;
 
     stage->setDirection(direction);
+    stage->setIKFrame(robot_eef_link);
 
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
     open->add(std::move(stage));
@@ -111,6 +113,7 @@ void openLid(moveit::task_constructor::ContainerBase& container, const std::stri
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Open 1st Lid (z + 0.1) wrt. " + object_id, solver_lin);
     stage->setGroup(planning_group);
+    stage->setIKFrame(robot_eef_link);
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = object_id;
@@ -146,6 +149,7 @@ void openLid(moveit::task_constructor::ContainerBase& container, const std::stri
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Pre-Open2 (x + 0.045) wrt. " + object_id, solver_lin);
     stage->setGroup(planning_group);
+    stage->setIKFrame(robot_eef_link);
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = object_id;
@@ -186,6 +190,7 @@ void openLid(moveit::task_constructor::ContainerBase& container, const std::stri
     stage->setGroup(planning_group);
     stage->setGoal(goal);
     stage->setPathConstraints(path_constraints);
+    stage->setIKFrame(robot_eef_link);
 
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
     open->add(std::move(stage));
@@ -196,6 +201,7 @@ void openLid(moveit::task_constructor::ContainerBase& container, const std::stri
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Post-Open2 (z + 0.03) wrt. " + object_id, solver_lin);
     stage->setGroup(planning_group);
+    stage->setIKFrame(robot_eef_link);
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = object_id;
@@ -250,6 +256,7 @@ void openLid(moveit::task_constructor::ContainerBase& container, const std::stri
     auto stage =
         std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move to center" + object_id, solver_lin);
     stage->setGroup(planning_group);
+    stage->setIKFrame(robot_eef_link);
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = object_id;
@@ -266,6 +273,7 @@ void openLid(moveit::task_constructor::ContainerBase& container, const std::stri
     auto stage =
         std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move to center" + object_id, solver_lin);
     stage->setGroup(planning_group);
+    stage->setIKFrame(robot_eef_link);
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = object_id;

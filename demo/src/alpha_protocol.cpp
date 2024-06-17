@@ -850,6 +850,7 @@ int main(int argc, char** argv)
     direction.vector.z = 0.05;
     stage->setDirection(direction);
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
 
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
     t.add(std::move(stage));
@@ -868,6 +869,7 @@ int main(int argc, char** argv)
     joint.emplace("ur3_wrist_3_joint", -M_PI);
     stage->setDirection(joint);
     stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
+    stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
 
     stage->properties().set(property_name::CONTROLLER_ID, joint_position_id.controller);
 
