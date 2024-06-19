@@ -274,7 +274,7 @@ bool createHMIButtons(sodf::ObjectPtr& object)
         frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
         break;
       case HMIActions::main_folder:
-        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0225, 0.0575 - HMI_HALF_HEIGHT);
         break;
       case HMIActions::folder_1:
         frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
@@ -299,7 +299,7 @@ bool createHMIButtons(sodf::ObjectPtr& object)
         frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
         break;
       case HMIActions::file_1:
-        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0605, 0.067 - HMI_HALF_HEIGHT);
         break;
       case HMIActions::file_2:
         frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.0715, 0.03 - HMI_HALF_HEIGHT);
