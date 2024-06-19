@@ -327,6 +327,7 @@ void closeLid(moveit::task_constructor::ContainerBase& container, const std::str
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("Approach Pre-Open", solver_lin);
     stage->setGroup(planning_group);
     stage->setGoal(goal);
+    stage->setIKFrame(robot_eef_link);
 
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
     close->add(std::move(stage));
@@ -337,6 +338,7 @@ void closeLid(moveit::task_constructor::ContainerBase& container, const std::str
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Approach2 Pre-Close 2nd Lid (x + 0.34066) wrt. the " + object_id, solver_lin);
     stage->setGroup(planning_group);
+    stage->setIKFrame(robot_eef_link);
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = object_id;
@@ -353,6 +355,7 @@ void closeLid(moveit::task_constructor::ContainerBase& container, const std::str
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Approach3 Pre-Close 2nd Lid (x + 0.04) wrt. the " + std::string(GRIPPER_EEF_LINK), solver_lin);
     stage->setGroup(planning_group);
+    stage->setIKFrame(robot_eef_link);
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = GRIPPER_EEF_LINK;
@@ -381,6 +384,7 @@ void closeLid(moveit::task_constructor::ContainerBase& container, const std::str
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Close 2nd Lid (x - 0.3133) wrt. the " + object_id, solver_lin);
     stage->setGroup(planning_group);
+    stage->setIKFrame(robot_eef_link);
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = object_id;
@@ -396,6 +400,7 @@ void closeLid(moveit::task_constructor::ContainerBase& container, const std::str
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("rz +45°", solver_lin);
     stage->setGroup(planning_group);
+    stage->setIKFrame(robot_eef_link);
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = object_id;
@@ -413,6 +418,7 @@ void closeLid(moveit::task_constructor::ContainerBase& container, const std::str
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Pre-Close Mid 1st Lid (x - 0.028, z - 0.030) wrt. " + object_id, solver_lin);
     stage->setGroup(planning_group);
+    stage->setIKFrame(robot_eef_link);
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = object_id;
@@ -448,6 +454,7 @@ void closeLid(moveit::task_constructor::ContainerBase& container, const std::str
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Pre-Close Mid 1st Lid (x - 0.028, z - 0.030) wrt. " + object_id, solver_lin);
     stage->setGroup(planning_group);
+    stage->setIKFrame(robot_eef_link);
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = object_id;
@@ -484,6 +491,7 @@ void closeLid(moveit::task_constructor::ContainerBase& container, const std::str
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Close 2nd Lid (z - 0.06685) wrt. " + object_id, solver_lin);
     stage->setGroup(planning_group);
+    stage->setIKFrame(robot_eef_link);
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = object_id;
@@ -499,6 +507,7 @@ void closeLid(moveit::task_constructor::ContainerBase& container, const std::str
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
         "Retreat Up (z + 0.09) wrt. " + object_id, solver_lin);
     stage->setGroup(planning_group);
+    stage->setIKFrame(robot_eef_link);
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = object_id;
