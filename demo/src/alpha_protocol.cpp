@@ -1173,6 +1173,194 @@ int main(int argc, char** argv)
                                             params);                                       // params
   }
 
+  /**
+   * Switch Tool: pipette to gripper
+   *
+   * Helps IK solver find a pose
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
+
+    std::map<std::string, double> joint;
+    joint.emplace("ur3_wrist_3_joint", M_PI);
+    stage->setDirection(joint);
+    stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
+    stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
+
+    stage->properties().set(property_name::CONTROLLER_ID, joint_position_id.controller);
+
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Replace PCR Lid
+   */
+  {
+    std::string from = "pcr_lid/grasp/wide";
+    std::string to = "pcr/insert/top/from";
+
+    double pre_insert = 0.1;
+    double insert = 0.015;
+    double pre_retreat = insert;
+    double retreat = 0.1;
+
+    double target_force = 5;
+    double error_scaling = 0.2;
+
+    ungrasp_release_object.setupNoContact(*t.stages(),                    //
+                                          pilz_planner_lin,               //
+                                          sodf_map,                       //
+                                          from,                           //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          to,                             //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          pre_insert,                     //
+                                          insert,                         //
+                                          pre_retreat,                    //
+                                          retreat);                       //
+                                                                          //
+    // ungrasp_release_object.setupInContact(*t.stages(),                    //
+    //                                       pilz_planner_lin,               //
+    //                                       sodf_map,                       //
+    //                                       from,                           //
+    //                                       Eigen::Isometry3d::Identity(),  //
+    //                                       to,                             //
+    //                                       Eigen::Isometry3d::Identity(),  //
+    //                                       pre_insert,                     //
+    //                                       insert,                         //
+    //                                       pre_retreat,                    //
+    //                                       retreat,                        //
+    //                                       target_force,                   //
+    //                                       error_scaling);                 //
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", joint_interpolation);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "thermocycler";
+    direction.vector.x = -0.2;
+    direction.vector.z = 0.05;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Close Thermocycler
+   */
+  {
+    biorad::thermocycler_t100::closeLid(*t.stages(),                     //
+                                        MOVEIT_PLANNING::GRIPPER_GROUP,  //
+                                        MOVEIT_PLANNING::GRIPPER_EEF,    //
+                                        ROBOT_LINK::GRIPPER_TCP_LINK,    //
+                                        pilz_planner_lin,                //
+                                        joint_position_id,               //
+                                        gripper_id,                      //
+                                        sodf_map,                        //
+                                        "thermocycler");                 //
+  }
+
+  /**
+   * Grasp Stylus
+   */
+  {
+    std::string from = ROBOT_LINK::GRIPPER_TCP_LINK;
+    std::string to = "stylus/grasp/head";
+
+    auto to_offset = sodf::RPY(M_PI, 0, 0);
+    to_offset.translate(Eigen::Vector3d(-0.0125, 0, 0));
+
+    double approach = 0.08;
+    double retreat = 0.08;
+
+    double grasp_speed = 0.25;
+    double grasp_force_scaling = 1.0;
+
+    grasp_object.setupNoContact(*t.stages(),           //
+                                pilz_planner_lin,      //
+                                sodf_map,              //
+                                from,                  //
+                                to,                    //
+                                to_offset,             //
+                                approach,              //
+                                retreat,               //
+                                grasp_speed,           //
+                                grasp_force_scaling);  //
+  }
+
+  /**
+   * Perform PCR Cycle
+   */
+  {
+    std::string from = "stylus/insert/tip/into";
+    std::string to = "thermocycler/touchscreen/center";
+
+    Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
+    to_offset.translate(Eigen::Vector3d(0.01, 0, 0));
+
+    double approach = 0.02;
+    double retreat = 0.02;
+
+    std::string end_state = "saved_protocols";
+
+    std::vector<std::string> end_actions{ "main_folder",                //
+                                          "file_1",                     //
+                                          "run",                        //
+                                          "volume",                     //
+                                          "five",                       //
+                                          "zero",                       //
+                                          "ok",          "ok_popup" };  //
+
+    push_button.pushTouchscreenButtonSequence(*t.stages(),       //
+                                              pilz_planner_lin,  //
+                                              sodf_map,          //
+                                              from,              //
+                                              to,                //
+                                              to_offset,         //
+                                              end_state,         //
+                                              end_actions,       //
+                                              approach,          //
+                                              retreat);          //
+  }
+
+  /**
+   * Replace Stylus
+   */
+  {
+    std::string from = "stylus/insert/tip/into";
+    std::string to = "stylus_adapter/insert/stylus/tip/from";
+
+    double pre_insert = 0.1;
+    double insert = 0.015;
+    double pre_retreat = insert;
+    double retreat = 0.1;
+
+    double target_force = 20;
+    double error_scaling = 0.2;
+
+    ungrasp_release_object.setupInContact(*t.stages(),                    //
+                                          pilz_planner_lin,               //
+                                          sodf_map,                       //
+                                          from,                           //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          to,                             //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          pre_insert,                     //
+                                          insert,                         //
+                                          pre_retreat,                    //
+                                          retreat,                        //
+                                          target_force,                   //
+                                          error_scaling);                 //
+  }
+
   t.compute_stage_id();
   // ----
   try
