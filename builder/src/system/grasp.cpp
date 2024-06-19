@@ -426,5 +426,133 @@ void UngraspObjectFromGripper::setupInContact(moveit::task_constructor::Containe
                       std::move(retreat_wrapper));       //
 }
 
+void UngraspObjectFromGripper::setupNoContact(moveit::task_constructor::ContainerBase& container,             //
+                                              moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                              sodf::ObjectMap& object_map,                                    //
+                                              const std::string& from,                                        //
+                                              const Eigen::Isometry3d& from_offset,                           //
+                                              const std::string& to,                                          //
+                                              const Eigen::Isometry3d& to_offset,                             //
+                                              double pre_approach_distance,                                   //
+                                              double insert_distance,                                         //
+                                              double pre_retreat_distance,                                    //
+                                              double retreat_distance)                                        //
+{
+  // split object and element
+  std::string from_object_name, from_element_name;
+  sodf::splitObjectElement(from, from_object_name, from_element_name);
+
+  std::string to_object_name, to_element_name;
+  sodf::splitObjectElement(to, to_object_name, to_element_name);
+
+  auto from_object = object_map.find(from_object_name);
+  if (from_object == object_map.end())
+    throw std::runtime_error("Cannot find object: " + from_object_name);
+
+  auto to_object = object_map.find(to_object_name);
+  if (to_object == object_map.end())
+    throw std::runtime_error("Cannot find object: " + to_object_name);
+
+  // Compute offset base on object map
+  Eigen::Isometry3d from_element_offset = Eigen::Isometry3d::Identity();
+  Eigen::Isometry3d to_element_offset = Eigen::Isometry3d::Identity();
+
+  if (!from_element_name.empty())
+    from_element_offset = from_object->second->displayInRootEigen(from_element_name);
+  if (!to_element_name.empty())
+    to_element_offset = to_object->second->displayInRootEigen(to_element_name);
+
+  Eigen::Isometry3d from_object_offset = Eigen::Isometry3d::Identity();
+  Eigen::Isometry3d to_object_offset = Eigen::Isometry3d::Identity();
+
+  from_object_offset = from_element_offset * from_offset;
+  to_object_offset = to_element_offset * to_offset;
+
+  // attach/allow/disalow collision
+  NamePairs approach_allow_collision_names{ { to_object_name, from_object_name } };
+
+  NamePairs detach_object_names;
+  detach_object_names.emplace_back(from_object->second->id(), robot_eef_link_);
+
+  // detach children
+  for (const auto& child : from_object->second->children())
+    detach_object_names.emplace_back(child->id(), from_object->second->parent()->id());
+
+  NamePairs retreat_disallow_collision_names{ { to_object_name, from_object_name } };
+  for (const auto& child : from_object->second->children())
+    retreat_disallow_collision_names.emplace_back(child->id(), from_object->second->parent()->id());
+
+  auto move_to_wrapper = std::make_unique<StageWrapper>();
+  {
+    move_to_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  /**
+   * Pre-Aprroach Wrapper
+   */
+  auto pre_approach_wrapper = std::make_unique<StageWrapper>();
+  {
+    pre_approach_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  /**
+   * Approach Wrapper
+   */
+  auto approach_wrapper = std::make_unique<StageWrapper>();
+  {
+    approach_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  /**
+   * Release Stage
+   */
+  auto release_object_stage = robotiq::gripper_2f140::openGripper(gripper_id_.send_command, 0.03, 1.0);
+
+  /**
+   * Pre-Retreat Stage sequence
+   */
+  auto pre_retreat_wrapper = std::make_unique<StageWrapper>();
+  {
+    pre_retreat_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  /**
+   * Retreat Wrapper
+   */
+  auto retreat_wrapper = std::make_unique<StageWrapper>();
+  {
+    retreat_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  insertReleaseObject(container,                         //
+                      solver,                            //
+                      "insert release object",           //
+                      planning_group_,                   //
+                      planning_end_effector_,            //
+                      robot_eef_link_,                   //
+                      from_object_name,                  //
+                      from_object_offset,                //
+                      to_object_name,                    //
+                      to_object_offset,                  //
+                      pre_approach_distance,             //
+                      insert_distance,                   //
+                      pre_retreat_distance,              //
+                      retreat_distance,                  //
+                      approach_allow_collision_names,    //
+                      detach_object_names,               //
+                      retreat_disallow_collision_names,  //
+                      std::move(release_object_stage),   //
+                      std::move(move_to_wrapper),        //
+                      std::move(pre_approach_wrapper),   //
+                      std::move(approach_wrapper),       //
+                      std::move(pre_retreat_wrapper),    //
+                      std::move(retreat_wrapper));       //
+}
+
 }  // namespace task_builder
 }  // namespace mimik
