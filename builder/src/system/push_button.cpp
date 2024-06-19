@@ -88,6 +88,9 @@ void PushButtonFromStylus::pushTouchscreenButtonSequence(
       approach_wrapper->insertCallback(
           passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
 
+      approach_wrapper->insertCallback(
+          [&element_name](moveit::task_constructor::Stage& stage) { stage.setName("push " + element_name); });
+
       auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
           "allow collision (thermocycler,stylus)");
 
