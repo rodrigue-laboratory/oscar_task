@@ -611,7 +611,7 @@ bool addTouchscreenElements(sodf::ObjectPtr& object)
       node.addActionTransition(HMIActions::eight, HMIStates::popup_set_run_volume_keyboard);
       node.addActionTransition(HMIActions::nine, HMIStates::popup_set_run_volume_keyboard);
       node.addActionTransition(HMIActions::backspace, HMIStates::popup_set_run_volume_keyboard);
-      node.addActionTransition(HMIActions::ok, HMIStates::run);
+      node.addActionTransition(HMIActions::ok, HMIStates::popup_set_run_volume);
       node.addActionTransition(HMIActions::cancel, HMIStates::saved_protocols);
 
       node_map.emplace(node.state(), std::move(node));
