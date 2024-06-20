@@ -478,6 +478,7 @@ int main(int argc, char** argv)
   const MimikPipetteP200ControllerID pipette_id{ .send_command = CONTROLLER_ID::PIPETTE_SEND_COMMAND };
 
   const RobotiqGripper2f140ID gripper_id{ .send_command = CONTROLLER_ID::GRIPPER_SEND_COMMAND };
+  const RobotSetPayloadID robot_set_payload_id{ .send_command = CONTROLLER_ID::ROBOT_SET_PAYLOAD };
 
   InsertTipToPipette insert_tip(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::BASE_LINK,
                                 state, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE, joint_position_id,
@@ -492,7 +493,7 @@ int main(int argc, char** argv)
                           joint_position_id, pipette_id);
 
   GraspObjectFromGripper grasp_object(MOVEIT_PLANNING::GRIPPER_GROUP, MOVEIT_PLANNING::GRIPPER_EEF, joint_position_id,
-                                      gripper_id);
+                                      gripper_id, robot_set_payload_id);
 
   UngraspObjectFromGripper ungrasp_release_object(MOVEIT_PLANNING::GRIPPER_GROUP,                      //
                                                   MOVEIT_PLANNING::GRIPPER_EEF,                        //
@@ -504,7 +505,7 @@ int main(int argc, char** argv)
                                                   ft_sensor_id,                                        //
                                                   gripper_id,                                          //
                                                   feedback_id,                                         //
-                                                  move_to_solution_id);                                //
+                                                  move_to_solution_id, robot_set_payload_id);          //
 
   std::vector<std::string> tip_tag{
     "C1", "C2", "C3", "C4",  "C5",  "C6",  "C7", "C8", "C9", "C10", "C11", "C12", "D1", "D2", "D3", "D4",  "D5",  "D6",

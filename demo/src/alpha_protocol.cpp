@@ -56,6 +56,7 @@
 #include <mimik/task_builder/system/forward_pipette_sequence.h>
 #include <mimik/task_builder/robot/passthrough_controllers.h>
 #include <mimik/task_builder/robot/cartesian_feedback.h>
+#include <mimik/task_builder/robot/ur_robot_controllers.h>
 #include <mimik/task_builder/tool/biorad_thermocycler_t100.h>
 
 #include <mimik/task_builder/sodf/tube.h>
@@ -79,6 +80,7 @@
 #include <mimik/task_execution/robot/fzi_cartesian_controllers.h>
 #include <mimik/task_execution/robot/move_to_solution.h>
 #include <mimik/task_execution/robot/cartesian_feedback.h>
+#include <mimik/task_execution/robot/ur_robot_controllers.h>
 #include <mimik/task_execution/tool/robotiq_gripper_2f140.h>
 #include <mimik/task_execution/tool/robotiq_sensor_ft300.h>
 #include <mimik/task_execution/tool/mimik_pipette_p200.h>
@@ -118,6 +120,16 @@ void executeTask(moveit::task_constructor::Task& task, ros::NodeHandle& nh)
   auto move_to_end_solution =
       std::make_shared<move_to_solution::MoveToEndTrajectory>(manager, CONTROLLER_ID::JOINT_POSITION_CONTROLLER);
 
+  geometry_msgs::InertiaStamped current_inertia;
+  current_inertia.header.frame_id = "ur3_tool0";
+  current_inertia.inertia.m = 2.326725;
+  current_inertia.inertia.com.x = -0.028326;
+  current_inertia.inertia.com.y = -0.00211;
+  current_inertia.inertia.com.z = 0.0919603;
+
+  auto ur_set_payload = std::make_shared<ur_robot_controllers::SetPayload>(
+      nh, ROS_SERVER::ROBOT_SET_PAYLOAD_SERVICE_SERVER, current_inertia);
+
   // Tools
   auto gripper_controller = std::make_shared<RobotiqGripper2f140>(ROS_SERVER::GRIPPER_ACTION_SERVER);
   auto fts_controller = std::make_shared<RobotiqSensorFT300>(nh, ROS_SERVER::FTS_SERVICE_SERVER);
@@ -142,6 +154,7 @@ void executeTask(moveit::task_constructor::Task& task, ros::NodeHandle& nh)
   manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_GRIPPER_STOP, stop_force_controller_gripper);
   manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_GRIPPER_SEND_WRENCH, send_wrench_gripper);
   manager->addController(CONTROLLER_ID::MOVE_TO_SOLUTION_END_TRAJECTORY, move_to_end_solution);
+  manager->addController(CONTROLLER_ID::ROBOT_SET_PAYLOAD, ur_set_payload);
   manager->addController(CONTROLLER_ID::GRIPPER_SEND_COMMAND, gripper_controller);
   manager->addController(CONTROLLER_ID::FTS_SEND_COMMAND, fts_controller);
   manager->addController(CONTROLLER_ID::PIPETTE_SEND_COMMAND, pipette_controller);
@@ -642,6 +655,8 @@ int main(int argc, char** argv)
 
   const RobotiqGripper2f140ID gripper_id{ .send_command = CONTROLLER_ID::GRIPPER_SEND_COMMAND };
 
+  const RobotSetPayloadID robot_set_payload_id{ .send_command = CONTROLLER_ID::ROBOT_SET_PAYLOAD };
+
   InsertTipToPipette insert_tip(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::BASE_LINK,
                                 state, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE, joint_position_id,
                                 force_controller_pipette_id, ft_sensor_id, feedback_id, move_to_solution_id);
@@ -661,7 +676,7 @@ int main(int argc, char** argv)
   ForwardPipetteSequence forward_pipette_sequence(insert_tip, aspirate_liquid, dispense_liquid, eject_tip, pipette_id);
 
   GraspObjectFromGripper grasp_object(MOVEIT_PLANNING::GRIPPER_GROUP, MOVEIT_PLANNING::GRIPPER_EEF, joint_position_id,
-                                      gripper_id);
+                                      gripper_id, robot_set_payload_id);
 
   UngraspObjectFromGripper ungrasp_release_object(MOVEIT_PLANNING::GRIPPER_GROUP,                      //
                                                   MOVEIT_PLANNING::GRIPPER_EEF,                        //
@@ -673,7 +688,8 @@ int main(int argc, char** argv)
                                                   ft_sensor_id,                                        //
                                                   gripper_id,                                          //
                                                   feedback_id,                                         //
-                                                  move_to_solution_id);                                //
+                                                  move_to_solution_id,                                 //
+                                                  robot_set_payload_id);                               //
 
   PushButtonFromStylus push_button = PushButtonFromStylus(MOVEIT_PLANNING::GRIPPER_GROUP,  //
                                                           MOVEIT_PLANNING::GRIPPER_EEF,    //

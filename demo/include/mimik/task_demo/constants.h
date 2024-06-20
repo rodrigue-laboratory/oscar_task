@@ -33,6 +33,9 @@ constexpr char PIPETTE_ACTION_SERVER[] = "/robotic_tools/pipette";
 
 // Service
 constexpr char FTS_SERVICE_SERVER[] = "/robotiq_ft_sensor/robotiq_ft_sensor_acc";
+constexpr char ROBOT_SET_IO_SERVICE_SERVER[] = "/ur_hardware_interface/set_io";
+constexpr char ROBOT_SET_PAYLOAD_SERVICE_SERVER[] = "/ur_hardware_interface/set_payload";
+constexpr char ROBOT_SET_SPEED_SLIDER_SERVICE_SERVER[] = "/ur_hardware_interface/set_speed_slider";
 
 }  // namespace ROS_SERVER
 
@@ -65,6 +68,9 @@ constexpr char CARTESIAN_FORCE_CONTROLLER_PIPETTE_STOP[] = "cartesian force cont
 constexpr char MOVE_TO_SOLUTION_END_TRAJECTORY[] = "move_to_solution_end_trajectory";
 
 constexpr char JOINT_POSITION_CONTROLLER[] = "joint_position_controller";
+constexpr char ROBOT_SET_IO[] = "ur_set_io";
+constexpr char ROBOT_SET_PAYLOAD[] = "robot_set_payload";
+constexpr char ROBOT_SET_SPEED_SLIDER[] = "robot_set_speed_slider";
 
 }  // namespace CONTROLLER_ID
 
