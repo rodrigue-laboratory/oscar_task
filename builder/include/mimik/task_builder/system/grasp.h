@@ -23,21 +23,27 @@ public:
   GraspObjectFromGripper(const std::string& planning_group,                              //
                          const std::string& planning_end_effector,                       //
                          const JointPositionControllerID& joint_position_controller_id,  //
-                         const RobotiqGripper2f140ID& gripper_id);
+                         const RobotiqGripper2f140ID& gripper_id,                        //
+                         const RobotSetPayloadID& set_payload_id);                       //
 
   void setupNoContact(moveit::task_constructor::ContainerBase& container,             //
                       moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
-                      sodf::ObjectMap& object_map,
-                      const std::string& from,  //
-                      const std::string& to,    //
-                      const Eigen::Isometry3d& to_offset, double approach, double retreat, double grasp_speed,
-                      double grasp_force_scaling, double gap_offset = 0.02);
+                      sodf::ObjectMap& object_map,                                    //
+                      const std::string& from,                                        //
+                      const std::string& to,                                          //
+                      const Eigen::Isometry3d& to_offset,                             //
+                      double approach,                                                //
+                      double retreat,                                                 //
+                      double grasp_speed,                                             //
+                      double grasp_force_scaling,                                     //
+                      double gap_offset = 0.02);
 
 private:
   const std::string planning_group_;
   const std::string planning_end_effector_;
   const JointPositionControllerID joint_position_controller_id_;
   const RobotiqGripper2f140ID gripper_id_;
+  const RobotSetPayloadID& set_payload_id_;
 };
 
 class UngraspObjectFromGripper
@@ -53,7 +59,8 @@ public:
                            const RobotiqSensorFT300ID& ft_sensor_id,                            //
                            const RobotiqGripper2f140ID& gripper_id,                             //
                            const CartesianFeedbackID& cartesian_feedback_id,                    //
-                           const MoveToSolutionID& move_to_solution_id);
+                           const MoveToSolutionID& move_to_solution_id,                         //
+                           const RobotSetPayloadID& set_payload_id);                            //
 
   void setupInContact(moveit::task_constructor::ContainerBase& container,             //
                       moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
@@ -93,6 +100,7 @@ private:
   const RobotiqGripper2f140ID gripper_id_;
   const CartesianFeedbackID cartesian_feedback_id_;
   const MoveToSolutionID move_to_solution_id_;
+  const RobotSetPayloadID& set_payload_id_;
 
   const fzi_cartesian_controllers::StateFeedbackTopics controller_feedback_topics_;
 };

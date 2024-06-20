@@ -16,10 +16,11 @@ void setIO(moveit::task_constructor::PropertyMap& pmap, const std::string& contr
 }
 
 void setPayload(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
-                const ur_msgs::SetPayloadRequest& request)
+                const std::vector<geometry_msgs::InertiaStamped>& inertias, PayloadOperation op)
 {
   pmap.set(property_name::CONTROLLER_ID, controller_id);
-  pmap.set(PAYLOAD_REQUEST, request);
+  pmap.set(PAYLOAD_INERTIAS, inertias);
+  pmap.set(PAYLOAD_OPERATION, op);
 }
 
 void setSpeedSliderFraction(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
@@ -39,10 +40,11 @@ moveit::task_constructor::Stage::pointer setIO(const std::string& stage_name, co
 }
 
 moveit::task_constructor::Stage::pointer setPayload(const std::string& stage_name, const std::string& controller_id,
-                                                    const ur_msgs::SetPayloadRequest& request)
+                                                    const std::vector<geometry_msgs::InertiaStamped>& inertias,
+                                                    PayloadOperation op)
 {
   auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>(stage_name);
-  setPayload(stage->properties(), controller_id, request);
+  setPayload(stage->properties(), controller_id, inertias, op);
 
   return stage;
 }
@@ -65,9 +67,10 @@ void setIO(moveit::task_constructor::ContainerBase& container, const std::string
   container.add(std::move(stage));
 }
 void setPayload(moveit::task_constructor::ContainerBase& container, const std::string& stage_name,
-                const std::string& controller_id, const ur_msgs::SetPayloadRequest& request)
+                const std::string& controller_id, const std::vector<geometry_msgs::InertiaStamped>& inertias,
+                PayloadOperation op)
 {
-  auto stage = setPayload(stage_name, controller_id, request);
+  auto stage = setPayload(stage_name, controller_id, inertias, op);
 
   container.add(std::move(stage));
 }

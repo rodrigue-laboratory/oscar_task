@@ -29,6 +29,11 @@ struct JointPositionControllerID
   std::string controller;
 };
 
+struct RobotSetPayloadID
+{
+  std::string send_command;
+};
+
 struct RobotiqGripper2f140ID
 {
   std::string send_command;

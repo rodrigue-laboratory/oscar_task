@@ -7,6 +7,7 @@
 #include <mimik/task_builder/primitive/approach_retreat_simple.h>
 #include <mimik/task_builder/robot/move_to_solution.h>
 #include <mimik/task_builder/robot/passthrough_controllers.h>
+#include <mimik/task_builder/robot/ur_robot_controllers.h>
 #include <mimik/task_builder/tool/mimik_pipette_p200.h>
 #include <mimik/task_builder/system/apply_wrench.h>
 
@@ -14,6 +15,7 @@
 #include <moveit/task_constructor/stages/modify_planning_scene.h>
 
 #include <sodf/elements/grasp.h>
+#include <sodf/elements/mesh.h>
 #include <robotiq_2f_gripper_control/conversion.h>
 #include <mimik/task_builder/tool/robotiq_gripper_2f140.h>
 
@@ -23,11 +25,13 @@ namespace task_builder {
 GraspObjectFromGripper::GraspObjectFromGripper(const std::string& planning_group,                              //
                                                const std::string& planning_end_effector,                       //
                                                const JointPositionControllerID& joint_position_controller_id,  //
-                                               const RobotiqGripper2f140ID& gripper_id)
+                                               const RobotiqGripper2f140ID& gripper_id,
+                                               const RobotSetPayloadID& set_payload_id)
   : planning_group_(planning_group)
   , planning_end_effector_(planning_end_effector)
   , joint_position_controller_id_(joint_position_controller_id)
   , gripper_id_(gripper_id)
+  , set_payload_id_(set_payload_id)
 {
 }
 
@@ -142,8 +146,33 @@ void GraspObjectFromGripper::setupNoContact(moveit::task_constructor::ContainerB
     retreat_wrapper->insertStageAfter(std::move(stage));
   }
 
-  auto grasp_stage = robotiq::gripper_2f140::moveToGap(
-      "grasping object", gripper_id_.send_command, to_element->gapSize(), gap_offset, grasp_speed, grasp_force_scaling);
+  // Grasp + update payload
+  auto grasp_container = std::make_unique<moveit::task_constructor::SerialContainer>();
+  {
+    auto grasp_stage =
+        robotiq::gripper_2f140::moveToGap("grasping object", gripper_id_.send_command, to_element->gapSize(),
+                                          gap_offset, grasp_speed, grasp_force_scaling);
+
+    grasp_container->add(std::move(grasp_stage));
+
+    // compute COG
+    std::vector<geometry_msgs::InertiaStamped> inertias;
+
+    for (const auto& pair : attached_object_names)
+    {
+      auto& object_id = pair.first;
+
+      auto object = object_map.find(object_id);
+      if (object == object_map.end())
+        throw std::runtime_error("Cannot find atached object: " + object_id);
+
+      inertias.emplace_back(object->second->inertia());
+    }
+
+    auto payload_stage = ur_robot_controllers::setPayload("update CoM", set_payload_id_.send_command, inertias,
+                                                          ur_robot_controllers::PayloadOperation::ADD);
+    grasp_container->add(std::move(payload_stage));
+  }
 
   graspObject(container,                    //
               solver,                       //
@@ -158,7 +187,7 @@ void GraspObjectFromGripper::setupNoContact(moveit::task_constructor::ContainerB
               retreat,                      //
               allow_collision_names,        //
               attached_object_names,        //
-              std::move(grasp_stage),       //
+              std::move(grasp_container),   //
               std::move(move_to_wrapper),   //
               std::move(approach_wrapper),  //
               std::move(retreat_wrapper));  //
@@ -174,7 +203,9 @@ UngraspObjectFromGripper::UngraspObjectFromGripper(const std::string& planning_g
                                                    const RobotiqSensorFT300ID& ft_sensor_id,          //
                                                    const RobotiqGripper2f140ID& gripper_id,           //
                                                    const CartesianFeedbackID& cartesian_feedback_id,  //
-                                                   const MoveToSolutionID& move_to_solution_id)
+                                                   const MoveToSolutionID& move_to_solution_id,       //
+                                                   const RobotSetPayloadID& set_payload_id)
+
   : planning_group_(planning_group)
   , planning_end_effector_(planning_end_effector)
   , robot_base_link_(robot_base_link)
@@ -186,6 +217,7 @@ UngraspObjectFromGripper::UngraspObjectFromGripper(const std::string& planning_g
   , gripper_id_(gripper_id)
   , cartesian_feedback_id_(cartesian_feedback_id)
   , move_to_solution_id_(move_to_solution_id)
+  , set_payload_id_(set_payload_id)
   , controller_feedback_topics_(fzi_cartesian_controllers::fillStateFeedbackTopics(cartesian_force_controller_name_))
 
 {
@@ -310,9 +342,32 @@ void UngraspObjectFromGripper::setupInContact(moveit::task_constructor::Containe
   }
 
   /**
-   * Release Stage
+   * Release + CoM Update
    */
-  auto release_object_stage = robotiq::gripper_2f140::openGripper(gripper_id_.send_command, 0.03, 1.0);
+  auto release_container = std::make_unique<moveit::task_constructor::SerialContainer>();
+  {
+    auto release_object_stage = robotiq::gripper_2f140::openGripper(gripper_id_.send_command, 0.03, 1.0);
+
+    release_container->add(std::move(release_object_stage));
+
+    // compute COG
+    std::vector<geometry_msgs::InertiaStamped> inertias;
+
+    for (const auto& pair : detach_object_names)
+    {
+      auto& object_id = pair.first;
+
+      auto object = object_map.find(object_id);
+      if (object == object_map.end())
+        throw std::runtime_error("Cannot find atached object: " + object_id);
+
+      inertias.emplace_back(object->second->inertia());
+    }
+
+    auto payload_stage = ur_robot_controllers::setPayload("update CoM", set_payload_id_.send_command, inertias,
+                                                          ur_robot_controllers::PayloadOperation::SUBSTRACT);
+    release_container->add(std::move(payload_stage));
+  }
 
   /**
    * Pre-Retreat Stage sequence
@@ -418,7 +473,7 @@ void UngraspObjectFromGripper::setupInContact(moveit::task_constructor::Containe
                       approach_allow_collision_names,    //
                       detach_object_names,               //
                       retreat_disallow_collision_names,  //
-                      std::move(release_object_stage),   //
+                      std::move(release_container),      //
                       std::move(move_to_wrapper),        //
                       std::move(pre_approach_wrapper),   //
                       std::move(approach_wrapper),       //
@@ -507,9 +562,32 @@ void UngraspObjectFromGripper::setupNoContact(moveit::task_constructor::Containe
   }
 
   /**
-   * Release Stage
+   * Release + CoM Update
    */
-  auto release_object_stage = robotiq::gripper_2f140::openGripper(gripper_id_.send_command, 0.03, 1.0);
+  auto release_container = std::make_unique<moveit::task_constructor::SerialContainer>();
+  {
+    auto release_object_stage = robotiq::gripper_2f140::openGripper(gripper_id_.send_command, 0.03, 1.0);
+
+    release_container->add(std::move(release_object_stage));
+
+    // compute COG
+    std::vector<geometry_msgs::InertiaStamped> inertias;
+
+    for (const auto& pair : detach_object_names)
+    {
+      auto& object_id = pair.first;
+
+      auto object = object_map.find(object_id);
+      if (object == object_map.end())
+        throw std::runtime_error("Cannot find atached object: " + object_id);
+
+      inertias.emplace_back(object->second->inertia());
+    }
+
+    auto payload_stage = ur_robot_controllers::setPayload("update CoM", set_payload_id_.send_command, inertias,
+                                                          ur_robot_controllers::PayloadOperation::SUBSTRACT);
+    release_container->add(std::move(payload_stage));
+  }
 
   /**
    * Pre-Retreat Stage sequence
@@ -546,7 +624,7 @@ void UngraspObjectFromGripper::setupNoContact(moveit::task_constructor::Containe
                       approach_allow_collision_names,    //
                       detach_object_names,               //
                       retreat_disallow_collision_names,  //
-                      std::move(release_object_stage),   //
+                      std::move(release_container),      //
                       std::move(move_to_wrapper),        //
                       std::move(pre_approach_wrapper),   //
                       std::move(approach_wrapper),       //
