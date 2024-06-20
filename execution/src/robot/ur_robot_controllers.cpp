@@ -48,8 +48,9 @@ ControllerCallback SetIO::generateCallback(const SubTaskSolution& solution)
   };
 }
 
-SetPayload::SetPayload(ros::NodeHandle& nh, const std::string& server_name)
-  : server_name_(server_name), ControllerBase()
+SetPayload::SetPayload(ros::NodeHandle& nh, const std::string& server_name,
+                       const geometry_msgs::InertiaStamped& current_inertia)
+  : server_name_(server_name), current_inertia_(current_inertia), ControllerBase()
 
 {
   service_client_ = std::make_shared<ros::ServiceClient>(nh.serviceClient<ur_msgs::SetPayload>(server_name_));
@@ -61,14 +62,83 @@ ControllerCallback SetPayload::generateCallback(const SubTaskSolution& solution)
    * Prepare Parameters
    */
 
-  ur_msgs::SetPayloadRequest request;
+  task_builder::ur_robot_controllers::PayloadOperation op;
+  std::vector<geometry_msgs::InertiaStamped> object_inertias;
 
   bool success = true;
+  success &= task_builder::getPropertyValue(*solution.stage_ptr, task_builder::ur_robot_controllers::PAYLOAD_INERTIAS,
+                                            object_inertias);
   success &=
-      task_builder::getPropertyValue(*solution.stage_ptr, task_builder::ur_robot_controllers::PAYLOAD_REQUEST, request);
+      task_builder::getPropertyValue(*solution.stage_ptr, task_builder::ur_robot_controllers::PAYLOAD_OPERATION, op);
 
   if (!success)
     return nullptr;
+
+  auto& scene = solution.scene;
+
+  if (!scene->knowsFrameTransform(current_inertia_.header.frame_id))
+  {
+    ROS_ERROR_STREAM("cannot get transform from planning scene: " << current_inertia_.header.frame_id);
+    return nullptr;
+  }
+
+  auto tf_ref_global = scene->getFrameTransform(current_inertia_.header.frame_id).inverse();
+
+  // CoM numerator (m * d) of current inertia
+  Eigen::Vector3d vector_total_com =
+      Eigen::Vector3d(current_inertia_.inertia.com.x, current_inertia_.inertia.com.y, current_inertia_.inertia.com.z) *
+      current_inertia_.inertia.m;
+
+  // CoM numerator of objects in the current_inertia_ frame
+  double total_mass = current_inertia_.inertia.m;
+  for (const auto& inertia : object_inertias)
+  {
+    if (!scene->knowsFrameTransform(inertia.header.frame_id))
+    {
+      ROS_ERROR_STREAM("cannot get transform from planning scene: " << inertia.header.frame_id);
+      return nullptr;
+    }
+
+    Eigen::Vector3d vector_object_com =
+        Eigen::Vector3d(inertia.inertia.com.x, inertia.inertia.com.y, inertia.inertia.com.z);
+    Eigen::Vector3d vector_global_object_com = scene->getFrameTransform(inertia.header.frame_id) * vector_object_com;
+    Eigen::Vector3d vector_ref_object_com = tf_ref_global * vector_global_object_com;
+
+    if (op == task_builder::ur_robot_controllers::PayloadOperation::ADD)
+    {
+      // add to current CoM
+      vector_total_com += vector_ref_object_com * inertia.inertia.m;
+      total_mass += inertia.inertia.m;
+    }
+    else
+    {
+      // substract from CoM
+      vector_total_com -= vector_ref_object_com * inertia.inertia.m;
+      total_mass -= inertia.inertia.m;
+    }
+  }
+
+  // CoM = num / m
+  if (total_mass == 0.0)
+  {
+    ROS_ERROR_STREAM("Cannot update CoM with an empty mass: " << total_mass);
+    return nullptr;
+  }
+
+  vector_total_com = vector_total_com / total_mass;
+
+  // update current inertia
+  current_inertia_.inertia.m = total_mass;
+  current_inertia_.inertia.com.x = vector_total_com.x();
+  current_inertia_.inertia.com.y = vector_total_com.y();
+  current_inertia_.inertia.com.z = vector_total_com.z();
+
+  // convert to ur payload
+  ur_msgs::SetPayloadRequest request;
+  request.mass = total_mass;
+  request.center_of_gravity.x = vector_total_com.x();
+  request.center_of_gravity.y = vector_total_com.y();
+  request.center_of_gravity.z = vector_total_com.z();
 
   /**
    * Create Callback
