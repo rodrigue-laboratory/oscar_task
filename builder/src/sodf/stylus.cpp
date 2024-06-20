@@ -19,8 +19,13 @@ sodf::ObjectPtr createUdeSStylus(const sodf::ObjectID& id, const sodf::geometry:
 
     auto tf = geometry::Transform(frame, "mesh", "root");
     std::string url = "package://mimik_description/meshes/mimik/stylus_robot_tool/collision/60.stl";
+    geometry_msgs::Inertia inertia;
+    inertia.m = 0.03337;
+    inertia.com.x = 0;
+    inertia.com.y = 0;
+    inertia.com.z = 0.05351;
 
-    auto element = std::make_unique<elements::Mesh>(tf, url);
+    auto element = std::make_unique<elements::Mesh>(tf, url, inertia);
 
     if (!object->addElement("mesh", std::move(element)))
       return nullptr;

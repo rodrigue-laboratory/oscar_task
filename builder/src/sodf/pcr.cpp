@@ -153,8 +153,13 @@ sodf::ObjectPtr createBioradArchedPCRLid96(const sodf::ObjectID& id, const sodf:
     KDL::Frame frame;
 
     auto tf = geometry::Transform(frame, "mesh", "root");
+    geometry_msgs::Inertia inertia;
+    inertia.m = 0.05362;
+    inertia.com.x = 0;
+    inertia.com.y = 0;
+    inertia.com.z = 0.007656;
 
-    auto element = std::make_unique<elements::Mesh>(tf, mesh_url);
+    auto element = std::make_unique<elements::Mesh>(tf, mesh_url, inertia);
 
     if (!object->addElement("mesh", std::move(element)))
       return nullptr;
