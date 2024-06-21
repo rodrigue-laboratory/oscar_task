@@ -786,7 +786,7 @@ int main(int argc, char** argv)
     std::string to = "thermocycler/touchscreen/center";
 
     Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
-    to_offset.translate(Eigen::Vector3d(0.01, 0, 0));
+    to_offset.translate(Eigen::Vector3d(0.005, 0, 0));
 
     double approach = 0.02;
     double retreat = 0.02;
