@@ -1294,7 +1294,7 @@ int main(int argc, char** argv)
     auto to_offset = sodf::RPY(M_PI, 0, 0);
     to_offset.translate(Eigen::Vector3d(-0.0125, 0, 0));
 
-    double approach = 0.08;
+    double approach = 0.06;
     double retreat = 0.08;
 
     double grasp_speed = 0.25;
