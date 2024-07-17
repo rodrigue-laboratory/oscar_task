@@ -643,5 +643,95 @@ bool addTouchscreenElements(sodf::ObjectPtr& object)
   return true;
 }  // namespace task_builder
 
+sodf::ObjectPtr createBioradThermocyclerT100Adapter(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
+{
+  auto object = std::make_shared<sodf::Object>(id, tf);
+
+  // Element -> Mesh
+  {
+    KDL::Frame frame;
+
+    auto tf = geometry::Transform(frame, "mesh", "root");
+    std::string url = "package://mimik_description/meshes/mimik/biorad_t100_adapter/collision/bb12.stl";
+
+    auto element = std::make_unique<elements::Mesh>(tf, url);
+
+    if (!object->addElement("mesh", std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Insertion
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
+    frame.p = KDL::Vector(0.0, 0.0, 0.0);
+
+    auto tf = geometry::Transform(frame, "insert/thermocycler/from", "root");
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0125);
+
+    if (!object->addElement(tf.frameId(), std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Insertion Fit1
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
+    frame.p = KDL::Vector(0.0508, -0.024, 0.0);
+
+    auto tf = geometry::Transform(frame, "insert/fit1/to", "root");
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(tf.frameId(), std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Insertion Fit2
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
+    frame.p = KDL::Vector(-0.0508, -0.024, 0.0);
+
+    auto tf = geometry::Transform(frame, "insert/fit2/to", "root");
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(tf.frameId(), std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Insertion Fit3
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
+    frame.p = KDL::Vector(0.0268, 0.0508, 0.0);
+
+    auto tf = geometry::Transform(frame, "insert/fit3/to", "root");
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(tf.frameId(), std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Insertion Fit4
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
+    frame.p = KDL::Vector(0.0268, -0.0508, 0.0);
+
+    auto tf = geometry::Transform(frame, "insert/fit4/to", "root");
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(tf.frameId(), std::move(element)))
+      return nullptr;
+  }
+
+  return object;
+}
+
 }  // namespace task_builder
 }  // namespace mimik

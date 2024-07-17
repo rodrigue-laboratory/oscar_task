@@ -81,6 +81,62 @@ sodf::ObjectPtr createUdeSStylusAdapter(const sodf::ObjectID& id, const sodf::ge
       return nullptr;
   }
 
+  // Element -> Insertion Fit1
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
+    frame.p = KDL::Vector(-0.0254, 0.0254, 0.0);
+
+    auto tf = geometry::Transform(frame, "insert/fit1/to", "root");
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(tf.frameId(), std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Insertion Fit2
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
+    frame.p = KDL::Vector(-0.0254, -0.0254, 0.0);
+
+    auto tf = geometry::Transform(frame, "insert/fit2/to", "root");
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(tf.frameId(), std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Insertion Fit3
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
+    frame.p = KDL::Vector(0.0254, 0.0254, 0.0);
+
+    auto tf = geometry::Transform(frame, "insert/fit3/to", "root");
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(tf.frameId(), std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Insertion Fit4
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
+    frame.p = KDL::Vector(0.0254, -0.0254, 0.0);
+
+    auto tf = geometry::Transform(frame, "insert/fit4/to", "root");
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(tf.frameId(), std::move(element)))
+      return nullptr;
+  }
+
   // Element -> Insertion
   {
     KDL::Frame frame;

@@ -15,6 +15,8 @@ enum class ThermocyclerState : bool
 sodf::ObjectPtr createBioradThermocyclerT100(const sodf::ObjectID& id, const sodf::geometry::Transform& tf,
                                              ThermocyclerState = ThermocyclerState::CLOSED);
 
+sodf::ObjectPtr createBioradThermocyclerT100Adapter(const sodf::ObjectID& id, const sodf::geometry::Transform& tf);
+
 }  // namespace task_builder
 }  // namespace mimik
 
