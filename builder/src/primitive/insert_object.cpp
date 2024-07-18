@@ -94,6 +94,19 @@ void insertAttachObject(moveit::task_constructor::ContainerBase& container,     
   }
 
   /**
+   * Allow Collision (Pre-Lift)
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("allow collision (pre-attach)");
+
+    for (const auto& pair : allow_collision_names)
+      stage->allowCollisions(pair.first, pair.second, true);
+
+    sc->insert(std::move(stage));
+  }
+
+  /**
    * Attach Object
    *
    */
@@ -102,18 +115,6 @@ void insertAttachObject(moveit::task_constructor::ContainerBase& container,     
 
     for (const auto& pair : attached_object_names)
       stage->attachObject(pair.first, pair.second);
-
-    sc->insert(std::move(stage));
-  }
-
-  /**
-   * Allow Collision (Pre-Lift)
-   */
-  {
-    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("allow collision (pre-lift)");
-
-    for (const auto& pair : allow_collision_names)
-      stage->allowCollisions(pair.first, pair.second, true);
 
     sc->insert(std::move(stage));
   }
