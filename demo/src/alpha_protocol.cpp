@@ -632,7 +632,7 @@ int main(int argc, char** argv)
   pilz_planner_circ->setProperty("max_acceleration_scaling_factor", 0.25);
 
   auto joint_interpolation = std::make_shared<moveit::task_constructor::solvers::JointInterpolationPlanner>();
-  joint_interpolation->setProperty("max_velocity_scaling_factor", 0.05);
+  joint_interpolation->setProperty("max_velocity_scaling_factor", 0.5);
   joint_interpolation->setProperty("max_acceleration_scaling_factor", 0.25);
 
   const JointPositionControllerID joint_position_id{ .controller = CONTROLLER_ID::JOINT_POSITION_CONTROLLER };
@@ -734,10 +734,6 @@ int main(int argc, char** argv)
   }
 
   {
-    auto joint_interpolation = std::make_shared<moveit::task_constructor::solvers::JointInterpolationPlanner>();
-    joint_interpolation->setMaxVelocityScalingFactor(0.1);
-    joint_interpolation->setMaxAccelerationScalingFactor(0.25);
-
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("move to start state", joint_interpolation);
 
     // Set controller id to the post controller id
