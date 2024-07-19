@@ -578,6 +578,23 @@ int main(int argc, char** argv)
 
       t.add(std::move(fixed_state));
     }
+
+    /**
+     * Allow collision newport_base -> every collision objects wrt.
+     */
+    {
+      auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
+          "Allow collision wrt. newport_tabletop");
+
+      for (const auto& co : collision_objects)
+      {
+        if (co.header.frame_id == "newport_tabletop")
+          stage->allowCollisions(co.id, "newport_base", true);
+      }
+      monitoring_stage_ptr = stage.get();  // Forward current_state on to grasp pose generator
+
+      t.add(std::move(stage));
+    }
   }
 
   else
@@ -587,6 +604,22 @@ int main(int argc, char** argv)
       auto current_state = std::make_unique<stages::CurrentState>("current state");
 
       t.add(std::move(current_state));
+    }
+    /**
+     * Allow collision newport_base -> every collision objects wrt.
+     */
+    {
+      auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
+          "Allow collision wrt. newport_tabletop");
+
+      for (const auto& co : collision_objects)
+      {
+        if (co.header.frame_id == "newport_tabletop")
+          stage->allowCollisions(co.id, "newport_base", true);
+      }
+      monitoring_stage_ptr = stage.get();  // Forward current_state on to grasp pose generator
+
+      t.add(std::move(stage));
     }
 
     {  // Add collision objects
@@ -599,29 +632,18 @@ int main(int argc, char** argv)
     }
   }
 
-  /**
-   * Allow collision newport_base -> every collision objects wrt.
-   */
-  {
-    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
-        "Allow collision wrt. newport_tabletop");
-
-    for (const auto& co : collision_objects)
-    {
-      if (co.header.frame_id == "newport_tabletop")
-        stage->allowCollisions(co.id, "newport_base", true);
-    }
-    monitoring_stage_ptr = stage.get();  // Forward current_state on to grasp pose generator
-
-    t.add(std::move(stage));
-  }
-
   // Construct MTC Task
   // ------------------
 
-  auto pilz_planner_lin =
-      std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
-  pilz_planner_lin->setPlannerId("LIN");
+  // auto pilz_planner_lin = std::make_shared<solvers::PipelinePlanner>("ompl");
+  // pilz_planner_lin->setPlannerId("RRTConect");
+  // pilz_planner_lin->setTimeout(20.0);
+
+  auto pilz_planner_lin = std::make_shared<solvers::CartesianPath>();
+
+  // auto pilz_planner_lin =
+  //     std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
+  // pilz_planner_lin->setPlannerId("LIN");
   pilz_planner_lin->setProperty("max_velocity_scaling_factor", 0.1);
   pilz_planner_lin->setProperty("max_acceleration_scaling_factor", 0.25);
 
