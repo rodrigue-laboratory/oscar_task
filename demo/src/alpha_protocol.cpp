@@ -383,7 +383,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   sodf::ObjectPtr tube_rack_adapter;
   {
     KDL::Frame frame;
-    frame.p = KDL::Vector(-0.2413 - 0.0508, 0.1143 + 0.0508, 0);
+    frame.p = KDL::Vector(-0.2413 - 0.0508 - 0.0254, 0.1143 + 0.0508, 0);
 
     auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
 
@@ -409,9 +409,9 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   sodf::ObjectPtr tube_2xmix;
   {
     KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
+    frame.M = KDL::Rotation::RPY(0, 0, 0);
 
-    auto tf = sodf::geometry::Transform(frame, "", "tube_rack/container/A1");
+    auto tf = sodf::geometry::Transform(frame, "tube_2xmix/insert/into", "tube_rack/container/A1");
 
     tube_2xmix = createAxygenMicroTube1p7mL("tube_2xmix", tf);
     object_map.insert({ tube_2xmix->id(), tube_2xmix });
@@ -432,9 +432,9 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   sodf::ObjectPtr tube_sld;
   {
     KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
+    frame.M = KDL::Rotation::RPY(0, 0, 0);
 
-    auto tf = sodf::geometry::Transform(frame, "", "tube_rack/container/A2");
+    auto tf = sodf::geometry::Transform(frame, "tube_sld/insert/into", "tube_rack/container/A2");
 
     tube_sld = createAxygenMicroTube1p7mL("tube_sld", tf);
     object_map.insert({ tube_sld->id(), tube_sld });
@@ -455,9 +455,9 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   sodf::ObjectPtr tube_ladder;
   {
     KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
+    frame.M = KDL::Rotation::RPY(0, 0, 0);
 
-    auto tf = sodf::geometry::Transform(frame, "", "tube_rack/container/A3");
+    auto tf = sodf::geometry::Transform(frame, "tube_ladder/insert/into", "tube_rack/container/A3");
 
     tube_ladder = createAxygenMicroTube1p7mL("tube_ladder", tf);
     object_map.insert({ tube_ladder->id(), tube_ladder });
@@ -477,9 +477,9 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   sodf::ObjectPtr tube_water;
   {
     KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
+    frame.M = KDL::Rotation::RPY(0, 0, 0);
 
-    auto tf = sodf::geometry::Transform(frame, "", "tube_rack/container/A4");
+    auto tf = sodf::geometry::Transform(frame, "tube_water/insert/into", "tube_rack/container/A4");
 
     tube_water = createAxygenMicroTube1p7mL("tube_water", tf);
     object_map.insert({ tube_water->id(), tube_water });
