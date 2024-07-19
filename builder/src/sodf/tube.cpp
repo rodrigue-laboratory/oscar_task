@@ -149,7 +149,7 @@ sodf::ObjectPtr createUdeSAluminumTubeRack(const sodf::ObjectID& id, const sodf:
         if (!object->addElement(element_id, std::move(element)))
           return nullptr;
 
-        frame.p.y(frame.p.y() - col_spaces[col]);
+        frame.p.y(frame.p.y() - col_spaces[col - 1]);
       }
       row_name++;
       frame.p.x(frame.p.x() - row_space);
