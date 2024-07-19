@@ -29,6 +29,21 @@ bool sodfToMoveit(const sodf::ObjectPtr object, const sodf::ObjectMap& sodf_map,
   }
 
   KDL::Frame header_frame_to_object = ref_frame * object->tf().frame();
+
+  // optional: compensate for child frame
+  if (!object->tf().frameId().empty())
+  {
+    std::string object_name, element_name;
+    sodf::splitObjectElement(object->tf().frameId(), object_name, element_name);
+
+    if (object_name != object->id())
+      throw std::runtime_error("frame_id not empty, must be wrt. this object: " + object->id());
+
+    KDL::Frame frame = object->displayInRoot(element_name);
+
+    header_frame_to_object = header_frame_to_object * frame.Inverse();
+  }
+
   geometry_msgs::Pose header_frame_to_object_msg;
   tf::poseKDLToMsg(header_frame_to_object, header_frame_to_object_msg);
 
