@@ -698,7 +698,7 @@ int main(int argc, char** argv)
   // Params
   const double volume_offset_1st_stop = 30e-06;  // 30 uL
 
-  const mimik::task_builder::ForwardPipetteSequence::ApproachRetreatParams pipette_sequence_params{
+  const mimik::task_builder::ForwardPipetteSequence::ApproachRetreatParams pipette_seq_tube_to_thermo{
     .insert_pre_approach = 0.06,
     .insert_approach = 0.006,
     .insert_pre_retreat = 0.006,
@@ -712,6 +712,32 @@ int main(int argc, char** argv)
     .aspirate_relative_height_under_liquid = 0.005,
 
     .dispense_pre_approach = 0.1,
+    .dispense_approach = 0.005,
+    .dispense_pre_retreat = 0.005,
+    .dispense_retreat = 0.1,
+    .dispense_min_height_from_bottom = 0.005,
+    .dispense_relative_height_under_liquid = 0.005,
+
+    .eject_pre_approach = 0.0,
+    .eject_approach = 0.1,
+    .eject_pre_retreat = 0.0,
+    .eject_retreat = 0.1
+  };
+
+  const mimik::task_builder::ForwardPipetteSequence::ApproachRetreatParams pipette_seq_on_thermo{
+    .insert_pre_approach = 0.06,
+    .insert_approach = 0.006,
+    .insert_pre_retreat = 0.006,
+    .insert_retreat = 0.2,
+
+    .aspirate_pre_approach = 0.1,
+    .aspirate_approach = 0.005,
+    .aspirate_pre_retreat = 0.005,
+    .aspirate_retreat = 0.03,
+    .aspirate_min_height_from_bottom = 0.005,
+    .aspirate_relative_height_under_liquid = 0.005,
+
+    .dispense_pre_approach = 0.03,
     .dispense_approach = 0.005,
     .dispense_pre_retreat = 0.005,
     .dispense_retreat = 0.1,
@@ -1065,7 +1091,7 @@ int main(int argc, char** argv)
                                             0.001,                          // dispense_speed,
                                             0,                              // aspirate_back_and_forth)
                                             0,                              // dispense_back_and_forth)
-                                            pipette_sequence_params);       // params
+                                            pipette_seq_tube_to_thermo);    // params
   }
 
   /**
@@ -1089,7 +1115,7 @@ int main(int argc, char** argv)
                                             0.001,                          // dispense_speed,
                                             0,                              // aspirate_back_and_forth)
                                             0,                              // dispense_back_and_forth)
-                                            pipette_sequence_params);       // params
+                                            pipette_seq_tube_to_thermo);    // params
 
     forward_pipette_sequence.setupAlternate(*t.stages(),                    //
                                             pilz_planner_lin,               //
@@ -1108,7 +1134,7 @@ int main(int argc, char** argv)
                                             0.001,                          // dispense_speed,
                                             0,                              // aspirate_back_and_forth)
                                             0,                              // dispense_back_and_forth)
-                                            pipette_sequence_params);       // params
+                                            pipette_seq_tube_to_thermo);    // params
   }
 
   /**
@@ -1120,13 +1146,6 @@ int main(int argc, char** argv)
    *
    */
   {
-    // rework tip retreat height because we must clear the thermocyler
-    auto params = pipette_sequence_params;
-    params.insert_retreat = 0.2;          // be sure to clear the thermocycler
-    params.aspirate_pre_approach = 0.1;   // dont move too high
-    params.aspirate_retreat = 0.03;       // keep low, dispense to same object
-    params.dispense_pre_approach = 0.03;  // keep low
-
     forward_pipette_sequence.setupAlternate(*t.stages(),                    //
                                             pilz_planner_lin,               //
                                             sodf_map,                       //
@@ -1144,7 +1163,7 @@ int main(int argc, char** argv)
                                             0.001,                          // dispense_speed,
                                             0,                              // aspirate_back_and_forth)
                                             0,                              // dispense_back_and_forth)
-                                            params);                        // params
+                                            pipette_seq_on_thermo);         // params
 
     forward_pipette_sequence.setupAlternate(*t.stages(),                    //
                                             pilz_planner_lin,               //
@@ -1163,7 +1182,7 @@ int main(int argc, char** argv)
                                             0.001,                          // dispense_speed,
                                             0,                              // aspirate_back_and_forth)
                                             0,                              // dispense_back_and_forth)
-                                            params);                        // params
+                                            pipette_seq_on_thermo);         // params
 
     forward_pipette_sequence.setupAlternate(*t.stages(),                                   //
                                             pilz_planner_lin,                              //
@@ -1182,7 +1201,7 @@ int main(int argc, char** argv)
                                             mimik::task_builder::pipette_p200::MAX_SPEED,  // dispense_speed,
                                             0,                                             // aspirate_back_and_forth)
                                             5,                                             // dispense_back_and_forth)
-                                            params);                                       // params
+                                            pipette_seq_on_thermo);                        // params
   }
 
   /**
