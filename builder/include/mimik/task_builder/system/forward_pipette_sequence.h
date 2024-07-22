@@ -8,6 +8,7 @@
 #include <mimik/task_builder/system/controller_id.h>
 #include <mimik/task_builder/system/insert.h>
 #include <mimik/task_builder/system/aspirate_liquid.h>
+#include <mimik/task_builder/system/utilities.h>
 
 #include <mimik/task_builder/robot/fzi_cartesian_controllers.h>
 
@@ -19,31 +20,27 @@ namespace task_builder {
 class ForwardPipetteSequence
 {
 public:
-  struct ApproachRetreatParams
+  struct Parameters
   {
-    double insert_pre_approach;
-    double insert_approach;
-    double insert_pre_retreat;
-    double insert_retreat;
+    // insert phase
+    ApproachRetreatDistance insert_distance;
+    ApproachContactType insert_approach_contact;
+    ApproachContactForce insert_contact_force;
 
-    double aspirate_pre_approach;
-    double aspirate_approach;
-    double aspirate_pre_retreat;
-    double aspirate_retreat;
-    double aspirate_min_height_from_bottom;        // min distance required before switching to force control
-    double aspirate_relative_height_under_liquid;  // target distance wrt. the liquid surface
+    // aspirate phase
+    ApproachRetreatDistance aspirate_distance;
+    ApproachContactType aspirate_approach_contact;
+    ApproachContactForce aspirate_contact_force;
+    LiquidContactCriteria aspirate_contact_criteria;
 
-    double dispense_pre_approach;
-    double dispense_approach;
-    double dispense_pre_retreat;
-    double dispense_retreat;
-    double dispense_min_height_from_bottom;        // min distance required before switching to force control
-    double dispense_relative_height_under_liquid;  // target distance wrt. the liquid surface
+    // dispense phase
+    ApproachRetreatDistance dispense_distance;
+    ApproachContactType dispense_approach_contact;
+    ApproachContactForce dispense_contact_force;
+    LiquidContactCriteria dispense_contact_criteria;
 
-    double eject_pre_approach;
-    double eject_approach;
-    double eject_pre_retreat;
-    double eject_retreat;
+    // eject phase
+    ApproachRetreatDistance eject_distance;
   };
 
   ForwardPipetteSequence(mimik::task_builder::InsertTipToPipette& insert,                //
@@ -52,54 +49,54 @@ public:
                          mimik::task_builder::EjectTipToBin& eject,                      //
                          mimik::task_builder::MimikPipetteP200ControllerID pipette_id);  //
 
-  void setupAlternate(moveit::task_constructor::ContainerBase& container,             //
-                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
-                      sodf::ObjectMap& sodf_map,                                      //
-                      const std::string& insert_from,                                 //
-                      const std::string& insert_to,                                   //
-                      const std::string& aspirate_from,                               //
-                      const std::string& aspirate_to,                                 //
-                      double volume_offset_1st_stop,                                  //
-                      double aspirate_volume,                                         //
-                      double aspirate_speed,                                          //
-                      double aspirate_back_and_forth,                                 //
-                      const ApproachRetreatParams& parameters);                       //
+  void setup(moveit::task_constructor::ContainerBase& container,             //
+             moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+             sodf::ObjectMap& sodf_map,                                      //
+             const std::string& insert_from,                                 //
+             const std::string& insert_to,                                   //
+             const std::string& aspirate_from,                               //
+             const std::string& aspirate_to,                                 //
+             double volume_offset_1st_stop,                                  //
+             double aspirate_volume,                                         //
+             double aspirate_speed,                                          //
+             double aspirate_back_and_forth,                                 //
+             const Parameters& parameters);                                  //
 
-  void setupAlternate(moveit::task_constructor::ContainerBase& container,             //
-                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
-                      sodf::ObjectMap& sodf_map,                                      //
-                      const std::string& insert_from,                                 //
-                      const std::string& insert_to,                                   //
-                      const std::string& aspirate_from,                               //
-                      const std::string& aspirate_to,                                 //
-                      const std::string& dispense_from,                               //
-                      const std::string& dispense_to,                                 //
-                      double volume_offset_1st_stop,                                  //
-                      double aspirate_volume,                                         //
-                      double aspirate_speed,                                          //
-                      double dispense_speed,                                          //
-                      double aspirate_back_and_forth,                                 //
-                      double dispense_back_and_forth,                                 //
-                      const ApproachRetreatParams& parameters);                       //
+  void setup(moveit::task_constructor::ContainerBase& container,             //
+             moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+             sodf::ObjectMap& sodf_map,                                      //
+             const std::string& insert_from,                                 //
+             const std::string& insert_to,                                   //
+             const std::string& aspirate_from,                               //
+             const std::string& aspirate_to,                                 //
+             const std::string& dispense_from,                               //
+             const std::string& dispense_to,                                 //
+             double volume_offset_1st_stop,                                  //
+             double aspirate_volume,                                         //
+             double aspirate_speed,                                          //
+             double dispense_speed,                                          //
+             double aspirate_back_and_forth,                                 //
+             double dispense_back_and_forth,                                 //
+             const Parameters& parameters);                                  //
 
-  void setupAlternate(moveit::task_constructor::ContainerBase& container,             //
-                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
-                      sodf::ObjectMap& sodf_map,                                      //
-                      const std::string& insert_from,                                 //
-                      const std::string& insert_to,                                   //
-                      const std::string& aspirate_from,                               //
-                      const std::string& aspirate_to,                                 //
-                      const std::string& dispense_from,                               //
-                      const std::string& dispense_to,                                 //
-                      const std::string& eject_from,                                  //
-                      const std::string& eject_to,                                    //
-                      double volume_offset_1st_stop,                                  //
-                      double aspirate_volume,                                         //
-                      double aspirate_speed,                                          //
-                      double dispense_speed,                                          //
-                      double aspirate_back_and_forth,                                 //
-                      double dispense_back_and_forth,
-                      const ApproachRetreatParams& parameters);  //
+  void setup(moveit::task_constructor::ContainerBase& container,             //
+             moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+             sodf::ObjectMap& sodf_map,                                      //
+             const std::string& insert_from,                                 //
+             const std::string& insert_to,                                   //
+             const std::string& aspirate_from,                               //
+             const std::string& aspirate_to,                                 //
+             const std::string& dispense_from,                               //
+             const std::string& dispense_to,                                 //
+             const std::string& eject_from,                                  //
+             const std::string& eject_to,                                    //
+             double volume_offset_1st_stop,                                  //
+             double aspirate_volume,                                         //
+             double aspirate_speed,                                          //
+             double dispense_speed,                                          //
+             double aspirate_back_and_forth,                                 //
+             double dispense_back_and_forth,
+             const Parameters& parameters);  //
 
 protected:
   mimik::task_builder::InsertTipToPipette& insert_;

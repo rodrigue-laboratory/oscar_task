@@ -14,110 +14,119 @@ ForwardPipetteSequence::ForwardPipetteSequence(mimik::task_builder::InsertTipToP
 {
 }
 
-void ForwardPipetteSequence::setupAlternate(moveit::task_constructor::ContainerBase& container,             //
-                                            moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
-                                            sodf::ObjectMap& sodf_map,                                      //
-                                            const std::string& insert_from,                                 //
-                                            const std::string& insert_to,                                   //
-                                            const std::string& aspirate_from,                               //
-                                            const std::string& aspirate_to,                                 //
-                                            double volume_offset_1st_stop,                                  //
-                                            double aspirate_volume,                                         //
-                                            double aspirate_speed,                                          //
-                                            double aspirate_back_and_forth,                                 //
-                                            const ApproachRetreatParams& parameters)
+void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& container,             //
+                                   moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                   sodf::ObjectMap& sodf_map,                                      //
+                                   const std::string& insert_from,                                 //
+                                   const std::string& insert_to,                                   //
+                                   const std::string& aspirate_from,                               //
+                                   const std::string& aspirate_to,                                 //
+                                   double volume_offset_1st_stop,                                  //
+                                   double aspirate_volume,                                         //
+                                   double aspirate_speed,                                          //
+                                   double aspirate_back_and_forth,                                 //
+                                   const Parameters& parameters)
 {
-  setupAlternate(container,                //
-                 solver,                   //
-                 sodf_map,                 //
-                 insert_from,              //
-                 insert_to,                //
-                 aspirate_from,            //
-                 aspirate_to,              //
-                 "",                       //
-                 "",                       //
-                 "",                       //
-                 "",                       //
-                 volume_offset_1st_stop,   //
-                 aspirate_volume,          //
-                 aspirate_speed,           //
-                 0.0,                      //
-                 aspirate_back_and_forth,  //
-                 0.0,                      //
-                 parameters);
+  setup(container,                //
+        solver,                   //
+        sodf_map,                 //
+        insert_from,              //
+        insert_to,                //
+        aspirate_from,            //
+        aspirate_to,              //
+        "",                       //
+        "",                       //
+        "",                       //
+        "",                       //
+        volume_offset_1st_stop,   //
+        aspirate_volume,          //
+        aspirate_speed,           //
+        0.0,                      //
+        aspirate_back_and_forth,  //
+        0.0,                      //
+        parameters);
 }
 
-void ForwardPipetteSequence::setupAlternate(moveit::task_constructor::ContainerBase& container,             //
-                                            moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
-                                            sodf::ObjectMap& sodf_map,                                      //
-                                            const std::string& insert_from,                                 //
-                                            const std::string& insert_to,                                   //
-                                            const std::string& aspirate_from,                               //
-                                            const std::string& aspirate_to,                                 //
-                                            const std::string& dispense_from,                               //
-                                            const std::string& dispense_to,                                 //
-                                            double volume_offset_1st_stop,                                  //
-                                            double aspirate_volume,                                         //
-                                            double aspirate_speed,                                          //
-                                            double dispense_speed,                                          //
-                                            double aspirate_back_and_forth,                                 //
-                                            double dispense_back_and_forth,                                 //
-                                            const ApproachRetreatParams& parameters)
+void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& container,             //
+                                   moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                   sodf::ObjectMap& sodf_map,                                      //
+                                   const std::string& insert_from,                                 //
+                                   const std::string& insert_to,                                   //
+                                   const std::string& aspirate_from,                               //
+                                   const std::string& aspirate_to,                                 //
+                                   const std::string& dispense_from,                               //
+                                   const std::string& dispense_to,                                 //
+                                   double volume_offset_1st_stop,                                  //
+                                   double aspirate_volume,                                         //
+                                   double aspirate_speed,                                          //
+                                   double dispense_speed,                                          //
+                                   double aspirate_back_and_forth,                                 //
+                                   double dispense_back_and_forth,                                 //
+                                   const Parameters& parameters)
 
 {
-  setupAlternate(container,  //
-                 solver,     //
-                 sodf_map,
-                 insert_from,              //
-                 insert_to,                //
-                 aspirate_from,            //
-                 aspirate_to,              //
-                 dispense_from,            //
-                 dispense_to,              //
-                 "",                       //
-                 "",                       //
-                 volume_offset_1st_stop,   //
-                 aspirate_volume,          //
-                 aspirate_speed,           //
-                 dispense_speed,           //
-                 aspirate_back_and_forth,  //
-                 dispense_back_and_forth,  //
-                 parameters);
+  setup(container,                //
+        solver,                   //
+        sodf_map,                 //
+        insert_from,              //
+        insert_to,                //
+        aspirate_from,            //
+        aspirate_to,              //
+        dispense_from,            //
+        dispense_to,              //
+        "",                       //
+        "",                       //
+        volume_offset_1st_stop,   //
+        aspirate_volume,          //
+        aspirate_speed,           //
+        dispense_speed,           //
+        aspirate_back_and_forth,  //
+        dispense_back_and_forth,  //
+        parameters);
 }
 
-void ForwardPipetteSequence::setupAlternate(moveit::task_constructor::ContainerBase& container,             //
-                                            moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
-                                            sodf::ObjectMap& sodf_map,                                      //
-                                            const std::string& insert_from,                                 //
-                                            const std::string& insert_to,                                   //
-                                            const std::string& aspirate_from,                               //
-                                            const std::string& aspirate_to,                                 //
-                                            const std::string& dispense_from,                               //
-                                            const std::string& dispense_to,                                 //
-                                            const std::string& eject_from,                                  //
-                                            const std::string& eject_to,                                    //
-                                            double volume_offset_1st_stop,                                  //
-                                            double aspirate_volume,                                         //
-                                            double aspirate_speed,                                          //
-                                            double dispense_speed,                                          //
-                                            double aspirate_back_and_forth,                                 //
-                                            double dispense_back_and_forth,                                 //
-                                            const ApproachRetreatParams& parameters)
+void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& container,             //
+                                   moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                   sodf::ObjectMap& sodf_map,                                      //
+                                   const std::string& insert_from,                                 //
+                                   const std::string& insert_to,                                   //
+                                   const std::string& aspirate_from,                               //
+                                   const std::string& aspirate_to,                                 //
+                                   const std::string& dispense_from,                               //
+                                   const std::string& dispense_to,                                 //
+                                   const std::string& eject_from,                                  //
+                                   const std::string& eject_to,                                    //
+                                   double volume_offset_1st_stop,                                  //
+                                   double aspirate_volume,                                         //
+                                   double aspirate_speed,                                          //
+                                   double dispense_speed,                                          //
+                                   double aspirate_back_and_forth,                                 //
+                                   double dispense_back_and_forth,                                 //
+                                   const Parameters& parameters)
 {
   /**
    * Insert Tip to Pipette
    */
+  if (parameters.insert_approach_contact == ApproachContactType::NO_CONTACT)
   {
-    insert_.setupNoContact(container,                       //
-                           nullptr,                         //
-                           solver,                          //
-                           sodf_map,                        //
-                           insert_from,                     //
-                           insert_to,                       //
-                           parameters.insert_pre_approach,  //
-                           parameters.insert_approach,      //
-                           parameters.insert_pre_retreat,   //
-                           parameters.insert_retreat);      //
+    insert_.setupNoContact(container,                                //
+                           nullptr,                                  //
+                           solver,                                   //
+                           sodf_map,                                 //
+                           insert_from,                              //
+                           insert_to,                                //
+                           parameters.insert_distance.pre_approach,  //
+                           parameters.insert_distance.approach,      //
+                           parameters.insert_distance.pre_retreat,   //
+                           parameters.insert_distance.retreat);      //
+  }
+  else if (parameters.insert_approach_contact == ApproachContactType::WITH_CONTACT)
+  {
+    std::runtime_error("ApproachContactType::WITH_CONTACT not implemented");
+  }
+  else
+  {
+    std::runtime_error("ApproachContactType::ALTERNATE not implemented");
   }
 
   /**
@@ -138,21 +147,61 @@ void ForwardPipetteSequence::setupAlternate(moveit::task_constructor::ContainerB
     double speed = aspirate_speed;
     size_t back_and_forth = aspirate_back_and_forth;
 
-    aspirate_.setupAlternate(container,                                         //
-                             nullptr,                                           //
-                             solver,                                            //
-                             sodf_map,                                          //
-                             aspirate_from,                                     //
-                             aspirate_to,                                       //
-                             parameters.aspirate_pre_approach,                  //
-                             parameters.aspirate_approach,                      //
-                             parameters.aspirate_pre_retreat,                   //
-                             parameters.aspirate_retreat,                       //
-                             parameters.aspirate_min_height_from_bottom,        //
-                             parameters.aspirate_relative_height_under_liquid,  //
-                             volume,                                            //
-                             speed,                                             //
-                             back_and_forth);                                   //
+    if (parameters.insert_approach_contact == ApproachContactType::NO_CONTACT)
+    {
+      aspirate_.setupNoContact(container,                                                       //
+                               nullptr,                                                         //
+                               solver,                                                          //
+                               sodf_map,                                                        //
+                               aspirate_from,                                                   //
+                               Eigen::Isometry3d::Identity(),                                   //
+                               aspirate_to,                                                     //
+                               parameters.aspirate_contact_criteria.min_distance_below_liquid,  //
+                               parameters.aspirate_distance.pre_approach,                       //
+                               parameters.aspirate_distance.approach,                           //
+                               parameters.aspirate_distance.pre_retreat,                        //
+                               parameters.aspirate_distance.retreat,                            //
+                               volume,                                                          //
+                               speed,                                                           //
+                               back_and_forth);                                                 //
+    }
+    else if (parameters.insert_approach_contact == ApproachContactType::WITH_CONTACT)
+    {
+      aspirate_.setupInContact(container,                                                       //
+                               nullptr,                                                         //
+                               solver,                                                          //
+                               sodf_map,                                                        //
+                               aspirate_from,                                                   //
+                               Eigen::Isometry3d::Identity(),                                   //
+                               aspirate_to,                                                     //
+                               parameters.aspirate_contact_criteria.min_distance_below_liquid,  //
+                               parameters.aspirate_distance.pre_approach,                       //
+                               parameters.aspirate_distance.approach,                           //
+                               parameters.aspirate_distance.pre_retreat,                        //
+                               parameters.aspirate_distance.retreat,                            //
+                               volume,                                                          //
+                               speed,                                                           //
+                               back_and_forth);                                                 //
+    }
+    else
+    {
+      aspirate_.setupAlternate(container,                                                       //
+                               nullptr,                                                         //
+                               solver,                                                          //
+                               sodf_map,                                                        //
+                               aspirate_from,                                                   //
+                               Eigen::Isometry3d::Identity(),                                   //
+                               aspirate_to,                                                     //
+                               parameters.aspirate_contact_criteria.min_distance_below_liquid,  //
+                               parameters.aspirate_contact_criteria.min_distance_above_bottom,  //
+                               parameters.aspirate_distance.pre_approach,                       //
+                               parameters.aspirate_distance.approach,                           //
+                               parameters.aspirate_distance.pre_retreat,                        //
+                               parameters.aspirate_distance.retreat,                            //
+                               volume,                                                          //
+                               speed,                                                           //
+                               back_and_forth);                                                 //
+    }
   }
 
   /**
@@ -164,21 +213,61 @@ void ForwardPipetteSequence::setupAlternate(moveit::task_constructor::ContainerB
     double speed = dispense_speed;
     size_t back_and_forth = dispense_back_and_forth;
 
-    dispense_.setupAlternate(container,                                         //
-                             nullptr,                                           //
-                             solver,                                            //
-                             sodf_map,                                          //
-                             dispense_from,                                     //
-                             dispense_to,                                       //
-                             parameters.dispense_pre_approach,                  //
-                             parameters.dispense_approach,                      //
-                             parameters.dispense_pre_retreat,                   //
-                             parameters.dispense_retreat,                       //
-                             parameters.dispense_min_height_from_bottom,        //
-                             parameters.dispense_relative_height_under_liquid,  //
-                             volume,                                            //
-                             speed,                                             //
-                             back_and_forth);                                   //
+    if (parameters.insert_approach_contact == ApproachContactType::NO_CONTACT)
+    {
+      dispense_.setupNoContact(container,                                                       //
+                               nullptr,                                                         //
+                               solver,                                                          //
+                               sodf_map,                                                        //
+                               dispense_from,                                                   //
+                               Eigen::Isometry3d::Identity(),                                   //
+                               dispense_to,                                                     //
+                               parameters.dispense_contact_criteria.min_distance_below_liquid,  //
+                               parameters.dispense_distance.pre_approach,                       //
+                               parameters.dispense_distance.approach,                           //
+                               parameters.dispense_distance.pre_retreat,                        //
+                               parameters.dispense_distance.retreat,                            //
+                               volume,                                                          //
+                               speed,                                                           //
+                               back_and_forth);                                                 //
+    }
+    else if (parameters.insert_approach_contact == ApproachContactType::WITH_CONTACT)
+    {
+      dispense_.setupInContact(container,                                                       //
+                               nullptr,                                                         //
+                               solver,                                                          //
+                               sodf_map,                                                        //
+                               dispense_from,                                                   //
+                               Eigen::Isometry3d::Identity(),                                   //
+                               dispense_to,                                                     //
+                               parameters.dispense_contact_criteria.min_distance_below_liquid,  //
+                               parameters.dispense_distance.pre_approach,                       //
+                               parameters.dispense_distance.approach,                           //
+                               parameters.dispense_distance.pre_retreat,                        //
+                               parameters.dispense_distance.retreat,                            //
+                               volume,                                                          //
+                               speed,                                                           //
+                               back_and_forth);                                                 //
+    }
+    else
+    {
+      dispense_.setupAlternate(container,                                                       //
+                               nullptr,                                                         //
+                               solver,                                                          //
+                               sodf_map,                                                        //
+                               dispense_from,                                                   //
+                               Eigen::Isometry3d::Identity(),                                   //
+                               dispense_to,                                                     //
+                               parameters.dispense_contact_criteria.min_distance_below_liquid,  //
+                               parameters.dispense_contact_criteria.min_distance_above_bottom,  //
+                               parameters.dispense_distance.pre_approach,                       //
+                               parameters.dispense_distance.approach,                           //
+                               parameters.dispense_distance.pre_retreat,                        //
+                               parameters.dispense_distance.retreat,                            //
+                               volume,                                                          //
+                               speed,                                                           //
+                               back_and_forth);                                                 //
+    }
   }
 
   /**
@@ -186,15 +275,15 @@ void ForwardPipetteSequence::setupAlternate(moveit::task_constructor::ContainerB
    */
   if (!eject_from.empty() && !eject_to.empty())
   {
-    eject_.setupNoContact(container,                      //
-                          solver,                         //
-                          sodf_map,                       //
-                          eject_from,                     //
-                          eject_to,                       //
-                          parameters.eject_pre_approach,  //
-                          parameters.eject_approach,      //
-                          parameters.eject_pre_retreat,   //
-                          parameters.eject_retreat);
+    eject_.setupNoContact(container,                               //
+                          solver,                                  //
+                          sodf_map,                                //
+                          eject_from,                              //
+                          eject_to,                                //
+                          parameters.eject_distance.pre_approach,  //
+                          parameters.eject_distance.approach,      //
+                          parameters.eject_distance.pre_retreat,   //
+                          parameters.eject_distance.retreat);
   }
 }
 
