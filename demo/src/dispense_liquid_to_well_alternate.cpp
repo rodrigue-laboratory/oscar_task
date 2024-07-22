@@ -520,20 +520,22 @@ int main(int argc, char** argv)
       std::string from = "tip_" + tip_tag[i] + "/insert/tip/into";
       std::string to = "pcr/container/" + tip_tag[i];
 
-      aspirate_liquid.setupAlternate(*t.stages(),           //
-                                     monitoring_stage_ptr,  //
-                                     pilz_planner_lin,      //
-                                     sodf_map,              //
-                                     from,                  //
-                                     to,                    //
-                                     pre_approach,          //
-                                     approach,              //
-                                     pre_retreat,           //
-                                     retreat,               //
-                                     0.005,                 //
-                                     0.0,                   //
-                                     0.0001,                //
-                                     0);                    //
+      aspirate_liquid.setupAlternate(*t.stages(),                    //
+                                     monitoring_stage_ptr,           //
+                                     pilz_planner_lin,               //
+                                     sodf_map,                       //
+                                     from,                           //
+                                     Eigen::Isometry3d::Identity(),  //
+                                     to,                             //
+                                     0.005,                          //
+                                     0.0001,                         //
+                                     pre_approach,                   //
+                                     approach,                       //
+                                     pre_retreat,                    //
+                                     retreat,                        //
+                                     0.0,                            //
+                                     0,                              //
+                                     0);                             //
     }
 
     /**
