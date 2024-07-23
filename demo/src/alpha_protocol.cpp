@@ -183,7 +183,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     // frame.p = KDL::Vector(0.1129, 0.2667, 0);
 
     auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
-    thermocycler = createBioradThermocyclerT100("thermocycler", tf);
+    thermocycler = createBioradThermocyclerT100("thermocycler", tf, ThermocyclerState::CLOSED);
     object_map.emplace(thermocycler->id(), thermocycler);
 
     sodfToMoveit(thermocycler, object_map, collision_objects);
