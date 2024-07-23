@@ -666,7 +666,15 @@ int main(int argc, char** argv)
   // cartesian_path_twist->setPlannerId("LIN");
   cartesian_path_twist->setProperty("max_velocity_scaling_factor", 0.1);
   cartesian_path_twist->setProperty("max_acceleration_scaling_factor", 0.25);
+
   auto pilz_planner_lin = std::make_shared<solvers::CartesianPath>();
+  pilz_planner_lin->properties().set("max_eef_rotation", 0.0);
+  // p.declare<double>("translational_precision", 0.001, "step size between consecutive waypoints");
+  // p.declare<double>("rotational_precision", 0.01, "step size between consecutive waypoints");
+  // p.declare<double>("max_resolution", 1e-5, "step size between consecutive waypoints");
+
+  // p.declare<double>("max_eef_translation", 0.01, "step size between consecutive waypoints");
+  // p.declare<double>("max_eef_rotation", 3.5 * 0.01, "step size between consecutive waypoints");
 
   // auto pilz_planner_lin =
   //     std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
