@@ -895,7 +895,7 @@ int main(int argc, char** argv)
       .pre_approach = 0.1,
       .approach = 0.005,
       .pre_retreat = 0.005,
-      .retreat = 0.03,
+      .retreat = 0.1,
     },
 
     .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
@@ -910,10 +910,10 @@ int main(int argc, char** argv)
 
     // dispense phase
     .dispense_distance = {
-      .pre_approach = 0.06,
+      .pre_approach = 0.1,
       .approach = 0.015,
       .pre_retreat = 0.015,
-      .retreat = 0.2,
+      .retreat = 0.15,
     },
 
     .dispense_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,  //
