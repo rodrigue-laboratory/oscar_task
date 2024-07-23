@@ -1158,7 +1158,7 @@ int main(int argc, char** argv)
    *  Move Relative
    */
   {
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", joint_interpolation);
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = "pcr_lid";
@@ -1517,7 +1517,7 @@ int main(int argc, char** argv)
    *  Move Relative
    */
   {
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", joint_interpolation);
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = "thermocycler";
@@ -1729,7 +1729,7 @@ int main(int argc, char** argv)
    *  Move Relative
    */
   {
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", joint_interpolation);
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = "pcr_lid";
