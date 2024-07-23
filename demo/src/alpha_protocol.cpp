@@ -554,21 +554,12 @@ int main(int argc, char** argv)
     { "ur3_wrist_2_joint", -1.87919601 }, { "ur3_wrist_3_joint", -1.2394979635821741 }
   };
 
-  // std::map<std::string, double> start_joint_constraint = { { "ur3_elbow_joint", 1.3047313690185547 },
-  //                                                          { "ur3_shoulder_lift_joint", -1.2794840971576136 },
-  //                                                          {
-  //                                                              "ur3_shoulder_pan_joint",
-  //                                                              0.34411317110061646,
-  //                                                          },
-  //                                                          {
-  //                                                              "ur3_wrist_1_joint",
-  //                                                              3.9373087882995605,
-  //                                                          },
-  //                                                          {
-  //                                                              "ur3_wrist_2_joint",
-  //                                                              -1.8290942350970667,
-  //                                                          },
-  //                                                          { "ur3_wrist_3_joint", -4.463329736386434 } };
+  // Base     =  25.78
+  // Shoulder = -84.36
+  // Elbow    =  75.88
+  // Wrist 1  =  236.92
+  // Wrist 2  = -107.67
+  // Wrist 3  = -71.018
 
   if (simulation)
   {
