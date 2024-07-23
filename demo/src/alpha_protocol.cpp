@@ -1823,8 +1823,8 @@ int main(int argc, char** argv)
                                    "tip_bin/top",                   // eject_to
                                    volume_offset_1st_stop,          // volume_offset_1st_stop
                                    5e-06,                           // aspirate_volume,
-                                   0.001,                           // aspirate_speed,
-                                   0.001,                           // dispense_speed,
+                                   0.01,                            // aspirate_speed,
+                                   0.01,                            // dispense_speed,
                                    0,                               // aspirate_back_and_forth)
                                    5,                               // dispense_back_and_forth)
                                    pipette_seq_on_thermo);          // params
@@ -1842,8 +1842,8 @@ int main(int argc, char** argv)
                                    "tip_bin/top",                   // eject_to
                                    volume_offset_1st_stop,          // volume_offset_1st_stop
                                    5e-06,                           // aspirate_volume,
-                                   0.001,                           // aspirate_speed,
-                                   0.001,                           // dispense_speed,
+                                   0.01,                            // aspirate_speed,
+                                   0.01,                            // dispense_speed,
                                    0,                               // aspirate_back_and_forth)
                                    5,                               // dispense_back_and_forth)
                                    pipette_seq_on_thermo);          // params
