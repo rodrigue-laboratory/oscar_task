@@ -1911,6 +1911,394 @@ int main(int argc, char** argv)
                                    pipette_seq_thermo_to_gel);      // params
   }
 
+  /**
+   * Switch Tool: pipette to gripper
+   *
+   * Helps IK solver find a pose
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
+
+    std::map<std::string, double> joint;
+    joint.emplace("ur3_wrist_3_joint", M_PI);
+    stage->setDirection(joint);
+    stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
+    stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
+
+    stage->properties().set(property_name::CONTROLLER_ID, joint_position_id.controller);
+
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Replace PCR Lid
+   */
+  {
+    std::string from = "pcr_lid/grasp/wide";
+    std::string to = "pcr/insert/top/from";
+
+    double pre_insert = 0.1;
+    double insert = 0.015;
+    double pre_retreat = insert;
+    double retreat = 0.1;
+
+    double target_force = 5;
+    double error_scaling = 0.2;
+
+    ungrasp_release_object.setupNoContact(*t.stages(),                    //
+                                          pilz_planner_lin,               //
+                                          sodf_map,                       //
+                                          from,                           //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          to,                             //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          pre_insert,                     //
+                                          insert,                         //
+                                          pre_retreat,                    //
+                                          retreat);                       //
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "thermocycler";
+    direction.vector.x = -0.2;
+    direction.vector.z = 0.05;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Grasp Stylus
+   */
+  {
+    std::string from = ROBOT_LINK::GRIPPER_TCP_LINK;
+    std::string to = "stylus/grasp/head";
+
+    auto to_offset = sodf::RPY(M_PI, 0, 0);
+    to_offset.translate(Eigen::Vector3d(-0.0125, 0, 0));
+
+    double approach = 0.08;
+    double retreat = 0.15;
+
+    double grasp_speed = 0.25;
+    double grasp_force_scaling = 1.0;
+
+    grasp_object.setupNoContact(*t.stages(),           //
+                                pilz_planner_lin,      //
+                                sodf_map,              //
+                                from,                  //
+                                to,                    //
+                                to_offset,             //
+                                approach,              //
+                                retreat,               //
+                                grasp_speed,           //
+                                grasp_force_scaling);  //
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.x = 0;
+    twist.twist.angular.y = 0;
+    twist.twist.angular.z = M_PI_2;
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("stylus");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  // Pose after the previous stage
+  // header:
+  //   seq: 0
+  //   stamp: 0.000000000
+  //   frame_id: newport_tabletop
+  // child_frame_id: stylus
+  // transform:
+  //   translation:
+  //     x: -0.342901
+  //     y: 0.0381396
+  //     z: 0.160013
+  //   rotation:
+  //     x: 2.65536e-05
+  //     y: -1.5553e-05
+  //     z: 0.707065
+  //     w: 0.707148
+
+  // translation:
+  //   x: 0.0174885
+  //   y: -0.244268
+  //   z: 0.0657976
+  // rotation:
+  //   x: -0.479414
+  //   y: 1.05689e-05
+  //   z: 0.877589
+  //   w: 3.71267e-06
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "newport_tabletop";
+    direction.vector.x = 0.0;
+    direction.vector.y = -0.244268 - 0.0381396;
+    direction.vector.z = 0.0;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("stylus");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.x = 0;
+    twist.twist.angular.y = 0;
+    twist.twist.angular.z = M_PI_2;
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("stylus");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "newport_tabletop";
+    direction.vector.x = 0.0174885 - -0.342901;
+    direction.vector.y = 0.0;
+    direction.vector.z = 0.0;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("stylus");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.x = 0;
+    twist.twist.angular.y = -1.2;
+    twist.twist.angular.z = 0.0;
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("stylus");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "newport_tabletop";
+    direction.vector.x = 0.0;
+    direction.vector.y = 0.0;
+    direction.vector.z = 0.0657976 - 0.160013;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("stylus");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = ROBOT_LINK::GRIPPER_TCP_LINK;
+    direction.vector.x = 0.02;
+    direction.vector.y = 0.0;
+    direction.vector.z = 0.0;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = ROBOT_LINK::GRIPPER_TCP_LINK;
+    direction.vector.x = -0.02;
+    direction.vector.y = 0.0;
+    direction.vector.z = 0.0;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "newport_tabletop";
+    direction.vector.x = 0.0;
+    direction.vector.y = 0.0;
+    direction.vector.z = -(0.0657976 - 0.160013);
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("stylus");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.x = 0;
+    twist.twist.angular.y = 1.2;
+    twist.twist.angular.z = 0.0;
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("stylus");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "newport_tabletop";
+    direction.vector.x = -(0.0174885 - -0.342901);
+    direction.vector.y = 0.0;
+    direction.vector.z = 0.0;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("stylus");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.x = 0;
+    twist.twist.angular.y = 0;
+    twist.twist.angular.z = -M_PI_2;
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("stylus");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Replace Stylus
+   */
+  {
+    std::string from = "stylus/insert/tip/into";
+    std::string to = "stylus_adapter/insert/stylus/tip/from";
+
+    double pre_insert = 0.1;
+    double insert = 0.015;
+    double pre_retreat = insert;
+    double retreat = 0.1;
+
+    double target_force = 20;
+    double error_scaling = 0.2;
+
+    ungrasp_release_object.setupInContact(*t.stages(),                    //
+                                          pilz_planner_lin,               //
+                                          sodf_map,                       //
+                                          from,                           //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          to,                             //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          pre_insert,                     //
+                                          insert,                         //
+                                          pre_retreat,                    //
+                                          retreat,                        //
+                                          target_force,                   //
+                                          error_scaling);                 //
+  }
+
   t.compute_stage_id();
   // ----
   try
