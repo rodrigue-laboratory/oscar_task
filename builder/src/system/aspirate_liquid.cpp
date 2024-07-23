@@ -565,7 +565,7 @@ void AspirateLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
                                     double retreat,                                                 //
                                     double volume,                                                  //
                                     double speed,                                                   //
-                                    std::size_t back_and_forth)
+                                    std::size_t back_and_forth)                                     //
 
 {
   // split object and element
@@ -652,6 +652,37 @@ DispenseLiquid::DispenseLiquid(const std::string& planning_group,               
 {
 }
 
+moveit::task_constructor::Stage::pointer createPipetteStage(const std::string& pipette_id, double volume, double speed,
+                                                            std::size_t back_and_forth, bool dispense_all)
+{
+  moveit::task_constructor::Stage::pointer post_approach_stage{ nullptr };
+
+  if (dispense_all && back_and_forth == 0)
+  {
+    post_approach_stage = pipette_p200::moveToSecondStop("dispense_liquid", pipette_id, speed);
+  }
+  else if (dispense_all)
+  {
+    auto serial = std::make_unique<moveit::task_constructor::SerialContainer>("");
+
+    {
+      auto stage = pipette_p200::dispenseVolume("dispense_liquid", pipette_id, volume, speed, back_and_forth - 1);
+      serial->add(std::move(stage));
+    }
+    {
+      auto stage = pipette_p200::moveToSecondStop("dispense_liquid", pipette_id, speed);
+      serial->add(std::move(stage));
+    }
+    post_approach_stage = std::move(serial);
+  }
+  else
+  {
+    post_approach_stage = pipette_p200::dispenseVolume("dispense_liquid", pipette_id, volume, speed, back_and_forth);
+  }
+
+  return std::move(post_approach_stage);
+}
+
 void DispenseLiquid::setupNoContact(moveit::task_constructor::ContainerBase& container,             //
                                     moveit::task_constructor::Stage* monitoring_stage_ptr,          //
                                     moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
@@ -665,11 +696,12 @@ void DispenseLiquid::setupNoContact(moveit::task_constructor::ContainerBase& con
                                     double retreat,                                                 //
                                     double volume,                                                  //
                                     double speed,                                                   //
-                                    std::size_t back_and_forth)
+                                    std::size_t back_and_forth,                                     //
+                                    bool dispense_all)
 
 {
-  auto post_approach_stage =
-      pipette_p200::dispenseVolume("dispense_liquid", pipette_id_.send_command, volume, speed, back_and_forth);
+  moveit::task_constructor::Stage::pointer post_approach_stage =
+      createPipetteStage(pipette_id_.send_command, volume, speed, back_and_forth, dispense_all);
 
   AspirateDispenseBase::setupNoContact(container,                       //
                                        monitoring_stage_ptr,            //
@@ -702,7 +734,8 @@ void DispenseLiquid::setupNoContact(moveit::task_constructor::ContainerBase& con
                                     double retreat,                                                 //
                                     double volume,                                                  //
                                     double speed,                                                   //
-                                    std::size_t back_and_forth)                                     //
+                                    std::size_t back_and_forth,                                     //
+                                    bool dispense_all)
 {
   // split object and element
   std::string_view from_object_sv, from_element_sv;
@@ -742,7 +775,8 @@ void DispenseLiquid::setupNoContact(moveit::task_constructor::ContainerBase& con
                  retreat,                      //
                  volume,                       //
                  speed,                        //
-                 back_and_forth);
+                 back_and_forth,               //
+                 dispense_all);
 
   element_container->addVolume(si_volume);
 }
@@ -760,11 +794,12 @@ void DispenseLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
                                     double retreat,                                                 //
                                     double volume,                                                  //
                                     double speed,                                                   //
-                                    std::size_t back_and_forth)
+                                    std::size_t back_and_forth,                                     //
+                                    bool dispense_all)
 
 {
-  auto post_approach_stage =
-      pipette_p200::dispenseVolume("dispense_liquid", pipette_id_.send_command, volume, speed, back_and_forth);
+  moveit::task_constructor::Stage::pointer post_approach_stage =
+      createPipetteStage(pipette_id_.send_command, volume, speed, back_and_forth, dispense_all);
 
   AspirateDispenseBase::setupInContact(container,                       //
                                        monitoring_stage_ptr,            //
@@ -797,7 +832,8 @@ void DispenseLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
                                     double retreat,                                                 //
                                     double volume,                                                  //
                                     double speed,                                                   //
-                                    std::size_t back_and_forth)
+                                    std::size_t back_and_forth,                                     //
+                                    bool dispense_all)
 {
   // split object and element
   std::string_view from_object_sv, from_element_sv;
@@ -832,7 +868,8 @@ void DispenseLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
                  retreat,               //
                  volume,                //
                  speed,                 //
-                 back_and_forth);
+                 back_and_forth,        //
+                 dispense_all);
 
   element_container->addVolume(si_volume);
 }
@@ -852,7 +889,8 @@ void DispenseLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
                                     double retreat,                                                 //
                                     double volume,                                                  //
                                     double speed,                                                   //
-                                    std::size_t back_and_forth)
+                                    std::size_t back_and_forth,                                     //
+                                    bool dispense_all)
 
 {
   // split object and element
@@ -891,7 +929,8 @@ void DispenseLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
                    retreat,                    //
                    volume,                     //
                    speed,                      //
-                   back_and_forth);
+                   back_and_forth,             //
+                   dispense_all);
   }
   else
   {
@@ -910,7 +949,8 @@ void DispenseLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
                    retreat,                      //
                    volume,                       //
                    speed,                        //
-                   back_and_forth);
+                   back_and_forth,               //
+                   dispense_all);
   }
 
   element_container->addVolume(si_volume);

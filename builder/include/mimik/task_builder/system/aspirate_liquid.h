@@ -202,7 +202,8 @@ public:
                       double retreat,                                                 //
                       double volume,                                                  //
                       double speed,                                                   //
-                      std::size_t back_and_forth = 0);
+                      std::size_t back_and_forth = 0,                                 //
+                      bool dispense_all = true);
 
   void setupNoContact(moveit::task_constructor::ContainerBase& container,             //
                       moveit::task_constructor::Stage* monitoring_stage_ptr,          //
@@ -218,7 +219,8 @@ public:
                       double retreat,                                                 //
                       double volume,                                                  //
                       double speed,                                                   //
-                      std::size_t back_and_forth = 0);
+                      std::size_t back_and_forth = 0,                                 //
+                      bool dispense_all = true);
 
   void setupInContact(moveit::task_constructor::ContainerBase& container,             //
                       moveit::task_constructor::Stage* monitoring_stage_ptr,          //
@@ -233,7 +235,8 @@ public:
                       double retreat,                                                 //
                       double volume,                                                  //
                       double speed,                                                   //
-                      std::size_t back_and_forth = 0);
+                      std::size_t back_and_forth = 0,                                 //
+                      bool dispense_all = true);
 
   void setupInContact(moveit::task_constructor::ContainerBase& container,             //
                       moveit::task_constructor::Stage* monitoring_stage_ptr,          //
@@ -249,7 +252,8 @@ public:
                       double retreat,                                                 //
                       double volume,                                                  //
                       double speed,                                                   //
-                      std::size_t back_and_forth = 0);
+                      std::size_t back_and_forth = 0,                                 //
+                      bool dispense_all = true);
 
   void setupAlternate(moveit::task_constructor::ContainerBase& container,             //
                       moveit::task_constructor::Stage* monitoring_stage_ptr,          //
@@ -266,7 +270,8 @@ public:
                       double retreat,                                                 //
                       double volume,                                                  //
                       double speed,                                                   //
-                      std::size_t back_and_forth = 0);
+                      std::size_t back_and_forth = 0,                                 //
+                      bool dispense_all = true);
 };
 
 }  // namespace task_builder
