@@ -654,6 +654,18 @@ int main(int argc, char** argv)
   // pilz_planner_lin->setPlannerId("RRTConect");
   // pilz_planner_lin->setTimeout(20.0);
 
+  auto cartesian_path_twist = std::make_shared<solvers::CartesianPath>();
+  cartesian_path_twist->properties().set("max_eef_rotation", 0.02);
+  cartesian_path_twist->properties().set("max_eef_translation", 0.0);
+  // cartesian_path_twist->properties().set("translational_precision", 0.001);
+  // cartesian_path_twist->properties().set("rotational_precision", 0.001);
+  // cartesian_path_twist->properties().set("max_resolution", 1e-7);
+
+  // auto cartesian_path_twist =
+  //     std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
+  // cartesian_path_twist->setPlannerId("LIN");
+  cartesian_path_twist->setProperty("max_velocity_scaling_factor", 0.1);
+  cartesian_path_twist->setProperty("max_acceleration_scaling_factor", 0.25);
   auto pilz_planner_lin = std::make_shared<solvers::CartesianPath>();
 
   // auto pilz_planner_lin =
