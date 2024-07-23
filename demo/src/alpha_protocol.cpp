@@ -1208,11 +1208,11 @@ int main(int argc, char** argv)
                               pilz_planner_lin,      //
                               sodf_map,              //
                               from,                  //
-                              to,
-                              pre_approach,  //
-                              approach,      //
-                              pre_retreat,   //
-                              retreat);      //
+                              to,                    //
+                              pre_approach,          //
+                              approach,              //
+                              pre_retreat,           //
+                              retreat);              //
   }
 
   /**
