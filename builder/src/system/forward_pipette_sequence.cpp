@@ -147,7 +147,7 @@ void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& cont
     double speed = aspirate_speed;
     size_t back_and_forth = aspirate_back_and_forth;
 
-    if (parameters.insert_approach_contact == ApproachContactType::NO_CONTACT)
+    if (parameters.aspirate_approach_contact == ApproachContactType::NO_CONTACT)
     {
       aspirate_.setupNoContact(container,                                                       //
                                nullptr,                                                         //
@@ -165,7 +165,7 @@ void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& cont
                                speed,                                                           //
                                back_and_forth);                                                 //
     }
-    else if (parameters.insert_approach_contact == ApproachContactType::WITH_CONTACT)
+    else if (parameters.aspirate_approach_contact == ApproachContactType::WITH_CONTACT)
     {
       aspirate_.setupInContact(container,                                                       //
                                nullptr,                                                         //
@@ -209,11 +209,11 @@ void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& cont
    */
   if (!dispense_from.empty() && !dispense_to.empty())
   {
-    double volume = aspirate_volume + volume_offset_1st_stop;
+    double volume = aspirate_volume;
     double speed = dispense_speed;
     size_t back_and_forth = dispense_back_and_forth;
 
-    if (parameters.insert_approach_contact == ApproachContactType::NO_CONTACT)
+    if (parameters.dispense_approach_contact == ApproachContactType::NO_CONTACT)
     {
       dispense_.setupNoContact(container,                                                       //
                                nullptr,                                                         //
@@ -231,7 +231,7 @@ void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& cont
                                speed,                                                           //
                                back_and_forth);                                                 //
     }
-    else if (parameters.insert_approach_contact == ApproachContactType::WITH_CONTACT)
+    else if (parameters.dispense_approach_contact == ApproachContactType::WITH_CONTACT)
     {
       dispense_.setupInContact(container,                                                       //
                                nullptr,                                                         //
