@@ -124,7 +124,8 @@ void executeTask(moveit::task_constructor::Task& task, ros::NodeHandle& nh)
 
   geometry_msgs::InertiaStamped current_inertia;
   current_inertia.header.frame_id = "ur3_tool0";
-  current_inertia.inertia.m = 2.326725;
+  // current_inertia.inertia.m = 2.326725;
+  current_inertia.inertia.m = 2.45;
   current_inertia.inertia.com.x = -0.028326;
   current_inertia.inertia.com.y = -0.00211;
   current_inertia.inertia.com.z = 0.0919603;
