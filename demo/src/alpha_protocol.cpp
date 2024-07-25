@@ -1862,7 +1862,7 @@ int main(int argc, char** argv)
                                    "electrophoresis/container/A1",  // dispense_to
                                    "tip_C12/insert/tip/into",       // eject_from
                                    "tip_bin/top",                   // eject_to
-                                   volume_offset_1st_stop,          // volume_offset_1st_stop
+                                   0.0,                             // volume_offset_1st_stop
                                    5e-06,                           // aspirate_volume,
                                    0.001,                           // aspirate_speed,
                                    0.001,                           // dispense_speed,
@@ -1881,7 +1881,7 @@ int main(int argc, char** argv)
                                    "electrophoresis/container/B1",  // dispense_to
                                    "tip_D1/insert/tip/into",        // eject_from
                                    "tip_bin/top",                   // eject_to
-                                   volume_offset_1st_stop,          // volume_offset_1st_stop
+                                   0.0,                             // volume_offset_1st_stop
                                    10e-06,                          // aspirate_volume,
                                    0.001,                           // aspirate_speed,
                                    0.001,                           // dispense_speed,
@@ -1900,7 +1900,7 @@ int main(int argc, char** argv)
                                    "electrophoresis/container/C1",  // dispense_to
                                    "tip_D2/insert/tip/into",        // eject_from
                                    "tip_bin/top",                   // eject_to
-                                   volume_offset_1st_stop,          // volume_offset_1st_stop
+                                   0.0,                             // volume_offset_1st_stop
                                    10e-06,                          // aspirate_volume,
                                    0.001,                           // aspirate_speed,
                                    0.001,                           // dispense_speed,
