@@ -48,6 +48,7 @@
 #include <moveit/task_constructor/stages/generate_insertion_pose.h>
 #include <moveit/task_constructor/stages/noop.h>
 
+#include <mimik/task_builder/timeout.h>
 #include <mimik/task_builder/property_names.h>
 #include <mimik/task_builder/system/push_button.h>
 #include <mimik/task_builder/system/grasp.h>
@@ -78,6 +79,7 @@
 #include <sodf/conversion.h>
 
 #include <mimik/task_execution/task_manager.h>
+#include <mimik/task_execution/timeout.h>
 #include <mimik/task_execution/robot/mtc_execute_task_solution.h>
 #include <mimik/task_execution/robot/fzi_cartesian_controllers.h>
 #include <mimik/task_execution/robot/move_to_solution.h>
@@ -147,6 +149,8 @@ void executeTask(moveit::task_constructor::Task& task, ros::NodeHandle& nh)
       std::make_shared<cartesian_feedback::SendGoal>(nh, "/task_space_feedback_server/get_pose_feedback",
                                                      "/task_space_feedback_server/get_twist_feedback",
                                                      "/task_space_feedback_server/get_wrench_feedback");
+  // Miscellaneous
+  auto timeout = std::make_shared<timeout::Timeout>();
 
   // Add controllers
   manager->addController(CONTROLLER_ID::JOINT_POSITION_CONTROLLER, joint_position_controller);
@@ -165,6 +169,8 @@ void executeTask(moveit::task_constructor::Task& task, ros::NodeHandle& nh)
   manager->addController(CONTROLLER_ID::CARTESIAN_FEEDBACK_START, start_cartesian_feedback);
   manager->addController(CONTROLLER_ID::CARTESIAN_FEEDBACK_STOP, stop_cartesian_feedback);
   manager->addController(CONTROLLER_ID::CARTESIAN_FEEDBACK_SEND_GOAL, goal_cartesian_feedback);
+
+  manager->addController(CONTROLLER_ID::TIMEOUT, timeout);
 
   auto callbacks = manager->generateCallbacks(task);
 
@@ -1605,7 +1611,7 @@ int main(int argc, char** argv)
    * Wait for a time period
    */
   {
-
+    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 60);
   }
 
   /**

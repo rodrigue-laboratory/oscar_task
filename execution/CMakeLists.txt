@@ -40,6 +40,7 @@ include_directories(
 add_library(${PROJECT_NAME}
   src/controller_manager.cpp
   src/task_manager.cpp
+  src/timeout.cpp
   src/robot/mtc_execute_task_solution.cpp
   src/robot/fzi_cartesian_controllers.cpp
   src/robot/cartesian_feedback.cpp

@@ -72,6 +72,8 @@ constexpr char ROBOT_SET_IO[] = "ur_set_io";
 constexpr char ROBOT_SET_PAYLOAD[] = "robot_set_payload";
 constexpr char ROBOT_SET_SPEED_SLIDER[] = "robot_set_speed_slider";
 
+constexpr char TIMEOUT[] = "timeout";
+
 }  // namespace CONTROLLER_ID
 
 namespace FZI_CARTESIAN_CONTROLLERS {
