@@ -662,7 +662,7 @@ int main(int argc, char** argv)
   // auto cartesian_path_twist =
   //     std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
   // cartesian_path_twist->setPlannerId("LIN");
-  cartesian_path_twist->setProperty("max_velocity_scaling_factor", 0.1);
+  cartesian_path_twist->setProperty("max_velocity_scaling_factor", 0.5);
   cartesian_path_twist->setProperty("max_acceleration_scaling_factor", 0.25);
 
   auto pilz_planner_lin = std::make_shared<solvers::CartesianPath>();
@@ -677,7 +677,7 @@ int main(int argc, char** argv)
   // auto pilz_planner_lin =
   //     std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
   // pilz_planner_lin->setPlannerId("LIN");
-  pilz_planner_lin->setProperty("max_velocity_scaling_factor", 0.1);
+  pilz_planner_lin->setProperty("max_velocity_scaling_factor", 0.5);
   pilz_planner_lin->setProperty("max_acceleration_scaling_factor", 0.25);
 
   auto pilz_planner_circ =
