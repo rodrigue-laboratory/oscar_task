@@ -5,6 +5,8 @@
 
 #include <moveit/planning_scene/planning_scene.h>
 
+#include <std_msgs/Duration.h>
+
 namespace mimik {
 namespace task_execution {
 
@@ -60,8 +62,13 @@ std::vector<ControllerCallbackPair> TaskManager::generateCallbacks(moveit::task_
     start_scene->setPlanningSceneMsg(solution_msg.start_scene);
   }
 
-  for (const auto& sub_trajectory : solution_msg.sub_trajectory)
+  std::vector<moveit_task_constructor_msgs::SubTrajectory> regroup_subtrajectories;
+  const std::string MTC_EXECUTE_STAGE_ID = "joint_position_controller";
+
+  for (std::size_t i = 0; i < solution_msg.sub_trajectory.size(); ++i)
   {
+    auto& sub_trajectory = solution_msg.sub_trajectory[i];
+
     uint32_t id = sub_trajectory.info.id;
     uint32_t stage_id = sub_trajectory.info.stage_id;
 
@@ -88,14 +95,6 @@ std::vector<ControllerCallbackPair> TaskManager::generateCallbacks(moveit::task_
     }
 
     std::cout << "controller_id: " << controller_id << std::endl;
-
-    SubTaskSolution sub_solution;
-    sub_solution.task_id = solution_msg.task_id;
-    sub_solution.stage_ptr = stage;
-    sub_solution.sub_trajectory_msg = sub_trajectory;
-
-    sub_solution.scene = planning_scene::PlanningScene::clone(start_scene);
-
     // fill out execution callback
     auto it = controller_map_.find(controller_id);
     if (it == controller_map_.end())
@@ -104,6 +103,61 @@ std::vector<ControllerCallbackPair> TaskManager::generateCallbacks(moveit::task_
       controller_callbacks.clear();
       return controller_callbacks;
     }
+
+    // HACK regroup MTC execute task solutions in one call
+    if (i + 1 < solution_msg.sub_trajectory.size())
+    {
+      std::string next_controller_id;
+      auto next_stage_id = solution_msg.sub_trajectory[i + 1].info.stage_id;
+
+      const moveit::task_constructor::Stage* next_stage = task.stages(next_stage_id - 1);
+      if (next_stage)
+        task_builder::getPropertyValue<std::string>(*next_stage, task_builder::property_name::CONTROLLER_ID,
+                                                    next_controller_id);
+
+      if (controller_id == MTC_EXECUTE_STAGE_ID && controller_id == next_controller_id)
+      {
+        if (regroup_subtrajectories.empty())
+          regroup_subtrajectories.push_back(sub_trajectory);
+
+        regroup_subtrajectories.emplace_back(solution_msg.sub_trajectory[i + 1]);
+        continue;
+      }
+    }
+    if (!regroup_subtrajectories.empty())
+    {
+      sub_trajectory = regroup_subtrajectories[0];
+      auto previous_end_time = regroup_subtrajectories[0].trajectory.joint_trajectory.points.back().time_from_start;
+
+      for (std::size_t j = 1; j < regroup_subtrajectories.size(); ++j)
+      {
+        auto current_time = previous_end_time;
+        auto& add_subtrajectory = regroup_subtrajectories[j];
+
+        if (add_subtrajectory.trajectory.joint_trajectory.points.size() <= 1)
+          continue;
+
+        for (std::size_t k = 1; k < add_subtrajectory.trajectory.joint_trajectory.points.size(); ++k)
+        {
+          auto& point = add_subtrajectory.trajectory.joint_trajectory.points[k];
+
+          current_time = previous_end_time + point.time_from_start;
+          point.time_from_start = current_time;
+
+          sub_trajectory.trajectory.joint_trajectory.points.push_back(point);
+        }
+
+        previous_end_time = current_time;
+      }
+      regroup_subtrajectories.clear();
+    }
+
+    SubTaskSolution sub_solution;
+    sub_solution.task_id = solution_msg.task_id;
+    sub_solution.stage_ptr = stage;
+    sub_solution.sub_trajectory_msg = sub_trajectory;
+
+    sub_solution.scene = planning_scene::PlanningScene::clone(start_scene);
 
     auto controller_callback = it->second->generateCallback(sub_solution);
 
