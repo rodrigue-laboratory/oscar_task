@@ -132,7 +132,6 @@ void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& cont
   /**
    * Move to First Stop Pipette
    */
-  if (volume_offset_1st_stop != 0.0)
   {
     auto stage = mimik::task_builder::pipette_p200::moveToFirstStop("move to 1st stop", pipette_id_.send_command,
                                                                     volume_offset_1st_stop,
