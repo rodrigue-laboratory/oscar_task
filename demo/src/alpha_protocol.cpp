@@ -431,7 +431,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     if (!container)
       throw std::runtime_error("Cannot find element ");
 
-    double volume = 0.000500;
+    double volume = 50e-06;
 
     double si_volume = volume * 0.001;
     container->addVolume(si_volume);
