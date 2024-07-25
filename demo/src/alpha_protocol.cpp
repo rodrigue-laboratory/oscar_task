@@ -1958,6 +1958,21 @@ int main(int argc, char** argv)
   }
 
   /**
+   * Close Thermocycler
+   */
+  {
+    biorad::thermocycler_t100::closeLid(*t.stages(),                     //
+                                        MOVEIT_PLANNING::GRIPPER_GROUP,  //
+                                        MOVEIT_PLANNING::GRIPPER_EEF,    //
+                                        ROBOT_LINK::GRIPPER_TCP_LINK,    //
+                                        pilz_planner_lin,                //
+                                        joint_position_id,               //
+                                        gripper_id,                      //
+                                        sodf_map,                        //
+                                        "thermocycler");                 //
+  }
+
+  /**
    *  Move Relative
    */
   {
