@@ -1864,8 +1864,8 @@ int main(int argc, char** argv)
                                    "tip_bin/top",                   // eject_to
                                    0.0,                             // volume_offset_1st_stop
                                    5e-06,                           // aspirate_volume,
-                                   0.001,                           // aspirate_speed,
-                                   0.001,                           // dispense_speed,
+                                   0.0005,                          // aspirate_speed,
+                                   0.0005,                          // dispense_speed,
                                    0,                               // aspirate_back_and_forth)
                                    0,                               // dispense_back_and_forth)
                                    pipette_seq_tube_to_gel);        // params
@@ -1883,8 +1883,8 @@ int main(int argc, char** argv)
                                    "tip_bin/top",                   // eject_to
                                    0.0,                             // volume_offset_1st_stop
                                    10e-06,                          // aspirate_volume,
-                                   0.001,                           // aspirate_speed,
-                                   0.001,                           // dispense_speed,
+                                   0.0005,                          // aspirate_speed,
+                                   0.0005,                          // dispense_speed,
                                    0,                               // aspirate_back_and_forth)
                                    0,                               // dispense_back_and_forth)
                                    pipette_seq_thermo_to_gel);      // params
@@ -1902,8 +1902,8 @@ int main(int argc, char** argv)
                                    "tip_bin/top",                   // eject_to
                                    0.0,                             // volume_offset_1st_stop
                                    10e-06,                          // aspirate_volume,
-                                   0.001,                           // aspirate_speed,
-                                   0.001,                           // dispense_speed,
+                                   0.0005,                          // aspirate_speed,
+                                   0.0005,                          // dispense_speed,
                                    0,                               // aspirate_back_and_forth)
                                    0,                               // dispense_back_and_forth)
                                    pipette_seq_thermo_to_gel);      // params
