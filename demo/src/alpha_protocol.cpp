@@ -2012,6 +2012,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
+    twist.twist.linear.y = -0.244268 - 0.0381396;
     twist.twist.angular.x = 0;
     twist.twist.angular.y = 0;
     twist.twist.angular.z = M_PI_2;
@@ -2055,30 +2056,12 @@ int main(int argc, char** argv)
    *  Move Relative
    */
   {
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
-
-    geometry_msgs::Vector3Stamped direction;
-    direction.header.frame_id = "newport_tabletop";
-    direction.vector.x = 0.0;
-    direction.vector.y = -0.244268 - 0.0381396;
-    direction.vector.z = 0.0;
-    stage->setDirection(direction);
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame("stylus");
-
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-
-  /**
-   *  Move Relative
-   */
-  {
     auto stage =
         std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
+    twist.twist.linear.x = 0.0174885 - -0.342901;
     twist.twist.angular.x = 0;
     twist.twist.angular.y = 0;
     twist.twist.angular.z = M_PI_2;
@@ -2090,24 +2073,6 @@ int main(int argc, char** argv)
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
     t.add(std::move(stage));
   }
-  /**
-   *  Move Relative
-   */
-  {
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
-
-    geometry_msgs::Vector3Stamped direction;
-    direction.header.frame_id = "newport_tabletop";
-    direction.vector.x = 0.0174885 - -0.342901;
-    direction.vector.y = 0.0;
-    direction.vector.z = 0.0;
-    stage->setDirection(direction);
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame("stylus");
-
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
 
   /**
    *  Move Relative
@@ -2118,30 +2083,12 @@ int main(int argc, char** argv)
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
+    twist.twist.linear.z = 0.0657976 - 0.160013;
     twist.twist.angular.x = 0;
     twist.twist.angular.y = -1.2;
     twist.twist.angular.z = 0.0;
     stage->setDirection(twist);
 
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame("stylus");
-
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-
-  /**
-   *  Move Relative
-   */
-  {
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
-
-    geometry_msgs::Vector3Stamped direction;
-    direction.header.frame_id = "newport_tabletop";
-    direction.vector.x = 0.0;
-    direction.vector.y = 0.0;
-    direction.vector.z = 0.0657976 - 0.160013;
-    stage->setDirection(direction);
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
     stage->setIKFrame("stylus");
 
@@ -2191,30 +2138,12 @@ int main(int argc, char** argv)
    *  Move Relative
    */
   {
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
-
-    geometry_msgs::Vector3Stamped direction;
-    direction.header.frame_id = "newport_tabletop";
-    direction.vector.x = 0.0;
-    direction.vector.y = 0.0;
-    direction.vector.z = -(0.0657976 - 0.160013);
-    stage->setDirection(direction);
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame("stylus");
-
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-
-  /**
-   *  Move Relative
-   */
-  {
     auto stage =
         std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
+    twist.twist.linear.z = -(0.0657976 - 0.160013);
     twist.twist.angular.x = 0;
     twist.twist.angular.y = 1.2;
     twist.twist.angular.z = 0.0;
@@ -2231,30 +2160,12 @@ int main(int argc, char** argv)
    *  Move Relative
    */
   {
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
-
-    geometry_msgs::Vector3Stamped direction;
-    direction.header.frame_id = "newport_tabletop";
-    direction.vector.x = -(0.0174885 - -0.342901);
-    direction.vector.y = 0.0;
-    direction.vector.z = 0.0;
-    stage->setDirection(direction);
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame("stylus");
-
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-
-  /**
-   *  Move Relative
-   */
-  {
     auto stage =
         std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
+    twist.twist.linear.x = -(0.0174885 - -0.342901);
     twist.twist.angular.x = 0;
     twist.twist.angular.y = 0;
     twist.twist.angular.z = -M_PI_2;
