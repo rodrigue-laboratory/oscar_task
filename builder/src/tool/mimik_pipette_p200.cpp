@@ -62,7 +62,7 @@ void moveToFirstStop(moveit::task_constructor::PropertyMap& pmap, const std::str
 void moveToSecondStop(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id, double speed)
 {
   ros_robotic_tools::PipetteCommand command;
-  command.action = command.ACTION_MOVE_TO_1ST_STOP;
+  command.action = command.ACTION_MOVE_TO_2ND_STOP;
   command.velocity = speed;
 
   sendCommand(pmap, controller_id, command);
