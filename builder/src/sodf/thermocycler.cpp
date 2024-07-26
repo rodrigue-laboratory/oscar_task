@@ -4,7 +4,6 @@
 #include <sodf/elements/joint.h>
 #include <sodf/elements/mesh.h>
 #include <sodf/elements/button.h>
-#include <enum.h>
 
 using namespace sodf;
 
@@ -17,89 +16,6 @@ constexpr double HMI_HALF_WIDTH = 0.1176 / 2.0;
 constexpr double HMI_HALF_HEIGHT = 0.08888 / 2.0;
 
 }  // namespace
-
-BETTER_ENUM(HMIStates,                           //
-            int,                                 //
-            home = 0,                            //
-            incubate,                            //
-            saved_protocols,                     //
-            incubate_bloc_temperature_keyboard,  //
-            incubate_hold_time_keyboard,         //
-            incubate_lid_temperature_keyboard,   //
-            run,                                 //
-            run_cancelled,                       //
-            popup_before_canceling_run,          //
-            popup_set_run_volume,                //
-            popup_set_run_volume_keyboard        //
-);
-
-BETTER_ENUM(HMIActions,
-            int,  //
-            // home
-            incubate = HMIStates::_size(),  //
-            saved_protocols,                //
-
-            // Bottom UI
-            home,        //
-            view_clock,  //
-            pause,       //
-            skip_step,   //
-            run,         //
-            cancel_run,  //
-
-            // popup
-            yes,  //
-            no,   //
-
-            // Saved Protocols
-            folder_options,  //
-            file_options,    //
-            edit,            //
-            folder_up,       //
-            folder_down,     //
-            recent_folders,  //
-            main_folder,     //
-            folder_1,        // same as recent_folders
-            folder_2,        // same as main_folder
-            folder_3,        //
-            folder_4,        //
-            folder_5,        //
-
-            file_up,    //
-            file_down,  //
-            file_1,     //
-            file_2,     //
-            file_3,     //
-            file_4,     //
-            file_5,     //
-
-            // General Numeric Keyboard
-            zero,       //
-            one,        //
-            two,        //
-            three,      //
-            four,       //
-            five,       //
-            six,        //
-            seven,      //
-            eight,      //
-            nine,       //
-            dot,        //
-            infinity,   //
-            backspace,  //
-            off,        //
-            ok,         //
-            cancel,     //
-
-            // Popup
-            volume,
-            ok_popup,      //
-            cancel_popup,  //
-
-            // Incubate
-            bloc_temperature,  //
-            hold_time,         //
-            lid_temperature);  //
 
 behavior::Action actionFromStringCallback(const std::string& action_string)
 {
