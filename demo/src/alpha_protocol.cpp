@@ -1573,8 +1573,8 @@ int main(int argc, char** argv)
                                           "file_1",                     //
                                           "run",                        //
                                           "volume",                     //
+                                          "two",                        //
                                           "five",                       //
-                                          "zero",                       //
                                           "ok",          "ok_popup" };  //
 
     push_button.pushTouchscreenButtonSequence(*t.stages(),       //
