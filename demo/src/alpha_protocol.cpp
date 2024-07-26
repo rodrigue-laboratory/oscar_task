@@ -75,6 +75,7 @@
 #include <sodf/geometry/transform.h>
 #include <sodf/elements/mesh.h>
 #include <sodf/elements/container.h>
+#include <sodf/elements/touchscreen.h>
 #include <sodf/elements/transform.h>
 #include <sodf/conversion.h>
 
@@ -194,6 +195,15 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     object_map.emplace(thermocycler->id(), thermocycler);
 
     sodfToMoveit(thermocycler, object_map, collision_objects);
+
+    // Set touchscreen to incubate state
+    auto touchscreen = thermocycler->getElement<sodf::elements::Touchscreen>("touchscreen/center");
+    if (!touchscreen)
+      throw std::runtime_error("Cannot find element touchscreen/center");
+
+    sodf::behavior::State state = mimik::task_builder::HMIStates::run;  //
+
+    touchscreen->setCurrentState(state);
   }
 
   // PCR
