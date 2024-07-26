@@ -1365,6 +1365,73 @@ int main(int argc, char** argv)
   }
 
   /**
+   * Prepare reaction2
+   *
+   * - 1ul from Template_1 to Reaction_1
+   * - 1ul from Primer_1_F to Reaction_1
+   * - 1ul from Primer_1_R to Reaction_1
+   *
+   */
+  {
+    forward_pipette_sequence.setup(*t.stages(),                    //
+                                   pilz_planner_lin,               //
+                                   sodf_map,                       //
+                                   "pipette_tcp",                  // insert_from
+                                   "tip_C8/insert/head/top/from",  // insert_to
+                                   "tip_C8/insert/tip/into",       // aspirate_from
+                                   "pcr/container/D1",             // aspirate_to
+                                   "tip_C8/insert/tip/into",       // dispense_from
+                                   "pcr/container/H1",             // dispense_to
+                                   "tip_C8/insert/tip/into",       // eject_from
+                                   "tip_bin/top",                  // eject_to
+                                   volume_offset_1st_stop,         // volume_offset_1st_stop
+                                   1e-06,                          // aspirate_volume,
+                                   0.001,                          // aspirate_speed,
+                                   0.001,                          // dispense_speed,
+                                   0,                              // aspirate_back_and_forth)
+                                   0,                              // dispense_back_and_forth)
+                                   pipette_seq_on_thermo);         // params
+
+    forward_pipette_sequence.setup(*t.stages(),                    //
+                                   pilz_planner_lin,               //
+                                   sodf_map,                       //
+                                   "pipette_tcp",                  // insert_from
+                                   "tip_C9/insert/head/top/from",  // insert_to
+                                   "tip_C9/insert/tip/into",       // aspirate_from
+                                   "pcr/container/D2",             // aspirate_to
+                                   "tip_C9/insert/tip/into",       // dispense_from
+                                   "pcr/container/H1",             // dispense_to
+                                   "tip_C9/insert/tip/into",       // eject_from
+                                   "tip_bin/top",                  // eject_to
+                                   volume_offset_1st_stop,         // volume_offset_1st_stop
+                                   1e-06,                          // aspirate_volume,
+                                   0.001,                          // aspirate_speed,
+                                   0.001,                          // dispense_speed,
+                                   0,                              // aspirate_back_and_forth)
+                                   0,                              // dispense_back_and_forth)
+                                   pipette_seq_on_thermo);         // params
+
+    forward_pipette_sequence.setup(*t.stages(),                                   //
+                                   pilz_planner_lin,                              //
+                                   sodf_map,                                      //
+                                   "pipette_tcp",                                 // insert_from
+                                   "tip_C10/insert/head/top/from",                // insert_to
+                                   "tip_C10/insert/tip/into",                     // aspirate_from
+                                   "pcr/container/D3",                            // aspirate_to
+                                   "tip_C10/insert/tip/into",                     // dispense_from
+                                   "pcr/container/H1",                            // dispense_to
+                                   "tip_C10/insert/tip/into",                     // eject_from
+                                   "tip_bin/top",                                 // eject_to
+                                   volume_offset_1st_stop + 10e-06,               // volume_offset_1st_stop
+                                   1e-06,                                         // aspirate_volume,
+                                   0.001,                                         // aspirate_speed,
+                                   mimik::task_builder::pipette_p200::MAX_SPEED,  // dispense_speed,
+                                   0,                                             // aspirate_back_and_forth)
+                                   5,                                             // dispense_back_and_forth)
+                                   pipette_seq_on_thermo);                        // params
+  }
+
+  /**
    * Switch Tool: pipette to gripper
    *
    * Helps IK solver find a pose
@@ -1680,86 +1747,86 @@ int main(int argc, char** argv)
    * Pipette 5 uL from sucrose loading dye to gel1 and gel2
    */
   {
-    forward_pipette_sequence.setup(*t.stages(),                    //
-                                   pilz_planner_lin,               //
-                                   sodf_map,                       //
-                                   "pipette_tcp",                  // insert_from
-                                   "tip_C8/insert/head/top/from",  // insert_to
-                                   "tip_C8/insert/tip/into",       // aspirate_from
-                                   "tube_sld/container",           // aspirate_to
-                                   "tip_C8/insert/tip/into",       // dispense_from
-                                   "pcr/container/G3",             // dispense_to
-                                   "tip_C8/insert/tip/into",       // eject_from
-                                   "tip_bin/top",                  // eject_to
-                                   volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   5e-06,                          // aspirate_volume,
-                                   0.001,                          // aspirate_speed,
-                                   0.001,                          // dispense_speed,
-                                   0,                              // aspirate_back_and_forth)
-                                   0,                              // dispense_back_and_forth)
-                                   pipette_seq_tube_to_thermo);    // params
-
-    forward_pipette_sequence.setup(*t.stages(),                    //
-                                   pilz_planner_lin,               //
-                                   sodf_map,                       //
-                                   "pipette_tcp",                  // insert_from
-                                   "tip_C9/insert/head/top/from",  // insert_to
-                                   "tip_C9/insert/tip/into",       // aspirate_from
-                                   "tube_sld/container",           // aspirate_to
-                                   "tip_C9/insert/tip/into",       // dispense_from
-                                   "pcr/container/H3",             // dispense_to
-                                   "tip_C9/insert/tip/into",       // eject_from
-                                   "tip_bin/top",                  // eject_to
-                                   volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   5e-06,                          // aspirate_volume,
-                                   0.001,                          // aspirate_speed,
-                                   0.001,                          // dispense_speed,
-                                   0,                              // aspirate_back_and_forth)
-                                   0,                              // dispense_back_and_forth)
-                                   pipette_seq_tube_to_thermo);    // params
-  }
-
-  /**
-   * Pipette 5 uL from Reaction1/2 to gel1/2
-   */
-  {
-    forward_pipette_sequence.setup(*t.stages(),                     //
-                                   pilz_planner_lin,                //
-                                   sodf_map,                        //
-                                   "pipette_tcp",                   // insert_from
-                                   "tip_C10/insert/head/top/from",  // insert_to
-                                   "tip_C10/insert/tip/into",       // aspirate_from
-                                   "pcr/container/G1",              // aspirate_to
-                                   "tip_C10/insert/tip/into",       // dispense_from
-                                   "pcr/container/G3",              // dispense_to
-                                   "tip_C10/insert/tip/into",       // eject_from
-                                   "tip_bin/top",                   // eject_to
-                                   volume_offset_1st_stop,          // volume_offset_1st_stop
-                                   5e-06,                           // aspirate_volume,
-                                   0.01,                            // aspirate_speed,
-                                   0.01,                            // dispense_speed,
-                                   0,                               // aspirate_back_and_forth)
-                                   5,                               // dispense_back_and_forth)
-                                   pipette_seq_on_thermo);          // params
-
     forward_pipette_sequence.setup(*t.stages(),                     //
                                    pilz_planner_lin,                //
                                    sodf_map,                        //
                                    "pipette_tcp",                   // insert_from
                                    "tip_C11/insert/head/top/from",  // insert_to
                                    "tip_C11/insert/tip/into",       // aspirate_from
-                                   "pcr/container/H1",              // aspirate_to
+                                   "tube_sld/container",            // aspirate_to
                                    "tip_C11/insert/tip/into",       // dispense_from
-                                   "pcr/container/H3",              // dispense_to
+                                   "pcr/container/G3",              // dispense_to
                                    "tip_C11/insert/tip/into",       // eject_from
                                    "tip_bin/top",                   // eject_to
                                    volume_offset_1st_stop,          // volume_offset_1st_stop
                                    5e-06,                           // aspirate_volume,
-                                   0.01,                            // aspirate_speed,
-                                   0.01,                            // dispense_speed,
+                                   0.001,                           // aspirate_speed,
+                                   0.001,                           // dispense_speed,
                                    0,                               // aspirate_back_and_forth)
-                                   5,                               // dispense_back_and_forth)
-                                   pipette_seq_on_thermo);          // params
+                                   0,                               // dispense_back_and_forth)
+                                   pipette_seq_tube_to_thermo);     // params
+
+    forward_pipette_sequence.setup(*t.stages(),                     //
+                                   pilz_planner_lin,                //
+                                   sodf_map,                        //
+                                   "pipette_tcp",                   // insert_from
+                                   "tip_C12/insert/head/top/from",  // insert_to
+                                   "tip_C12/insert/tip/into",       // aspirate_from
+                                   "tube_sld/container",            // aspirate_to
+                                   "tip_C12/insert/tip/into",       // dispense_from
+                                   "pcr/container/H3",              // dispense_to
+                                   "tip_C12/insert/tip/into",       // eject_from
+                                   "tip_bin/top",                   // eject_to
+                                   volume_offset_1st_stop,          // volume_offset_1st_stop
+                                   5e-06,                           // aspirate_volume,
+                                   0.001,                           // aspirate_speed,
+                                   0.001,                           // dispense_speed,
+                                   0,                               // aspirate_back_and_forth)
+                                   0,                               // dispense_back_and_forth)
+                                   pipette_seq_tube_to_thermo);     // params
+  }
+
+  /**
+   * Pipette 5 uL from Reaction1/2 to gel1/2
+   */
+  {
+    forward_pipette_sequence.setup(*t.stages(),                    //
+                                   pilz_planner_lin,               //
+                                   sodf_map,                       //
+                                   "pipette_tcp",                  // insert_from
+                                   "tip_D1/insert/head/top/from",  // insert_to
+                                   "tip_D1/insert/tip/into",       // aspirate_from
+                                   "pcr/container/G1",             // aspirate_to
+                                   "tip_D1/insert/tip/into",       // dispense_from
+                                   "pcr/container/G3",             // dispense_to
+                                   "tip_D1/insert/tip/into",       // eject_from
+                                   "tip_bin/top",                  // eject_to
+                                   volume_offset_1st_stop,         // volume_offset_1st_stop
+                                   5e-06,                          // aspirate_volume,
+                                   0.01,                           // aspirate_speed,
+                                   0.01,                           // dispense_speed,
+                                   0,                              // aspirate_back_and_forth)
+                                   5,                              // dispense_back_and_forth)
+                                   pipette_seq_on_thermo);         // params
+
+    forward_pipette_sequence.setup(*t.stages(),                    //
+                                   pilz_planner_lin,               //
+                                   sodf_map,                       //
+                                   "pipette_tcp",                  // insert_from
+                                   "tip_D2/insert/head/top/from",  // insert_to
+                                   "tip_D2/insert/tip/into",       // aspirate_from
+                                   "pcr/container/H1",             // aspirate_to
+                                   "tip_D2/insert/tip/into",       // dispense_from
+                                   "pcr/container/H3",             // dispense_to
+                                   "tip_D2/insert/tip/into",       // eject_from
+                                   "tip_bin/top",                  // eject_to
+                                   volume_offset_1st_stop,         // volume_offset_1st_stop
+                                   5e-06,                          // aspirate_volume,
+                                   0.01,                           // aspirate_speed,
+                                   0.01,                           // dispense_speed,
+                                   0,                              // aspirate_back_and_forth)
+                                   5,                              // dispense_back_and_forth)
+                                   pipette_seq_on_thermo);         // params
   }
 
   /**
@@ -1770,12 +1837,12 @@ int main(int argc, char** argv)
                                    pilz_planner_lin,                //
                                    sodf_map,                        //
                                    "pipette_tcp",                   // insert_from
-                                   "tip_C12/insert/head/top/from",  // insert_to
-                                   "tip_C12/insert/tip/into",       // aspirate_from
+                                   "tip_D3/insert/head/top/from",   // insert_to
+                                   "tip_D3/insert/tip/into",        // aspirate_from
                                    "tube_ladder/container",         // aspirate_to
-                                   "tip_C12/insert/tip/into",       // dispense_from
+                                   "tip_D3/insert/tip/into",        // dispense_from
                                    "electrophoresis/container/A1",  // dispense_to
-                                   "tip_C12/insert/tip/into",       // eject_from
+                                   "tip_D3/insert/tip/into",        // eject_from
                                    "tip_bin/top",                   // eject_to
                                    0.0,                             // volume_offset_1st_stop
                                    5e-06,                           // aspirate_volume,
@@ -1789,12 +1856,12 @@ int main(int argc, char** argv)
                                    pilz_planner_lin,                //
                                    sodf_map,                        //
                                    "pipette_tcp",                   // insert_from
-                                   "tip_D1/insert/head/top/from",   // insert_to
-                                   "tip_D1/insert/tip/into",        // aspirate_from
+                                   "tip_D4/insert/head/top/from",   // insert_to
+                                   "tip_D4/insert/tip/into",        // aspirate_from
                                    "pcr/container/G3",              // aspirate_to
-                                   "tip_D1/insert/tip/into",        // dispense_from
+                                   "tip_D4/insert/tip/into",        // dispense_from
                                    "electrophoresis/container/B1",  // dispense_to
-                                   "tip_D1/insert/tip/into",        // eject_from
+                                   "tip_D4/insert/tip/into",        // eject_from
                                    "tip_bin/top",                   // eject_to
                                    0.0,                             // volume_offset_1st_stop
                                    10e-06,                          // aspirate_volume,
@@ -1808,12 +1875,12 @@ int main(int argc, char** argv)
                                    pilz_planner_lin,                //
                                    sodf_map,                        //
                                    "pipette_tcp",                   // insert_from
-                                   "tip_D2/insert/head/top/from",   // insert_to
-                                   "tip_D2/insert/tip/into",        // aspirate_from
+                                   "tip_D5/insert/head/top/from",   // insert_to
+                                   "tip_D5/insert/tip/into",        // aspirate_from
                                    "pcr/container/H3",              // aspirate_to
-                                   "tip_D2/insert/tip/into",        // dispense_from
+                                   "tip_D5/insert/tip/into",        // dispense_from
                                    "electrophoresis/container/C1",  // dispense_to
-                                   "tip_D2/insert/tip/into",        // eject_from
+                                   "tip_D5/insert/tip/into",        // eject_from
                                    "tip_bin/top",                   // eject_to
                                    0.0,                             // volume_offset_1st_stop
                                    10e-06,                          // aspirate_volume,
