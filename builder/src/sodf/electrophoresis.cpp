@@ -14,6 +14,8 @@ sodf::ObjectPtr createBioradMiniSubCellGT(const sodf::ObjectID& id, const sodf::
   // Element -> Mesh
   {
     KDL::Frame frame;
+    // TODO remove when table is calibrated
+    frame.p = KDL::Vector(0.0, 0.003, 0.0);
 
     auto tf = geometry::Transform(frame, "mesh", "root");
     std::string url = "package://mimik_description/meshes/biorad/mini_sub_cell_gt/collision/60.stl";
