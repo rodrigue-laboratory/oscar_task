@@ -48,6 +48,7 @@
 #include <moveit/task_constructor/stages/generate_insertion_pose.h>
 #include <moveit/task_constructor/stages/noop.h>
 
+#include <mimik/task_builder/pause.h>
 #include <mimik/task_builder/timeout.h>
 #include <mimik/task_builder/property_names.h>
 #include <mimik/task_builder/system/push_button.h>
@@ -79,6 +80,7 @@
 #include <sodf/elements/transform.h>
 #include <sodf/conversion.h>
 
+#include <mimik/task_execution/pause.h>
 #include <mimik/task_execution/task_manager.h>
 #include <mimik/task_execution/timeout.h>
 #include <mimik/task_execution/robot/mtc_execute_task_solution.h>
@@ -152,6 +154,7 @@ void executeTask(moveit::task_constructor::Task& task, ros::NodeHandle& nh)
                                                      "/task_space_feedback_server/get_wrench_feedback");
   // Miscellaneous
   auto timeout = std::make_shared<timeout::Timeout>();
+  auto pause = std::make_shared<pause::Pause>();
 
   // Add controllers
   manager->addController(CONTROLLER_ID::JOINT_POSITION_CONTROLLER, joint_position_controller);
@@ -172,6 +175,7 @@ void executeTask(moveit::task_constructor::Task& task, ros::NodeHandle& nh)
   manager->addController(CONTROLLER_ID::CARTESIAN_FEEDBACK_SEND_GOAL, goal_cartesian_feedback);
 
   manager->addController(CONTROLLER_ID::TIMEOUT, timeout);
+  manager->addController(CONTROLLER_ID::PAUSE, pause);
 
   auto callbacks = manager->generateCallbacks(task);
 
@@ -1998,6 +2002,13 @@ int main(int argc, char** argv)
                                 retreat,               //
                                 grasp_speed,           //
                                 grasp_force_scaling);  //
+  }
+
+  /**
+   * Pause the system
+   */
+  {
+    mimik::task_builder::pause::setPause(*t.stages(), CONTROLLER_ID::PAUSE);
   }
 
   /**

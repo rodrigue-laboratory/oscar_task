@@ -39,6 +39,7 @@ include_directories(
 
 add_library(${PROJECT_NAME}
   src/controller_manager.cpp
+  src/pause.cpp
   src/task_manager.cpp
   src/timeout.cpp
   src/robot/mtc_execute_task_solution.cpp

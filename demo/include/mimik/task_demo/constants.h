@@ -73,6 +73,7 @@ constexpr char ROBOT_SET_PAYLOAD[] = "robot_set_payload";
 constexpr char ROBOT_SET_SPEED_SLIDER[] = "robot_set_speed_slider";
 
 constexpr char TIMEOUT[] = "timeout";
+constexpr char PAUSE[] = "pause";
 
 }  // namespace CONTROLLER_ID
 

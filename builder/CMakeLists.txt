@@ -43,6 +43,7 @@ include_directories(
 add_library(${PROJECT_NAME}
   src/predicates.cpp
   src/stage_wrapper.cpp
+  src/pause.cpp
   src/timeout.cpp
 
   src/primitive/grasp_object.cpp
