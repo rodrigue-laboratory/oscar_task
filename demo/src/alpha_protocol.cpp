@@ -33,7 +33,7 @@
  *********************************************************************/
 
 /* Author: Captain Yoshi
-   Desc: Insert a tip into the digital pipette shaft
+   Desc: Alpha protocol: Amplification of two DNA fragments and size verification using agarose gel electrophoresis.
 */
 
 // ROS
