@@ -71,6 +71,7 @@ add_library(${PROJECT_NAME}
   src/system/push_button.cpp
 
   src/sodf/electrophoresis.cpp
+  src/sodf/newport.cpp
   src/sodf/pcr.cpp
   src/sodf/thermocycler.cpp
   src/sodf/tip.cpp
