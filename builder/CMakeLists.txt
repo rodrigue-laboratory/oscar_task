@@ -72,7 +72,9 @@ add_library(${PROJECT_NAME}
 
   src/sodf/electrophoresis.cpp
   src/sodf/newport.cpp
+  src/sodf/petri.cpp
   src/sodf/pcr.cpp
+  src/sodf/reservoir.cpp
   src/sodf/thermocycler.cpp
   src/sodf/tip.cpp
   src/sodf/tube.cpp
