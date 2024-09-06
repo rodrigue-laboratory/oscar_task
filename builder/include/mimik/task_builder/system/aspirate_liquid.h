@@ -40,10 +40,7 @@ protected:
                       double pre_approach,                                               //
                       double approach,                                                   //
                       double pre_retreat,                                                //
-                      double retreat,                                                    //
-                      double volume,                                                     //
-                      double speed,                                                      //
-                      std::size_t back_and_forth = 0);
+                      double retreat);                                                   //
 
   void setupInContact(moveit::task_constructor::ContainerBase& container,                //
                       moveit::task_constructor::Stage* monitoring_stage_ptr,             //
@@ -56,10 +53,7 @@ protected:
                       double pre_approach,                                               //
                       double approach,                                                   //
                       double pre_retreat,                                                //
-                      double retreat,                                                    //
-                      double volume,                                                     //
-                      double speed,                                                      //
-                      std::size_t back_and_forth = 0);
+                      double retreat);                                                   //
 
 protected:
   const std::string planning_group_;
@@ -202,7 +196,9 @@ public:
                       double retreat,                                                 //
                       double volume,                                                  //
                       double speed,                                                   //
-                      std::size_t back_and_forth = 0,                                 //
+                      double mix_volume = 0,                                          //
+                      double mix_speed = 0,                                           //
+                      std::size_t mix_back_and_forth = 0,                             //
                       bool dispense_all = true);
 
   void setupNoContact(moveit::task_constructor::ContainerBase& container,             //
@@ -219,7 +215,9 @@ public:
                       double retreat,                                                 //
                       double volume,                                                  //
                       double speed,                                                   //
-                      std::size_t back_and_forth = 0,                                 //
+                      double mix_volume = 0,                                          //
+                      double mix_speed = 0,                                           //
+                      std::size_t mix_back_and_forth = 0,                             //
                       bool dispense_all = true);
 
   void setupInContact(moveit::task_constructor::ContainerBase& container,             //
@@ -235,7 +233,9 @@ public:
                       double retreat,                                                 //
                       double volume,                                                  //
                       double speed,                                                   //
-                      std::size_t back_and_forth = 0,                                 //
+                      double mix_volume = 0,                                          //
+                      double mix_speed = 0,                                           //
+                      std::size_t mix_back_and_forth = 0,                             //
                       bool dispense_all = true);
 
   void setupInContact(moveit::task_constructor::ContainerBase& container,             //
@@ -252,7 +252,9 @@ public:
                       double retreat,                                                 //
                       double volume,                                                  //
                       double speed,                                                   //
-                      std::size_t back_and_forth = 0,                                 //
+                      double mix_volume = 0,                                          //
+                      double mix_speed = 0,                                           //
+                      std::size_t mix_back_and_forth = 0,                             //
                       bool dispense_all = true);
 
   void setupAlternate(moveit::task_constructor::ContainerBase& container,             //
@@ -270,7 +272,9 @@ public:
                       double retreat,                                                 //
                       double volume,                                                  //
                       double speed,                                                   //
-                      std::size_t back_and_forth = 0,                                 //
+                      double mix_volume = 0,                                          //
+                      double mix_speed = 0,                                           //
+                      std::size_t mix_back_and_forth = 0,                             //
                       bool dispense_all = true);
 };
 

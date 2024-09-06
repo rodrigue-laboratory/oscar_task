@@ -24,26 +24,63 @@ void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& cont
                                    double volume_offset_1st_stop,                                  //
                                    double aspirate_volume,                                         //
                                    double aspirate_speed,                                          //
-                                   double aspirate_back_and_forth,                                 //
                                    const Parameters& parameters)
 {
-  setup(container,                //
-        solver,                   //
-        sodf_map,                 //
-        insert_from,              //
-        insert_to,                //
-        aspirate_from,            //
-        aspirate_to,              //
-        "",                       //
-        "",                       //
-        "",                       //
-        "",                       //
-        volume_offset_1st_stop,   //
-        aspirate_volume,          //
-        aspirate_speed,           //
-        0.0,                      //
-        aspirate_back_and_forth,  //
-        0.0,                      //
+  setup(container,               //
+        solver,                  //
+        sodf_map,                //
+        insert_from,             //
+        insert_to,               //
+        aspirate_from,           //
+        aspirate_to,             //
+        "",                      //
+        "",                      //
+        "",                      //
+        "",                      //
+        volume_offset_1st_stop,  //
+        aspirate_volume,         //
+        aspirate_speed,          //
+        0.0,                     //
+        0.0,                     //
+        0.0,                     //
+        0.0,                     //
+        0.0,                     //
+        parameters);
+}
+
+void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& container,             //
+                                   moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                   sodf::ObjectMap& sodf_map,                                      //
+                                   const std::string& insert_from,                                 //
+                                   const std::string& insert_to,                                   //
+                                   const std::string& aspirate_from,                               //
+                                   const std::string& aspirate_to,                                 //
+                                   const std::string& dispense_from,                               //
+                                   const std::string& dispense_to,                                 //
+                                   double volume_offset_1st_stop,                                  //
+                                   double volume,                                                  //
+                                   double speed,                                                   //
+                                   const Parameters& parameters)
+{
+  setup(container,               //
+        solver,                  //
+        sodf_map,                //
+        insert_from,             //
+        insert_to,               //
+        aspirate_from,           //
+        aspirate_to,             //
+        dispense_from,           //
+        dispense_to,             //
+        "",                      //
+        "",                      //
+        volume_offset_1st_stop,  //
+        volume,                  //
+        speed,                   //
+        volume,                  //
+        speed,                   //
+        0.0,                     //
+        0.0,                     //
+        0.0,                     //
         parameters);
 }
 
@@ -59,29 +96,108 @@ void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& cont
                                    double volume_offset_1st_stop,                                  //
                                    double aspirate_volume,                                         //
                                    double aspirate_speed,                                          //
+                                   double dispense_volume,                                         //
                                    double dispense_speed,                                          //
-                                   double aspirate_back_and_forth,                                 //
-                                   double dispense_back_and_forth,                                 //
                                    const Parameters& parameters)
-
 {
-  setup(container,                //
-        solver,                   //
-        sodf_map,                 //
-        insert_from,              //
-        insert_to,                //
-        aspirate_from,            //
-        aspirate_to,              //
-        dispense_from,            //
-        dispense_to,              //
-        "",                       //
-        "",                       //
-        volume_offset_1st_stop,   //
-        aspirate_volume,          //
-        aspirate_speed,           //
-        dispense_speed,           //
-        aspirate_back_and_forth,  //
-        dispense_back_and_forth,  //
+  setup(container,               //
+        solver,                  //
+        sodf_map,                //
+        insert_from,             //
+        insert_to,               //
+        aspirate_from,           //
+        aspirate_to,             //
+        dispense_from,           //
+        dispense_to,             //
+        "",                      //
+        "",                      //
+        volume_offset_1st_stop,  //
+        aspirate_volume,         //
+        aspirate_speed,          //
+        dispense_volume,         //
+        dispense_speed,          //
+        0.0,                     //
+        0.0,                     //
+        0.0,                     //
+        parameters);
+}
+
+void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& container,             //
+                                   moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                   sodf::ObjectMap& sodf_map,                                      //
+                                   const std::string& insert_from,                                 //
+                                   const std::string& insert_to,                                   //
+                                   const std::string& aspirate_from,                               //
+                                   const std::string& aspirate_to,                                 //
+                                   const std::string& dispense_from,                               //
+                                   const std::string& dispense_to,                                 //
+                                   double volume_offset_1st_stop,                                  //
+                                   double aspirate_volume,                                         //
+                                   double aspirate_speed,                                          //
+                                   double dispense_volume,                                         //
+                                   double dispense_speed,                                          //
+                                   double mix_volume,                                              //
+                                   double mix_speed,                                               //
+                                   std::size_t mix_back_and_forth,                                 //
+                                   const Parameters& parameters)
+{
+  setup(container,               //
+        solver,                  //
+        sodf_map,                //
+        insert_from,             //
+        insert_to,               //
+        aspirate_from,           //
+        aspirate_to,             //
+        dispense_from,           //
+        dispense_to,             //
+        "",                      //
+        "",                      //
+        volume_offset_1st_stop,  //
+        aspirate_volume,         //
+        aspirate_speed,          //
+        dispense_volume,         //
+        dispense_speed,          //
+        mix_volume,              //
+        mix_speed,               //
+        mix_back_and_forth,      //
+        parameters);
+}
+
+void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& container,             //
+                                   moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                   sodf::ObjectMap& sodf_map,                                      //
+                                   const std::string& insert_from,                                 //
+                                   const std::string& insert_to,                                   //
+                                   const std::string& aspirate_from,                               //
+                                   const std::string& aspirate_to,                                 //
+                                   const std::string& dispense_from,                               //
+                                   const std::string& dispense_to,                                 //
+                                   const std::string& eject_from,                                  //
+                                   const std::string& eject_to,                                    //
+                                   double volume_offset_1st_stop,                                  //
+                                   double volume,                                                  //
+                                   double speed,                                                   //
+                                   const Parameters& parameters)
+{
+  setup(container,               //
+        solver,                  //
+        sodf_map,                //
+        insert_from,             //
+        insert_to,               //
+        aspirate_from,           //
+        aspirate_to,             //
+        dispense_from,           //
+        dispense_to,             //
+        eject_from,              //
+        eject_to,                //
+        volume_offset_1st_stop,  //
+        volume,                  //
+        speed,                   //
+        volume,                  //
+        speed,                   //
+        0.0,                     //
+        0.0,                     //
+        0.0,                     //
         parameters);
 }
 
@@ -99,9 +215,92 @@ void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& cont
                                    double volume_offset_1st_stop,                                  //
                                    double aspirate_volume,                                         //
                                    double aspirate_speed,                                          //
+                                   double dispense_volume,                                         //
                                    double dispense_speed,                                          //
-                                   double aspirate_back_and_forth,                                 //
-                                   double dispense_back_and_forth,                                 //
+                                   const Parameters& parameters)
+{
+  setup(container,               //
+        solver,                  //
+        sodf_map,                //
+        insert_from,             //
+        insert_to,               //
+        aspirate_from,           //
+        aspirate_to,             //
+        dispense_from,           //
+        dispense_to,             //
+        eject_from,              //
+        eject_to,                //
+        volume_offset_1st_stop,  //
+        aspirate_volume,         //
+        aspirate_speed,          //
+        dispense_volume,         //
+        dispense_speed,          //
+        0.0,                     //
+        0.0,                     //
+        0.0,                     //
+        parameters);
+}
+
+void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& container,             //
+                                   moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                   sodf::ObjectMap& sodf_map,                                      //
+                                   const std::string& insert_from,                                 //
+                                   const std::string& insert_to,                                   //
+                                   const std::string& aspirate_from,                               //
+                                   const std::string& aspirate_to,                                 //
+                                   const std::string& dispense_from,                               //
+                                   const std::string& dispense_to,                                 //
+                                   const std::string& eject_from,                                  //
+                                   const std::string& eject_to,                                    //
+                                   double volume_offset_1st_stop,                                  //
+                                   double volume,                                                  //
+                                   double speed,                                                   //
+                                   double mix_volume,                                              //
+                                   double mix_speed,                                               //
+                                   std::size_t mix_back_and_forth,                                 //
+                                   const Parameters& parameters)
+{
+  setup(container,               //
+        solver,                  //
+        sodf_map,                //
+        insert_from,             //
+        insert_to,               //
+        aspirate_from,           //
+        aspirate_to,             //
+        dispense_from,           //
+        dispense_to,             //
+        eject_from,              //
+        eject_to,                //
+        volume_offset_1st_stop,  //
+        volume,                  //
+        speed,                   //
+        volume,                  //
+        speed,                   //
+        mix_volume,              //
+        mix_speed,               //
+        mix_back_and_forth,      //
+        parameters);
+}
+
+void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& container,             //
+                                   moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                   sodf::ObjectMap& sodf_map,                                      //
+                                   const std::string& insert_from,                                 //
+                                   const std::string& insert_to,                                   //
+                                   const std::string& aspirate_from,                               //
+                                   const std::string& aspirate_to,                                 //
+                                   const std::string& dispense_from,                               //
+                                   const std::string& dispense_to,                                 //
+                                   const std::string& eject_from,                                  //
+                                   const std::string& eject_to,                                    //
+                                   double volume_offset_1st_stop,                                  //
+                                   double aspirate_volume,                                         //
+                                   double aspirate_speed,                                          //
+                                   double dispense_volume,                                         //
+                                   double dispense_speed,                                          //
+                                   double mix_volume,                                              //
+                                   double mix_speed,                                               //
+                                   std::size_t mix_back_and_forth,                                 //
                                    const Parameters& parameters)
 {
   /**
@@ -145,7 +344,7 @@ void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& cont
   {
     double volume = aspirate_volume;
     double speed = aspirate_speed;
-    size_t back_and_forth = aspirate_back_and_forth;
+    size_t back_and_forth = 0.0;
 
     if (parameters.aspirate_approach_contact == ApproachContactType::NO_CONTACT)
     {
@@ -209,10 +408,6 @@ void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& cont
    */
   if (!dispense_from.empty() && !dispense_to.empty())
   {
-    double volume = aspirate_volume;
-    double speed = dispense_speed;
-    size_t back_and_forth = dispense_back_and_forth;
-
     if (parameters.dispense_approach_contact == ApproachContactType::NO_CONTACT)
     {
       dispense_.setupNoContact(container,                                                       //
@@ -227,9 +422,11 @@ void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& cont
                                parameters.dispense_distance.approach,                           //
                                parameters.dispense_distance.pre_retreat,                        //
                                parameters.dispense_distance.retreat,                            //
-                               volume,                                                          //
-                               speed,                                                           //
-                               back_and_forth);                                                 //
+                               dispense_volume,                                                 //
+                               dispense_speed,                                                  //
+                               mix_volume,                                                      //
+                               mix_speed,                                                       //
+                               mix_back_and_forth);                                             //
     }
     else if (parameters.dispense_approach_contact == ApproachContactType::WITH_CONTACT)
     {
@@ -245,9 +442,11 @@ void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& cont
                                parameters.dispense_distance.approach,                           //
                                parameters.dispense_distance.pre_retreat,                        //
                                parameters.dispense_distance.retreat,                            //
-                               volume,                                                          //
-                               speed,                                                           //
-                               back_and_forth);                                                 //
+                               dispense_volume,                                                 //
+                               dispense_speed,                                                  //
+                               mix_volume,                                                      //
+                               mix_speed,                                                       //
+                               mix_back_and_forth);                                             //
     }
     else
     {
@@ -264,9 +463,11 @@ void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& cont
                                parameters.dispense_distance.approach,                           //
                                parameters.dispense_distance.pre_retreat,                        //
                                parameters.dispense_distance.retreat,                            //
-                               volume,                                                          //
-                               speed,                                                           //
-                               back_and_forth);                                                 //
+                               dispense_volume,                                                 //
+                               dispense_speed,                                                  //
+                               mix_volume,                                                      //
+                               mix_speed,                                                       //
+                               mix_back_and_forth);                                             //
     }
   }
 

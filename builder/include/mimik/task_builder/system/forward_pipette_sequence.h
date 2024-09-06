@@ -59,7 +59,20 @@ public:
              double volume_offset_1st_stop,                                  //
              double aspirate_volume,                                         //
              double aspirate_speed,                                          //
-             double aspirate_back_and_forth,                                 //
+             const Parameters& parameters);                                  //
+
+  void setup(moveit::task_constructor::ContainerBase& container,             //
+             moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+             sodf::ObjectMap& sodf_map,                                      //
+             const std::string& insert_from,                                 //
+             const std::string& insert_to,                                   //
+             const std::string& aspirate_from,                               //
+             const std::string& aspirate_to,                                 //
+             const std::string& dispense_from,                               //
+             const std::string& dispense_to,                                 //
+             double volume_offset_1st_stop,                                  //
+             double volume,                                                  //
+             double speed,                                                   //
              const Parameters& parameters);                                  //
 
   void setup(moveit::task_constructor::ContainerBase& container,             //
@@ -74,9 +87,79 @@ public:
              double volume_offset_1st_stop,                                  //
              double aspirate_volume,                                         //
              double aspirate_speed,                                          //
+             double dispense_volume,                                         //
              double dispense_speed,                                          //
-             double aspirate_back_and_forth,                                 //
-             double dispense_back_and_forth,                                 //
+             const Parameters& parameters);                                  //
+
+  void setup(moveit::task_constructor::ContainerBase& container,             //
+             moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+             sodf::ObjectMap& sodf_map,                                      //
+             const std::string& insert_from,                                 //
+             const std::string& insert_to,                                   //
+             const std::string& aspirate_from,                               //
+             const std::string& aspirate_to,                                 //
+             const std::string& dispense_from,                               //
+             const std::string& dispense_to,                                 //
+             double volume_offset_1st_stop,                                  //
+             double aspirate_volume,                                         //
+             double aspirate_speed,                                          //
+             double dispense_volume,                                         //
+             double dispense_speed,                                          //
+             double mix_volume,                                              //
+             double mix_speed,                                               //
+             std::size_t mix_back_and_forth,                                 //
+             const Parameters& parameters);                                  //
+
+  void setup(moveit::task_constructor::ContainerBase& container,             //
+             moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+             sodf::ObjectMap& sodf_map,                                      //
+             const std::string& insert_from,                                 //
+             const std::string& insert_to,                                   //
+             const std::string& aspirate_from,                               //
+             const std::string& aspirate_to,                                 //
+             const std::string& dispense_from,                               //
+             const std::string& dispense_to,                                 //
+             const std::string& eject_from,                                  //
+             const std::string& eject_to,                                    //
+             double volume_offset_1st_stop,                                  //
+             double volume,                                                  //
+             double speed,                                                   //
+             const Parameters& parameters);                                  //
+  void setup(moveit::task_constructor::ContainerBase& container,             //
+             moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+             sodf::ObjectMap& sodf_map,                                      //
+             const std::string& insert_from,                                 //
+             const std::string& insert_to,                                   //
+             const std::string& aspirate_from,                               //
+             const std::string& aspirate_to,                                 //
+             const std::string& dispense_from,                               //
+             const std::string& dispense_to,                                 //
+             const std::string& eject_from,                                  //
+             const std::string& eject_to,                                    //
+             double volume_offset_1st_stop,                                  //
+             double aspirate_volume,                                         //
+             double aspirate_speed,                                          //
+             double dispense_volume,                                         //
+             double dispense_speed,                                          //
+             const Parameters& parameters);                                  //
+
+  void setup(moveit::task_constructor::ContainerBase& container,             //
+             moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+             sodf::ObjectMap& sodf_map,                                      //
+             const std::string& insert_from,                                 //
+             const std::string& insert_to,                                   //
+             const std::string& aspirate_from,                               //
+             const std::string& aspirate_to,                                 //
+             const std::string& dispense_from,                               //
+             const std::string& dispense_to,                                 //
+             const std::string& eject_from,                                  //
+             const std::string& eject_to,                                    //
+             double volume_offset_1st_stop,                                  //
+             double volume,                                                  //
+             double speed,                                                   //
+             double mix_volume,                                              //
+             double mix_speed,                                               //
+             std::size_t mix_back_and_forth,                                 //
              const Parameters& parameters);                                  //
 
   void setup(moveit::task_constructor::ContainerBase& container,             //
@@ -93,11 +176,12 @@ public:
              double volume_offset_1st_stop,                                  //
              double aspirate_volume,                                         //
              double aspirate_speed,                                          //
+             double dispense_volume,                                         //
              double dispense_speed,                                          //
-             double aspirate_back_and_forth,                                 //
-             double dispense_back_and_forth,
-             const Parameters& parameters);  //
-
+             double mix_volume,                                              //
+             double mix_speed,                                               //
+             std::size_t mix_back_and_forth,                                 //
+             const Parameters& parameters);                                  //
 protected:
   mimik::task_builder::InsertTipToPipette& insert_;
   mimik::task_builder::AspirateLiquid& aspirate_;
