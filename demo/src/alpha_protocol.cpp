@@ -1250,11 +1250,8 @@ int main(int argc, char** argv)
                                    "tip_C2/insert/tip/into",       // eject_from
                                    "tip_bin/top",                  // eject_to
                                    volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   12.5e-06,                       // aspirate_volume,
-                                   0.001,                          // aspirate_speed,
-                                   0.001,                          // dispense_speed,
-                                   0,                              // aspirate_back_and_forth)
-                                   0,                              // dispense_back_and_forth)
+                                   12.5e-06,                       // volume
+                                   0.001,                          // speed
                                    pipette_seq_tube_to_thermo);    // params
   }
 
@@ -1274,11 +1271,8 @@ int main(int argc, char** argv)
                                    "tip_C3/insert/tip/into",       // eject_from
                                    "tip_bin/top",                  // eject_to
                                    volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   12.5e-06,                       // aspirate_volume,
-                                   0.001,                          // aspirate_speed,
-                                   0.001,                          // dispense_speed,
-                                   0,                              // aspirate_back_and_forth)
-                                   0,                              // dispense_back_and_forth)
+                                   12.5e-06,                       // volume
+                                   0.001,                          // speed
                                    pipette_seq_tube_to_thermo);    // params
 
     forward_pipette_sequence.setup(*t.stages(),                    //
@@ -1293,11 +1287,8 @@ int main(int argc, char** argv)
                                    "tip_C4/insert/tip/into",       // eject_from
                                    "tip_bin/top",                  // eject_to
                                    volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   12.5e-06,                       // aspirate_volume,
-                                   0.001,                          // aspirate_speed,
-                                   0.001,                          // dispense_speed,
-                                   0,                              // aspirate_back_and_forth)
-                                   0,                              // dispense_back_and_forth)
+                                   12.5e-06,                       // volume
+                                   0.001,                          // speed
                                    pipette_seq_tube_to_thermo);    // params
   }
 
@@ -1322,11 +1313,8 @@ int main(int argc, char** argv)
                                    "tip_C5/insert/tip/into",       // eject_from
                                    "tip_bin/top",                  // eject_to
                                    volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   1e-06,                          // aspirate_volume,
-                                   0.001,                          // aspirate_speed,
-                                   0.001,                          // dispense_speed,
-                                   0,                              // aspirate_back_and_forth)
-                                   0,                              // dispense_back_and_forth)
+                                   1e-06,                          // volume
+                                   0.001,                          // speed
                                    pipette_seq_on_thermo);         // params
 
     forward_pipette_sequence.setup(*t.stages(),                    //
@@ -1341,11 +1329,8 @@ int main(int argc, char** argv)
                                    "tip_C6/insert/tip/into",       // eject_from
                                    "tip_bin/top",                  // eject_to
                                    volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   1e-06,                          // aspirate_volume,
-                                   0.001,                          // aspirate_speed,
-                                   0.001,                          // dispense_speed,
-                                   0,                              // aspirate_back_and_forth)
-                                   0,                              // dispense_back_and_forth)
+                                   1e-06,                          // volume
+                                   0.001,                          // speed
                                    pipette_seq_on_thermo);         // params
 
     forward_pipette_sequence.setup(*t.stages(),                                   //
@@ -1360,11 +1345,11 @@ int main(int argc, char** argv)
                                    "tip_C7/insert/tip/into",                      // eject_from
                                    "tip_bin/top",                                 // eject_to
                                    volume_offset_1st_stop + 10e-06,               // volume_offset_1st_stop
-                                   1e-06,                                         // aspirate_volume,
-                                   0.001,                                         // aspirate_speed,
-                                   mimik::task_builder::pipette_p200::MAX_SPEED,  // dispense_speed,
-                                   0,                                             // aspirate_back_and_forth)
-                                   5,                                             // dispense_back_and_forth)
+                                   1e-06,                                         // volume
+                                   0.001,                                         // speed
+                                   10e-06,                                        // mix volume
+                                   mimik::task_builder::pipette_p200::MAX_SPEED,  // mix speed
+                                   5,                                             // mix back and forth
                                    pipette_seq_on_thermo);                        // params
   }
 
@@ -1389,11 +1374,8 @@ int main(int argc, char** argv)
                                    "tip_C8/insert/tip/into",       // eject_from
                                    "tip_bin/top",                  // eject_to
                                    volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   1e-06,                          // aspirate_volume,
-                                   0.001,                          // aspirate_speed,
-                                   0.001,                          // dispense_speed,
-                                   0,                              // aspirate_back_and_forth)
-                                   0,                              // dispense_back_and_forth)
+                                   1e-06,                          // volume
+                                   0.001,                          // speed
                                    pipette_seq_on_thermo);         // params
 
     forward_pipette_sequence.setup(*t.stages(),                    //
@@ -1408,11 +1390,8 @@ int main(int argc, char** argv)
                                    "tip_C9/insert/tip/into",       // eject_from
                                    "tip_bin/top",                  // eject_to
                                    volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   1e-06,                          // aspirate_volume,
-                                   0.001,                          // aspirate_speed,
-                                   0.001,                          // dispense_speed,
-                                   0,                              // aspirate_back_and_forth)
-                                   0,                              // dispense_back_and_forth)
+                                   1e-06,                          // volume
+                                   0.001,                          // speed
                                    pipette_seq_on_thermo);         // params
 
     forward_pipette_sequence.setup(*t.stages(),                                   //
@@ -1427,11 +1406,11 @@ int main(int argc, char** argv)
                                    "tip_C10/insert/tip/into",                     // eject_from
                                    "tip_bin/top",                                 // eject_to
                                    volume_offset_1st_stop + 10e-06,               // volume_offset_1st_stop
-                                   1e-06,                                         // aspirate_volume,
-                                   0.001,                                         // aspirate_speed,
-                                   mimik::task_builder::pipette_p200::MAX_SPEED,  // dispense_speed,
-                                   0,                                             // aspirate_back_and_forth)
-                                   5,                                             // dispense_back_and_forth)
+                                   1e-06,                                         // volume
+                                   0.001,                                         // speed
+                                   10e-06,                                        // mix volume
+                                   mimik::task_builder::pipette_p200::MAX_SPEED,  // mix speed
+                                   5,                                             // mix back and forth
                                    pipette_seq_on_thermo);                        // params
   }
 
@@ -1763,11 +1742,8 @@ int main(int argc, char** argv)
                                    "tip_C11/insert/tip/into",       // eject_from
                                    "tip_bin/top",                   // eject_to
                                    volume_offset_1st_stop,          // volume_offset_1st_stop
-                                   5e-06,                           // aspirate_volume,
-                                   0.001,                           // aspirate_speed,
-                                   0.001,                           // dispense_speed,
-                                   0,                               // aspirate_back_and_forth)
-                                   0,                               // dispense_back_and_forth)
+                                   5e-06,                           // volume
+                                   0.001,                           // speed
                                    pipette_seq_tube_to_thermo);     // params
 
     forward_pipette_sequence.setup(*t.stages(),                     //
@@ -1782,11 +1758,8 @@ int main(int argc, char** argv)
                                    "tip_C12/insert/tip/into",       // eject_from
                                    "tip_bin/top",                   // eject_to
                                    volume_offset_1st_stop,          // volume_offset_1st_stop
-                                   5e-06,                           // aspirate_volume,
-                                   0.001,                           // aspirate_speed,
-                                   0.001,                           // dispense_speed,
-                                   0,                               // aspirate_back_and_forth)
-                                   0,                               // dispense_back_and_forth)
+                                   5e-06,                           // volume
+                                   0.001,                           // speed
                                    pipette_seq_tube_to_thermo);     // params
   }
 
@@ -1794,43 +1767,43 @@ int main(int argc, char** argv)
    * Pipette 5 uL from Reaction1/2 to gel1/2
    */
   {
-    forward_pipette_sequence.setup(*t.stages(),                    //
-                                   pilz_planner_lin,               //
-                                   sodf_map,                       //
-                                   "pipette_tcp",                  // insert_from
-                                   "tip_D1/insert/head/top/from",  // insert_to
-                                   "tip_D1/insert/tip/into",       // aspirate_from
-                                   "pcr/container/G1",             // aspirate_to
-                                   "tip_D1/insert/tip/into",       // dispense_from
-                                   "pcr/container/G3",             // dispense_to
-                                   "tip_D1/insert/tip/into",       // eject_from
-                                   "tip_bin/top",                  // eject_to
-                                   volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   5e-06,                          // aspirate_volume,
-                                   0.01,                           // aspirate_speed,
-                                   0.01,                           // dispense_speed,
-                                   0,                              // aspirate_back_and_forth)
-                                   5,                              // dispense_back_and_forth)
-                                   pipette_seq_on_thermo);         // params
+    forward_pipette_sequence.setup(*t.stages(),                                   //
+                                   pilz_planner_lin,                              //
+                                   sodf_map,                                      //
+                                   "pipette_tcp",                                 // insert_from
+                                   "tip_D1/insert/head/top/from",                 // insert_to
+                                   "tip_D1/insert/tip/into",                      // aspirate_from
+                                   "pcr/container/G1",                            // aspirate_to
+                                   "tip_D1/insert/tip/into",                      // dispense_from
+                                   "pcr/container/G3",                            // dispense_to
+                                   "tip_D1/insert/tip/into",                      // eject_from
+                                   "tip_bin/top",                                 // eject_to
+                                   volume_offset_1st_stop,                        // volume_offset_1st_stop
+                                   5e-06,                                         // volume
+                                   0.01,                                          // speed
+                                   5e-06,                                         // mix volume
+                                   mimik::task_builder::pipette_p200::MAX_SPEED,  // mix speed
+                                   5,                                             // mix back and forth
+                                   pipette_seq_on_thermo);                        // params
 
-    forward_pipette_sequence.setup(*t.stages(),                    //
-                                   pilz_planner_lin,               //
-                                   sodf_map,                       //
-                                   "pipette_tcp",                  // insert_from
-                                   "tip_D2/insert/head/top/from",  // insert_to
-                                   "tip_D2/insert/tip/into",       // aspirate_from
-                                   "pcr/container/H1",             // aspirate_to
-                                   "tip_D2/insert/tip/into",       // dispense_from
-                                   "pcr/container/H3",             // dispense_to
-                                   "tip_D2/insert/tip/into",       // eject_from
-                                   "tip_bin/top",                  // eject_to
-                                   volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   5e-06,                          // aspirate_volume,
-                                   0.01,                           // aspirate_speed,
-                                   0.01,                           // dispense_speed,
-                                   0,                              // aspirate_back_and_forth)
-                                   5,                              // dispense_back_and_forth)
-                                   pipette_seq_on_thermo);         // params
+    forward_pipette_sequence.setup(*t.stages(),                                   //
+                                   pilz_planner_lin,                              //
+                                   sodf_map,                                      //
+                                   "pipette_tcp",                                 // insert_from
+                                   "tip_D2/insert/head/top/from",                 // insert_to
+                                   "tip_D2/insert/tip/into",                      // aspirate_from
+                                   "pcr/container/H1",                            // aspirate_to
+                                   "tip_D2/insert/tip/into",                      // dispense_from
+                                   "pcr/container/H3",                            // dispense_to
+                                   "tip_D2/insert/tip/into",                      // eject_from
+                                   "tip_bin/top",                                 // eject_to
+                                   volume_offset_1st_stop,                        // volume_offset_1st_stop
+                                   5e-06,                                         // volume
+                                   0.01,                                          // speed
+                                   5e-06,                                         // mix volume
+                                   mimik::task_builder::pipette_p200::MAX_SPEED,  // mix speed
+                                   5,                                             // mix back and forth
+                                   pipette_seq_on_thermo);                        // params
   }
 
   /**
@@ -1849,11 +1822,8 @@ int main(int argc, char** argv)
                                    "tip_D3/insert/tip/into",        // eject_from
                                    "tip_bin/top",                   // eject_to
                                    0.0,                             // volume_offset_1st_stop
-                                   5e-06,                           // aspirate_volume,
-                                   0.0005,                          // aspirate_speed,
-                                   0.0005,                          // dispense_speed,
-                                   0,                               // aspirate_back_and_forth)
-                                   0,                               // dispense_back_and_forth)
+                                   5e-06,                           // volume
+                                   0.0005,                          // speed
                                    pipette_seq_tube_to_gel);        // params
 
     forward_pipette_sequence.setup(*t.stages(),                     //
@@ -1868,11 +1838,8 @@ int main(int argc, char** argv)
                                    "tip_D4/insert/tip/into",        // eject_from
                                    "tip_bin/top",                   // eject_to
                                    0.0,                             // volume_offset_1st_stop
-                                   10e-06,                          // aspirate_volume,
-                                   0.0005,                          // aspirate_speed,
-                                   0.0005,                          // dispense_speed,
-                                   0,                               // aspirate_back_and_forth)
-                                   0,                               // dispense_back_and_forth)
+                                   10e-06,                          // volume
+                                   0.0005,                          // speed
                                    pipette_seq_thermo_to_gel);      // params
 
     forward_pipette_sequence.setup(*t.stages(),                     //
@@ -1887,11 +1854,8 @@ int main(int argc, char** argv)
                                    "tip_D5/insert/tip/into",        // eject_from
                                    "tip_bin/top",                   // eject_to
                                    0.0,                             // volume_offset_1st_stop
-                                   10e-06,                          // aspirate_volume,
-                                   0.0005,                          // aspirate_speed,
-                                   0.0005,                          // dispense_speed,
-                                   0,                               // aspirate_back_and_forth)
-                                   0,                               // dispense_back_and_forth)
+                                   10e-06,                          // volume
+                                   0.0005,                          // speed
                                    pipette_seq_thermo_to_gel);      // params
   }
 
