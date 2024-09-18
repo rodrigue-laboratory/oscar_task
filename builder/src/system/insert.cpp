@@ -329,6 +329,33 @@ void InsertTipToPipette::setupNoContact(moveit::task_constructor::ContainerBase&
                                         double approach,                                                //
                                         double pre_retreat,                                             //
                                         double retreat)
+{
+  setupNoContact(container,                      //
+                 monitoring_stage_ptr,           //
+                 solver,                         //
+                 object_map,                     //
+                 from,                           //
+                 Eigen::Isometry3d::Identity(),  //
+                 to,                             //
+                 Eigen::Isometry3d::Identity(),  //
+                 pre_approach,                   //
+                 approach,                       //
+                 pre_retreat,                    //
+                 retreat);
+}
+
+void InsertTipToPipette::setupNoContact(moveit::task_constructor::ContainerBase& container,             //
+                                        moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                                        moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                        sodf::ObjectMap& object_map,                                    //
+                                        const std::string& from,                                        //
+                                        const Eigen::Isometry3d& from_offset,                           //
+                                        const std::string& to,                                          //
+                                        const Eigen::Isometry3d& to_offset,                             //
+                                        double pre_approach,                                            //
+                                        double approach,                                                //
+                                        double pre_retreat,                                             //
+                                        double retreat)
 
 {
   // split object and element
@@ -348,13 +375,13 @@ void InsertTipToPipette::setupNoContact(moveit::task_constructor::ContainerBase&
     throw std::runtime_error("Cannot find object: " + std::string(to_object_sv));
 
   // Compute offset base on object map
-  Eigen::Isometry3d from_offset = Eigen::Isometry3d::Identity();
-  Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
+  Eigen::Isometry3d from_frame_offset = from_offset;
+  Eigen::Isometry3d to_frame_offset = to_offset;
 
   if (!from_element_sv.empty())
-    from_offset = from_object->second->displayInRootEigen(std::string(from_element_sv));
+    from_frame_offset = from_object->second->displayInRootEigen(std::string(from_element_sv)) * from_frame_offset;
   if (!to_element_sv.empty())
-    to_offset = to_object->second->displayInRootEigen(std::string(to_element_sv));
+    to_frame_offset = to_object->second->displayInRootEigen(std::string(to_element_sv)) * to_frame_offset;
 
   auto jmg = start_state_.getJointModelGroup(planning_group_);
   auto object_offset = Eigen::Isometry3d::Identity();
@@ -405,9 +432,9 @@ void InsertTipToPipette::setupNoContact(moveit::task_constructor::ContainerBase&
                      planning_group_,                  //
                      planning_end_effector_,           //
                      std::string(from_object_sv),      //
-                     from_offset,                      //
+                     from_frame_offset,                //
                      std::string(to_object_sv),        //
-                     to_offset,                        //
+                     to_frame_offset,                  //
                      pre_approach,                     //
                      approach,                         //
                      pre_retreat,                      //
@@ -525,6 +552,7 @@ void EjectTipToBin::setupNoContact(moveit::task_constructor::ContainerBase& cont
     container.add(std::move(stage));
   }
 }
+
 void EjectTipToBin::setupNoContact(moveit::task_constructor::ContainerBase& container,             //
                                    moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
                                    sodf::ObjectMap& object_map,                                    //
@@ -533,6 +561,31 @@ void EjectTipToBin::setupNoContact(moveit::task_constructor::ContainerBase& cont
                                    double pre_approach,  //
                                    double approach,      //
                                    double pre_retreat,   //
+                                   double retreat)
+{
+  setupNoContact(container,   //
+                 solver,      //
+                 object_map,  //
+                 from,        //
+                 Eigen::Isometry3d::Identity(),
+                 to,  //
+                 Eigen::Isometry3d::Identity(),
+                 pre_approach,  //
+                 approach,      //
+                 pre_retreat,   //
+                 retreat);
+}
+
+void EjectTipToBin::setupNoContact(moveit::task_constructor::ContainerBase& container,             //
+                                   moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                   sodf::ObjectMap& object_map,                                    //
+                                   const std::string& from,                                        //
+                                   const Eigen::Isometry3d& from_offset,                           //
+                                   const std::string& to,                                          //
+                                   const Eigen::Isometry3d& to_offset,                             //
+                                   double pre_approach,                                            //
+                                   double approach,                                                //
+                                   double pre_retreat,                                             //
                                    double retreat)
 {
   // split object and element
@@ -555,13 +608,13 @@ void EjectTipToBin::setupNoContact(moveit::task_constructor::ContainerBase& cont
     throw std::runtime_error("Cannot find object: " + std::string(to_object_sv));
 
   // Compute offset base on object map
-  Eigen::Isometry3d from_offset = Eigen::Isometry3d::Identity();
-  Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
+  Eigen::Isometry3d from_frame_offset = from_offset;
+  Eigen::Isometry3d to_frame_offset = to_offset;
 
   if (!from_element_sv.empty())
-    from_offset = from_object->second->displayInRootEigen(std::string(from_element_sv));
+    from_frame_offset = from_object->second->displayInRootEigen(std::string(from_element_sv)) * from_frame_offset;
   if (!to_element_sv.empty())
-    to_offset = to_object->second->displayInRootEigen(std::string(to_element_sv));
+    to_frame_offset = to_object->second->displayInRootEigen(std::string(to_element_sv)) * to_frame_offset;
 
   auto move_to_wrapper = std::make_unique<StageWrapper>();
   {
@@ -612,9 +665,9 @@ void EjectTipToBin::setupNoContact(moveit::task_constructor::ContainerBase& cont
                   planning_group_,                  //
                   planning_end_effector_,           //
                   std::string(from_object_sv),      //
-                  from_offset,                      //
+                  from_frame_offset,                //
                   std::string(to_object_sv),        //
-                  to_offset,                        //
+                  to_frame_offset,                  //
                   pre_approach,                     //
                   approach,                         //
                   pre_retreat,                      //

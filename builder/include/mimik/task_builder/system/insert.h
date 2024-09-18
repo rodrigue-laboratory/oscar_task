@@ -56,6 +56,19 @@ public:
                       double pre_retreat,                                             //
                       double retreat);
 
+  void setupNoContact(moveit::task_constructor::ContainerBase& container,             //
+                      moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                      sodf::ObjectMap& object_map,                                    //
+                      const std::string& from,                                        //
+                      const Eigen::Isometry3d& from_offset,                           //
+                      const std::string& to,                                          //
+                      const Eigen::Isometry3d& to_offset,                             //
+                      double pre_approach,                                            //
+                      double approach,                                                //
+                      double pre_retreat,                                             //
+                      double retreat);
+
 private:
   const std::string planning_group_;
   const std::string planning_end_effector_;
@@ -94,6 +107,18 @@ public:
                       sodf::ObjectMap& object_map,                                    //
                       const std::string& from,                                        //
                       const std::string& to,                                          //
+                      double pre_approach,                                            //
+                      double approach,                                                //
+                      double pre_retreat,                                             //
+                      double retreat);
+
+  void setupNoContact(moveit::task_constructor::ContainerBase& container,             //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                      sodf::ObjectMap& object_map,                                    //
+                      const std::string& from,                                        //
+                      const Eigen::Isometry3d& from_offset,                           //
+                      const std::string& to,                                          //
+                      const Eigen::Isometry3d& to_offset,                             //
                       double pre_approach,                                            //
                       double approach,                                                //
                       double pre_retreat,                                             //
