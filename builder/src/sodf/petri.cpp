@@ -81,8 +81,12 @@ sodf::ObjectPtr createSarstedtPetriDish82p1473(const sodf::ObjectID& id, const s
     frame.p = KDL::Vector(0.0, 0.0, 0.00185);
 
     auto tf = geometry::Transform(frame, "container", "root");
+    std::string element_id = tf.frameId();
 
     auto element = std::make_unique<elements::Container>(shape, tf);
+
+    if (!object->addElement(element_id, std::move(element)))
+      return nullptr;
   }
 
   object->init();
