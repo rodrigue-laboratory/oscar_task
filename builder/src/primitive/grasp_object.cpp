@@ -43,7 +43,7 @@ void graspObject(moveit::task_constructor::ContainerBase& container,            
   /**
    * Serial Container
    */
-  auto sc = std::make_unique<moveit::task_constructor::SerialContainer>("pick object:");
+  auto sc = std::make_unique<moveit::task_constructor::SerialContainer>("pick object: " + object);
   sc->setProperty("eef", eef_name);
   sc->setProperty("group", group_name);
 
@@ -138,7 +138,7 @@ void graspObject(moveit::task_constructor::ContainerBase& container,            
   /**
    * Serial Container
    */
-  auto sc = std::make_unique<moveit::task_constructor::SerialContainer>("pick object");
+  auto sc = std::make_unique<moveit::task_constructor::SerialContainer>("pick object: " + object);
   sc->setProperty("eef", eef_name);
   sc->setProperty("group", group_name);
 
