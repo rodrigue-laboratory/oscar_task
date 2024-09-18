@@ -767,7 +767,8 @@ int main(int argc, char** argv)
   // Params
   const double volume_offset_1st_stop = 30e-06;  // 30 uL
 
-  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_tube_to_thermo{
+  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_tube_to_thermo
+  {
     // insert phase
     .insert_distance = {
       .pre_approach = 0.06,  //
@@ -797,8 +798,8 @@ int main(int argc, char** argv)
     },
     .aspirate_contact_criteria = {
       .min_distance_above_bottom = 0.005,
-      .min_distance_below_liquid = 0.005,
     },
+    .aspirate_below_liquid_distance = 0.005,
 
     // dispense phase
     .dispense_distance = {
@@ -815,8 +816,8 @@ int main(int argc, char** argv)
     },
     .dispense_contact_criteria = {
       .min_distance_above_bottom = 0.005,
-      .min_distance_below_liquid = 0.005,
     },
+    .dispense_below_liquid_distance = 0.005,
 
     // eject phase
     .eject_distance = {
@@ -857,8 +858,8 @@ int main(int argc, char** argv)
     },
     .aspirate_contact_criteria = {
       .min_distance_above_bottom = 0.005,
-      .min_distance_below_liquid = 0.005,
     },
+    .aspirate_below_liquid_distance = 0.005,
 
     // dispense phase
     .dispense_distance = {
@@ -875,8 +876,8 @@ int main(int argc, char** argv)
     },
     .dispense_contact_criteria = {
       .min_distance_above_bottom = 0.005,
-      .min_distance_below_liquid = 0.005,
     },
+    .dispense_below_liquid_distance = 0.005,
 
     // eject phase
     .eject_distance = {
@@ -917,8 +918,8 @@ int main(int argc, char** argv)
     },
     .aspirate_contact_criteria = {
       .min_distance_above_bottom = 0.005,
-      .min_distance_below_liquid = 0.005,
     },
+    .aspirate_below_liquid_distance = 0.005,
 
     // dispense phase
     .dispense_distance = {
@@ -935,8 +936,8 @@ int main(int argc, char** argv)
     },
     .dispense_contact_criteria = {
       .min_distance_above_bottom = 0.005,
-      .min_distance_below_liquid = 0.005,
     },
+    .dispense_below_liquid_distance = 0.005,
 
     // eject phase
     .eject_distance = {
@@ -977,8 +978,8 @@ int main(int argc, char** argv)
     },
     .aspirate_contact_criteria = {
       .min_distance_above_bottom = 0.005,
-      .min_distance_below_liquid = 0.005,
     },
+    .aspirate_below_liquid_distance = 0.005,
 
     // dispense phase
     .dispense_distance = {
@@ -995,8 +996,8 @@ int main(int argc, char** argv)
     },
     .dispense_contact_criteria = {
       .min_distance_above_bottom = 0.005,
-      .min_distance_below_liquid = 0.005,
     },
+    .dispense_below_liquid_distance = 0.005,
 
     // eject phase
     .eject_distance = {
