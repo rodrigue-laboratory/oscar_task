@@ -84,6 +84,37 @@ sodf::ObjectPtr createUdeSSpreader(const sodf::ObjectID& id, const sodf::geometr
       return nullptr;
   }
 
+  // Element -> Insertion
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(sodf::toRadians(-7.4), sodf::toRadians(90), 0);
+    // frame.M = KDL::Rotation::RPY(0, -1.1395109, 0);
+    frame.p = KDL::Vector(0.1824635, 0.0005507, -0.02886);
+
+    auto tf = geometry::Transform(frame, "insert/tip/into", "joint/spreader");
+    std::string element_id = tf.frameId();
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(element_id, std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Grasp
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
+    frame.p = KDL::Vector(0, 0, 0.03);
+
+    auto tf = geometry::Transform(frame, "grasp/handle", "root");
+    std::string element_id = tf.frameId();
+
+    auto element = std::make_unique<elements::Grasp>(tf, 0.03, 0.03, 4.0, elements::GraspType::PARALLEL_EXTERNAL);
+
+    if (!object->addElement(element_id, std::move(element)))
+      return nullptr;
+  }
+
   object->init();
   return object;
 }
