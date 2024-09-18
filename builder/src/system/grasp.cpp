@@ -14,6 +14,7 @@
 #include <moveit/task_constructor/stages/move_to.h>
 #include <moveit/task_constructor/stages/modify_planning_scene.h>
 
+#include <sodf/object.h>
 #include <sodf/elements/grasp.h>
 #include <sodf/elements/mesh.h>
 #include <robotiq_2f_gripper_control/conversion.h>
@@ -37,12 +38,42 @@ GraspObjectFromGripper::GraspObjectFromGripper(const std::string& planning_group
 
 void GraspObjectFromGripper::setupNoContact(moveit::task_constructor::ContainerBase& container,             //
                                             moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
-                                            sodf::ObjectMap& object_map,
-                                            const std::string& from,  //
-                                            const std::string& to, const Eigen::Isometry3d& to_offset, double approach,
-                                            double retreat, double grasp_speed, double grasp_force_scaling,
+                                            sodf::ObjectMap& object_map,                                    //
+                                            const std::string& from,                                        //
+                                            const std::string& to,                                          //
+                                            const Eigen::Isometry3d& to_offset,                             //
+                                            double approach,                                                //
+                                            double retreat,                                                 //
+                                            double grasp_speed,                                             //
+                                            double grasp_force_scaling,                                     //
                                             double gap_offset)
+{
+  setupNoContact(container,                      //
+                 solver,                         //
+                 object_map,                     //
+                 from,                           //
+                 Eigen::Isometry3d::Identity(),  //
+                 to,                             //
+                 to_offset,                      //
+                 approach,                       //
+                 retreat,                        //
+                 grasp_speed,                    //
+                 grasp_force_scaling,            //
+                 gap_offset);
+}
 
+void GraspObjectFromGripper::setupNoContact(moveit::task_constructor::ContainerBase& container,             //
+                                            moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                            sodf::ObjectMap& object_map,                                    //
+                                            const std::string& from,                                        //
+                                            const Eigen::Isometry3d& from_offset,                           //
+                                            const std::string& to,                                          //
+                                            const Eigen::Isometry3d& to_offset,                             //
+                                            double approach,                                                //
+                                            double retreat,                                                 //
+                                            double grasp_speed,                                             //
+                                            double grasp_force_scaling,                                     //
+                                            double gap_offset)
 {
   // split object and element
   std::string from_object_name, from_element_name;
@@ -57,7 +88,7 @@ void GraspObjectFromGripper::setupNoContact(moveit::task_constructor::ContainerB
 
   // Compute offset base on object map
   Eigen::Isometry3d to_offset_object = Eigen::Isometry3d::Identity();
-  Eigen::Isometry3d from_offset = Eigen::Isometry3d::Identity();
+  Eigen::Isometry3d from_offset_object = Eigen::Isometry3d::Identity();
   Eigen::Isometry3d to_element_offset = Eigen::Isometry3d::Identity();
 
   if (!to_element_name.empty())
@@ -70,7 +101,8 @@ void GraspObjectFromGripper::setupNoContact(moveit::task_constructor::ContainerB
 
   // compute offset of the gripper wrt. the object gap size
   double gripper_offset = Robotiq2f140::compute_tcp_frame_offset(to_element->gapSize());  // eef -x axis
-  from_offset.translate(Eigen::Vector3d(-gripper_offset, 0, 0));
+  from_offset_object.translate(Eigen::Vector3d(-gripper_offset, 0, 0));
+  from_offset_object = from_offset_object * from_offset;
 
   // compute to_object_offset
   to_offset_object = to_element_offset * to_offset;
@@ -90,6 +122,8 @@ void GraspObjectFromGripper::setupNoContact(moveit::task_constructor::ContainerB
   {
     allow_collision_names.emplace_back("robotiq_2f140_right_fingertip_pad", to_object->second->parent()->id());
     allow_collision_names.emplace_back("robotiq_2f140_left_fingertip_pad", to_object->second->parent()->id());
+
+    allow_collision_names.emplace_back(to_object->second->parent()->id(), to_object->second->id());
   }
 
   // allow + attach childrens
@@ -143,6 +177,8 @@ void GraspObjectFromGripper::setupNoContact(moveit::task_constructor::ContainerB
     stage->allowCollisions("robotiq_2f140_left_fingertip_pad", to_object->second->parent()->id(), false);
     stage->allowCollisions("robotiq_2f140_right_fingertip_pad", to_object->second->parent()->id(), false);
 
+    stage->allowCollisions(to_object->second->parent()->id(), to_object->second->id(), false);
+
     retreat_wrapper->insertStageAfter(std::move(stage));
   }
 
@@ -180,7 +216,7 @@ void GraspObjectFromGripper::setupNoContact(moveit::task_constructor::ContainerB
               planning_group_,              //
               planning_end_effector_,       //
               from_object_name,             //
-              from_offset,                  //
+              from_offset_object,           //
               to_object_name,               //
               to_offset_object,             //
               approach,                     //
@@ -191,6 +227,12 @@ void GraspObjectFromGripper::setupNoContact(moveit::task_constructor::ContainerB
               std::move(move_to_wrapper),   //
               std::move(approach_wrapper),  //
               std::move(retreat_wrapper));  //
+
+  if (to_object->second->parent())
+  {
+    auto parent = to_object->second->parent();
+    sodf::removeChildParentRelationship(to_object->second, parent);
+  }
 }
 
 UngraspObjectFromGripper::UngraspObjectFromGripper(const std::string& planning_group,                              //
@@ -232,7 +274,10 @@ void UngraspObjectFromGripper::setupInContact(moveit::task_constructor::Containe
                                               const Eigen::Isometry3d& to_offset, double pre_approach_distance,
                                               double insert_distance, double pre_retreat_distance,
                                               double retreat_distance, double target_force,
-                                              double error_scaling)  //
+                                              double error_scaling,  //
+                                              double gap_size,       //
+                                              double ungrasp_speed)  //
+
 {
   // split object and element
   std::string from_object_name, from_element_name;
@@ -346,7 +391,9 @@ void UngraspObjectFromGripper::setupInContact(moveit::task_constructor::Containe
    */
   auto release_container = std::make_unique<moveit::task_constructor::SerialContainer>();
   {
-    auto release_object_stage = robotiq::gripper_2f140::openGripper(gripper_id_.send_command, 0.03, 1.0);
+    auto release_object_stage =
+        robotiq::gripper_2f140::moveToGap("Open", gripper_id_.send_command, gap_size, 0.0, ungrasp_speed, 0.0);
+    // auto release_object_stage = robotiq::gripper_2f140::openGripper(gripper_id_.send_command, 0.03, 1.0);
 
     release_container->add(std::move(release_object_stage));
 
@@ -479,6 +526,8 @@ void UngraspObjectFromGripper::setupInContact(moveit::task_constructor::Containe
                       std::move(approach_wrapper),       //
                       std::move(pre_retreat_wrapper),    //
                       std::move(retreat_wrapper));       //
+
+  sodf::addChildParentRelationship(from_object->second, to_object->second);
 }
 
 void UngraspObjectFromGripper::setupNoContact(moveit::task_constructor::ContainerBase& container,             //
@@ -491,7 +540,9 @@ void UngraspObjectFromGripper::setupNoContact(moveit::task_constructor::Containe
                                               double pre_approach_distance,                                   //
                                               double insert_distance,                                         //
                                               double pre_retreat_distance,                                    //
-                                              double retreat_distance)                                        //
+                                              double retreat_distance,                                        //
+                                              double gap_size,                                                //
+                                              double ungrasp_speed)                                           //
 {
   // split object and element
   std::string from_object_name, from_element_name;
@@ -566,7 +617,9 @@ void UngraspObjectFromGripper::setupNoContact(moveit::task_constructor::Containe
    */
   auto release_container = std::make_unique<moveit::task_constructor::SerialContainer>();
   {
-    auto release_object_stage = robotiq::gripper_2f140::openGripper(gripper_id_.send_command, 0.03, 1.0);
+    // auto release_object_stage = robotiq::gripper_2f140::openGripper(gripper_id_.send_command, 0.03, 1.0);
+    auto release_object_stage =
+        robotiq::gripper_2f140::moveToGap("Open", gripper_id_.send_command, gap_size, 0.0, ungrasp_speed, 0.0);
 
     release_container->add(std::move(release_object_stage));
 
@@ -630,6 +683,8 @@ void UngraspObjectFromGripper::setupNoContact(moveit::task_constructor::Containe
                       std::move(approach_wrapper),       //
                       std::move(pre_retreat_wrapper),    //
                       std::move(retreat_wrapper));       //
+
+  sodf::addChildParentRelationship(from_object->second, to_object->second);
 }
 
 }  // namespace task_builder

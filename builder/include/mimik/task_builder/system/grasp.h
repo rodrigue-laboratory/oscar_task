@@ -38,6 +38,19 @@ public:
                       double grasp_force_scaling,                                     //
                       double gap_offset = 0.02);
 
+  void setupNoContact(moveit::task_constructor::ContainerBase& container,             //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                      sodf::ObjectMap& object_map,                                    //
+                      const std::string& from,                                        //
+                      const Eigen::Isometry3d& from_offset,                           //
+                      const std::string& to,                                          //
+                      const Eigen::Isometry3d& to_offset,                             //
+                      double approach,                                                //
+                      double retreat,                                                 //
+                      double grasp_speed,                                             //
+                      double grasp_force_scaling,                                     //
+                      double gap_offset = 0.02);
+
 private:
   const std::string planning_group_;
   const std::string planning_end_effector_;
@@ -74,7 +87,9 @@ public:
                       double pre_retreat_distance,                                    //
                       double retreat_distance,                                        //
                       double target_force,                                            //
-                      double error_scaling);                                          //
+                      double error_scaling,                                           //
+                      double gap_size = 0.14,                                         //
+                      double ungrasp_speed = 0.03);                                   //
 
   void setupNoContact(moveit::task_constructor::ContainerBase& container,             //
                       moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
@@ -86,7 +101,9 @@ public:
                       double pre_approach_distance,                                   //
                       double insert_distance,                                         //
                       double pre_retreat_distance,                                    //
-                      double retreat_distance);                                       //
+                      double retreat_distance,                                        //
+                      double gap_size = 0.14,                                         //
+                      double ungrasp_speed = 0.03);                                   //
 
 private:
   const std::string planning_group_;
