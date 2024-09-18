@@ -49,7 +49,7 @@ sodf::ObjectPtr createSarstedtPetriDish82p1473(const sodf::ObjectID& id, const s
   {
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
-    frame.p = KDL::Vector(0, 0, 0.0088);  // 8 pm 0.8 mm
+    frame.p = KDL::Vector(0, 0, 0.0154);  // 8 pm 0.8 mm
 
     auto tf = geometry::Transform(frame, "insert/lid/from", "root");
     std::string element_id = tf.frameId();
@@ -139,7 +139,7 @@ sodf::ObjectPtr createSarstedtPetriDishLid82p1473(const sodf::ObjectID& id, cons
   {
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
-    frame.p = KDL::Vector(0, 0, 0);  // 8 pm 0.8 mm
+    frame.p = KDL::Vector(0, 0, 0.00755);  // 8 pm 0.8 mm
 
     auto tf = geometry::Transform(frame, "insert/into", "root");
     std::string element_id = tf.frameId();
@@ -154,12 +154,12 @@ sodf::ObjectPtr createSarstedtPetriDishLid82p1473(const sodf::ObjectID& id, cons
   {
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
-    frame.p = KDL::Vector(0, 0, 5.5625 / 2.0);
+    frame.p = KDL::Vector(0, 0, 0.0067);
 
     auto tf = geometry::Transform(frame, "grasp/head", "root");
     std::string element_id = tf.frameId();
 
-    auto element = std::make_unique<elements::Grasp>(tf, 0.0916, 6.675, std::numeric_limits<double>::infinity(),
+    auto element = std::make_unique<elements::Grasp>(tf, 0.0916, 0.0044, std::numeric_limits<double>::infinity(),
                                                      elements::GraspType::PARALLEL_EXTERNAL);
 
     if (!object->addElement(element_id, std::move(element)))
