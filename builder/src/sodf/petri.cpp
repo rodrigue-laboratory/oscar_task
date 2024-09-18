@@ -19,8 +19,13 @@ sodf::ObjectPtr createSarstedtPetriDish82p1473(const sodf::ObjectID& id, const s
 
     auto tf = geometry::Transform(frame, "mesh", "root");
     std::string url = "package://mimik_description/meshes/sarstedt/petri_dish/sarstedt_petri_dish_82p1473_coarse.stl";
+    geometry_msgs::Inertia inertia;
+    inertia.m = 0.00839;
+    inertia.com.x = 0;
+    inertia.com.y = 0;
+    inertia.com.z = 0;
 
-    auto element = std::make_unique<elements::Mesh>(tf, url);
+    auto element = std::make_unique<elements::Mesh>(tf, url, inertia);
 
     if (!object->addElement("mesh", std::move(element)))
       return nullptr;
@@ -104,8 +109,13 @@ sodf::ObjectPtr createSarstedtPetriDishLid82p1473(const sodf::ObjectID& id, cons
     auto tf = geometry::Transform(frame, "mesh", "root");
     std::string url =
         "package://mimik_description/meshes/sarstedt/petri_dish/sarstedt_petri_dish_lid_82p1473_coarse.stl";
+    geometry_msgs::Inertia inertia;
+    inertia.m = 0.00724;
+    inertia.com.x = 0;
+    inertia.com.y = 0;
+    inertia.com.z = 0;
 
-    auto element = std::make_unique<elements::Mesh>(tf, url);
+    auto element = std::make_unique<elements::Mesh>(tf, url, inertia);
 
     if (!object->addElement("mesh", std::move(element)))
       return nullptr;
