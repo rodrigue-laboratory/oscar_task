@@ -51,6 +51,7 @@
 #include <mimik/task_builder/pause.h>
 #include <mimik/task_builder/timeout.h>
 #include <mimik/task_builder/property_names.h>
+#include <mimik/task_builder/system/spread.h>
 #include <mimik/task_builder/system/push_button.h>
 #include <mimik/task_builder/system/grasp.h>
 #include <mimik/task_builder/system/insert.h>
@@ -62,6 +63,8 @@
 #include <mimik/task_builder/robot/ur_robot_controllers.h>
 #include <mimik/task_builder/tool/biorad_thermocycler_t100.h>
 
+#include <mimik/task_builder/sodf/petri.h>
+#include <mimik/task_builder/sodf/reservoir.h>
 #include <mimik/task_builder/sodf/spreader.h>
 #include <mimik/task_builder/sodf/newport.h>
 #include <mimik/task_builder/sodf/tube.h>
@@ -283,9 +286,9 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   sodf::ObjectPtr spreader_adapter;
   {
     KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
+    frame.M = KDL::Rotation::RPY(M_PI, 0, 0);
 
-    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop/insert/LL27/from");
+    auto tf = sodf::geometry::Transform(frame, "spreader_adapter/insert/fit1/to", "newport_tabletop/insert/NN30/from");
 
     spreader_adapter = createUdeSSpreaderAdapter("spreader_adapter", tf);
     object_map.emplace(spreader_adapter->id(), spreader_adapter);
@@ -302,6 +305,157 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     spreader = createUdeSSpreader("spreader", tf);
     object_map.emplace(spreader->id(), spreader);
     sodfToMoveit(spreader, object_map, collision_objects);
+
+    spreader->addParent(spreader_adapter);
+    spreader_adapter->addChildren(spreader);
+  }
+
+  // Petri Dish Control Adapter
+  sodf::ObjectPtr petri_control_adapter;
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, 0, 0);
+
+    auto tf =
+        sodf::geometry::Transform(frame, "petri_control_adapter/insert/fit1/to", "newport_tabletop/insert/MM32/from");
+
+    petri_control_adapter = createSarstedtPetriDishAdapter("petri_control_adapter", tf);
+    object_map.emplace(petri_control_adapter->id(), petri_control_adapter);
+    sodfToMoveit(petri_control_adapter, object_map, collision_objects);
+  }
+
+  // Petri Dish Control
+  sodf::ObjectPtr petri_control;
+  {
+    KDL::Frame frame;
+
+    auto tf =
+        sodf::geometry::Transform(frame, "petri_control/insert/base/into", "petri_control_adapter/insert/petri/from");
+
+    petri_control = createSarstedtPetriDish82p1473("petri_control", tf);
+    object_map.emplace(petri_control->id(), petri_control);
+    sodfToMoveit(petri_control, object_map, collision_objects);
+
+    // Add 20 mL of Agar
+    auto container = petri_control->getElement<sodf::elements::Container>("container");
+    if (!container)
+      throw std::runtime_error("Cannot find element petri control");
+
+    double volume = 20e-03;
+
+    double si_volume = volume * 0.001;
+    container->addVolume(si_volume);
+  }
+
+  // Petri Dish Lid Control Adapter
+  sodf::ObjectPtr petri_lid_control_adapter;
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, 0, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "petri_lid_control_adapter/insert/fit1/to",
+                                        "newport_tabletop/insert/MM37/from");
+
+    petri_lid_control_adapter = createSarstedtPetriDishLidAdapter("petri_lid_control_adapter", tf);
+    object_map.emplace(petri_lid_control_adapter->id(), petri_lid_control_adapter);
+    sodfToMoveit(petri_lid_control_adapter, object_map, collision_objects);
+  }
+
+  // Petri Dish Lid Control
+  sodf::ObjectPtr petri_lid_control;
+  {
+    KDL::Frame frame;
+
+    auto tf = sodf::geometry::Transform(frame, "petri_lid_control/insert/into", "petri_control/insert/lid/from");
+
+    petri_lid_control = createSarstedtPetriDishLid82p1473("petri_lid_control", tf);
+    object_map.emplace(petri_lid_control->id(), petri_lid_control);
+    sodfToMoveit(petri_lid_control, object_map, collision_objects);
+  }
+
+  // Petri Dish Transform Adapter
+  sodf::ObjectPtr petri_transform_adapter;
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, 0, 0);
+
+    auto tf =
+        sodf::geometry::Transform(frame, "petri_transform_adapter/insert/fit1/to", "newport_tabletop/insert/HH32/from");
+
+    petri_transform_adapter = createSarstedtPetriDishAdapter("petri_transform_adapter", tf);
+    object_map.emplace(petri_transform_adapter->id(), petri_transform_adapter);
+    sodfToMoveit(petri_transform_adapter, object_map, collision_objects);
+  }
+
+  // Petri Dish Transform
+  sodf::ObjectPtr petri_transform;
+  {
+    KDL::Frame frame;
+
+    auto tf = sodf::geometry::Transform(frame, "petri_transform/insert/base/into",
+                                        "petri_transform_adapter/insert/petri/from");
+
+    petri_transform = createSarstedtPetriDish82p1473("petri_transform", tf);
+    object_map.emplace(petri_transform->id(), petri_transform);
+    sodfToMoveit(petri_transform, object_map, collision_objects);
+
+    // Add 20 mL of Agar
+    auto container = petri_transform->getElement<sodf::elements::Container>("container");
+    if (!container)
+      throw std::runtime_error("Cannot find element ");
+
+    double volume = 20e-03;
+
+    double si_volume = volume * 0.001;
+    container->addVolume(si_volume);
+  }
+
+  // Petri Dish Lid Transform Adapter
+  sodf::ObjectPtr petri_lid_transform_adapter;
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, 0, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "petri_lid_transform_adapter/insert/fit1/to",
+                                        "newport_tabletop/insert/HH37/from");
+
+    petri_lid_transform_adapter = createSarstedtPetriDishLidAdapter("petri_lid_transform_adapter", tf);
+    object_map.emplace(petri_lid_transform_adapter->id(), petri_lid_transform_adapter);
+    sodfToMoveit(petri_lid_transform_adapter, object_map, collision_objects);
+  }
+
+  // Petri Dish Lid Transform
+  sodf::ObjectPtr petri_lid_transform;
+  {
+    KDL::Frame frame;
+
+    auto tf = sodf::geometry::Transform(frame, "petri_lid_transform/insert/into", "petri_transform/insert/lid/from");
+
+    petri_lid_transform = createSarstedtPetriDishLid82p1473("petri_lid_transform", tf);
+    object_map.emplace(petri_lid_transform->id(), petri_lid_transform);
+    sodfToMoveit(petri_lid_transform, object_map, collision_objects);
+  }
+
+  petri_control->addParent(petri_control_adapter);
+  petri_control->addChildren(petri_lid_control);
+  petri_lid_control->addParent(petri_control);
+
+  petri_transform->addParent(petri_transform_adapter);
+  petri_transform->addChildren(petri_lid_transform);
+  petri_lid_transform->addParent(petri_transform);
+
+  // Reservoir
+  sodf::ObjectPtr reservoir;
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(M_PI, 0, 0);
+    frame.p = KDL::Vector(0, 0, -0.013);
+
+    auto tf = sodf::geometry::Transform(frame, "reservoir/insert/base/into", "newport_tabletop/insert/HH28/from");
+
+    reservoir = createJVLABReagentReservoir50ml("reservoir", tf);
+    object_map.emplace(reservoir->id(), reservoir);
+    sodfToMoveit(reservoir, object_map, collision_objects);
   }
 
   // Tip Rack Adapter
@@ -474,19 +628,6 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     sodfToMoveit(tube_rack_frozen, object_map, collision_objects);
   }
 
-  // Tube Rack (Room Temperature)
-  sodf::ObjectPtr tube_rack;
-  {
-    KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
-
-    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop/insert/LL10/from");
-
-    tube_rack = createUdeSAluminumTubeRack("tube_rack", tf);
-    object_map.insert({ tube_rack->id(), tube_rack });
-    sodfToMoveit(tube_rack, object_map, collision_objects);
-  }
-
   // Tube Dpnl
   sodf::ObjectPtr tube_dpnl;
   {
@@ -510,20 +651,20 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     container->addVolume(si_volume);
   }
 
-  // Tube 2xmix
-  sodf::ObjectPtr tube_2xmix;
+  // Tube 2xgibson
+  sodf::ObjectPtr tube_2xgibson;
   {
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, 0, 0);
 
-    auto tf = sodf::geometry::Transform(frame, "tube_2xmix/insert/into", "tube_rack_frozen/container/A2");
+    auto tf = sodf::geometry::Transform(frame, "tube_2xgibson/insert/into", "tube_rack_frozen/container/A2");
 
-    tube_2xmix = createAxygenMicroTube1p7mL("tube_2xmix", tf);
-    object_map.insert({ tube_2xmix->id(), tube_2xmix });
-    sodfToMoveit(tube_2xmix, object_map, collision_objects);
+    tube_2xgibson = createAxygenMicroTube1p7mL("tube_2xgibson", tf);
+    object_map.insert({ tube_2xgibson->id(), tube_2xgibson });
+    sodfToMoveit(tube_2xgibson, object_map, collision_objects);
 
     // Add 50uL
-    auto container = tube_2xmix->getElement<sodf::elements::Container>("container");
+    auto container = tube_2xgibson->getElement<sodf::elements::Container>("container");
     if (!container)
       throw std::runtime_error("Cannot find element ");
 
@@ -539,7 +680,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, 0, 0);
 
-    auto tf = sodf::geometry::Transform(frame, "tube_MM294/insert/into", "tube_rack_frozen/container/A1");
+    auto tf = sodf::geometry::Transform(frame, "tube_MM294/insert/into", "tube_rack_frozen/container/A3");
 
     tube_MM294 = createAxygenMicroTube1p7mL("tube_MM294", tf);
     object_map.insert({ tube_MM294->id(), tube_MM294 });
@@ -574,6 +715,42 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
       throw std::runtime_error("Cannot find element ");
 
     double volume = 500e-06;
+
+    double si_volume = volume * 0.001;
+    container->addVolume(si_volume);
+  }
+
+  // Tube Rack (Room Temperature)
+  sodf::ObjectPtr tube_rack;
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop/insert/LL10/from");
+
+    tube_rack = createUdeSAluminumTubeRack("tube_rack", tf);
+    object_map.insert({ tube_rack->id(), tube_rack });
+    sodfToMoveit(tube_rack, object_map, collision_objects);
+  }
+
+  // Tube LB
+  sodf::ObjectPtr tube_LB;
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, 0, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "tube_LB/insert/into", "tube_rack/container/A5");
+
+    tube_LB = createAxygenMicroTube1p7mL("tube_LB", tf);
+    object_map.insert({ tube_LB->id(), tube_LB });
+    sodfToMoveit(tube_LB, object_map, collision_objects);
+
+    // Add 150uL
+    auto container = tube_LB->getElement<sodf::elements::Container>("container");
+    if (!container)
+      throw std::runtime_error("Cannot find element ");
+
+    double volume = 1.5e-03;
 
     double si_volume = volume * 0.001;
     container->addVolume(si_volume);
@@ -811,6 +988,10 @@ int main(int argc, char** argv)
                                                           MOVEIT_PLANNING::GRIPPER_EEF,    //
                                                           joint_position_id);
 
+  SpreadFromPassiveCellSpreader cell_spreader = SpreadFromPassiveCellSpreader(MOVEIT_PLANNING::GRIPPER_GROUP,  //
+                                                                              MOVEIT_PLANNING::GRIPPER_EEF,    //
+                                                                              joint_position_id);
+
   // Params
   const double volume_offset_1st_stop = 30e-06;  // 30 uL
 
@@ -844,8 +1025,8 @@ int main(int argc, char** argv)
     },
     .aspirate_contact_criteria = {
       .min_distance_above_bottom = 0.005,
-      .min_distance_below_liquid = 0.005,
     },
+    .aspirate_below_liquid_distance = 0.005,
 
     // dispense phase
     .dispense_distance = {
@@ -862,8 +1043,68 @@ int main(int argc, char** argv)
     },
     .dispense_contact_criteria = {
       .min_distance_above_bottom = 0.005,
-      .min_distance_below_liquid = 0.005,
     },
+    .dispense_below_liquid_distance = 0.005,
+
+    // eject phase
+    .eject_distance = {
+      .pre_approach = 0.0,
+      .approach = 0.1,
+      .pre_retreat = 0.0,
+      .retreat = 0.1,
+    },
+  };
+
+  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_thermo_to_tube{
+    // insert phase
+    .insert_distance = {
+      .pre_approach = 0.06,  //
+      .approach = 0.006,     //
+      .pre_retreat = 0.006,  //
+      .retreat = 0.1,        //
+    },
+
+    .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
+    .insert_contact_force = {
+      .target_force = 20,
+      .aggressiveness_scale = 0.4,
+    },
+
+    // aspirate phase
+    .aspirate_distance = {
+      .pre_approach = 0.1,
+      .approach = 0.005,
+      .pre_retreat = 0.005,
+      .retreat = 0.1,
+    },
+
+    .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
+    .aspirate_contact_force = {
+      .target_force = 5.5,
+      .aggressiveness_scale = 0.4,
+    },
+    .aspirate_contact_criteria = {
+      .min_distance_above_bottom = 0.005,
+    },
+    .aspirate_below_liquid_distance = 0.005,
+
+    // dispense phase
+    .dispense_distance = {
+      .pre_approach = 0.06,
+      .approach = 0.005,
+      .pre_retreat = 0.005,
+      .retreat = 0.1,
+    },
+
+    .dispense_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
+    .dispense_contact_force = {
+      .target_force = 5.5,
+      .aggressiveness_scale = 0.4,
+    },
+    .dispense_contact_criteria = {
+      .min_distance_above_bottom = 0.005,
+    },
+    .dispense_below_liquid_distance = 0.005,
 
     // eject phase
     .eject_distance = {
@@ -904,8 +1145,8 @@ int main(int argc, char** argv)
     },
     .aspirate_contact_criteria = {
       .min_distance_above_bottom = 0.005,
-      .min_distance_below_liquid = 0.005,
     },
+    .aspirate_below_liquid_distance = 0.005,
 
     // dispense phase
     .dispense_distance = {
@@ -922,8 +1163,8 @@ int main(int argc, char** argv)
     },
     .dispense_contact_criteria = {
       .min_distance_above_bottom = 0.005,
-      .min_distance_below_liquid = 0.005,
     },
+    .dispense_below_liquid_distance = 0.005,
 
     // eject phase
     .eject_distance = {
@@ -934,7 +1175,7 @@ int main(int argc, char** argv)
     },
   };
 
-  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_thermo_to_gel{
+  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_thermo_to_petri{
     // insert phase
     .insert_distance = {
       .pre_approach = 0.06,  //
@@ -964,8 +1205,8 @@ int main(int argc, char** argv)
     },
     .aspirate_contact_criteria = {
       .min_distance_above_bottom = 0.005,
-      .min_distance_below_liquid = 0.005,
     },
+    .aspirate_below_liquid_distance = 0.005,
 
     // dispense phase
     .dispense_distance = {
@@ -982,8 +1223,10 @@ int main(int argc, char** argv)
     },
     .dispense_contact_criteria = {
       .min_distance_above_bottom = 0.005,
-      .min_distance_below_liquid = 0.005,
     },
+    .dispense_below_liquid_distance = 0.0,
+    .dispense_to_offset = sodf::RPY(M_PI_2, 0, 0),
+
 
     // eject phase
     .eject_distance = {
@@ -994,13 +1237,13 @@ int main(int argc, char** argv)
     },
   };
 
-  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_tube_to_gel{
+  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_tube_to_petri{
     // insert phase
     .insert_distance = {
       .pre_approach = 0.06,  //
       .approach = 0.006,     //
       .pre_retreat = 0.006,  //
-      .retreat = 0.1,        //
+      .retreat = 0.2,        //
     },
 
     .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
@@ -1014,7 +1257,7 @@ int main(int argc, char** argv)
       .pre_approach = 0.1,
       .approach = 0.005,
       .pre_retreat = 0.005,
-      .retreat = 0.15,
+      .retreat = 0.1,
     },
 
     .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
@@ -1024,15 +1267,15 @@ int main(int argc, char** argv)
     },
     .aspirate_contact_criteria = {
       .min_distance_above_bottom = 0.005,
-      .min_distance_below_liquid = 0.005,
     },
+    .aspirate_below_liquid_distance = 0.005,
 
     // dispense phase
     .dispense_distance = {
-      .pre_approach = 0.15,
-      .approach = 0.03,
-      .pre_retreat = 0.03,
-      .retreat = 0.1,
+      .pre_approach = 0.1,
+      .approach = 0.015,
+      .pre_retreat = 0.015,
+      .retreat = 0.15,
     },
 
     .dispense_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,  //
@@ -1042,8 +1285,10 @@ int main(int argc, char** argv)
     },
     .dispense_contact_criteria = {
       .min_distance_above_bottom = 0.005,
-      .min_distance_below_liquid = 0.005,
     },
+    .dispense_below_liquid_distance = 0.0,
+    .dispense_to_offset = sodf::RPY(-M_PI_2, 0, 0),
+
 
     // eject phase
     .eject_distance = {
@@ -1073,6 +1318,1954 @@ int main(int argc, char** argv)
     stage->setGoal(start_joint_constraint);
     stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
 
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Open Thermocycler
+   */
+  {
+    biorad::thermocycler_t100::openLid(*t.stages(),                     //
+                                       MOVEIT_PLANNING::GRIPPER_GROUP,  //
+                                       ROBOT_LINK::GRIPPER_TCP_LINK,    //
+                                       pilz_planner_lin,                //
+                                       pilz_planner_circ,               //
+                                       joint_position_id,               //
+                                       gripper_id,                      //
+                                       sodf_map,                        //
+                                       "thermocycler");                 //
+  }
+
+  /**
+   * Grasp PCR Lid
+   */
+  {
+    std::string from = ROBOT_LINK::GRIPPER_TCP_LINK;
+    std::string to = "pcr_lid/grasp/wide";
+
+    auto to_offset = sodf::RPY(M_PI, 0, 0);
+
+    double approach = 0.06;
+    double retreat = 0.06;
+
+    double grasp_speed = 0.03;
+    double grasp_force_scaling = 1.0;
+
+    grasp_object.setupNoContact(*t.stages(),           //
+                                pilz_planner_lin,      //
+                                sodf_map,              //
+                                from,                  //
+                                to,                    //
+                                to_offset,             //
+                                approach,              //
+                                retreat,               //
+                                grasp_speed,           //
+                                grasp_force_scaling);  //
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "pcr_lid";
+    direction.vector.x = -0.2;
+    direction.vector.z = 0.05;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Switch Tool: gripper to pipette
+   *
+   * Helps IK solver find a pose
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
+
+    std::map<std::string, double> joint;
+    joint.emplace("ur3_wrist_3_joint", -M_PI);
+    stage->setDirection(joint);
+    stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
+    stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
+
+    stage->properties().set(property_name::CONTROLLER_ID, joint_position_id.controller);
+
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Pipette 6.5 uL from Reaction1 to Assembly
+   */
+  {
+    forward_pipette_sequence.setup(*t.stages(),                    //
+                                   pilz_planner_lin,               //
+                                   sodf_map,                       //
+                                   "pipette_tcp",                  // insert_from
+                                   "tip_C1/insert/head/top/from",  // insert_to
+                                   "tip_C1/insert/tip/into",       // aspirate_from
+                                   "pcr/container/D1",             // aspirate_to
+                                   "tip_C1/insert/tip/into",       // dispense_from
+                                   "pcr/container/D3",             // dispense_to
+                                   "tip_C1/insert/tip/into",       // eject_from
+                                   "tip_bin/top",                  // eject_to
+                                   volume_offset_1st_stop,         // volume_offset_1st_stop
+                                   6.5e-06,                        // volume,
+                                   0.001,                          // speed,
+                                   pipette_seq_on_thermo);         // params
+  }
+
+  /**
+   * Pipette 3.5 uL from Reaction2 to Assembly
+   */
+  {
+    forward_pipette_sequence.setup(*t.stages(),                    //
+                                   pilz_planner_lin,               //
+                                   sodf_map,                       //
+                                   "pipette_tcp",                  // insert_from
+                                   "tip_C2/insert/head/top/from",  // insert_to
+                                   "tip_C2/insert/tip/into",       // aspirate_from
+                                   "pcr/container/E1",             // aspirate_to
+                                   "tip_C2/insert/tip/into",       // dispense_from
+                                   "pcr/container/D3",             // dispense_to
+                                   "tip_C2/insert/tip/into",       // eject_from
+                                   "tip_bin/top",                  // eject_to
+                                   volume_offset_1st_stop,         // volume_offset_1st_stop
+                                   3.5e-06,                        // volume,
+                                   0.001,                          // speed,
+                                   pipette_seq_on_thermo);         // params
+  }
+
+  /**
+   * Pipette 11 uL from 2X Gibson to Assembly
+   */
+  {
+    forward_pipette_sequence.setup(*t.stages(),                    //
+                                   pilz_planner_lin,               //
+                                   sodf_map,                       //
+                                   "pipette_tcp",                  // insert_from
+                                   "tip_C3/insert/head/top/from",  // insert_to
+                                   "tip_C3/insert/tip/into",       // aspirate_from
+                                   "tube_2xgibson/container",      // aspirate_to
+                                   "tip_C3/insert/tip/into",       // dispense_from
+                                   "pcr/container/D3",             // dispense_to
+                                   "tip_C3/insert/tip/into",       // eject_from
+                                   "tip_bin/top",                  // eject_to
+                                   volume_offset_1st_stop,         // volume_offset_1st_stop
+                                   11e-06,                         // volume,
+                                   0.001,                          // speed,
+                                   pipette_seq_tube_to_thermo);    // params
+  }
+
+  /**
+   * Pipette 1 uL from Dpnl to Assembly
+   */
+  {
+    forward_pipette_sequence.setup(*t.stages(),                                   //
+                                   pilz_planner_lin,                              //
+                                   sodf_map,                                      //
+                                   "pipette_tcp",                                 // insert_from
+                                   "tip_C4/insert/head/top/from",                 // insert_to
+                                   "tip_C4/insert/tip/into",                      // aspirate_from
+                                   "tube_dpnl/container",                         // aspirate_to
+                                   "tip_C4/insert/tip/into",                      // dispense_from
+                                   "pcr/container/D3",                            // dispense_to
+                                   "tip_C4/insert/tip/into",                      // eject_from
+                                   "tip_bin/top",                                 // eject_to
+                                   volume_offset_1st_stop + 10e-06,               // volume_offset_1st_stop
+                                   1e-06,                                         // volume
+                                   0.001,                                         // speed
+                                   6e-06,                                         // mix volume
+                                   mimik::task_builder::pipette_p200::MAX_SPEED,  // mix speed
+                                   5,                                             // mix back and forth
+                                   pipette_seq_tube_to_thermo);                   // params
+  }
+
+  /**
+   * Switch Tool: pipette to gripper
+   *
+   * Helps IK solver find a pose
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
+
+    std::map<std::string, double> joint;
+    joint.emplace("ur3_wrist_3_joint", M_PI);
+    stage->setDirection(joint);
+    stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
+    stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
+
+    stage->properties().set(property_name::CONTROLLER_ID, joint_position_id.controller);
+
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Replace PCR Lid
+   */
+  {
+    std::string from = "pcr_lid/grasp/wide";
+    std::string to = "pcr/insert/top/from";
+
+    double pre_insert = 0.1;
+    double insert = 0.015;
+    double pre_retreat = insert;
+    double retreat = 0.1;
+
+    double target_force = 5;
+    double error_scaling = 0.2;
+
+    ungrasp_release_object.setupNoContact(*t.stages(),                    //
+                                          pilz_planner_lin,               //
+                                          sodf_map,                       //
+                                          from,                           //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          to,                             //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          pre_insert,                     //
+                                          insert,                         //
+                                          pre_retreat,                    //
+                                          retreat);                       //
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "thermocycler";
+    direction.vector.x = -0.2;
+    direction.vector.z = 0.05;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Close Thermocycler
+   */
+  {
+    biorad::thermocycler_t100::closeLid(*t.stages(),                     //
+                                        MOVEIT_PLANNING::GRIPPER_GROUP,  //
+                                        MOVEIT_PLANNING::GRIPPER_EEF,    //
+                                        ROBOT_LINK::GRIPPER_TCP_LINK,    //
+                                        pilz_planner_lin,                //
+                                        joint_position_id,               //
+                                        gripper_id,                      //
+                                        sodf_map,                        //
+                                        "thermocycler");                 //
+  }
+
+  /**
+   * Grasp Stylus
+   */
+  {
+    std::string from = ROBOT_LINK::GRIPPER_TCP_LINK;
+    std::string to = "stylus/grasp/head";
+
+    auto to_offset = sodf::RPY(M_PI, 0, 0);
+    to_offset.translate(Eigen::Vector3d(-0.0125, 0, 0));
+
+    double approach = 0.06;
+    double retreat = 0.08;
+
+    double grasp_speed = 0.25;
+    double grasp_force_scaling = 1.0;
+
+    grasp_object.setupNoContact(*t.stages(),           //
+                                pilz_planner_lin,      //
+                                sodf_map,              //
+                                from,                  //
+                                to,                    //
+                                to_offset,             //
+                                approach,              //
+                                retreat,               //
+                                grasp_speed,           //
+                                grasp_force_scaling);  //
+  }
+
+  /**
+   * Set PCR to 37°C for 5 minutes
+   */
+  {
+    std::string from = "stylus/insert/tip/into";
+    std::string to = "thermocycler/touchscreen/center";
+
+    Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
+    to_offset.translate(Eigen::Vector3d(0.005, 0, 0));
+
+    double approach = 0.02;
+    double retreat = 0.02;
+
+    std::string end_state = "incubate_bloc_temperature_keyboard";
+
+    std::vector<std::string> end_actions{ "three",            //
+                                          "seven",            //
+                                          "ok",               //
+                                          "hold_time",        //
+                                          "infinity",         //
+                                          "ok",               //
+                                          "lid_temperature",  //
+                                          "one",              //
+                                          "zero",             //
+                                          "five",             //
+                                          "ok",               //
+                                          "run" };            //
+
+    push_button.pushTouchscreenButtonSequence(*t.stages(),       //
+                                              pilz_planner_lin,  //
+                                              sodf_map,          //
+                                              from,              //
+                                              to,                //
+                                              to_offset,         //
+                                              end_state,         //
+                                              end_actions,       //
+                                              approach,          //
+                                              retreat);          //
+  }
+
+  /**
+   * Wait for a time period
+   */
+  {
+    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 5.0 * 60.0);
+  }
+
+  /**
+   * Set PCR to 50°C for 60 minutes
+   */
+  {
+    std::string from = "stylus/insert/tip/into";
+    std::string to = "thermocycler/touchscreen/center";
+
+    Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
+    to_offset.translate(Eigen::Vector3d(0.005, 0, 0));
+
+    double approach = 0.02;
+    double retreat = 0.02;
+
+    std::string end_state = "incubate_bloc_temperature_keyboard";
+
+    std::vector<std::string> end_actions{ "five",             //
+                                          "zero",             //
+                                          "ok",               //
+                                          "hold_time",        //
+                                          "infinity",         //
+                                          "ok",               //
+                                          "lid_temperature",  //
+                                          "one",              //
+                                          "zero",             //
+                                          "five",             //
+                                          "ok",               //
+                                          "run" };            //
+
+    push_button.pushTouchscreenButtonSequence(*t.stages(),       //
+                                              pilz_planner_lin,  //
+                                              sodf_map,          //
+                                              from,              //
+                                              to,                //
+                                              to_offset,         //
+                                              end_state,         //
+                                              end_actions,       //
+                                              approach,          //
+                                              retreat);          //
+  }
+
+  /**
+   * Wait for a time period
+   */
+  {
+    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 60.0 * 60.0);
+  }
+
+  /**
+   * Replace Stylus
+   */
+  {
+    std::string from = "stylus/insert/tip/into";
+    std::string to = "stylus_adapter/insert/stylus/tip/from";
+
+    double pre_insert = 0.1;
+    double insert = 0.015;
+    double pre_retreat = insert;
+    double retreat = 0.15;
+
+    double target_force = 20;
+    double error_scaling = 0.2;
+
+    ungrasp_release_object.setupInContact(*t.stages(),                    //
+                                          pilz_planner_lin,               //
+                                          sodf_map,                       //
+                                          from,                           //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          to,                             //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          pre_insert,                     //
+                                          insert,                         //
+                                          pre_retreat,                    //
+                                          retreat,                        //
+                                          target_force,                   //
+                                          error_scaling);                 //
+  }
+
+  /**
+   * Grasp Petri Lid Control
+   */
+  {
+    std::string from = ROBOT_LINK::GRIPPER_TCP_LINK;
+    std::string to = "petri_lid_control/grasp/head";
+
+    auto to_offset = sodf::RPY(M_PI, 0, 0);
+    to_offset.translate(Eigen::Vector3d(0.0044 / 2.0, 0, 0));
+
+    double approach = 0.06;
+    double retreat = 0.06;
+
+    double grasp_speed = 0.1;
+    double grasp_force_scaling = 0.2;
+
+    grasp_object.setupNoContact(*t.stages(),           //
+                                pilz_planner_lin,      //
+                                sodf_map,              //
+                                from,                  //
+                                to,                    //
+                                to_offset,             //
+                                approach,              //
+                                retreat,               //
+                                grasp_speed,           //
+                                grasp_force_scaling);  //
+  }
+
+  /**
+   * Replace Petri Lid Control
+   */
+  {
+    std::string from = "petri_lid_control/insert/base/into";
+    std::string to = "petri_lid_control_adapter/insert/petri/from";
+
+    auto to_offset = sodf::RPY(-M_PI_2, 0, 0);
+    to_offset.pretranslate(Eigen::Vector3d(0, 0, 0));
+
+    double pre_insert = 0.06;
+    double insert = 0.015;
+    double pre_retreat = insert;
+    double retreat = 0.18;
+
+    // double target_force = 5;
+    // double error_scaling = 0.2;
+
+    ungrasp_release_object.setupNoContact(*t.stages(),                    //
+                                          pilz_planner_lin,               //
+                                          sodf_map,                       //
+                                          from,                           //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          to,                             //
+                                          to_offset,                      //
+                                          pre_insert,                     //
+                                          insert,                         //
+                                          pre_retreat,                    //
+                                          retreat,                        //
+                                          0.0924 + 0.02,                  //
+                                          0.03);                          //
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "newport_tabletop";
+    direction.vector.y = 0.45;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Switch Tool: gripper to pipette
+   *
+   * Helps IK solver find a pose
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
+
+    std::map<std::string, double> joint;
+    joint.emplace("ur3_wrist_3_joint", -M_PI);
+    stage->setDirection(joint);
+    stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
+    stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
+
+    stage->properties().set(property_name::CONTROLLER_ID, joint_position_id.controller);
+
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Pipette 10 uL from MM294 to Petri Dish
+   */
+  {
+    forward_pipette_sequence.setup(*t.stages(),                    //
+                                   pilz_planner_lin,               //
+                                   sodf_map,                       //
+                                   "pipette_tcp",                  // insert_from
+                                   "tip_C5/insert/head/top/from",  // insert_to
+                                   "tip_C5/insert/tip/into",       // aspirate_from
+                                   "tube_MM294/container",         // aspirate_to
+                                   "tip_C5/insert/tip/into",       // dispense_from
+                                   "petri_control/container",      // dispense_to
+                                   "tip_C5/insert/tip/into",       // eject_from
+                                   "tip_bin/top",                  // eject_to
+                                   volume_offset_1st_stop,         // volume_offset_1st_stop
+                                   10e-06,                         // volume
+                                   0.001,                          // speed
+                                   pipette_seq_tube_to_petri);     // params
+  }
+
+  /**
+   * Switch Tool: pipette to gripper
+   *
+   * Helps IK solver find a pose
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
+
+    std::map<std::string, double> joint;
+    joint.emplace("ur3_wrist_3_joint", M_PI);
+    stage->setDirection(joint);
+    stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
+    stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
+
+    stage->properties().set(property_name::CONTROLLER_ID, joint_position_id.controller);
+
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Grasp Spreader
+   */
+  {
+    std::string from = ROBOT_LINK::GRIPPER_TCP_LINK;
+    std::string to = "spreader/grasp/handle";
+
+    auto from_offset = sodf::RPY(0, sodf::toRadians(45.0), 0);
+
+    auto to_offset = sodf::RPY(0, sodf::toRadians(180.0), 0);
+    to_offset.pretranslate(Eigen::Vector3d(0.012, 0, -0.002));
+
+    double approach = 0.2;
+    double retreat = 0.1;
+
+    double grasp_speed = 0.25;
+    double grasp_force_scaling = 1.0;
+
+    grasp_object.setupNoContact(*t.stages(),           //
+                                pilz_planner_lin,      //
+                                sodf_map,              //
+                                from,                  //
+                                from_offset,           //
+                                to,                    //
+                                to_offset,             //
+                                approach,              //
+                                retreat,               //
+                                grasp_speed,           //
+                                grasp_force_scaling);  //
+  }
+
+  /**
+   *  Reoriente Spreader
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.linear.x = 0.273 + 3 * 0.0254;
+    twist.twist.angular.x = 0;
+    twist.twist.angular.y = sodf::toRadians(-80.0);
+    twist.twist.angular.z = 0;
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("spreader");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Allow collision spreader -> reservoir
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
+        "Allow collision: spreader -> reservoir");
+
+    stage->allowCollisions("spreader", "reservoir", true);
+
+    t.add(std::move(stage));
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "newport_tabletop";
+    direction.vector.z = -0.03;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "newport_tabletop";
+    direction.vector.z = 0.03;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   *  Shake-Off Liquid
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.x = sodf::toRadians(22.5);
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("spreader");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.x = -M_PI_4;
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("spreader");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.x = M_PI_4;
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("spreader");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.x = -M_PI_4;
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("spreader");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.x = M_PI_4;
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("spreader");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.x = sodf::toRadians(-22.5);
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("spreader");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Wait for a time period
+   */
+  {
+    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 50.0);
+  }
+
+  /**
+   *  Spread Drop
+   */
+  {
+    std::string from = "spreader/insert/tip/into";
+    std::string to = "petri_control/container";
+
+    auto from_offset = sodf::RPY(0, sodf::toRadians(-10), 0);
+
+    auto to_offset = sodf::RPY(sodf::toRadians(-225), 0, 0);
+    // to_offset.pretranslate(Eigen::Vector3d(0.012, 0, -0.002));
+
+    double pre_approach = 0.02;
+    double approach = 0.01;
+    double pre_retreat = 0.01;
+    double retreat = 0.05;
+
+    cell_spreader.setupFromSubstance(*t.stages(),
+                                     pilz_planner_lin,  //
+                                     pilz_planner_lin,  //
+                                     sodf_map,          //
+                                     from,              //
+                                     from_offset,       //
+                                     to,                //
+                                     to_offset,         //
+                                     pre_approach,      //
+                                     approach,          //
+                                     pre_retreat,       //
+                                     retreat);
+  }
+
+  /**
+   * Replace Spreader
+   */
+  {
+    std::string from = "spreader/grasp/handle";
+    std::string to = "spreader_adapter/insert/enclosure/from";
+
+    double pre_insert = 0.05;
+    double insert = 0.04;
+    double pre_retreat = insert;
+    double retreat = 0.1;
+
+    double target_force = 20;
+    double error_scaling = 0.2;
+
+    auto from_offset = sodf::RPY(0, M_PI, 0);
+    from_offset.pretranslate(Eigen::Vector3d(-0.03, 0, 0));
+
+    auto to_offset = sodf::RPY(0, sodf::toRadians(0), 0);
+    to_offset.pretranslate(Eigen::Vector3d(0, 0, 0));
+
+    ungrasp_release_object.setupInContact(*t.stages(),       //
+                                          pilz_planner_lin,  //
+                                          sodf_map,          //
+                                          from,              //
+                                          from_offset,       //
+                                          to,                //
+                                          to_offset,         //
+                                          pre_insert,        //
+                                          insert,            //
+                                          pre_retreat,       //
+                                          retreat,           //
+                                          target_force,      //
+                                          error_scaling,     //
+                                          0.03 + 0.02,       //
+                                          0.03);             //
+  }
+
+  /**
+   * Grasp Petri Lid Control
+   */
+  {
+    std::string from = ROBOT_LINK::GRIPPER_TCP_LINK;
+    std::string to = "petri_lid_control/grasp/head";
+
+    auto to_offset = sodf::RPY(M_PI, 0, 0);
+    to_offset.translate(Eigen::Vector3d(0.0044 / 2.0, 0, 0));
+
+    double approach = 0.06;
+    double retreat = 0.06;
+
+    double grasp_speed = 0.1;
+    double grasp_force_scaling = 0.2;
+
+    grasp_object.setupNoContact(*t.stages(),           //
+                                pilz_planner_lin,      //
+                                sodf_map,              //
+                                from,                  //
+                                to,                    //
+                                to_offset,             //
+                                approach,              //
+                                retreat,               //
+                                grasp_speed,           //
+                                grasp_force_scaling);  //
+  }
+
+  /**
+   * Replace Petri Lid Control
+   */
+  {
+    std::string from = "petri_lid_control/insert/into";
+    std::string to = "petri_control/insert/lid/from";
+
+    auto to_offset = sodf::RPY(0, 0, 0);
+    to_offset.pretranslate(Eigen::Vector3d(0, 0, 0));
+
+    double pre_insert = 0.06;
+    double insert = 0.015;
+    double pre_retreat = insert;
+    double retreat = 0.1;
+
+    // double target_force = 5;
+    // double error_scaling = 0.2;
+
+    ungrasp_release_object.setupNoContact(*t.stages(),                    //
+                                          pilz_planner_lin,               //
+                                          sodf_map,                       //
+                                          from,                           //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          to,                             //
+                                          to_offset,                      //
+                                          pre_insert,                     //
+                                          insert,                         //
+                                          pre_retreat,                    //
+                                          retreat,                        //
+                                          0.0924 + 0.02,                  //
+                                          0.03);                          //
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "newport_tabletop";
+    direction.vector.y = 0.45;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Open Thermocycler
+   */
+  {
+    biorad::thermocycler_t100::openLid(*t.stages(),                     //
+                                       MOVEIT_PLANNING::GRIPPER_GROUP,  //
+                                       ROBOT_LINK::GRIPPER_TCP_LINK,    //
+                                       pilz_planner_lin,                //
+                                       pilz_planner_circ,               //
+                                       joint_position_id,               //
+                                       gripper_id,                      //
+                                       sodf_map,                        //
+                                       "thermocycler");                 //
+  }
+
+  /**
+   * Grasp PCR Lid
+   */
+  {
+    std::string from = ROBOT_LINK::GRIPPER_TCP_LINK;
+    std::string to = "pcr_lid/grasp/wide";
+
+    auto to_offset = sodf::RPY(M_PI, 0, 0);
+
+    double approach = 0.06;
+    double retreat = 0.06;
+
+    double grasp_speed = 0.03;
+    double grasp_force_scaling = 1.0;
+
+    grasp_object.setupNoContact(*t.stages(),           //
+                                pilz_planner_lin,      //
+                                sodf_map,              //
+                                from,                  //
+                                to,                    //
+                                to_offset,             //
+                                approach,              //
+                                retreat,               //
+                                grasp_speed,           //
+                                grasp_force_scaling);  //
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "pcr_lid";
+    direction.vector.x = -0.2;
+    direction.vector.z = 0.05;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Switch Tool: gripper to pipette
+   *
+   * Helps IK solver find a pose
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
+
+    std::map<std::string, double> joint;
+    joint.emplace("ur3_wrist_3_joint", -M_PI);
+    stage->setDirection(joint);
+    stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
+    stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
+
+    stage->properties().set(property_name::CONTROLLER_ID, joint_position_id.controller);
+
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Pipette 22 uL from Assembly to MM294
+   */
+  {
+    forward_pipette_sequence.setup(*t.stages(),                                   //
+                                   pilz_planner_lin,                              //
+                                   sodf_map,                                      //
+                                   "pipette_tcp",                                 // insert_from
+                                   "tip_C6/insert/head/top/from",                 // insert_to
+                                   "tip_C6/insert/tip/into",                      // aspirate_from
+                                   "pcr/container/D3",                            // aspirate_to
+                                   "tip_C6/insert/tip/into",                      // dispense_from
+                                   "tube_MM294/container",                        // dispense_to
+                                   "tip_C6/insert/tip/into",                      // eject_from
+                                   "tip_bin/top",                                 // eject_to
+                                   volume_offset_1st_stop,                        // volume_offset_1st_stop
+                                   22e-06,                                        // volume,
+                                   0.001,                                         // speed,
+                                   10e-06,                                        // mix volume
+                                   mimik::task_builder::pipette_p200::MAX_SPEED,  // mix speed
+                                   5,                                             // mix back and forth
+                                   pipette_seq_thermo_to_tube);                   // params
+  }
+
+  /**
+   * Switch Tool: pipette to gripper
+   *
+   * Helps IK solver find a pose
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
+
+    std::map<std::string, double> joint;
+    joint.emplace("ur3_wrist_3_joint", M_PI);
+    stage->setDirection(joint);
+    stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
+    stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
+
+    stage->properties().set(property_name::CONTROLLER_ID, joint_position_id.controller);
+
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Replace PCR Lid
+   */
+  {
+    std::string from = "pcr_lid/grasp/wide";
+    std::string to = "pcr/insert/top/from";
+
+    double pre_insert = 0.1;
+    double insert = 0.015;
+    double pre_retreat = insert;
+    double retreat = 0.1;
+
+    double target_force = 5;
+    double error_scaling = 0.2;
+
+    ungrasp_release_object.setupNoContact(*t.stages(),                    //
+                                          pilz_planner_lin,               //
+                                          sodf_map,                       //
+                                          from,                           //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          to,                             //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          pre_insert,                     //
+                                          insert,                         //
+                                          pre_retreat,                    //
+                                          retreat);                       //
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "thermocycler";
+    direction.vector.x = -0.2;
+    direction.vector.z = 0.05;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Grasp Stylus
+   */
+  {
+    std::string from = ROBOT_LINK::GRIPPER_TCP_LINK;
+    std::string to = "stylus/grasp/head";
+
+    auto to_offset = sodf::RPY(M_PI, 0, 0);
+    to_offset.translate(Eigen::Vector3d(-0.0125, 0, 0));
+
+    double approach = 0.06;
+    double retreat = 0.08;
+
+    double grasp_speed = 0.25;
+    double grasp_force_scaling = 1.0;
+
+    grasp_object.setupNoContact(*t.stages(),           //
+                                pilz_planner_lin,      //
+                                sodf_map,              //
+                                from,                  //
+                                to,                    //
+                                to_offset,             //
+                                approach,              //
+                                retreat,               //
+                                grasp_speed,           //
+                                grasp_force_scaling);  //
+  }
+
+  /**
+   * Set PCR to 42°C for infinity
+   */
+  {
+    std::string from = "stylus/insert/tip/into";
+    std::string to = "thermocycler/touchscreen/center";
+
+    Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
+    to_offset.translate(Eigen::Vector3d(0.005, 0, 0));
+
+    double approach = 0.02;
+    double retreat = 0.02;
+
+    std::string end_state = "incubate_bloc_temperature_keyboard";
+
+    std::vector<std::string> end_actions{ "four",             //
+                                          "two",              //
+                                          "ok",               //
+                                          "hold_time",        //
+                                          "infinity",         //
+                                          "ok",               //
+                                          "lid_temperature",  //
+                                          "off",              //
+                                          "ok",               //
+                                          "run" };            //
+
+    push_button.pushTouchscreenButtonSequence(*t.stages(),       //
+                                              pilz_planner_lin,  //
+                                              sodf_map,          //
+                                              from,              //
+                                              to,                //
+                                              to_offset,         //
+                                              end_state,         //
+                                              end_actions,       //
+                                              approach,          //
+                                              retreat);          //
+  }
+
+  /**
+   * Replace Stylus
+   */
+  {
+    std::string from = "stylus/insert/tip/into";
+    std::string to = "stylus_adapter/insert/stylus/tip/from";
+
+    double pre_insert = 0.1;
+    double insert = 0.015;
+    double pre_retreat = insert;
+    double retreat = 0.15;
+
+    double target_force = 20;
+    double error_scaling = 0.2;
+
+    ungrasp_release_object.setupInContact(*t.stages(),                    //
+                                          pilz_planner_lin,               //
+                                          sodf_map,                       //
+                                          from,                           //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          to,                             //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          pre_insert,                     //
+                                          insert,                         //
+                                          pre_retreat,                    //
+                                          retreat,                        //
+                                          target_force,                   //
+                                          error_scaling);                 //
+  }
+
+  /**
+   * Grasp PCR Lid
+   */
+  {
+    std::string from = ROBOT_LINK::GRIPPER_TCP_LINK;
+    std::string to = "pcr_lid/grasp/wide";
+
+    auto to_offset = sodf::RPY(M_PI, 0, 0);
+
+    double approach = 0.06;
+    double retreat = 0.06;
+
+    double grasp_speed = 0.03;
+    double grasp_force_scaling = 1.0;
+
+    grasp_object.setupNoContact(*t.stages(),           //
+                                pilz_planner_lin,      //
+                                sodf_map,              //
+                                from,                  //
+                                to,                    //
+                                to_offset,             //
+                                approach,              //
+                                retreat,               //
+                                grasp_speed,           //
+                                grasp_force_scaling);  //
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "pcr_lid";
+    direction.vector.x = -0.2;
+    direction.vector.z = 0.05;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Switch Tool: gripper to pipette
+   *
+   * Helps IK solver find a pose
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
+
+    std::map<std::string, double> joint;
+    joint.emplace("ur3_wrist_3_joint", -M_PI);
+    stage->setDirection(joint);
+    stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
+    stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
+
+    stage->properties().set(property_name::CONTROLLER_ID, joint_position_id.controller);
+
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Pipette 200 uL from MM294 to CHOC_TH
+   */
+  {
+    forward_pipette_sequence.setup(*t.stages(),                    //
+                                   pilz_planner_lin,               //
+                                   sodf_map,                       //
+                                   "pipette_tcp",                  // insert_from
+                                   "tip_C7/insert/head/top/from",  // insert_to
+                                   "tip_C7/insert/tip/into",       // aspirate_from
+                                   "tube_MM294/container",         // aspirate_to
+                                   "tip_C7/insert/tip/into",       // dispense_from
+                                   "pcr/container/G1",             // dispense_to
+                                   "tip_C7/insert/tip/into",       // eject_from
+                                   "tip_bin/top",                  // eject_to
+                                   volume_offset_1st_stop,         // volume_offset_1st_stop
+                                   200e-06,                        // volume,
+                                   0.001,                          // speed,
+                                   pipette_seq_tube_to_thermo);    // params
+  }
+
+  /**
+   * Wait for a time period
+   */
+  {
+    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 1.0 * 60.0);
+  }
+
+  /**
+   * Pipette 200 uL from CHOC_TH to LB
+   */
+  {
+    forward_pipette_sequence.setup(*t.stages(),                                   //
+                                   pilz_planner_lin,                              //
+                                   sodf_map,                                      //
+                                   "pipette_tcp",                                 // insert_from
+                                   "tip_C8/insert/head/top/from",                 // insert_to
+                                   "tip_C8/insert/tip/into",                      // aspirate_from
+                                   "pcr/container/G1",                            // aspirate_to
+                                   "tip_C8/insert/tip/into",                      // dispense_from
+                                   "tube_LB/container",                           // dispense_to
+                                   "tip_C8/insert/tip/into",                      // eject_from
+                                   "tip_bin/top",                                 // eject_to
+                                   volume_offset_1st_stop,                        // volume_offset_1st_stop
+                                   200e-06,                                       // volume,
+                                   0.001,                                         // speed,
+                                   200e-06,                                       // mix volume
+                                   mimik::task_builder::pipette_p200::MAX_SPEED,  // mix speed
+                                   5,                                             // mix back and forth
+                                   pipette_seq_thermo_to_tube);                   // params
+  }
+
+  /**
+   * Switch Tool: pipette to gripper
+   *
+   * Helps IK solver find a pose
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
+
+    std::map<std::string, double> joint;
+    joint.emplace("ur3_wrist_3_joint", M_PI);
+    stage->setDirection(joint);
+    stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
+    stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
+
+    stage->properties().set(property_name::CONTROLLER_ID, joint_position_id.controller);
+
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Replace PCR Lid
+   */
+  {
+    std::string from = "pcr_lid/grasp/wide";
+    std::string to = "pcr/insert/top/from";
+
+    double pre_insert = 0.1;
+    double insert = 0.015;
+    double pre_retreat = insert;
+    double retreat = 0.1;
+
+    double target_force = 5;
+    double error_scaling = 0.2;
+
+    ungrasp_release_object.setupNoContact(*t.stages(),                    //
+                                          pilz_planner_lin,               //
+                                          sodf_map,                       //
+                                          from,                           //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          to,                             //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          pre_insert,                     //
+                                          insert,                         //
+                                          pre_retreat,                    //
+                                          retreat);                       //
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "thermocycler";
+    direction.vector.x = -0.2;
+    direction.vector.z = 0.05;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Grasp Stylus
+   */
+  {
+    std::string from = ROBOT_LINK::GRIPPER_TCP_LINK;
+    std::string to = "stylus/grasp/head";
+
+    auto to_offset = sodf::RPY(M_PI, 0, 0);
+    to_offset.translate(Eigen::Vector3d(-0.0125, 0, 0));
+
+    double approach = 0.06;
+    double retreat = 0.08;
+
+    double grasp_speed = 0.25;
+    double grasp_force_scaling = 1.0;
+
+    grasp_object.setupNoContact(*t.stages(),           //
+                                pilz_planner_lin,      //
+                                sodf_map,              //
+                                from,                  //
+                                to,                    //
+                                to_offset,             //
+                                approach,              //
+                                retreat,               //
+                                grasp_speed,           //
+                                grasp_force_scaling);  //
+  }
+
+  /**
+   * Set PCR to Home Menu
+   */
+  {
+    std::string from = "stylus/insert/tip/into";
+    std::string to = "thermocycler/touchscreen/center";
+
+    Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
+    to_offset.translate(Eigen::Vector3d(0.005, 0, 0));
+
+    double approach = 0.02;
+    double retreat = 0.02;
+
+    std::string end_state = "home";
+
+    std::vector<std::string> end_actions{};
+
+    push_button.pushTouchscreenButtonSequence(*t.stages(),       //
+                                              pilz_planner_lin,  //
+                                              sodf_map,          //
+                                              from,              //
+                                              to,                //
+                                              to_offset,         //
+                                              end_state,         //
+                                              end_actions,       //
+                                              approach,          //
+                                              retreat);          //
+  }
+
+  /**
+   * Replace Stylus
+   */
+  {
+    std::string from = "stylus/insert/tip/into";
+    std::string to = "stylus_adapter/insert/stylus/tip/from";
+
+    double pre_insert = 0.1;
+    double insert = 0.015;
+    double pre_retreat = insert;
+    double retreat = 0.15;
+
+    double target_force = 20;
+    double error_scaling = 0.2;
+
+    ungrasp_release_object.setupInContact(*t.stages(),                    //
+                                          pilz_planner_lin,               //
+                                          sodf_map,                       //
+                                          from,                           //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          to,                             //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          pre_insert,                     //
+                                          insert,                         //
+                                          pre_retreat,                    //
+                                          retreat,                        //
+                                          target_force,                   //
+                                          error_scaling);                 //
+  }
+
+  /**
+   * Close Thermocycler
+   */
+  {
+    biorad::thermocycler_t100::closeLid(*t.stages(),                     //
+                                        MOVEIT_PLANNING::GRIPPER_GROUP,  //
+                                        MOVEIT_PLANNING::GRIPPER_EEF,    //
+                                        ROBOT_LINK::GRIPPER_TCP_LINK,    //
+                                        pilz_planner_lin,                //
+                                        joint_position_id,               //
+                                        gripper_id,                      //
+                                        sodf_map,                        //
+                                        "thermocycler");                 //
+  }
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "thermocycler";
+    direction.vector.x = -0.2;
+    direction.vector.z = 0.05;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Wait for a time period
+   */
+  {
+    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 60.0 * 60.0);
+  }
+
+  /**
+   * Grasp Petri Lid Transform
+   */
+  {
+    std::string from = ROBOT_LINK::GRIPPER_TCP_LINK;
+    std::string to = "petri_lid_transform/grasp/head";
+
+    auto to_offset = sodf::RPY(M_PI_2, 0, 0);
+    to_offset.translate(Eigen::Vector3d(0.0044 / 2.0, 0, 0));
+
+    double approach = 0.06;
+    double retreat = 0.06;
+
+    double grasp_speed = 0.1;
+    double grasp_force_scaling = 0.2;
+
+    grasp_object.setupNoContact(*t.stages(),           //
+                                pilz_planner_lin,      //
+                                sodf_map,              //
+                                from,                  //
+                                to,                    //
+                                to_offset,             //
+                                approach,              //
+                                retreat,               //
+                                grasp_speed,           //
+                                grasp_force_scaling);  //
+  }
+
+  /**
+   * Replace Petri Lid Transform
+   */
+  {
+    std::string from = "petri_lid_transform/insert/base/into";
+    std::string to = "petri_lid_transform_adapter/insert/petri/from";
+
+    auto to_offset = sodf::RPY(0, 0, 0);
+    to_offset.pretranslate(Eigen::Vector3d(0, 0, 0));
+
+    double pre_insert = 0.06;
+    double insert = 0.015;
+    double pre_retreat = insert;
+    double retreat = 0.18;
+
+    // double target_force = 5;
+    // double error_scaling = 0.2;
+
+    ungrasp_release_object.setupNoContact(*t.stages(),                    //
+                                          pilz_planner_lin,               //
+                                          sodf_map,                       //
+                                          from,                           //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          to,                             //
+                                          to_offset,                      //
+                                          pre_insert,                     //
+                                          insert,                         //
+                                          pre_retreat,                    //
+                                          retreat,                        //
+                                          0.0924 + 0.02,                  //
+                                          0.03);                          //
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "newport_tabletop";
+    direction.vector.y = 0.45;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Switch Tool: gripper to pipette
+   *
+   * Helps IK solver find a pose
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
+
+    std::map<std::string, double> joint;
+    joint.emplace("ur3_wrist_3_joint", -M_PI);
+    stage->setDirection(joint);
+    stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
+    stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
+
+    stage->properties().set(property_name::CONTROLLER_ID, joint_position_id.controller);
+
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Pipette 100 uL of LB to Petri Transform
+   */
+  {
+    forward_pipette_sequence.setup(*t.stages(),                                   //
+                                   pilz_planner_lin,                              //
+                                   sodf_map,                                      //
+                                   "pipette_tcp",                                 // insert_from
+                                   "tip_C9/insert/head/top/from",                 // insert_to
+                                   "tip_C9/insert/tip/into",                      // aspirate_from
+                                   "tube_MM294/container",                        // aspirate_to
+                                   "tip_C9/insert/tip/into",                      // dispense_from
+                                   "petri_transform/container",                   // dispense_to
+                                   "tip_C9/insert/tip/into",                      // eject_from
+                                   "tip_bin/top",                                 // eject_to
+                                   volume_offset_1st_stop,                        // volume_offset_1st_stop
+                                   100e-06,                                       // volume
+                                   mimik::task_builder::pipette_p200::MAX_SPEED,  // speed
+                                   5,                                             // aspirate mix back and forth
+                                   pipette_seq_tube_to_petri);                    // params
+  }
+
+  /**
+   * Switch Tool: pipette to gripper
+   *
+   * Helps IK solver find a pose
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
+
+    std::map<std::string, double> joint;
+    joint.emplace("ur3_wrist_3_joint", M_PI);
+    stage->setDirection(joint);
+    stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
+    stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
+
+    stage->properties().set(property_name::CONTROLLER_ID, joint_position_id.controller);
+
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Grasp Spreader
+   */
+  {
+    std::string from = ROBOT_LINK::GRIPPER_TCP_LINK;
+    std::string to = "spreader/grasp/handle";
+
+    auto from_offset = sodf::RPY(0, sodf::toRadians(45.0), 0);
+
+    auto to_offset = sodf::RPY(0, sodf::toRadians(180.0), 0);
+    to_offset.pretranslate(Eigen::Vector3d(0.012, 0, -0.002));
+
+    double approach = 0.2;
+    double retreat = 0.1;
+
+    double grasp_speed = 0.25;
+    double grasp_force_scaling = 1.0;
+
+    grasp_object.setupNoContact(*t.stages(),           //
+                                pilz_planner_lin,      //
+                                sodf_map,              //
+                                from,                  //
+                                from_offset,           //
+                                to,                    //
+                                to_offset,             //
+                                approach,              //
+                                retreat,               //
+                                grasp_speed,           //
+                                grasp_force_scaling);  //
+  }
+
+  /**
+   *  Reoriente Spreader
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.linear.x = 0.273 + 3 * 0.0254;
+    twist.twist.angular.x = 0;
+    twist.twist.angular.y = sodf::toRadians(-80.0);
+    twist.twist.angular.z = 0;
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("spreader");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Allow collision spreader -> reservoir
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
+        "Allow collision: spreader -> reservoir");
+
+    stage->allowCollisions("spreader", "reservoir", true);
+
+    t.add(std::move(stage));
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "newport_tabletop";
+    direction.vector.z = -0.03;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "newport_tabletop";
+    direction.vector.z = 0.03;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   *  Shake-Off Liquid
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.x = sodf::toRadians(22.5);
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("spreader");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.x = -M_PI_4;
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("spreader");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.x = M_PI_4;
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("spreader");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.x = -M_PI_4;
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("spreader");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.x = M_PI_4;
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("spreader");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.x = sodf::toRadians(-22.5);
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("spreader");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   * Wait for a time period
+   */
+  {
+    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 50.0);
+  }
+
+  /**
+   *  Spread Drop
+   */
+  {
+    std::string from = "spreader/insert/tip/into";
+    std::string to = "petri_transform/container";
+
+    auto from_offset = sodf::RPY(0, sodf::toRadians(-10), 0);
+
+    auto to_offset = sodf::RPY(sodf::toRadians(-300), 0, 0);
+    // to_offset.pretranslate(Eigen::Vector3d(0.012, 0, -0.002));
+
+    double pre_approach = 0.02;
+    double approach = 0.01;
+    double pre_retreat = 0.01;
+    double retreat = 0.05;
+
+    cell_spreader.setupFromSubstance(*t.stages(),
+                                     pilz_planner_lin,  //
+                                     pilz_planner_lin,  //
+                                     sodf_map,          //
+                                     from,              //
+                                     from_offset,       //
+                                     to,                //
+                                     to_offset,         //
+                                     pre_approach,      //
+                                     approach,          //
+                                     pre_retreat,       //
+                                     retreat);
+  }
+
+  /**
+   * Replace Spreader
+   */
+  {
+    std::string from = "spreader/grasp/handle";
+    std::string to = "spreader_adapter/insert/enclosure/from";
+
+    double pre_insert = 0.05;
+    double insert = 0.04;
+    double pre_retreat = insert;
+    double retreat = 0.1;
+
+    double target_force = 20;
+    double error_scaling = 0.2;
+
+    auto from_offset = sodf::RPY(0, M_PI, 0);
+    from_offset.pretranslate(Eigen::Vector3d(-0.03, 0, 0));
+
+    auto to_offset = sodf::RPY(0, sodf::toRadians(0), 0);
+    to_offset.pretranslate(Eigen::Vector3d(0, 0, 0));
+
+    ungrasp_release_object.setupInContact(*t.stages(),       //
+                                          pilz_planner_lin,  //
+                                          sodf_map,          //
+                                          from,              //
+                                          from_offset,       //
+                                          to,                //
+                                          to_offset,         //
+                                          pre_insert,        //
+                                          insert,            //
+                                          pre_retreat,       //
+                                          retreat,           //
+                                          target_force,      //
+                                          error_scaling,     //
+                                          0.03 + 0.02,       //
+                                          0.03);             //
+  }
+
+  /**
+   * Grasp Petri Lid Transform
+   */
+  {
+    std::string from = ROBOT_LINK::GRIPPER_TCP_LINK;
+    std::string to = "petri_lid_transform/grasp/head";
+
+    auto to_offset = sodf::RPY(M_PI, 0, 0);
+    to_offset.translate(Eigen::Vector3d(0.0044 / 2.0, 0, 0));
+
+    double approach = 0.06;
+    double retreat = 0.06;
+
+    double grasp_speed = 0.1;
+    double grasp_force_scaling = 0.2;
+
+    grasp_object.setupNoContact(*t.stages(),           //
+                                pilz_planner_lin,      //
+                                sodf_map,              //
+                                from,                  //
+                                to,                    //
+                                to_offset,             //
+                                approach,              //
+                                retreat,               //
+                                grasp_speed,           //
+                                grasp_force_scaling);  //
+  }
+
+  /**
+   * Replace Petri Lid Transform
+   */
+  {
+    std::string from = "petri_lid_transform/insert/into";
+    std::string to = "petri_transform/insert/lid/from";
+
+    auto to_offset = sodf::RPY(0, 0, 0);
+    to_offset.pretranslate(Eigen::Vector3d(0, 0, 0));
+
+    double pre_insert = 0.06;
+    double insert = 0.015;
+    double pre_retreat = insert;
+    double retreat = 0.1;
+
+    // double target_force = 5;
+    // double error_scaling = 0.2;
+
+    ungrasp_release_object.setupNoContact(*t.stages(),                    //
+                                          pilz_planner_lin,               //
+                                          sodf_map,                       //
+                                          from,                           //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          to,                             //
+                                          to_offset,                      //
+                                          pre_insert,                     //
+                                          insert,                         //
+                                          pre_retreat,                    //
+                                          retreat,                        //
+                                          0.0924 + 0.02,                  //
+                                          0.03);                          //
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "newport_tabletop";
+    direction.vector.y = 0.45;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
     t.add(std::move(stage));
   }
 
