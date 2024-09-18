@@ -117,6 +117,22 @@ public:
                       double speed,                                                   //
                       std::size_t back_and_forth = 0);
 
+  void setupNoContact(moveit::task_constructor::ContainerBase& container,             //
+                      moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                      sodf::ObjectMap& object_map,                                    //
+                      const std::string& from,                                        //
+                      const Eigen::Isometry3d& from_offset,                           //
+                      const std::string& to,                                          //
+                      const Eigen::Isometry3d& to_offset,                             //
+                      double pre_approach,                                            //
+                      double approach,                                                //
+                      double pre_retreat,                                             //
+                      double retreat,                                                 //
+                      double volume,                                                  //
+                      double speed,                                                   //
+                      std::size_t back_and_forth = 0);
+
   void setupInContact(moveit::task_constructor::ContainerBase& container,             //
                       moveit::task_constructor::Stage* monitoring_stage_ptr,          //
                       moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
@@ -139,7 +155,24 @@ public:
                       const std::string& from,                                        //
                       const Eigen::Isometry3d& from_offset,                           //
                       const std::string& to,                                          //
-                      double distance_below_liquid,                                   //
+                      const Eigen::Isometry3d& to_offset,                             //
+                      double pre_approach,                                            //
+                      double approach,                                                //
+                      double pre_retreat,                                             //
+                      double retreat,                                                 //
+                      double volume,                                                  //
+                      double speed,                                                   //
+                      std::size_t back_and_forth = 0);
+
+  void setupAlternate(moveit::task_constructor::ContainerBase& container,             //
+                      moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                      sodf::ObjectMap& object_map,                                    //
+                      const std::string& from,                                        //
+                      const Eigen::Isometry3d& from_offset,                           //
+                      const std::string& to,                                          //
+                      const Eigen::Isometry3d& to_offset,                             //
+                      double min_distance_above_bottom,                               //
                       double pre_approach,                                            //
                       double approach,                                                //
                       double pre_retreat,                                             //
@@ -165,7 +198,40 @@ public:
                       double speed,                                                   //
                       std::size_t back_and_forth = 0);
 
-protected:
+  void setupNoContact(moveit::task_constructor::ContainerBase& container,             //
+                      moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                      sodf::ObjectMap& object_map,                                    //
+                      const std::string& from,                                        //
+                      const Eigen::Isometry3d& from_offset,                           //
+                      const std::string& to,                                          //
+                      const Eigen::Isometry3d& to_offset,                             //
+                      double distance_below_liquid,                                   //
+                      double pre_approach,                                            //
+                      double approach,                                                //
+                      double pre_retreat,                                             //
+                      double retreat,                                                 //
+                      double volume,                                                  //
+                      double speed,                                                   //
+                      std::size_t back_and_forth = 0);
+
+  void setupAlternate(moveit::task_constructor::ContainerBase& container,             //
+                      moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                      sodf::ObjectMap& object_map,                                    //
+                      const std::string& from,                                        //
+                      const Eigen::Isometry3d& from_offset,                           //
+                      const std::string& to,                                          //
+                      const Eigen::Isometry3d& to_offset,                             //
+                      double distance_below_liquid,                                   //
+                      double min_distance_above_bottom,                               //
+                      double pre_approach,                                            //
+                      double approach,                                                //
+                      double pre_retreat,                                             //
+                      double retreat,                                                 //
+                      double volume,                                                  //
+                      double speed,                                                   //
+                      std::size_t back_and_forth = 0);
 };
 
 class DispenseLiquid : public AspirateDispenseBase
@@ -208,6 +274,25 @@ public:
                       const std::string& from,                                        //
                       const Eigen::Isometry3d& from_offset,                           //
                       const std::string& to,                                          //
+                      const Eigen::Isometry3d& to_offset,                             //
+                      double pre_approach,                                            //
+                      double approach,                                                //
+                      double pre_retreat,                                             //
+                      double retreat,                                                 //
+                      double volume,                                                  //
+                      double speed,                                                   //
+                      double mix_volume = 0,                                          //
+                      double mix_speed = 0,                                           //
+                      std::size_t mix_back_and_forth = 0,                             //
+                      bool dispense_all = true);
+
+  void setupNoContact(moveit::task_constructor::ContainerBase& container,             //
+                      moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                      sodf::ObjectMap& object_map,                                    //
+                      const std::string& from,                                        //
+                      const Eigen::Isometry3d& from_offset,                           //
+                      const std::string& to,                                          //
                       double distance_below_liquid,                                   //
                       double pre_approach,                                            //
                       double approach,                                                //
@@ -245,7 +330,27 @@ public:
                       const std::string& from,                                        //
                       const Eigen::Isometry3d& from_offset,                           //
                       const std::string& to,                                          //
-                      double distance_below_liquid,                                   //
+                      const Eigen::Isometry3d& to_offset,                             //
+                      double pre_approach,                                            //
+                      double approach,                                                //
+                      double pre_retreat,                                             //
+                      double retreat,                                                 //
+                      double volume,                                                  //
+                      double speed,                                                   //
+                      double mix_volume = 0,                                          //
+                      double mix_speed = 0,                                           //
+                      std::size_t mix_back_and_forth = 0,                             //
+                      bool dispense_all = true);
+
+  void setupAlternate(moveit::task_constructor::ContainerBase& container,             //
+                      moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                      sodf::ObjectMap& object_map,                                    //
+                      const std::string& from,                                        //
+                      const Eigen::Isometry3d& from_offset,                           //
+                      const std::string& to,                                          //
+                      const Eigen::Isometry3d& to_offset,                             //
+                      double min_distance_above_bottom,                               //
                       double pre_approach,                                            //
                       double approach,                                                //
                       double pre_retreat,                                             //
@@ -275,6 +380,47 @@ public:
                       double mix_volume = 0,                                          //
                       double mix_speed = 0,                                           //
                       std::size_t mix_back_and_forth = 0,                             //
+                      bool dispense_all = true);
+
+  void setupNoContact(moveit::task_constructor::ContainerBase& container,             //
+                      moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                      sodf::ObjectMap& object_map,                                    //
+                      const std::string& from,                                        //
+                      const Eigen::Isometry3d& from_offset,                           //
+                      const std::string& to,                                          //
+                      const Eigen::Isometry3d& to_offset,                             //
+                      double distance_below_liquid,
+                      double pre_approach,                 //
+                      double approach,                     //
+                      double pre_retreat,                  //
+                      double retreat,                      //
+                      double volume,                       //
+                      double speed,                        //
+                      double mix_volume = 0,               //
+                      double mix_speed = 0,                //
+                      std::size_t mix_back_and_forth = 0,  //
+                      bool dispense_all = true);
+
+  void setupAlternate(moveit::task_constructor::ContainerBase& container,             //
+                      moveit::task_constructor::Stage* monitoring_stage_ptr,          //
+                      moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                      sodf::ObjectMap& object_map,                                    //
+                      const std::string& from,                                        //
+                      const Eigen::Isometry3d& from_offset,                           //
+                      const std::string& to,                                          //
+                      const Eigen::Isometry3d& to_offset,                             //
+                      double distance_below_liquid,
+                      double min_distance_above_bottom,    //
+                      double pre_approach,                 //
+                      double approach,                     //
+                      double pre_retreat,                  //
+                      double retreat,                      //
+                      double volume,                       //
+                      double speed,                        //
+                      double mix_volume = 0,               //
+                      double mix_speed = 0,                //
+                      std::size_t mix_back_and_forth = 0,  //
                       bool dispense_all = true);
 };
 

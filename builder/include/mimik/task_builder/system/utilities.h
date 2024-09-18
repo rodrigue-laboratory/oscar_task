@@ -29,7 +29,6 @@ struct ApproachRetreatDistance
 struct LiquidContactCriteria
 {
   double min_distance_above_bottom;  // >= no contact, < with contact
-  double min_distance_below_liquid;  // target distance wrt. the liquid surface
 };
 
 }  // namespace task_builder
