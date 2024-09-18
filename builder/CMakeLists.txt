@@ -69,6 +69,7 @@ add_library(${PROJECT_NAME}
   src/system/insert.cpp
   src/system/grasp.cpp
   src/system/push_button.cpp
+  src/system/spread.cpp
 
   src/sodf/electrophoresis.cpp
   src/sodf/newport.cpp
