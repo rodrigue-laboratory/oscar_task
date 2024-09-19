@@ -288,7 +288,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(M_PI, 0, 0);
 
-    auto tf = sodf::geometry::Transform(frame, "spreader_adapter/insert/fit1/to", "newport_tabletop/insert/NN30/from");
+    auto tf = sodf::geometry::Transform(frame, "spreader_adapter/insert/fit1/to", "newport_tabletop/insert/NN28/from");
 
     spreader_adapter = createUdeSSpreaderAdapter("spreader_adapter", tf);
     object_map.emplace(spreader_adapter->id(), spreader_adapter);
@@ -317,7 +317,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     frame.M = KDL::Rotation::RPY(0, 0, 0);
 
     auto tf =
-        sodf::geometry::Transform(frame, "petri_control_adapter/insert/fit1/to", "newport_tabletop/insert/MM32/from");
+        sodf::geometry::Transform(frame, "petri_control_adapter/insert/fit1/to", "newport_tabletop/insert/JJ31/from");
 
     petri_control_adapter = createSarstedtPetriDishAdapter("petri_control_adapter", tf);
     object_map.emplace(petri_control_adapter->id(), petri_control_adapter);
@@ -354,7 +354,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     frame.M = KDL::Rotation::RPY(0, 0, 0);
 
     auto tf = sodf::geometry::Transform(frame, "petri_lid_control_adapter/insert/fit1/to",
-                                        "newport_tabletop/insert/MM37/from");
+                                        "newport_tabletop/insert/JJ36/from");
 
     petri_lid_control_adapter = createSarstedtPetriDishLidAdapter("petri_lid_control_adapter", tf);
     object_map.emplace(petri_lid_control_adapter->id(), petri_lid_control_adapter);
@@ -380,7 +380,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     frame.M = KDL::Rotation::RPY(0, 0, 0);
 
     auto tf =
-        sodf::geometry::Transform(frame, "petri_transform_adapter/insert/fit1/to", "newport_tabletop/insert/HH32/from");
+        sodf::geometry::Transform(frame, "petri_transform_adapter/insert/fit1/to", "newport_tabletop/insert/OO31/from");
 
     petri_transform_adapter = createSarstedtPetriDishAdapter("petri_transform_adapter", tf);
     object_map.emplace(petri_transform_adapter->id(), petri_transform_adapter);
@@ -417,7 +417,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     frame.M = KDL::Rotation::RPY(0, 0, 0);
 
     auto tf = sodf::geometry::Transform(frame, "petri_lid_transform_adapter/insert/fit1/to",
-                                        "newport_tabletop/insert/HH37/from");
+                                        "newport_tabletop/insert/OO36/from");
 
     petri_lid_transform_adapter = createSarstedtPetriDishLidAdapter("petri_lid_transform_adapter", tf);
     object_map.emplace(petri_lid_transform_adapter->id(), petri_lid_transform_adapter);
@@ -448,10 +448,11 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   sodf::ObjectPtr reservoir;
   {
     KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(M_PI, 0, 0);
-    frame.p = KDL::Vector(0, 0, -0.013);
+    frame.M = KDL::Rotation::RPY(M_PI_2, 0, 0);
+    frame.p = KDL::Vector(0, 0.0254 / 2.0, 0);
+    // frame.p = KDL::Vector(0, 0.0254/2.0, -0.013);
 
-    auto tf = sodf::geometry::Transform(frame, "reservoir/insert/base/into", "newport_tabletop/insert/HH28/from");
+    auto tf = sodf::geometry::Transform(frame, "reservoir/insert/base/into", "newport_tabletop/insert/CC35/from");
 
     reservoir = createJVLABReagentReservoir50ml("reservoir", tf);
     object_map.emplace(reservoir->id(), reservoir);
@@ -1654,7 +1655,8 @@ int main(int argc, char** argv)
    * Wait for a time period
    */
   {
-    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 5.0 * 60.0);
+    // mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 5.0 * 60.0);
+    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 10);
   }
 
   /**
@@ -1706,7 +1708,8 @@ int main(int argc, char** argv)
    * Wait for a time period
    */
   {
-    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 60.0 * 60.0);
+    // mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 60.0 * 60.0);
+    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 10);
   }
 
   /**
@@ -1914,14 +1917,34 @@ int main(int argc, char** argv)
    */
   {
     auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Reoriente Spreader 1", cartesian_path_twist);
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
-    twist.twist.linear.x = 0.273 + 3 * 0.0254;
+    twist.twist.linear.x = 0.273 + 1 * 0.0254;
+    twist.twist.linear.y = -0.018;
+    twist.twist.linear.z = 0.04;
     twist.twist.angular.x = 0;
-    twist.twist.angular.y = sodf::toRadians(-80.0);
-    twist.twist.angular.z = 0;
+    twist.twist.angular.y = sodf::toRadians(-90.0);
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("spreader");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   *  Reoriente Spreader
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Reoriente Spreader 2", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.z = sodf::toRadians(90.0);
     stage->setDirection(twist);
 
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
@@ -1978,6 +2001,18 @@ int main(int argc, char** argv)
   }
 
   /**
+   * Disallow collision spreader -> reservoir
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
+        "Disallow collision: spreader -> reservoir");
+
+    stage->allowCollisions("spreader", "reservoir", false);
+
+    t.add(std::move(stage));
+  }
+
+  /**
    *  Shake-Off Liquid
    */
   {
@@ -1986,7 +2021,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.x = sodf::toRadians(22.5);
+    twist.twist.angular.y = sodf::toRadians(22.5);
     stage->setDirection(twist);
 
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
@@ -2001,7 +2036,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.x = -M_PI_4;
+    twist.twist.angular.y = -(M_PI_4 + sodf::toRadians(22.5));
     stage->setDirection(twist);
 
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
@@ -2016,7 +2051,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.x = M_PI_4;
+    twist.twist.angular.y = (M_PI_4 + sodf::toRadians(22.5));
     stage->setDirection(twist);
 
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
@@ -2031,7 +2066,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.x = -M_PI_4;
+    twist.twist.angular.y = -(M_PI_4 + sodf::toRadians(22.5));
     stage->setDirection(twist);
 
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
@@ -2046,7 +2081,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.x = M_PI_4;
+    twist.twist.angular.y = (M_PI_4 + sodf::toRadians(22.5));
     stage->setDirection(twist);
 
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
@@ -2061,7 +2096,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.x = sodf::toRadians(-22.5);
+    twist.twist.angular.y = -(M_PI_4 + sodf::toRadians(22.5));
     stage->setDirection(twist);
 
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
@@ -2078,6 +2113,22 @@ int main(int argc, char** argv)
     mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 50.0);
   }
 
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.y = M_PI_4;
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("spreader");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
   /**
    *  Spread Drop
    */
@@ -2085,9 +2136,9 @@ int main(int argc, char** argv)
     std::string from = "spreader/insert/tip/into";
     std::string to = "petri_control/container";
 
-    auto from_offset = sodf::RPY(0, sodf::toRadians(-10), 0);
+    auto from_offset = sodf::RPY(0, sodf::toRadians(0), 0);
 
-    auto to_offset = sodf::RPY(sodf::toRadians(-225), 0, 0);
+    auto to_offset = sodf::RPY(sodf::toRadians(90), 0, 0);
     // to_offset.pretranslate(Eigen::Vector3d(0.012, 0, -0.002));
 
     double pre_approach = 0.02;
@@ -2586,7 +2637,8 @@ int main(int argc, char** argv)
    * Wait for a time period
    */
   {
-    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 1.0 * 60.0);
+    // mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 1.0 * 60.0);
+    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 10);
   }
 
   /**
@@ -2807,7 +2859,8 @@ int main(int argc, char** argv)
    * Wait for a time period
    */
   {
-    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 60.0 * 60.0);
+    // mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 60.0 * 60.0);
+    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 10);
   }
 
   /**
@@ -2986,14 +3039,34 @@ int main(int argc, char** argv)
    */
   {
     auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Reoriente Spreader 1", cartesian_path_twist);
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
-    twist.twist.linear.x = 0.273 + 3 * 0.0254;
+    twist.twist.linear.x = 0.273 + 1 * 0.0254;
+    twist.twist.linear.y = -0.018;
+    twist.twist.linear.z = 0.04;
     twist.twist.angular.x = 0;
-    twist.twist.angular.y = sodf::toRadians(-80.0);
-    twist.twist.angular.z = 0;
+    twist.twist.angular.y = sodf::toRadians(-90.0);
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("spreader");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   *  Reoriente Spreader
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Reoriente Spreader 2", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.z = sodf::toRadians(90.0);
     stage->setDirection(twist);
 
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
@@ -3050,6 +3123,18 @@ int main(int argc, char** argv)
   }
 
   /**
+   * Disallow collision spreader -> reservoir
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
+        "Disallow collision: spreader -> reservoir");
+
+    stage->allowCollisions("spreader", "reservoir", false);
+
+    t.add(std::move(stage));
+  }
+
+  /**
    *  Shake-Off Liquid
    */
   {
@@ -3058,7 +3143,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.x = sodf::toRadians(22.5);
+    twist.twist.angular.y = sodf::toRadians(22.5);
     stage->setDirection(twist);
 
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
@@ -3073,7 +3158,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.x = -M_PI_4;
+    twist.twist.angular.y = -(M_PI_4 + sodf::toRadians(22.5));
     stage->setDirection(twist);
 
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
@@ -3088,7 +3173,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.x = M_PI_4;
+    twist.twist.angular.y = (M_PI_4 + sodf::toRadians(22.5));
     stage->setDirection(twist);
 
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
@@ -3103,7 +3188,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.x = -M_PI_4;
+    twist.twist.angular.y = -(M_PI_4 + sodf::toRadians(22.5));
     stage->setDirection(twist);
 
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
@@ -3118,7 +3203,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.x = M_PI_4;
+    twist.twist.angular.y = (M_PI_4 + sodf::toRadians(22.5));
     stage->setDirection(twist);
 
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
@@ -3133,7 +3218,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.x = sodf::toRadians(-22.5);
+    twist.twist.angular.y = -(M_PI_4 + sodf::toRadians(22.5));
     stage->setDirection(twist);
 
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
@@ -3150,6 +3235,22 @@ int main(int argc, char** argv)
     mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 50.0);
   }
 
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.angular.y = M_PI_4;
+    stage->setDirection(twist);
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame("spreader");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
   /**
    *  Spread Drop
    */
@@ -3157,9 +3258,9 @@ int main(int argc, char** argv)
     std::string from = "spreader/insert/tip/into";
     std::string to = "petri_transform/container";
 
-    auto from_offset = sodf::RPY(0, sodf::toRadians(-10), 0);
+    auto from_offset = sodf::RPY(0, sodf::toRadians(0), 0);
 
-    auto to_offset = sodf::RPY(sodf::toRadians(-300), 0, 0);
+    auto to_offset = sodf::RPY(sodf::toRadians(90), 0, 0);
     // to_offset.pretranslate(Eigen::Vector3d(0.012, 0, -0.002));
 
     double pre_approach = 0.02;
@@ -3226,7 +3327,7 @@ int main(int argc, char** argv)
     std::string from = ROBOT_LINK::GRIPPER_TCP_LINK;
     std::string to = "petri_lid_transform/grasp/head";
 
-    auto to_offset = sodf::RPY(M_PI, 0, 0);
+    auto to_offset = sodf::RPY(M_PI_2, 0, 0);
     to_offset.translate(Eigen::Vector3d(0.0044 / 2.0, 0, 0));
 
     double approach = 0.06;
