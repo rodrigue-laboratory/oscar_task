@@ -30,13 +30,41 @@ void PushButtonFromStylus::pushButton(moveit::task_constructor::ContainerBase& c
 {
 }
 
-void PushButtonFromStylus::pushTouchscreenButtonSequence(
-    moveit::task_constructor::ContainerBase& container,             //
-    moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
-    sodf::ObjectMap& object_map,
-    const std::string& from,  //
-    const std::string& to, const Eigen::Isometry3d& to_offset, const std::string& end_state,
-    const std::vector<std::string>& end_actions, double approach, double retreat)
+void PushButtonFromStylus::pushTouchscreenButtonSequence(moveit::task_constructor::ContainerBase& container,  //
+                                                         moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                                         sodf::ObjectMap& object_map,                  //
+                                                         const std::string& from,                      //
+                                                         const std::string& to,                        //
+                                                         const Eigen::Isometry3d& to_offset,           //
+                                                         const std::string& end_state,                 //
+                                                         const std::vector<std::string>& end_actions,  //
+                                                         double approach,                              //
+                                                         double retreat)
+{
+  pushTouchscreenButtonSequence(container,                      //
+                                solver,                         //
+                                object_map,                     //
+                                from,                           //
+                                Eigen::Isometry3d::Identity(),  //
+                                to,                             //
+                                to_offset,                      //
+                                end_state,                      //
+                                end_actions,                    //
+                                approach,                       //
+                                retreat);
+}
+
+void PushButtonFromStylus::pushTouchscreenButtonSequence(moveit::task_constructor::ContainerBase& container,  //
+                                                         moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
+                                                         sodf::ObjectMap& object_map,                  //
+                                                         const std::string& from,                      //
+                                                         const Eigen::Isometry3d& from_offset,         //
+                                                         const std::string& to,                        //
+                                                         const Eigen::Isometry3d& to_offset,           //
+                                                         const std::string& end_state,                 //
+                                                         const std::vector<std::string>& end_actions,  //
+                                                         double approach,                              //
+                                                         double retreat)
 {
   std::string from_object_name, from_element_name;
   sodf::splitObjectElement(from, from_object_name, from_element_name);
@@ -54,10 +82,10 @@ void PushButtonFromStylus::pushTouchscreenButtonSequence(
     throw std::runtime_error("Cannot find object: " + to_object_name);
 
   // Compute offset base on object map
-  Eigen::Isometry3d from_offset = Eigen::Isometry3d::Identity();
+  Eigen::Isometry3d from_offset_object = from_offset;
 
   if (!from_element_name.empty())
-    from_offset = from_object->second->displayInRootEigen(from_element_name);
+    from_offset_object = from_object->second->displayInRootEigen(from_element_name) * from_offset;
 
   //
   auto touchscreen = to_object->second->getElement<sodf::elements::Touchscreen>(to_element_name);
@@ -119,7 +147,7 @@ void PushButtonFromStylus::pushTouchscreenButtonSequence(
                     planning_group_,              //
                     planning_end_effector_,       //
                     from_object_name,             //
-                    from_offset,                  //
+                    from_offset_object,           //
                     to_object_name,               //
                     offset_button,                //
                     approach,                     //
