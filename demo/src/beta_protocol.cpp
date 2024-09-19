@@ -2113,7 +2113,7 @@ int main(int argc, char** argv)
     double pre_retreat = insert;
     double retreat = 0.1;
 
-    double target_force = 20;
+    double target_force = 25;
     double error_scaling = 0.2;
 
     auto from_offset = sodf::RPY(0, M_PI, 0);
@@ -3185,7 +3185,7 @@ int main(int argc, char** argv)
     double pre_retreat = insert;
     double retreat = 0.1;
 
-    double target_force = 20;
+    double target_force = 25;
     double error_scaling = 0.2;
 
     auto from_offset = sodf::RPY(0, M_PI, 0);
