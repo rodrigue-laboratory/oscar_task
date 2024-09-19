@@ -924,6 +924,14 @@ int main(int argc, char** argv)
   pilz_planner_circ->setProperty("max_velocity_scaling_factor", 0.05);
   pilz_planner_circ->setProperty("max_acceleration_scaling_factor", 0.25);
 
+  // auto planner_lin_spreader = std::make_shared<solvers::CartesianPath>();
+  // planner_lin_spreader->properties().set("max_eef_rotation", 0.0);
+  auto planner_lin_spreader =
+      std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
+  planner_lin_spreader->setPlannerId("LIN");
+  planner_lin_spreader->setProperty("max_velocity_scaling_factor", 0.05);
+  planner_lin_spreader->setProperty("max_acceleration_scaling_factor", 0.1);
+
   auto joint_interpolation = std::make_shared<moveit::task_constructor::solvers::JointInterpolationPlanner>();
   joint_interpolation->setProperty("max_velocity_scaling_factor", 0.5);
   joint_interpolation->setProperty("max_acceleration_scaling_factor", 0.25);
@@ -2088,16 +2096,16 @@ int main(int argc, char** argv)
     double retreat = 0.05;
 
     cell_spreader.setupFromSubstance(*t.stages(),
-                                     pilz_planner_lin,  //
-                                     pilz_planner_lin,  //
-                                     sodf_map,          //
-                                     from,              //
-                                     from_offset,       //
-                                     to,                //
-                                     to_offset,         //
-                                     pre_approach,      //
-                                     approach,          //
-                                     pre_retreat,       //
+                                     pilz_planner_lin,      //
+                                     planner_lin_spreader,  //
+                                     sodf_map,              //
+                                     from,                  //
+                                     from_offset,           //
+                                     to,                    //
+                                     to_offset,             //
+                                     pre_approach,          //
+                                     approach,              //
+                                     pre_retreat,           //
                                      retreat);
   }
 
@@ -3160,16 +3168,16 @@ int main(int argc, char** argv)
     double retreat = 0.05;
 
     cell_spreader.setupFromSubstance(*t.stages(),
-                                     pilz_planner_lin,  //
-                                     pilz_planner_lin,  //
-                                     sodf_map,          //
-                                     from,              //
-                                     from_offset,       //
-                                     to,                //
-                                     to_offset,         //
-                                     pre_approach,      //
-                                     approach,          //
-                                     pre_retreat,       //
+                                     pilz_planner_lin,      //
+                                     planner_lin_spreader,  //
+                                     sodf_map,              //
+                                     from,                  //
+                                     from_offset,           //
+                                     to,                    //
+                                     to_offset,             //
+                                     pre_approach,          //
+                                     approach,              //
+                                     pre_retreat,           //
                                      retreat);
   }
 
