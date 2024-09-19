@@ -176,6 +176,8 @@ ControllerCallback MoveToEndTrajectory::generateCallback(const SubTaskSolution& 
             comment = "sum of joint distance between start and end trajectory does not respect max distance";
             return false;
           }
+          ROS_INFO_STREAM("sum of joint distance between start and end trajectory does not respect max distance, "
+                          << distance << " > " << max_distance);
         }
         return true;
       });
