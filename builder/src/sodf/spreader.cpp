@@ -87,7 +87,7 @@ sodf::ObjectPtr createUdeSSpreader(const sodf::ObjectID& id, const sodf::geometr
   // Element -> Insertion
   {
     KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(sodf::toRadians(-7.4), sodf::toRadians(90), 0);
+    frame.M = KDL::Rotation::RPY(sodf::toRadians(-7.4), sodf::toRadians(65.2891652793), 0);
     // frame.M = KDL::Rotation::RPY(0, -1.1395109, 0);
     frame.p = KDL::Vector(0.1824635, 0.0005507, -0.02886);
 
