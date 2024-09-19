@@ -485,7 +485,7 @@ void UngraspObjectFromGripper::setupInContact(moveit::task_constructor::Containe
 
     /// Post end-trajectory Move to Joint Constraint
     {
-      double max_distance = 0.5;
+      double max_distance = 0.8;
 
       auto callback = move_to_solution::moveToEndTrajectory(move_to_solution_id_.end_trajectory,  //
                                                             planning_group_,                      //
