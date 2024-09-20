@@ -517,6 +517,10 @@ int main(int argc, char** argv)
       double pre_retreat = approach;
       double retreat = 0.06;
 
+      ApproachContactForce contact_force;
+      contact_force.target_force = 5.5;
+      contact_force.error_scale = 0.4;
+
       std::string from = "tip_" + tip_tag[i] + "/insert/tip/into";
       std::string to = "pcr/container/" + tip_tag[i];
 
@@ -533,6 +537,7 @@ int main(int argc, char** argv)
                                      approach,                       //
                                      pre_retreat,                    //
                                      retreat,                        //
+                                     contact_force,                  //
                                      0.0,                            //
                                      0,                              //
                                      0);                             //

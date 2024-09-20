@@ -1016,7 +1016,7 @@ int main(int argc, char** argv)
     .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
     .insert_contact_force = {
       .target_force = 20,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
 
     // aspirate phase
@@ -1030,7 +1030,7 @@ int main(int argc, char** argv)
     .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
     .aspirate_contact_force = {
       .target_force = 5.5,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
     .aspirate_contact_criteria = {
       .min_distance_above_bottom = 0.005,
@@ -1048,7 +1048,7 @@ int main(int argc, char** argv)
     .dispense_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
     .dispense_contact_force = {
       .target_force = 5.5,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
     .dispense_contact_criteria = {
       .min_distance_above_bottom = 0.005,
@@ -1076,7 +1076,7 @@ int main(int argc, char** argv)
     .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
     .insert_contact_force = {
       .target_force = 20,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
 
     // aspirate phase
@@ -1090,7 +1090,7 @@ int main(int argc, char** argv)
     .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
     .aspirate_contact_force = {
       .target_force = 5.5,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
     .aspirate_contact_criteria = {
       .min_distance_above_bottom = 0.005,
@@ -1108,7 +1108,7 @@ int main(int argc, char** argv)
     .dispense_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
     .dispense_contact_force = {
       .target_force = 5.5,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
     .dispense_contact_criteria = {
       .min_distance_above_bottom = 0.005,
@@ -1136,7 +1136,7 @@ int main(int argc, char** argv)
     .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
     .insert_contact_force = {
       .target_force = 20,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
 
     // aspirate phase
@@ -1150,7 +1150,7 @@ int main(int argc, char** argv)
     .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
     .aspirate_contact_force = {
       .target_force = 5.5,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
     .aspirate_contact_criteria = {
       .min_distance_above_bottom = 0.005,
@@ -1168,7 +1168,7 @@ int main(int argc, char** argv)
     .dispense_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
     .dispense_contact_force = {
       .target_force = 5.5,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
     .dispense_contact_criteria = {
       .min_distance_above_bottom = 0.005,
@@ -1196,7 +1196,7 @@ int main(int argc, char** argv)
     .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
     .insert_contact_force = {
       .target_force = 20,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
 
     // aspirate phase
@@ -1210,7 +1210,7 @@ int main(int argc, char** argv)
     .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
     .aspirate_contact_force = {
       .target_force = 5.5,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
     .aspirate_contact_criteria = {
       .min_distance_above_bottom = 0.005,
@@ -1228,7 +1228,7 @@ int main(int argc, char** argv)
     .dispense_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,  //
     .dispense_contact_force = {
       .target_force = 5.5,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
     .dispense_contact_criteria = {
       .min_distance_above_bottom = 0.005,
@@ -1258,7 +1258,7 @@ int main(int argc, char** argv)
     .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
     .insert_contact_force = {
       .target_force = 20,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
 
     // aspirate phase
@@ -1272,7 +1272,7 @@ int main(int argc, char** argv)
     .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
     .aspirate_contact_force = {
       .target_force = 5.5,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
     .aspirate_contact_criteria = {
       .min_distance_above_bottom = 0.005,
@@ -1290,7 +1290,7 @@ int main(int argc, char** argv)
     .dispense_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,  //
     .dispense_contact_force = {
       .target_force = 5.5,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
     .dispense_contact_criteria = {
       .min_distance_above_bottom = 0.005,

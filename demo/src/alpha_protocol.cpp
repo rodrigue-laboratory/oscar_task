@@ -780,7 +780,7 @@ int main(int argc, char** argv)
     .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
     .insert_contact_force = {
       .target_force = 20,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
 
     // aspirate phase
@@ -794,7 +794,7 @@ int main(int argc, char** argv)
     .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
     .aspirate_contact_force = {
       .target_force = 5.5,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
     .aspirate_contact_criteria = {
       .min_distance_above_bottom = 0.005,
@@ -812,7 +812,7 @@ int main(int argc, char** argv)
     .dispense_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
     .dispense_contact_force = {
       .target_force = 5.5,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
     .dispense_contact_criteria = {
       .min_distance_above_bottom = 0.005,
@@ -840,7 +840,7 @@ int main(int argc, char** argv)
     .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
     .insert_contact_force = {
       .target_force = 20,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
 
     // aspirate phase
@@ -854,7 +854,7 @@ int main(int argc, char** argv)
     .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
     .aspirate_contact_force = {
       .target_force = 5.5,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
     .aspirate_contact_criteria = {
       .min_distance_above_bottom = 0.005,
@@ -872,7 +872,7 @@ int main(int argc, char** argv)
     .dispense_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
     .dispense_contact_force = {
       .target_force = 5.5,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
     .dispense_contact_criteria = {
       .min_distance_above_bottom = 0.005,
@@ -900,7 +900,7 @@ int main(int argc, char** argv)
     .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
     .insert_contact_force = {
       .target_force = 20,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
 
     // aspirate phase
@@ -914,7 +914,7 @@ int main(int argc, char** argv)
     .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
     .aspirate_contact_force = {
       .target_force = 5.5,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
     .aspirate_contact_criteria = {
       .min_distance_above_bottom = 0.005,
@@ -932,7 +932,7 @@ int main(int argc, char** argv)
     .dispense_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,  //
     .dispense_contact_force = {
       .target_force = 5.5,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
     .dispense_contact_criteria = {
       .min_distance_above_bottom = 0.005,
@@ -960,7 +960,7 @@ int main(int argc, char** argv)
     .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
     .insert_contact_force = {
       .target_force = 20,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
 
     // aspirate phase
@@ -974,7 +974,7 @@ int main(int argc, char** argv)
     .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
     .aspirate_contact_force = {
       .target_force = 5.5,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
     .aspirate_contact_criteria = {
       .min_distance_above_bottom = 0.005,
@@ -992,7 +992,7 @@ int main(int argc, char** argv)
     .dispense_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,  //
     .dispense_contact_force = {
       .target_force = 5.5,
-      .aggressiveness_scale = 0.4,
+      .error_scale = 0.4,
     },
     .dispense_contact_criteria = {
       .min_distance_above_bottom = 0.005,
@@ -1154,6 +1154,10 @@ int main(int argc, char** argv)
     double pre_retreat = approach;
     double retreat = 0.2;
 
+    ApproachContactForce contact_force;
+    contact_force.target_force = 5.5;
+    contact_force.error_scale = 0.4;
+
     double min_distance_above_bottom = 0.005;
     double distance_below_liquid = 0.005;
     double volume = 12.5e-06;
@@ -1173,6 +1177,7 @@ int main(int argc, char** argv)
                                    approach,                       //
                                    pre_retreat,                    //
                                    retreat,                        //
+                                   contact_force,                  //
                                    volume,                         //
                                    speed,                          //
                                    back_and_forth);                //
@@ -1189,6 +1194,10 @@ int main(int argc, char** argv)
     double approach = 0.005;
     double pre_retreat = approach;
     double retreat = 0.1;
+
+    ApproachContactForce contact_force;
+    contact_force.target_force = 5.5;
+    contact_force.error_scale = 0.4;
 
     double min_distance_above_bottom = 0.005;
     double distance_below_liquid = 0.005;
@@ -1209,6 +1218,7 @@ int main(int argc, char** argv)
                                    approach,                       //
                                    pre_retreat,                    //
                                    retreat,                        //
+                                   contact_force,                  //
                                    volume,                         //
                                    speed,                          //
                                    back_and_forth);                //
