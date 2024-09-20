@@ -216,7 +216,7 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
                                             from_offset);                                // eef_offset
 
     // Controller Config
-    parameters.controller_config.error_scale = 0.4;
+    parameters.controller_config.error_scale = contact.error_scale;
 
     // PID
     parameters.controller_spatial_pd_gains.trans_x.p = 0.025;
@@ -227,8 +227,8 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
     parameters.controller_spatial_pd_gains.rot_z.p = 0.0001;
 
     // Target wrench
-    double target_wrench = 5.5;
-    double wrench_feedback = 4;
+    double target_wrench = contact.target_force;
+    double wrench_feedback = (target_wrench >= 0) ? target_wrench - 1.5 : target_wrench + 1.5;
 
     parameters.controller_target_wrench.wrench.force.x = target_wrench;
 
@@ -260,7 +260,7 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
                               cartesian_force_controller_name_, to, robot_base_link_, from, to, to_offset, to_offset);
 
     // Controller Config
-    parameters.controller_config.error_scale = 0.4;
+    parameters.controller_config.error_scale = contact.error_scale;
 
     // PID
     parameters.controller_spatial_pd_gains.trans_x.p = 0.025;
@@ -271,7 +271,7 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
     parameters.controller_spatial_pd_gains.rot_z.p = 0.0001;
 
     // Target wrench
-    double target_wrench = -5;
+    double target_wrench = -contact.target_force;
     double feedback_pose = -pre_retreat;
 
     parameters.controller_target_wrench.wrench.force.x = target_wrench;
@@ -534,6 +534,7 @@ void AspirateLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
                                     double approach,                                                //
                                     double pre_retreat,                                             //
                                     double retreat,                                                 //
+                                    ApproachContactForce contact,                                   //
                                     double volume,                                                  //
                                     double speed,                                                   //
                                     std::size_t back_and_forth)
@@ -553,7 +554,8 @@ void AspirateLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
                                        pre_approach,                    //
                                        approach,                        //
                                        pre_retreat,                     //
-                                       retreat);
+                                       retreat,                         //
+                                       contact);
 }
 
 void AspirateLiquid::setupInContact(moveit::task_constructor::ContainerBase& container,             //
@@ -568,6 +570,7 @@ void AspirateLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
                                     double approach,                                                //
                                     double pre_retreat,                                             //
                                     double retreat,                                                 //
+                                    ApproachContactForce contact,                                   //
                                     double volume,                                                  //
                                     double speed,                                                   //
                                     std::size_t back_and_forth)
@@ -603,6 +606,7 @@ void AspirateLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
                  approach,              //
                  pre_retreat,           //
                  retreat,               //
+                 contact,               //
                  volume,                //
                  speed,                 //
                  back_and_forth);
@@ -624,6 +628,7 @@ void AspirateLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
                                     double approach,                                                //
                                     double pre_retreat,                                             //
                                     double retreat,                                                 //
+                                    ApproachContactForce contact,                                   //
                                     double volume,                                                  //
                                     double speed,                                                   //
                                     std::size_t back_and_forth)                                     //
@@ -643,6 +648,7 @@ void AspirateLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
                  approach,                   //
                  pre_retreat,                //
                  retreat,                    //
+                 contact,                    //
                  volume,                     //
                  speed,                      //
                  back_and_forth);
@@ -661,6 +667,7 @@ void AspirateLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
                                     double approach,                                                //
                                     double pre_retreat,                                             //
                                     double retreat,                                                 //
+                                    ApproachContactForce contact,                                   //
                                     double volume,                                                  //
                                     double speed,                                                   //
                                     std::size_t back_and_forth)                                     //
@@ -679,6 +686,7 @@ void AspirateLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
                  approach,                       //
                  pre_retreat,                    //
                  retreat,                        //
+                 contact,                        //
                  volume,                         //
                  speed,                          //
                  back_and_forth);
@@ -698,6 +706,7 @@ void AspirateLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
                                     double approach,                                                //
                                     double pre_retreat,                                             //
                                     double retreat,                                                 //
+                                    ApproachContactForce contact,                                   //
                                     double volume,                                                  //
                                     double speed,                                                   //
                                     std::size_t back_and_forth)
@@ -742,6 +751,7 @@ void AspirateLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
                    approach,                     //
                    pre_retreat,                  //
                    retreat,                      //
+                   contact,                      //
                    volume,                       //
                    speed,                        //
                    back_and_forth);
@@ -1014,6 +1024,7 @@ void DispenseLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
                                     double approach,                                                //
                                     double pre_retreat,                                             //
                                     double retreat,                                                 //
+                                    ApproachContactForce contact,                                   //
                                     double volume,                                                  //
                                     double speed,                                                   //
                                     double mix_volume,                                              //
@@ -1036,7 +1047,8 @@ void DispenseLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
                                        pre_approach,                    //
                                        approach,                        //
                                        pre_retreat,                     //
-                                       retreat);
+                                       retreat,                         //
+                                       contact);
 }
 
 void DispenseLiquid::setupInContact(moveit::task_constructor::ContainerBase& container,             //
@@ -1051,6 +1063,7 @@ void DispenseLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
                                     double approach,                                                //
                                     double pre_retreat,                                             //
                                     double retreat,                                                 //
+                                    ApproachContactForce contact,                                   //
                                     double volume,                                                  //
                                     double speed,                                                   //
                                     double mix_volume,                                              //
@@ -1089,6 +1102,7 @@ void DispenseLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
                  approach,              //
                  pre_retreat,           //
                  retreat,               //
+                 contact,               //
                  volume,                //
                  speed,                 //
                  mix_volume,            //
@@ -1112,6 +1126,7 @@ void DispenseLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
                                     double approach,                                                //
                                     double pre_retreat,                                             //
                                     double retreat,                                                 //
+                                    ApproachContactForce contact,                                   //
                                     double volume,                                                  //
                                     double speed,                                                   //
                                     double mix_volume,                                              //
@@ -1133,6 +1148,7 @@ void DispenseLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
                  approach,                       //
                  pre_retreat,                    //
                  retreat,                        //
+                 contact,                        //
                  volume,                         //
                  speed,                          //
                  mix_volume,                     //
@@ -1154,6 +1170,7 @@ void DispenseLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
                                     double approach,                                                //
                                     double pre_retreat,                                             //
                                     double retreat,                                                 //
+                                    ApproachContactForce contact,                                   //
                                     double volume,                                                  //
                                     double speed,                                                   //
                                     double mix_volume,                                              //
@@ -1175,6 +1192,7 @@ void DispenseLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
                  approach,                   //
                  pre_retreat,                //
                  retreat,                    //
+                 contact,                    //
                  volume,                     //
                  speed,                      //
                  mix_volume,                 //
@@ -1197,6 +1215,7 @@ void DispenseLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
                                     double approach,                                                //
                                     double pre_retreat,                                             //
                                     double retreat,                                                 //
+                                    ApproachContactForce contact,                                   //
                                     double volume,                                                  //
                                     double speed,                                                   //
                                     double mix_volume,                                              //
@@ -1240,6 +1259,7 @@ void DispenseLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
                    approach,                   //
                    pre_retreat,                //
                    retreat,                    //
+                   contact,                    //
                    volume,                     //
                    speed,                      //
                    mix_volume,                 //

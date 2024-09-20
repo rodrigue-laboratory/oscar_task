@@ -6,6 +6,7 @@
 #include <moveit/task_constructor/solvers.h>
 
 #include <mimik/task_builder/system/controller_id.h>
+#include <mimik/task_builder/system/utilities.h>
 #include <mimik/task_builder/robot/fzi_cartesian_controllers.h>
 
 #include <sodf/object.h>
@@ -144,6 +145,7 @@ public:
                       double approach,                                                //
                       double pre_retreat,                                             //
                       double retreat,                                                 //
+                      ApproachContactForce contact,                                   //
                       double volume,                                                  //
                       double speed,                                                   //
                       std::size_t back_and_forth = 0);
@@ -160,6 +162,7 @@ public:
                       double approach,                                                //
                       double pre_retreat,                                             //
                       double retreat,                                                 //
+                      ApproachContactForce contact,                                   //
                       double volume,                                                  //
                       double speed,                                                   //
                       std::size_t back_and_forth = 0);
@@ -177,6 +180,7 @@ public:
                       double approach,                                                //
                       double pre_retreat,                                             //
                       double retreat,                                                 //
+                      ApproachContactForce contact,                                   //
                       double volume,                                                  //
                       double speed,                                                   //
                       std::size_t back_and_forth = 0);
@@ -194,6 +198,7 @@ public:
                       double approach,                                                //
                       double pre_retreat,                                             //
                       double retreat,                                                 //
+                      ApproachContactForce contact,                                   //
                       double volume,                                                  //
                       double speed,                                                   //
                       std::size_t back_and_forth = 0);
@@ -229,6 +234,7 @@ public:
                       double approach,                                                //
                       double pre_retreat,                                             //
                       double retreat,                                                 //
+                      ApproachContactForce contact,                                   //
                       double volume,                                                  //
                       double speed,                                                   //
                       std::size_t back_and_forth = 0);
@@ -316,6 +322,7 @@ public:
                       double approach,                                                //
                       double pre_retreat,                                             //
                       double retreat,                                                 //
+                      ApproachContactForce contact,                                   //
                       double volume,                                                  //
                       double speed,                                                   //
                       double mix_volume = 0,                                          //
@@ -335,6 +342,7 @@ public:
                       double approach,                                                //
                       double pre_retreat,                                             //
                       double retreat,                                                 //
+                      ApproachContactForce contact,                                   //
                       double volume,                                                  //
                       double speed,                                                   //
                       double mix_volume = 0,                                          //
@@ -355,6 +363,7 @@ public:
                       double approach,                                                //
                       double pre_retreat,                                             //
                       double retreat,                                                 //
+                      ApproachContactForce contact,                                   //
                       double volume,                                                  //
                       double speed,                                                   //
                       double mix_volume = 0,                                          //
@@ -375,6 +384,7 @@ public:
                       double approach,                                                //
                       double pre_retreat,                                             //
                       double retreat,                                                 //
+                      ApproachContactForce contact,                                   //
                       double volume,                                                  //
                       double speed,                                                   //
                       double mix_volume = 0,                                          //
@@ -416,6 +426,7 @@ public:
                       double approach,                     //
                       double pre_retreat,                  //
                       double retreat,                      //
+                      ApproachContactForce contact,        //
                       double volume,                       //
                       double speed,                        //
                       double mix_volume = 0,               //

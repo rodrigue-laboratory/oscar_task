@@ -559,6 +559,7 @@ void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& cont
                                parameters.aspirate_distance.approach,      //
                                parameters.aspirate_distance.pre_retreat,   //
                                parameters.aspirate_distance.retreat,       //
+                               parameters.aspirate_contact_force,          //
                                volume,                                     //
                                speed,                                      //
                                back_and_forth);                            //
@@ -579,6 +580,7 @@ void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& cont
                                parameters.aspirate_distance.approach,                           //
                                parameters.aspirate_distance.pre_retreat,                        //
                                parameters.aspirate_distance.retreat,                            //
+                               parameters.aspirate_contact_force,                               //
                                volume,                                                          //
                                speed,                                                           //
                                back_and_forth);                                                 //
@@ -625,6 +627,7 @@ void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& cont
                                parameters.dispense_distance.approach,      //
                                parameters.dispense_distance.pre_retreat,   //
                                parameters.dispense_distance.retreat,       //
+                               parameters.dispense_contact_force,          //
                                dispense_volume,                            //
                                dispense_speed,                             //
                                dispense_mix_volume,                        //
@@ -647,6 +650,7 @@ void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& cont
                                parameters.dispense_distance.approach,                           //
                                parameters.dispense_distance.pre_retreat,                        //
                                parameters.dispense_distance.retreat,                            //
+                               parameters.dispense_contact_force,                               //
                                dispense_volume,                                                 //
                                dispense_speed,                                                  //
                                dispense_mix_volume,                                             //
