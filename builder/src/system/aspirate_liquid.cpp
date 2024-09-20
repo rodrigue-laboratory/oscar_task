@@ -2,6 +2,7 @@
 
 #include <mimik/task_builder/tool/mimik_pipette_p200.h>
 #include <mimik/task_builder/definitions.h>
+#include <mimik/task_builder/shared_to_unique.h>
 
 #include <mimik/task_builder/primitive/approach_retreat_simple.h>
 #include <mimik/task_builder/robot/move_to_solution.h>
@@ -9,6 +10,7 @@
 #include <mimik/task_builder/system/apply_wrench.h>
 
 #include <moveit/task_constructor/stages/modify_planning_scene.h>
+#include <moveit/task_constructor/stages/move_relative.h>
 
 #include <sodf/elements/container.h>
 
@@ -114,11 +116,11 @@ void AspirateDispenseBase::setupNoContact(moveit::task_constructor::ContainerBas
         passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
 
     /// Allow collisions
-    // auto stage =
-    //     std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("allow collision (post approach)");
-    // stage->allowCollisions(to_token, from_token, true);
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("allow collision (post approach)");
+    stage->allowCollisions(to_token, from_token, true);
 
-    // pre_approach_wrapper->insertStageAfter(std::move(stage));
+    pre_approach_wrapper->insertStageAfter(std::move(stage));
   }
 
   // Approach Wrapper
@@ -134,12 +136,12 @@ void AspirateDispenseBase::setupNoContact(moveit::task_constructor::ContainerBas
     pre_retreat_wrapper->insertCallback(
         passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
 
-    // /// Allow collisions
-    // auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
-    //     "disallow collision (post pre-retreat)");
-    // stage->allowCollisions(to_token, from_token, false);
+    /// Disallow collisions
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
+        "disallow collision (post pre-retreat)");
+    stage->allowCollisions(to_token, from_token, false);
 
-    // pre_retreat_wrapper->insertStageAfter(std::move(stage));
+    pre_retreat_wrapper->insertStageAfter(std::move(stage));
   }
 
   // Retreat Wrapper
@@ -169,20 +171,26 @@ void AspirateDispenseBase::setupNoContact(moveit::task_constructor::ContainerBas
                   std::move(pre_retreat_wrapper),    //
                   std::move(retreat_wrapper));       //
 }
-
-void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBase& container,                //
-                                          moveit::task_constructor::Stage* monitoring_stage_ptr,             //
-                                          moveit::task_constructor::Stage::pointer&& pipette_command_stage,  //
-                                          moveit::task_constructor::solvers::PlannerInterfacePtr solver,     //
-                                          const std::string& from,                                           //
-                                          const Eigen::Isometry3d& from_offset,                              //
-                                          const std::string& to,                                             //
-                                          const Eigen::Isometry3d& to_offset,                                //
-                                          double pre_approach,                                               //
-                                          double approach,                                                   //
-                                          double pre_retreat,                                                //
-                                          double retreat)
+void AspirateDispenseBase::setupInContactv2(moveit::task_constructor::ContainerBase& container,                //
+                                            moveit::task_constructor::Stage* monitoring_stage_ptr,             //
+                                            moveit::task_constructor::Stage::pointer&& pipette_command_stage,  //
+                                            moveit::task_constructor::solvers::PlannerInterfacePtr solver,     //
+                                            const std::string& from,                                           //
+                                            const Eigen::Isometry3d& from_offset,                              //
+                                            const std::string& to,                                             //
+                                            const Eigen::Isometry3d& to_offset,                                //
+                                            double pre_approach,                                               //
+                                            double approach,                                                   //
+                                            double pre_retreat,                                                //
+                                            double retreat,                                                    //
+                                            ApproachContactForce contact)
 {
+  // Remove subframe delimiter, if any
+  std::string delimiter = "/";
+
+  std::string from_token = from.substr(0, from.find(delimiter));
+  std::string to_token = to.substr(0, to.find(delimiter));
+
   // Move To Start
   auto move_to_wrapper = std::make_unique<StageWrapper>();
   {
@@ -195,6 +203,13 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
   {
     pre_approach_wrapper->insertCallback(
         passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+
+    /// Allow collisions
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("allow collision (post approach)");
+    stage->allowCollisions(to_token, from_token, true);
+
+    pre_approach_wrapper->insertStageAfter(std::move(stage));
   }
 
   /// Approach Wrapper
@@ -313,6 +328,13 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
           move_to_solution::moveToEndTrajectory(move_to_solution_id_.end_trajectory, planning_group_, max_distance);
       pre_retreat_wrapper->insertCallback(callback);
     }
+
+    /// Disallow collisions
+    auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
+        "disallow collision (post pre-retreat)");
+    stage->allowCollisions(to_token, from_token, false);
+
+    pre_retreat_wrapper->insertStageAfter(std::move(stage));
   }
 
   // Retreat Wrapper
@@ -341,6 +363,192 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
                   std::move(approach_wrapper),       //
                   std::move(pre_retreat_wrapper),    //
                   std::move(retreat_wrapper));       //
+}
+
+void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBase& container,                //
+                                          moveit::task_constructor::Stage* monitoring_stage_ptr,             //
+                                          moveit::task_constructor::Stage::pointer&& pipette_command_stage,  //
+                                          moveit::task_constructor::solvers::PlannerInterfacePtr solver,     //
+                                          const std::string& from,                                           //
+                                          const Eigen::Isometry3d& from_offset,                              //
+                                          const std::string& to,                                             //
+                                          const Eigen::Isometry3d& to_offset,                                //
+                                          double pre_approach,                                               //
+                                          double approach,                                                   //
+                                          double pre_retreat,                                                //
+                                          double retreat,                                                    //
+                                          ApproachContactForce contact)                                      //
+{
+  // Remove subframe delimiter, if any
+  std::string delimiter = "/";
+
+  std::string from_token = from.substr(0, from.find(delimiter));
+  std::string to_token = to.substr(0, to.find(delimiter));
+
+  // Move To Start
+  auto move_to_wrapper = std::make_unique<StageWrapper>();
+  {
+    move_to_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  // Pre-Approach Wrapper
+  auto pre_approach_wrapper = std::make_unique<StageWrapper>();
+  {
+    pre_approach_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+
+    /// Allow collisions
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("allow collision (post approach)");
+    stage->allowCollisions(to_token, from_token, true);
+
+    pre_approach_wrapper->insertStageAfter(std::move(stage));
+  }
+
+  /// Approach Wrapper
+  auto approach_wrapper = std::make_unique<StageWrapper>();
+  {
+    StageWrapper* approach_wrapper_ptr = approach_wrapper.get();
+
+    auto parameters = ApplyWrenchParameters(ft_sensor_id_.send_command,                  //
+                                            cartesian_feedback_id_.start,                //
+                                            cartesian_force_controller_id_.start,        //
+                                            cartesian_force_controller_id_.send_wrench,  //
+                                            cartesian_feedback_id_.send_goal,            //
+                                            cartesian_force_controller_name_,            //
+                                            from,                                        // offset_to_base
+                                            robot_base_link_,                            // base_link
+                                            robot_eef_link_,                             // eef_link
+                                            from,                                        //
+                                            from_offset,                                 //
+                                            from_offset);                                // eef_offset
+
+    // Controller Config
+    parameters.controller_config.error_scale = contact.error_scale;
+
+    // PID
+    parameters.controller_spatial_pd_gains.trans_x.p = 0.025;
+    parameters.controller_spatial_pd_gains.trans_y.p = 0.01;
+    parameters.controller_spatial_pd_gains.trans_z.p = 0.01;
+    parameters.controller_spatial_pd_gains.rot_x.p = 0.0001;
+    parameters.controller_spatial_pd_gains.rot_y.p = 0.0001;
+    parameters.controller_spatial_pd_gains.rot_z.p = 0.0001;
+
+    // Target wrench
+    double target_wrench = contact.target_force;
+    double wrench_feedback = (target_wrench >= 0) ? target_wrench - 1.5 : target_wrench + 1.5;
+
+    parameters.controller_target_wrench.wrench.force.x = target_wrench;
+
+    // Wait until feedback is reached
+    parameters.feedback_wrench_goal.topic_name = controller_feedback_topics_.sensor_wrench;
+    parameters.feedback_wrench_goal.check_force_x = true;
+    parameters.feedback_wrench_goal.goal.wrench.force.x =
+        wrench_feedback;  // Must be a little lower then the traget wrench
+
+    applyWrench(approach_wrapper_ptr, parameters);
+
+    // stop everything
+    stopWrench(approach_wrapper_ptr,                        //
+               cartesian_force_controller_id_.stop,         // CTRL_ID_ROBOT_CARTESIAN_FORCE_STOP
+               cartesian_force_controller_id_.send_wrench,  // CTRL_ID_ROBOT_SEND_WRENCH
+               cartesian_feedback_id_.stop);
+  }
+
+  /// Pre-Rtreat Wrapper
+  auto pre_retreat_wrapper = std::make_unique<StageWrapper>();
+  {
+    StageWrapper* pre_retreat_wrapper_ptr = pre_retreat_wrapper.get();
+
+    /// Post end-trajectory Move to Joint Constraint
+    {
+      std::shared_ptr<moveit::task_constructor::SerialContainer> serial{
+        new moveit::task_constructor::SerialContainer("post trajectory"), task_builder::fake_deleter{}
+      };
+
+      /// Move Relative upwards by small amount
+      {
+        auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(
+            "Move Relative Above Bottom Container", solver);
+
+        geometry_msgs::Vector3Stamped direction;
+        direction.header.frame_id = to;
+        direction.vector.x = -0.001;
+        stage->setDirection(direction);
+        stage->setDirectionOffset(to_offset);
+        stage->setGroup("eef_pipette");
+        stage->setIKFrame("pipette_tcp");
+
+        passthrough_controllers::executeTrajectory(stage->properties(), "joint_position_controller");
+
+        serial->add(std::move(stage));
+      }
+
+      // aspirate
+      serial->add(std::move(pipette_command_stage));
+
+      /// Move Relative upwards by pre_retreat distance
+      {
+        auto stage =
+            std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative Pre-Retreat", solver);
+
+        geometry_msgs::Vector3Stamped direction;
+        direction.header.frame_id = to;
+        direction.vector.x = -(pre_retreat - 0.001);
+        stage->setDirection(direction);
+        stage->setDirectionOffset(to_offset);
+        stage->setGroup("eef_pipette");
+        stage->setIKFrame("pipette_tcp");
+
+        passthrough_controllers::executeTrajectory(stage->properties(), "joint_position_controller");
+
+        serial->add(std::move(stage));
+      }
+
+      double max_distance = 0.8;
+
+      auto callback = move_to_solution::moveToEndTrajectory(move_to_solution_id_.end_trajectory, planning_group_,
+                                                            max_distance, serial);
+      pre_retreat_wrapper->insertCallback(callback);
+    }
+  }
+
+  // Retreat Wrapper
+  auto retreat_wrapper = std::make_unique<StageWrapper>();
+  {
+    /// Disallow collisions
+    {
+      auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
+          "disallow collision (post pre-retreat)");
+      stage->allowCollisions(to_token, from_token, false);
+
+      retreat_wrapper->insertStageBefore(std::move(stage));
+    }
+
+    retreat_wrapper->insertCallback(
+        passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
+  }
+
+  approachRetreat(container,                        //
+                  solver,                           //
+                  "aspirate_liquid_sequence",       //
+                  planning_group_,                  //
+                  planning_end_effector_,           //
+                  from,                             //
+                  from_offset,                      //
+                  to,                               //
+                  to_offset,                        //
+                  pre_approach,                     //
+                  approach,                         //
+                  pre_retreat,                      //
+                  retreat,                          //
+                  nullptr,                          //
+                  std::move(move_to_wrapper),       //
+                  std::move(pre_approach_wrapper),  //
+                  std::move(approach_wrapper),      //
+                  std::move(pre_retreat_wrapper),   //
+                  std::move(retreat_wrapper));      //
 }
 
 AspirateLiquid::AspirateLiquid(const std::string& planning_group,                                   //

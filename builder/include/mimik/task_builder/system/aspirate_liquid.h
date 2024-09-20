@@ -43,6 +43,7 @@ protected:
                       double pre_retreat,                                                //
                       double retreat);                                                   //
 
+  /* apply wrench to the bottom, then move up by an offset. Avoids unwanted vaccum */
   void setupInContact(moveit::task_constructor::ContainerBase& container,                //
                       moveit::task_constructor::Stage* monitoring_stage_ptr,             //
                       moveit::task_constructor::Stage::pointer&& pipette_command_stage,  //
@@ -54,7 +55,22 @@ protected:
                       double pre_approach,                                               //
                       double approach,                                                   //
                       double pre_retreat,                                                //
-                      double retreat);                                                   //
+                      double retreat,                                                    //
+                      ApproachContactForce contact);                                     //
+  /* aspirate to the bottom while applying a constant force */
+  void setupInContactv2(moveit::task_constructor::ContainerBase& container,                //
+                        moveit::task_constructor::Stage* monitoring_stage_ptr,             //
+                        moveit::task_constructor::Stage::pointer&& pipette_command_stage,  //
+                        moveit::task_constructor::solvers::PlannerInterfacePtr solver,     //
+                        const std::string& from,                                           //
+                        const Eigen::Isometry3d& from_offset,                              //
+                        const std::string& to,                                             //
+                        const Eigen::Isometry3d& to_offset,                                //
+                        double pre_approach,                                               //
+                        double approach,                                                   //
+                        double pre_retreat,                                                //
+                        double retreat,                                                    //
+                        ApproachContactForce contact);                                     //
 
 protected:
   const std::string planning_group_;
