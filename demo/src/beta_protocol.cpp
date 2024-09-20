@@ -579,9 +579,8 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   sodf::ObjectPtr stylus_adapter;
   {
     KDL::Frame frame;
-    frame.p = KDL::Vector(-0.2921 - 0.0508, -0.0127 + 0.0508, 0);
-
-    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
+    // frame.p = KDL::Vector(-0.2921 - 0.0508, -0.0127 + 0.0508, 0);
+    auto tf = sodf::geometry::Transform(frame, "stylus_adapter/insert/fit1/to", "newport_tabletop/insert/LL21/from");
 
     stylus_adapter = createUdeSStylusAdapter("stylus_adapter", tf);
     object_map.insert({ stylus_adapter->id(), stylus_adapter });
@@ -592,9 +591,9 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   sodf::ObjectPtr stylus;
   {
     KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
+    frame.M = KDL::Rotation::RPY(0, 0, 0);
 
-    auto tf = sodf::geometry::Transform(frame, "", "stylus_adapter/insert/stylus/tip/from");
+    auto tf = sodf::geometry::Transform(frame, "stylus/insert/tip/into", "stylus_adapter/insert/stylus/tip/from");
 
     stylus = createUdeSStylus("stylus", tf);
     object_map.insert({ stylus->id(), stylus });
