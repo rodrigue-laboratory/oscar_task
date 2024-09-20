@@ -48,7 +48,7 @@ ApplyWrenchParameters::ApplyWrenchParameters(
   feedback_relative_pose_goal = task_space_feedback::RelativePoseGoal();
   feedback_twist_goal = task_space_feedback::TwistGoal();
   feedback_wrench_goal = task_space_feedback::WrenchGoal();
-  feedback_timeout = 15;
+  feedback_timeout = 20;
 }
 
 ApplyWrenchParameters::ApplyWrenchParameters(
