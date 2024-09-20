@@ -3396,10 +3396,12 @@ int main(int argc, char** argv)
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
 
-    geometry_msgs::Vector3Stamped direction;
-    direction.header.frame_id = "newport_tabletop";
-    direction.vector.y = 0.45;
-    stage->setDirection(direction);
+    geometry_msgs::TwistStamped twist;
+    twist.header.frame_id = "newport_tabletop";
+    twist.twist.linear.y = 0.45;
+    twist.twist.angular.z = sodf::toRadians(-90.0);
+
+    stage->setDirection(twist);
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
     stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
 
