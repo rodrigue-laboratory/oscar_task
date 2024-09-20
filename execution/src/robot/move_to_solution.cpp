@@ -1,5 +1,6 @@
 #include <mimik/task_execution/robot/move_to_solution.h>
 #include <mimik/task_builder/robot/move_to_solution.h>
+#include <mimik/task_builder/shared_to_unique.h>
 
 #include <mimik/task_builder/property_helper.h>
 #include <mimik/task_builder/property_names.h>
@@ -36,6 +37,7 @@ ControllerCallback MoveToEndTrajectory::generateCallback(const SubTaskSolution& 
   double max_distance;
   std::string group_name;
   std::string move_to_controller_id;
+  std::shared_ptr<moveit::task_constructor::Stage> pre_stage_ptr = nullptr;
 
   bool success = true;
 
@@ -43,6 +45,8 @@ ControllerCallback MoveToEndTrajectory::generateCallback(const SubTaskSolution& 
       task_builder::getPropertyValue(*solution.stage_ptr, task_builder::move_to_solution::GROUP_NAME, group_name);
   success &=
       task_builder::getPropertyValue(*solution.stage_ptr, task_builder::move_to_solution::MAX_DISTANCE, max_distance);
+  success &= task_builder::getPropertyValue(*solution.stage_ptr, task_builder::move_to_solution::TASK_CONTAINER,
+                                            pre_stage_ptr);
 
   if (!success)
     return nullptr;
@@ -77,6 +81,7 @@ ControllerCallback MoveToEndTrajectory::generateCallback(const SubTaskSolution& 
           &post_execute_controller_id = post_execute_controller_id_,     //
           group_name,                                                    //
           max_distance,                                                  //
+          pre_stage_ptr,                                                 //
           scene = planning_scene::PlanningScene::clone(solution.scene),  //
           joint_constraint](ControllerManager& controller_manager) mutable {
     /// Replace robot state with actual state
@@ -132,6 +137,19 @@ ControllerCallback MoveToEndTrajectory::generateCallback(const SubTaskSolution& 
       stage->setState(scene);
 
       t.add(std::move(stage));
+    }
+
+    /**
+     * Custom stage
+     */
+    if (pre_stage_ptr)
+    {
+      // change ownership: shared to unique
+      // https://stackoverflow.com/a/77182137
+      moveit::task_constructor::Stage::pointer unique_stage{ nullptr };
+      unique_stage = task_builder::sharedToUnique(pre_stage_ptr);
+
+      t.add(std::move(unique_stage));
     }
 
     /**
