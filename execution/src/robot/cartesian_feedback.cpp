@@ -512,6 +512,10 @@ ControllerCallback SendGoal::generateCallback(const SubTaskSolution& solution)
 
       ROS_ERROR_STREAM("wrench goal:\n" << wrench);
       ROS_ERROR_STREAM("wrench feedback:\n" << wrench_feedback_msg.response.wrench_feedback);
+      ROS_ERROR_STREAM("relative pose goal:\n" << relative_pose);
+      ROS_ERROR_STREAM("relative pose feedback:\n" << pose_feedback_msg.response.pose_feedback);
+      ROS_ERROR_STREAM("twist goal:\n" << twist);
+      ROS_ERROR_STREAM("twist feedback:\n" << twist_feedback_msg.response.twist_feedback);
 
       return false;
     }
