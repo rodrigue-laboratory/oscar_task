@@ -214,7 +214,7 @@ void SpreadFromPassiveCellSpreader::setupFromSubstance(
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = to_object_name;
-    direction.vector.z = radius - 0.6 * offset;
+    direction.vector.z = radius - 1.2 * offset;
     stage->setDirection(direction);
     stage->setDirectionOffset(to_frame_offset);
 
@@ -233,7 +233,7 @@ void SpreadFromPassiveCellSpreader::setupFromSubstance(
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = to_object_name;
-    direction.vector.z = -(0.4 * radius) - (radius - 0.6 * offset);
+    direction.vector.z = -(0.4 * radius) - (radius - 1.2 * offset);
     direction.vector.y = 0.3 * radius;
     stage->setDirection(direction);
     stage->setDirectionOffset(to_frame_offset);
@@ -253,7 +253,7 @@ void SpreadFromPassiveCellSpreader::setupFromSubstance(
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = to_object_name;
-    direction.vector.z = (0.4 * radius) + (0.5 * radius);
+    direction.vector.z = (0.4 * radius) + (0.45 * radius);
     stage->setDirection(direction);
     stage->setDirectionOffset(to_frame_offset);
 
@@ -272,7 +272,7 @@ void SpreadFromPassiveCellSpreader::setupFromSubstance(
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = to_object_name;
-    direction.vector.z = -(0.5 * radius) - (0.4 * radius);
+    direction.vector.z = -(0.45 * radius) - (0.4 * radius);
     direction.vector.y = -(0.3 * radius) - (0.3 * radius);
     stage->setDirection(direction);
     stage->setDirectionOffset(to_frame_offset);
@@ -292,7 +292,7 @@ void SpreadFromPassiveCellSpreader::setupFromSubstance(
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = to_object_name;
-    direction.vector.z = (0.4 * radius) + (0.5 * radius);
+    direction.vector.z = (0.4 * radius) + (0.45 * radius);
     stage->setDirection(direction);
     stage->setDirectionOffset(to_frame_offset);
 
@@ -312,7 +312,7 @@ void SpreadFromPassiveCellSpreader::setupFromSubstance(
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = to_object_name;
     direction.vector.y = (0.3 * radius);
-    direction.vector.z = -(0.5 * radius) - (radius - 1.5 * offset);
+    direction.vector.z = -(0.45 * radius) - (radius - 1.5 * offset);
     stage->setDirection(direction);
     stage->setDirectionOffset(to_frame_offset);
 
