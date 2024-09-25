@@ -890,31 +890,32 @@ int main(int argc, char** argv)
   // pilz_planner_lin->setPlannerId("RRTConect");
   // pilz_planner_lin->setTimeout(20.0);
 
-  auto cartesian_path_twist = std::make_shared<solvers::CartesianPath>();
-  cartesian_path_twist->properties().set("max_eef_rotation", 0.02);
-  cartesian_path_twist->properties().set("max_eef_translation", 0.0);
-  // cartesian_path_twist->properties().set("translational_precision", 0.001);
-  // cartesian_path_twist->properties().set("rotational_precision", 0.001);
-  // cartesian_path_twist->properties().set("max_resolution", 1e-7);
+  /** Struct defining linear and rotational precision */
+  /*
+    struct CartesianPrecision
+  {
+    double translational = 0.001;  //< max deviation in translation (meters)
+    double rotational = 0.01;      //< max deviation in rotation (radians)
+    double max_resolution = 1e-5;  //< max resolution for waypoints (fraction of total path)
+  };
+  */
 
-  // auto cartesian_path_twist =
-  //     std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
-  // cartesian_path_twist->setPlannerId("LIN");
+  // Cartesian Precision for CartesianPath Solvers
+  moveit::core::CartesianPrecision cprecision = {
+    .translational = 0.001,  //< max deviation in translation (meters)
+    .rotational = 0.01,      //< max deviation in rotation (radians)
+    .max_resolution = 1e-5,  //< max resolution for waypoints (fraction of total path)
+  };
+
+  auto cartesian_path_twist = std::make_shared<solvers::CartesianPath>();
+  cartesian_path_twist->setStepSize(moveit::core::MaxEEFStep(0.0, 0.02));
+  cartesian_path_twist->setPrecision(cprecision);
   cartesian_path_twist->setProperty("max_velocity_scaling_factor", 0.5);
   cartesian_path_twist->setProperty("max_acceleration_scaling_factor", 0.25);
 
   auto pilz_planner_lin = std::make_shared<solvers::CartesianPath>();
-  pilz_planner_lin->properties().set("max_eef_rotation", 0.0);
-  // p.declare<double>("translational_precision", 0.001, "step size between consecutive waypoints");
-  // p.declare<double>("rotational_precision", 0.01, "step size between consecutive waypoints");
-  // p.declare<double>("max_resolution", 1e-5, "step size between consecutive waypoints");
-
-  // p.declare<double>("max_eef_translation", 0.01, "step size between consecutive waypoints");
-  // p.declare<double>("max_eef_rotation", 3.5 * 0.01, "step size between consecutive waypoints");
-
-  // auto pilz_planner_lin =
-  //     std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
-  // pilz_planner_lin->setPlannerId("LIN");
+  pilz_planner_lin->setStepSize(moveit::core::MaxEEFStep(0.01, 0.0));
+  pilz_planner_lin->setPrecision(cprecision);
   pilz_planner_lin->setProperty("max_velocity_scaling_factor", 0.5);
   pilz_planner_lin->setProperty("max_acceleration_scaling_factor", 0.25);
 
@@ -924,13 +925,17 @@ int main(int argc, char** argv)
   pilz_planner_circ->setProperty("max_velocity_scaling_factor", 0.05);
   pilz_planner_circ->setProperty("max_acceleration_scaling_factor", 0.25);
 
-  // auto planner_lin_spreader = std::make_shared<solvers::CartesianPath>();
-  // planner_lin_spreader->properties().set("max_eef_rotation", 0.0);
-  auto planner_lin_spreader =
-      std::make_shared<moveit::task_constructor::solvers::PipelinePlanner>("pilz_industrial_motion_planner");
-  planner_lin_spreader->setPlannerId("LIN");
+  auto planner_lin_spreader = std::make_shared<solvers::CartesianPath>();
+  planner_lin_spreader->setStepSize(moveit::core::MaxEEFStep(0.01, 0.0));
+  planner_lin_spreader->setPrecision(cprecision);
   planner_lin_spreader->setProperty("max_velocity_scaling_factor", 0.05);
   planner_lin_spreader->setProperty("max_acceleration_scaling_factor", 0.1);
+
+  auto planner_lin_slow_shakeoff = std::make_shared<solvers::CartesianPath>();
+  planner_lin_slow_shakeoff->setStepSize(moveit::core::MaxEEFStep(0.01, 0.0));
+  planner_lin_slow_shakeoff->setPrecision(cprecision);
+  planner_lin_slow_shakeoff->setProperty("max_velocity_scaling_factor", 0.005);
+  planner_lin_slow_shakeoff->setProperty("max_acceleration_scaling_factor", 0.05);
 
   auto joint_interpolation = std::make_shared<moveit::task_constructor::solvers::JointInterpolationPlanner>();
   joint_interpolation->setProperty("max_velocity_scaling_factor", 0.5);
