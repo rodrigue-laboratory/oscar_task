@@ -3007,7 +3007,7 @@ int main(int argc, char** argv)
                                    "pipette_tcp",                                 // insert_from
                                    "tip_C9/insert/head/top/from",                 // insert_to
                                    "tip_C9/insert/tip/into",                      // aspirate_from
-                                   "tube_MM294/container",                        // aspirate_to
+                                   "tube_LB/container",                           // aspirate_to
                                    "tip_C9/insert/tip/into",                      // dispense_from
                                    "petri_transform/container",                   // dispense_to
                                    "tip_C9/insert/tip/into",                      // eject_from
