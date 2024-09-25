@@ -248,7 +248,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
       if (!container)
         throw std::runtime_error("Cannot find element ");
 
-      double volume = 7e-06;
+      double volume = 7.0e-06;
       double si_volume = volume * 0.001;
       container->addVolume(si_volume);
     }
@@ -259,7 +259,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
       if (!container)
         throw std::runtime_error("Cannot find element ");
 
-      double volume = 4e-06;
+      double volume = 4.0e-06;
       double si_volume = volume * 0.001;
       container->addVolume(si_volume);
     }
@@ -341,7 +341,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     if (!container)
       throw std::runtime_error("Cannot find element petri control");
 
-    double volume = 20e-03;
+    double volume = 20.0e-03;
 
     double si_volume = volume * 0.001;
     container->addVolume(si_volume);
@@ -404,7 +404,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     if (!container)
       throw std::runtime_error("Cannot find element ");
 
-    double volume = 20e-03;
+    double volume = 20.0e-03;
 
     double si_volume = volume * 0.001;
     container->addVolume(si_volume);
@@ -645,7 +645,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     if (!container)
       throw std::runtime_error("Cannot find element ");
 
-    double volume = 20e-06;
+    double volume = 10.0e-06;
 
     double si_volume = volume * 0.001;
     container->addVolume(si_volume);
@@ -668,7 +668,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     if (!container)
       throw std::runtime_error("Cannot find element ");
 
-    double volume = 50e-06;
+    double volume = 30.0e-06;
 
     double si_volume = volume * 0.001;
     container->addVolume(si_volume);
@@ -691,7 +691,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     if (!container)
       throw std::runtime_error("Cannot find element ");
 
-    double volume = 150e-06;
+    double volume = 150.0e-06;
 
     double si_volume = volume * 0.001;
     container->addVolume(si_volume);
@@ -714,7 +714,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     if (!container)
       throw std::runtime_error("Cannot find element ");
 
-    double volume = 500e-06;
+    double volume = 500.0e-06;
 
     double si_volume = volume * 0.001;
     container->addVolume(si_volume);
@@ -1006,7 +1006,7 @@ int main(int argc, char** argv)
                                                                               joint_position_id);
 
   // Params
-  const double volume_offset_1st_stop = 30e-06;  // 30 uL
+  const double volume_offset_1st_stop = 30.0e-06;  // 30 uL
 
   const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_tube_to_thermo{
     // insert phase
@@ -1033,7 +1033,7 @@ int main(int argc, char** argv)
 
     .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
     .aspirate_contact_force = {
-      .target_force = 5.5,
+      .target_force = 3.5,
       .target_force_feedback = 3,
       .error_scale = 0.4,
       .retreat_offset = 0.0,
@@ -1502,7 +1502,7 @@ int main(int argc, char** argv)
                                    "tip_C3/insert/tip/into",       // eject_from
                                    "tip_bin/top",                  // eject_to
                                    volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   11e-06,                         // volume,
+                                   11.0e-06,                       // volume,
                                    0.001,                          // speed,
                                    pipette_seq_tube_to_thermo);    // params
   }
@@ -1511,24 +1511,24 @@ int main(int argc, char** argv)
    * Pipette 1 uL from Dpnl to Assembly
    */
   {
-    forward_pipette_sequence.setup(*t.stages(),                      //
-                                   pilz_planner_lin,                 //
-                                   sodf_map,                         //
-                                   "pipette_tcp",                    // insert_from
-                                   "tip_C4/insert/head/top/from",    // insert_to
-                                   "tip_C4/insert/tip/into",         // aspirate_from
-                                   "tube_dpnl/container",            // aspirate_to
-                                   "tip_C4/insert/tip/into",         // dispense_from
-                                   "pcr/container/D3",               // dispense_to
-                                   "tip_C4/insert/tip/into",         // eject_from
-                                   "tip_bin/top",                    // eject_to
-                                   volume_offset_1st_stop + 10e-06,  // volume_offset_1st_stop
-                                   1e-06,                            // volume
-                                   0.001,                            // speed
-                                   6e-06,                            // mix volume
-                                   0.015,                            // mix speed
-                                   5,                                // mix back and forth
-                                   pipette_seq_tube_to_thermo);      // params
+    forward_pipette_sequence.setup(*t.stages(),                        //
+                                   pilz_planner_lin,                   //
+                                   sodf_map,                           //
+                                   "pipette_tcp",                      // insert_from
+                                   "tip_C4/insert/head/top/from",      // insert_to
+                                   "tip_C4/insert/tip/into",           // aspirate_from
+                                   "tube_dpnl/container",              // aspirate_to
+                                   "tip_C4/insert/tip/into",           // dispense_from
+                                   "pcr/container/D3",                 // dispense_to
+                                   "tip_C4/insert/tip/into",           // eject_from
+                                   "tip_bin/top",                      // eject_to
+                                   volume_offset_1st_stop + 10.0e-06,  // volume_offset_1st_stop
+                                   1.0e-06,                            // volume
+                                   0.001,                              // speed
+                                   6.0e-06,                            // mix volume
+                                   0.015,                              // mix speed
+                                   5,                                  // mix back and forth
+                                   pipette_seq_tube_to_thermo);        // params
   }
 
   /**
@@ -1890,7 +1890,7 @@ int main(int argc, char** argv)
                                    "tip_C5/insert/tip/into",       // eject_from
                                    "tip_bin/top",                  // eject_to
                                    volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   10e-06,                         // volume
+                                   10.0e-06,                       // volume
                                    0.001,                          // speed
                                    pipette_seq_tube_to_petri);     // params
   }
@@ -2406,9 +2406,9 @@ int main(int argc, char** argv)
                                    "tip_C6/insert/tip/into",       // eject_from
                                    "tip_bin/top",                  // eject_to
                                    volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   22e-06,                         // volume,
+                                   22.0e-06,                       // volume,
                                    0.001,                          // speed,
-                                   10e-06,                         // mix volume
+                                   10.0e-06,                       // mix volume
                                    0.018,                          // mix speed
                                    5,                              // mix back and forth
                                    pipette_seq_thermo_to_tube);    // params
@@ -2661,9 +2661,9 @@ int main(int argc, char** argv)
                                    "pcr/container/G1",             // dispense_to
                                    "tip_C7/insert/tip/into",       // eject_from
                                    "tip_bin/top",                  // eject_to
-                                   20e-06,                         // volume_offset_1st_stop
-                                   200e-06,                        // volume,
-                                   0.008,                          // speed,
+                                   20.0e-06,                       // volume_offset_1st_stop
+                                   200.0e-06,                      // volume,
+                                   0.001,                          // speed,
                                    pipette_seq_tube_to_thermo);    // params
   }
 
@@ -2690,10 +2690,12 @@ int main(int argc, char** argv)
                                    "tube_LB/container",                           // dispense_to
                                    "tip_C8/insert/tip/into",                      // eject_from
                                    "tip_bin/top",                                 // eject_to
-                                   20e-06,                                        // volume_offset_1st_stop
-                                   200e-06,                                       // volume,
-                                   0.008,                                         // speed,
-                                   200e-06,                                       // mix volume
+                                   20.0e-06,                                      // volume_offset_1st_stop
+                                   200.0e-06,                                     // volume,
+                                   0.001,                                         // speed,
+                                   200.0e-06,                                     // volume,
+                                   0.004,                                         // speed,
+                                   200.0e-06,                                     // mix volume
                                    mimik::task_builder::pipette_p200::MAX_SPEED,  // mix speed
                                    5,                                             // mix back and forth
                                    pipette_seq_thermo_to_tube);                   // params
@@ -3011,7 +3013,7 @@ int main(int argc, char** argv)
                                    "tip_C9/insert/tip/into",                      // eject_from
                                    "tip_bin/top",                                 // eject_to
                                    volume_offset_1st_stop,                        // volume_offset_1st_stop
-                                   100e-06,                                       // volume
+                                   100.0e-06,                                     // volume
                                    mimik::task_builder::pipette_p200::MAX_SPEED,  // speed
                                    5,                                             // aspirate mix back and forth
                                    pipette_seq_tube_to_petri);                    // params
