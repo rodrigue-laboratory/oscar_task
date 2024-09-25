@@ -1789,8 +1789,8 @@ int main(int argc, char** argv)
     double approach = 0.06;
     double retreat = 0.06;
 
-    double grasp_speed = 0.1;
-    double grasp_force_scaling = 0.2;
+    double grasp_speed = 0.03;
+    double grasp_force_scaling = 0.0;
 
     grasp_object.setupNoContact(*t.stages(),           //
                                 pilz_planner_lin,      //
@@ -2245,8 +2245,8 @@ int main(int argc, char** argv)
     double approach = 0.06;
     double retreat = 0.06;
 
-    double grasp_speed = 0.1;
-    double grasp_force_scaling = 0.2;
+    double grasp_speed = 0.03;
+    double grasp_force_scaling = 0.0;
 
     grasp_object.setupNoContact(*t.stages(),           //
                                 pilz_planner_lin,      //
@@ -2910,8 +2910,8 @@ int main(int argc, char** argv)
     double approach = 0.06;
     double retreat = 0.06;
 
-    double grasp_speed = 0.1;
-    double grasp_force_scaling = 0.2;
+    double grasp_speed = 0.03;
+    double grasp_force_scaling = 0.0;
 
     grasp_object.setupNoContact(*t.stages(),           //
                                 pilz_planner_lin,      //
@@ -3367,8 +3367,8 @@ int main(int argc, char** argv)
     double approach = 0.06;
     double retreat = 0.06;
 
-    double grasp_speed = 0.1;
-    double grasp_force_scaling = 0.2;
+    double grasp_speed = 0.03;
+    double grasp_force_scaling = 0.0;
 
     grasp_object.setupNoContact(*t.stages(),           //
                                 pilz_planner_lin,      //
