@@ -177,12 +177,33 @@ ControllerCallback MoveToEndTrajectory::generateCallback(const SubTaskSolution& 
             !solution.sub_trajectory.begin()->trajectory.joint_trajectory.points.empty())
         {
           robot_state::RobotState rs_start(robot_model);
+
+          bool rc = true;
+
+          rc &= moveit::core::robotStateMsgToRobotState(solution.start_scene.robot_state, rs_start);
+
+          if (!rc)
+          {
+            comment = "cannot create robot start state from scene robot msg";
+            ROS_ERROR_STREAM(comment);
+            return false;
+          }
+
           robot_state::RobotState rs_end(rs_start);
 
-          moveit::core::robotStateMsgToRobotState(solution.start_scene.robot_state, rs_start);
-          moveit::core::jointTrajPointToRobotState(
+          rc &= moveit::core::jointTrajPointToRobotState(
               solution.sub_trajectory.begin()->trajectory.joint_trajectory,
               solution.sub_trajectory.begin()->trajectory.joint_trajectory.points.size() - 1, rs_end);
+
+          if (!rc)
+          {
+            comment = "cannot create robot end state from joint trajectory msg";
+            ROS_ERROR_STREAM(comment);
+            return false;
+          }
+
+          rs_start.printStateInfo();
+          rs_end.printStateInfo();
 
           double distance = rs_start.distance(rs_end);
           ROS_INFO_STREAM("distance = " << distance);
