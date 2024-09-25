@@ -2008,7 +2008,26 @@ int main(int argc, char** argv)
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = "newport_tabletop";
-    direction.vector.z = -0.03;
+    direction.vector.z = -0.04;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", planner_lin_slow_shakeoff);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "newport_tabletop";
+    direction.vector.z = 0.01;
+    direction.vector.y = 0.055;
     stage->setDirection(direction);
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
     stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
@@ -2026,6 +2045,23 @@ int main(int argc, char** argv)
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = "newport_tabletop";
     direction.vector.z = 0.03;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "newport_tabletop";
+    direction.vector.y = -0.055;
     stage->setDirection(direction);
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
     stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
@@ -3132,7 +3168,25 @@ int main(int argc, char** argv)
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = "newport_tabletop";
-    direction.vector.z = -0.03;
+    direction.vector.z = -0.04;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage =
+        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", planner_lin_slow_shakeoff);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "newport_tabletop";
+    direction.vector.z = 0.01;
+    direction.vector.y = 0.055;
     stage->setDirection(direction);
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
     stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
@@ -3150,6 +3204,23 @@ int main(int argc, char** argv)
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = "newport_tabletop";
     direction.vector.z = 0.03;
+    stage->setDirection(direction);
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
+  /**
+   *  Move Relative
+   */
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+
+    geometry_msgs::Vector3Stamped direction;
+    direction.header.frame_id = "newport_tabletop";
+    direction.vector.y = -0.055;
     stage->setDirection(direction);
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
     stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
