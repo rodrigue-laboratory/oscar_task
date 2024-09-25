@@ -102,6 +102,8 @@
 constexpr char CONFIG_PARAMETER[] = "config_file";
 constexpr char SIMULATION_PARAMETER[] = "simulation";
 
+constexpr std::size_t SHAKEOFF_BACK_AND_FORTH = 30;  // to dry out ethanol 70 from the preader
+
 /**
  * Execute task on a real robot
  */
@@ -2100,87 +2102,39 @@ int main(int argc, char** argv)
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
     t.add(std::move(stage));
   }
+
+  for (std::size_t i = 0; i < SHAKEOFF_BACK_AND_FORTH; ++i)
   {
-    auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+    {
+      auto stage =
+          std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
 
-    geometry_msgs::TwistStamped twist;
-    twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.y = -(M_PI_4 + sodf::toRadians(22.5));
-    stage->setDirection(twist);
+      geometry_msgs::TwistStamped twist;
+      twist.header.frame_id = "newport_tabletop";
+      twist.twist.angular.y = -(M_PI_4 + sodf::toRadians(22.5));
+      stage->setDirection(twist);
 
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame("spreader");
+      stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+      stage->setIKFrame("spreader");
 
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-  {
-    auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+      passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+      t.add(std::move(stage));
+    }
+    {
+      auto stage =
+          std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
 
-    geometry_msgs::TwistStamped twist;
-    twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.y = (M_PI_4 + sodf::toRadians(22.5));
-    stage->setDirection(twist);
+      geometry_msgs::TwistStamped twist;
+      twist.header.frame_id = "newport_tabletop";
+      twist.twist.angular.y = (M_PI_4 + sodf::toRadians(22.5));
+      stage->setDirection(twist);
 
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame("spreader");
+      stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+      stage->setIKFrame("spreader");
 
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-  {
-    auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
-
-    geometry_msgs::TwistStamped twist;
-    twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.y = -(M_PI_4 + sodf::toRadians(22.5));
-    stage->setDirection(twist);
-
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame("spreader");
-
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-  {
-    auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
-
-    geometry_msgs::TwistStamped twist;
-    twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.y = (M_PI_4 + sodf::toRadians(22.5));
-    stage->setDirection(twist);
-
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame("spreader");
-
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-  {
-    auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
-
-    geometry_msgs::TwistStamped twist;
-    twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.y = -(M_PI_4 + sodf::toRadians(22.5));
-    stage->setDirection(twist);
-
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame("spreader");
-
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-
-  /**
-   * Wait for a time period
-   */
-  {
-    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 50.0);
+      passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+      t.add(std::move(stage));
+    }
   }
 
   {
@@ -2189,7 +2143,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.y = M_PI_4;
+    twist.twist.angular.y = -M_PI_4;
     stage->setDirection(twist);
 
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
@@ -3259,87 +3213,39 @@ int main(int argc, char** argv)
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
     t.add(std::move(stage));
   }
+
+  for (std::size_t i = 0; i < SHAKEOFF_BACK_AND_FORTH; ++i)
   {
-    auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+    {
+      auto stage =
+          std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
 
-    geometry_msgs::TwistStamped twist;
-    twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.y = -(M_PI_4 + sodf::toRadians(22.5));
-    stage->setDirection(twist);
+      geometry_msgs::TwistStamped twist;
+      twist.header.frame_id = "newport_tabletop";
+      twist.twist.angular.y = -(M_PI_4 + sodf::toRadians(22.5));
+      stage->setDirection(twist);
 
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame("spreader");
+      stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+      stage->setIKFrame("spreader");
 
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-  {
-    auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
+      passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+      t.add(std::move(stage));
+    }
+    {
+      auto stage =
+          std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
 
-    geometry_msgs::TwistStamped twist;
-    twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.y = (M_PI_4 + sodf::toRadians(22.5));
-    stage->setDirection(twist);
+      geometry_msgs::TwistStamped twist;
+      twist.header.frame_id = "newport_tabletop";
+      twist.twist.angular.y = (M_PI_4 + sodf::toRadians(22.5));
+      stage->setDirection(twist);
 
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame("spreader");
+      stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+      stage->setIKFrame("spreader");
 
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-  {
-    auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
-
-    geometry_msgs::TwistStamped twist;
-    twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.y = -(M_PI_4 + sodf::toRadians(22.5));
-    stage->setDirection(twist);
-
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame("spreader");
-
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-  {
-    auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
-
-    geometry_msgs::TwistStamped twist;
-    twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.y = (M_PI_4 + sodf::toRadians(22.5));
-    stage->setDirection(twist);
-
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame("spreader");
-
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-  {
-    auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
-
-    geometry_msgs::TwistStamped twist;
-    twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.y = -(M_PI_4 + sodf::toRadians(22.5));
-    stage->setDirection(twist);
-
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame("spreader");
-
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-
-  /**
-   * Wait for a time period
-   */
-  {
-    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 50.0);
+      passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+      t.add(std::move(stage));
+    }
   }
 
   {
@@ -3348,7 +3254,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
-    twist.twist.angular.y = M_PI_4;
+    twist.twist.angular.y = -M_PI_4;
     stage->setDirection(twist);
 
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
