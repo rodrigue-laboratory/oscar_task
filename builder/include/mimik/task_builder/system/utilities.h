@@ -15,7 +15,9 @@ enum class ApproachContactType
 struct ApproachContactForce
 {
   double target_force;
-  double error_scale;  // how much the controller will be aggressive to reach the target
+  double target_force_feedback;
+  double error_scale;     // how much the controller will be aggressive to reach the target
+  double retreat_offset;  // distance to retreat from bottom before aspirate/dispense
 };
 
 struct ApproachRetreatDistance

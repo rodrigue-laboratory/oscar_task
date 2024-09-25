@@ -243,7 +243,7 @@ void AspirateDispenseBase::setupInContactv2(moveit::task_constructor::ContainerB
 
     // Target wrench
     double target_wrench = contact.target_force;
-    double wrench_feedback = (target_wrench >= 0) ? target_wrench - 1.5 : target_wrench + 1.5;
+    double wrench_feedback = contact.target_force_feedback;
 
     parameters.controller_target_wrench.wrench.force.x = target_wrench;
 
@@ -437,7 +437,7 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
 
     // Target wrench
     double target_wrench = contact.target_force;
-    double wrench_feedback = (target_wrench >= 0) ? target_wrench - 1.5 : target_wrench + 1.5;
+    double wrench_feedback = contact.target_force_feedback;
 
     parameters.controller_target_wrench.wrench.force.x = target_wrench;
 
@@ -474,7 +474,7 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
 
         geometry_msgs::Vector3Stamped direction;
         direction.header.frame_id = to;
-        direction.vector.x = -0.001;
+        direction.vector.x = -contact.retreat_offset;
         stage->setDirection(direction);
         stage->setDirectionOffset(to_offset);
         stage->setGroup("eef_pipette");
@@ -489,13 +489,14 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
       serial->add(std::move(pipette_command_stage));
 
       /// Move Relative upwards by pre_retreat distance
+      if (contact.retreat_offset != 0.0)
       {
         auto stage =
             std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative Pre-Retreat", solver);
 
         geometry_msgs::Vector3Stamped direction;
         direction.header.frame_id = to;
-        direction.vector.x = -(pre_retreat - 0.001);
+        direction.vector.x = -(pre_retreat - contact.retreat_offset);
         stage->setDirection(direction);
         stage->setDirectionOffset(to_offset);
         stage->setGroup("eef_pipette");
