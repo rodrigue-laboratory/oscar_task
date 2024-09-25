@@ -121,7 +121,7 @@ bool createHMIButtons(sodf::ObjectPtr& object)
         frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.071, 0.0485 - HMI_HALF_HEIGHT);
         break;
       case HMIActions::seven:
-        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.077, 0.0365 - HMI_HALF_HEIGHT);
+        frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.047, 0.0365 - HMI_HALF_HEIGHT);
         break;
       case HMIActions::eight:
         frame.p = KDL::Vector(0, HMI_HALF_WIDTH - 0.059, 0.0365 - HMI_HALF_HEIGHT);
