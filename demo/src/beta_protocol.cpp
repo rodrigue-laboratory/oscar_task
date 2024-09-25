@@ -2238,7 +2238,7 @@ int main(int argc, char** argv)
     std::string to = "spreader_adapter/insert/enclosure/from";
 
     double pre_insert = 0.05;
-    double insert = 0.04;
+    double insert = 0.0325;
     double pre_retreat = insert;
     double retreat = 0.1;
 
