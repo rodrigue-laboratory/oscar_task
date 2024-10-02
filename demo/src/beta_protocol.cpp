@@ -1651,7 +1651,7 @@ int main(int argc, char** argv)
 
     // offseted because gripper is not yet calibrated
     Eigen::Isometry3d from_offset = Eigen::Isometry3d::Identity();
-    from_offset.pretranslate(Eigen::Vector3d(0, -0.0018, -0.0021));
+    from_offset.pretranslate(Eigen::Vector3d(0, -0.0008, -0.0021));
 
     Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
     to_offset.pretranslate(Eigen::Vector3d(0.005, 0, 0));
@@ -1704,7 +1704,7 @@ int main(int argc, char** argv)
 
     // offseted because gripper is not yet calibrated
     Eigen::Isometry3d from_offset = Eigen::Isometry3d::Identity();
-    from_offset.pretranslate(Eigen::Vector3d(0, -0.0018, -0.0021));
+    from_offset.pretranslate(Eigen::Vector3d(0, -0.0008, -0.0021));
 
     Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
     to_offset.translate(Eigen::Vector3d(0.005, 0, 0));
@@ -2507,7 +2507,7 @@ int main(int argc, char** argv)
 
     // offseted because gripper is not yet calibrated
     Eigen::Isometry3d from_offset = Eigen::Isometry3d::Identity();
-    from_offset.pretranslate(Eigen::Vector3d(0, -0.0018, -0.0021));
+    from_offset.pretranslate(Eigen::Vector3d(0, -0.0008, -0.0021));
 
     Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
     to_offset.translate(Eigen::Vector3d(0.005, 0, 0));
@@ -2794,7 +2794,7 @@ int main(int argc, char** argv)
 
     // offseted because gripper is not yet calibrated
     Eigen::Isometry3d from_offset = Eigen::Isometry3d::Identity();
-    from_offset.pretranslate(Eigen::Vector3d(0, -0.0018, -0.0021));
+    from_offset.pretranslate(Eigen::Vector3d(0, -0.0008, -0.0021));
 
     Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
     to_offset.translate(Eigen::Vector3d(0.005, 0, 0));
