@@ -8,6 +8,8 @@ namespace task_builder {
 
 sodf::ObjectPtr createAxygenMicroTube1p7mL(const sodf::ObjectID& id, const sodf::geometry::Transform& tf);
 
+sodf::ObjectPtr createAxygenPCRTube200uL(const sodf::ObjectID& id, const sodf::geometry::Transform& tf);
+
 sodf::ObjectPtr createUdeSAluminumTubeRack(const sodf::ObjectID& id, const sodf::geometry::Transform& tf);
 
 sodf::ObjectPtr createUdeSAluminumTubeRackAdapter(const sodf::ObjectID& id, const sodf::geometry::Transform& tf);

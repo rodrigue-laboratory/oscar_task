@@ -64,6 +64,63 @@ sodf::ObjectPtr createAxygenMicroTube1p7mL(const sodf::ObjectID& id, const sodf:
   return object;
 }
 
+sodf::ObjectPtr createAxygenPCRTube200uL(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
+{
+  auto object = std::make_shared<sodf::Object>(id, tf);
+
+  // Element -> Mesh
+  {
+    KDL::Frame frame;
+
+    auto tf = geometry::Transform(frame, "mesh", "root");
+    std::string url =
+        "package://mimik_description/meshes/axygen/pcrtube_pcr02c/collision/axygen_pcrtube_pcr02c_coarse.stl";
+
+    auto element = std::make_unique<elements::Mesh>(tf, url);
+
+    if (!object->addElement("mesh", std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Insertion
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+
+    auto tf = geometry::Transform(frame, "insert/into", "root");
+    std::string element_id = tf.frameId();
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(element_id, std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Container X96
+  {
+    // Shape for all containers
+    std::vector<geometry::BaseVolumePtr> shape;
+    shape.push_back(std::make_shared<geometry::SphericalCapVolume>(0.0017 / 2.0, 0.001 / 2.0));
+    shape.push_back(std::make_shared<geometry::TruncatedConeVolume>(0.0017 / 2.0, 0.0044 / 2.0, 0.016 / 2.0));
+    shape.push_back(std::make_shared<geometry::TruncatedConeVolume>(0.0044 / 2.0, 0.0045 / 2.0, 0.021 / 2.0));
+
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+    frame.p = KDL::Vector(0, 0, 0.000175);
+
+    auto tf = geometry::Transform(frame, "container", "root");
+    std::string element_id = tf.frameId();
+
+    auto element = std::make_unique<elements::Container>(shape, tf);
+
+    if (!object->addElement(element_id, std::move(element)))
+      return nullptr;
+  }
+
+  object->init();
+  return object;
+}
+
 sodf::ObjectPtr createUdeSAluminumTubeRack(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
 {
   auto object = std::make_shared<sodf::Object>(id, tf);
