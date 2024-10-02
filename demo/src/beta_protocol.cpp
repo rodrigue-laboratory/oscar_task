@@ -1691,8 +1691,8 @@ int main(int argc, char** argv)
    * Wait for a time period
    */
   {
-    // mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 5.0 * 60.0);
-    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 10);
+    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 5.0 * 60.0);
+    // mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 10);
   }
 
   /**
@@ -1744,8 +1744,8 @@ int main(int argc, char** argv)
    * Wait for a time period
    */
   {
-    // mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 60.0 * 60.0);
-    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 10);
+    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 60.0 * 60.0);
+    // mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 10);
   }
 
   /**
@@ -2661,8 +2661,8 @@ int main(int argc, char** argv)
    * Wait for a time period
    */
   {
-    // mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 1.0 * 60.0);
-    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 10);
+    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 1.0 * 60.0);
+    // mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 10);
   }
 
   /**
@@ -2885,8 +2885,8 @@ int main(int argc, char** argv)
    * Wait for a time period
    */
   {
-    // mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 60.0 * 60.0);
-    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 10);
+    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 60.0 * 60.0);
+    // mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 10);
   }
 
   /**
