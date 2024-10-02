@@ -1525,7 +1525,7 @@ int main(int argc, char** argv)
                                    "tip_C4/insert/tip/into",           // eject_from
                                    "tip_bin/top",                      // eject_to
                                    volume_offset_1st_stop + 10.0e-06,  // volume_offset_1st_stop
-                                   1.0e-06,                            // volume
+                                   2.0e-06,                            // volume
                                    0.001,                              // speed
                                    6.0e-06,                            // mix volume
                                    0.015,                              // mix speed
