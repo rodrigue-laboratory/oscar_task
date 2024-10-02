@@ -2653,7 +2653,8 @@ int main(int argc, char** argv)
                                    "tip_bin/top",                  // eject_to
                                    20.0e-06,                       // volume_offset_1st_stop
                                    200.0e-06,                      // volume,
-                                   0.001,                          // speed,
+                                   0.004,                          // speed,
+                                   5.0,                            // aspirate mix back and forth
                                    pipette_seq_tube_to_thermo);    // params
   }
 
