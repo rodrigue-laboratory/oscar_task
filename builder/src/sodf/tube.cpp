@@ -129,7 +129,8 @@ sodf::ObjectPtr createUdeSAluminumTubeRack(const sodf::ObjectID& id, const sodf:
     KDL::Frame frame;
 
     auto tf = geometry::Transform(frame, "mesh", "root");
-    std::string url = "package://mimik_description/meshes/udes/aluminium_tube_rack/collision/596.stl";
+    std::string url =
+        "package://mimik_description/meshes/udes/aluminium_tube_rack/collision/aluminum_bloc_tube_coarse.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
@@ -225,7 +226,7 @@ sodf::ObjectPtr createUdeSAluminumTubeRackAdapter(const sodf::ObjectID& id, cons
     KDL::Frame frame;
 
     auto tf = geometry::Transform(frame, "mesh", "root");
-    std::string url = "package://mimik_description/meshes/udes/aluminium_tube_rack_adapter/collision/44.stl";
+    std::string url = "package://mimik_description/meshes/mimik/udes_aluminium_tube_rack_adapter/collision/44.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
