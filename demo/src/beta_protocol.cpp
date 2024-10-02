@@ -636,9 +636,9 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, 0, 0);
 
-    auto tf = sodf::geometry::Transform(frame, "tube_dpnl/insert/into", "tube_rack_frozen/container/A1");
+    auto tf = sodf::geometry::Transform(frame, "tube_dpnl/insert/into", "tube_rack_frozen/container/B1");
 
-    tube_dpnl = createAxygenMicroTube1p7mL("tube_dpnl", tf);
+    tube_dpnl = createAxygenPCRTube200uL("tube_dpnl", tf);
     object_map.insert({ tube_dpnl->id(), tube_dpnl });
     sodfToMoveit(tube_dpnl, object_map, collision_objects);
 
