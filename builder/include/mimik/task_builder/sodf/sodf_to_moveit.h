@@ -7,10 +7,11 @@
 namespace mimik {
 namespace task_builder {
 bool sodfToMoveit(const sodf::ObjectPtr object, const sodf::ObjectMap& sodf_map,
-                  std::vector<moveit_msgs::CollisionObject>& collision_objects, bool compute_mesh = true);
+                  std::vector<moveit_msgs::CollisionObject>& collision_objects, bool compute_mesh = true,
+                  bool enable_subframes = false);
 
 bool sodfToMoveit(const sodf::ObjectMap& sodf_map, std::vector<moveit_msgs::CollisionObject>& collision_objects,
-                  bool compute_mesh = true);
+                  bool compute_mesh = true, bool enable_subframes = false);
 
 }  // namespace task_builder
 }  // namespace mimik

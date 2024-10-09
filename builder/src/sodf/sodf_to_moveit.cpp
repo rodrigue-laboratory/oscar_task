@@ -11,7 +11,8 @@ namespace mimik {
 namespace task_builder {
 
 bool sodfToMoveit(const sodf::ObjectPtr object, const sodf::ObjectMap& sodf_map,
-                  std::vector<moveit_msgs::CollisionObject>& collision_objects, bool compute_mesh)
+                  std::vector<moveit_msgs::CollisionObject>& collision_objects, bool compute_mesh,
+                  bool enable_subframes)
 {
   // Get this object reference frame
   KDL::Frame ref_frame;
@@ -84,17 +85,36 @@ bool sodfToMoveit(const sodf::ObjectPtr object, const sodf::ObjectMap& sodf_map,
     co.mesh_poses.push_back(pose);
   }
 
+  // subframes
+  {
+    const auto& elements = object->getElements();
+
+    for (auto const& [key, val] : elements)
+    {
+      if (!val)
+        continue;
+      auto tf = val->getTransform();
+      if (!tf)
+        continue;
+
+      co.subframe_names.push_back(key);
+      co.subframe_poses.emplace_back();
+
+      tf::PoseKDLToMsg(tf->frame(), co.subframe_poses.back());
+    }
+  }
+
   collision_objects.push_back(co);
 
   return true;
 }
 
 bool sodfToMoveit(const sodf::ObjectMap& sodf_map, std::vector<moveit_msgs::CollisionObject>& collision_objects,
-                  bool compute_mesh)
+                  bool compute_mesh, bool enable_subframes)
 {
   for (const auto& [key, val] : sodf_map)
   {
-    if (!sodfToMoveit(val, sodf_map, collision_objects, compute_mesh))
+    if (!sodfToMoveit(val, sodf_map, collision_objects, compute_mesh, enable_subframes))
       return false;
   }
 
