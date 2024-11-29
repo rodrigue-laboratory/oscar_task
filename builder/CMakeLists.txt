@@ -71,6 +71,7 @@ add_library(${PROJECT_NAME}
   src/system/push_button.cpp
   src/system/spread.cpp
 
+  src/sodf/backlight_module.cpp
   src/sodf/electrophoresis.cpp
   src/sodf/newport.cpp
   src/sodf/petri.cpp
