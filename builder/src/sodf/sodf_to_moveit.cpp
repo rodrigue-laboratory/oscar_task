@@ -24,7 +24,7 @@ bool sodfToMoveit(const sodf::ObjectPtr object, const sodf::ObjectMap& sodf_map,
   {
     const auto& it = sodf_map.find(ref_object_name);
     if (it == sodf_map.end())
-      return false;
+      throw std::runtime_error("Cannot find object reference in map: " + ref_object_name);
 
     ref_frame = it->second->displayInRoot(ref_element_name);
   }
@@ -63,7 +63,7 @@ bool sodfToMoveit(const sodf::ObjectPtr object, const sodf::ObjectMap& sodf_map,
   {
     sodf::elements::Mesh* mesh = object->getElement<sodf::elements::Mesh>(mesh_id);
     if (!mesh)
-      return false;
+      throw std::runtime_error("Cannot retrieve mesh id:" + mesh_id + "from object " + object->id());
 
     // mesh
     if (compute_mesh)
