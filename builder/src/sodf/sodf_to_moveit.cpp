@@ -86,6 +86,7 @@ bool sodfToMoveit(const sodf::ObjectPtr object, const sodf::ObjectMap& sodf_map,
   }
 
   // subframes
+  if (enable_subframes)
   {
     const auto& elements = object->getElements();
 
