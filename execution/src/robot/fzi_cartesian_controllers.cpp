@@ -49,8 +49,12 @@ StartForceController::StartForceController(ros::NodeHandle& nh, const std::strin
   }
 }
 
-ControllerCallback StartForceController::generateCallback(const SubTaskSolution& solution)
+bool StartForceController::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                               planning_scene::PlanningSceneConstPtr planning_scene,
+                               ControllerManager& controller_manager)
 {
+  auto& properties = sub_trajectory.info.properties;
+
   /**
    * Prepare Parameters
    */
@@ -59,78 +63,75 @@ ControllerCallback StartForceController::generateCallback(const SubTaskSolution&
   cartesian_controller_base::SetKinematicChainOffsets chain_offsets;
   bool success = true;
 
-  success &= task_builder::getPropertyValue(
-      *solution.stage_ptr, task_builder::fzi_cartesian_controllers::CARTESIAN_CONTROLLER_CONFIG, controller_config);
-  success &= task_builder::getPropertyValue(*solution.stage_ptr,
-                                            task_builder::fzi_cartesian_controllers::CARTESIAN_PD_GAINS, pd_gains);
+  success &= task_builder::getPropertyValueReverse(
+      properties, task_builder::fzi_cartesian_controllers::CARTESIAN_CONTROLLER_CONFIG, controller_config);
+  success &= task_builder::getPropertyValueReverse(
+      properties, task_builder::fzi_cartesian_controllers::CARTESIAN_PD_GAINS, pd_gains);
 
   // Spatial Pose can be added through a callback or the property map
   task_builder::fzi_cartesian_controllers::SetKinematicChainOffsetsCallback callback;
-  task_builder::getPropertyValue(*solution.stage_ptr, task_builder::property_name::CONTROLLER_CALLBACK, callback);
+  task_builder::getPropertyValueReverse(properties, task_builder::property_name::CONTROLLER_CALLBACK, callback);
 
   if (callback)
-    success &= callback(solution.scene, chain_offsets.request);
+    success &= callback(planning_scene, chain_offsets.request);
   else
-    success &=
-        task_builder::getPropertyValue(*solution.stage_ptr,
-                                       task_builder::fzi_cartesian_controllers::SET_KINEMATIC_CHAIN_OFFSETS_REQUEST,
-                                       chain_offsets.request);
+    success &= task_builder::getPropertyValueReverse(
+        properties, task_builder::fzi_cartesian_controllers::SET_KINEMATIC_CHAIN_OFFSETS_REQUEST, chain_offsets.request);
 
   if (!success)
-    return nullptr;
+    return false;
 
   ROS_WARN_STREAM(chain_offsets.request);
 
   /**
    * Create Callback
    */
-  return [&service_client_ctrl_tare_gravity = service_client_controller_tare_gravity_,                  //
-          &service_client_controller_set_chain_offsets = service_client_controller_set_chain_offsets_,  //
-          &dyn_reconf_config = dyn_reconf_ctrl_config_,                                                 //
-          &dyn_reconf_gains = dyn_reconf_ctrl_cartesian_gains_,                                         //
-          &controller_name = controller_name_,                                                          //
-          controller_config, pd_gains, chain_offsets,
-          scene = solution.scene](ControllerManager& controller_manager) mutable {
-    // TODO make sure that the controller is not running
+  // return [&service_client_ctrl_tare_gravity = service_client_controller_tare_gravity_,                  //
+  //         &service_client_controller_set_chain_offsets = service_client_controller_set_chain_offsets_,  //
+  //         &dyn_reconf_config = dyn_reconf_ctrl_config_,                                                 //
+  //         &dyn_reconf_gains = dyn_reconf_ctrl_cartesian_gains_,                                         //
+  //         &controller_name = controller_name_,                                                          //
+  //         controller_config, pd_gains, chain_offsets,
+  //         scene = solution.scene](ControllerManager& controller_manager) mutable {
+  // TODO make sure that the controller is not running
 
-    // 1- Configure the solver
-    if (!dyn_reconf_config->setConfiguration(controller_config))
+  // 1- Configure the solver
+  if (!dyn_reconf_ctrl_config_->setConfiguration(controller_config))
+  {
+    ROS_ERROR("Failed to reconfigure the cartesian configuration");
+    return false;
+  }
+
+  // 2- Configure the cartesian controller PD Gains
+  for (std::size_t i = 0; i < dyn_reconf_ctrl_cartesian_gains_.size(); ++i)
+  {
+    if (!dyn_reconf_ctrl_cartesian_gains_[i]->setConfiguration(pd_gains[i]))
     {
-      ROS_ERROR("Failed to reconfigure the cartesian configuration");
+      ROS_ERROR("Failed to reconfigure the cartesian configuration Spatial PDGains");
       return false;
     }
+  }
 
-    // 2- Configure the cartesian controller PD Gains
-    for (std::size_t i = 0; i < dyn_reconf_gains.size(); ++i)
-    {
-      if (!dyn_reconf_gains[i]->setConfiguration(pd_gains[i]))
-      {
-        ROS_ERROR("Failed to reconfigure the cartesian configuration Spatial PDGains");
-        return false;
-      }
-    }
+  // 3- Configure the kinematic chains offsets
+  if (!service_client_controller_set_chain_offsets_->call(chain_offsets) || !chain_offsets.response.success)
+  {
+    ROS_ERROR("Failed to apply the kinematic chain offsets");
+    return false;
+  }
 
-    // 3- Configure the kinematic chains offsets
-    if (!service_client_controller_set_chain_offsets->call(chain_offsets) || !chain_offsets.response.success)
-    {
-      ROS_ERROR("Failed to apply the kinematic chain offsets");
-      return false;
-    }
+  // 4- Tare the controller gravity compensation
+  std_srvs::Trigger trigger;
+  if (!service_client_controller_tare_gravity_->call(trigger) || !trigger.response.success)
+  {
+    ROS_ERROR("Failed to tare the gravity compensation from controller");
+    return false;
+  }
 
-    // 4- Tare the controller gravity compensation
-    std_srvs::Trigger trigger;
-    if (!service_client_ctrl_tare_gravity->call(trigger) || !trigger.response.success)
-    {
-      ROS_ERROR("Failed to tare the gravity compensation from controller");
-      return false;
-    }
+  // 5- Run the force controller
+  if (!controller_manager.startController(controller_name_))
+    return false;
 
-    // 5- Run the force controller
-    if (!controller_manager.startController(controller_name))
-      return false;
-
-    return true;
-  };
+  return true;
 }
 
 SendWrench::SendWrench(ros::NodeHandle& nh, const std::string& controller_name)
@@ -142,30 +143,29 @@ SendWrench::SendWrench(ros::NodeHandle& nh, const std::string& controller_name)
       std::make_shared<ros::Publisher>(nh.advertise<geometry_msgs::WrenchStamped>(wrench_topic_name, 1));
 }
 
-ControllerCallback SendWrench::generateCallback(const SubTaskSolution& solution)
+bool SendWrench::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                     planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager)
 {
+  auto& properties = sub_trajectory.info.properties;
+
   /**
    * Prepare Parameters
    */
   geometry_msgs::WrenchStamped target_wrench;
 
   bool success = true;
-
-  success &= task_builder::getPropertyValue(
-      *solution.stage_ptr, task_builder::fzi_cartesian_controllers::TARGET_WRENCH_CONFIG, target_wrench);
+  success &= task_builder::getPropertyValueReverse(
+      properties, task_builder::fzi_cartesian_controllers::TARGET_WRENCH_CONFIG, target_wrench);
   if (!success)
-    return nullptr;
+    return false;
 
   /**
    * Create Callback
    */
-  return [&publisher_target_wrench = publisher_target_wrench_,
-          target_wrench = target_wrench](ControllerManager& controller_manager) mutable {
-    target_wrench.header.stamp = ros::Time::now();
-    publisher_target_wrench->publish(target_wrench);
+  target_wrench.header.stamp = ros::Time::now();
+  publisher_target_wrench_->publish(target_wrench);
 
-    return true;
-  };
+  return true;
 }
 
 StopForceController::StopForceController(const std::string& controller_name)
@@ -173,7 +173,9 @@ StopForceController::StopForceController(const std::string& controller_name)
 {
 }
 
-ControllerCallback StopForceController::generateCallback(const SubTaskSolution& solution)
+bool StopForceController::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                              planning_scene::PlanningSceneConstPtr planning_scene,
+                              ControllerManager& controller_manager)
 {
   /**
    * Prepare Parameters
@@ -182,13 +184,11 @@ ControllerCallback StopForceController::generateCallback(const SubTaskSolution& 
   /**
    * Create Callback
    */
-  return [&controller_name = controller_name_](ControllerManager& controller_manager) {
-    // stop force controller
-    if (!controller_manager.stopController(controller_name))
-      return false;
+  // stop force controller
+  if (!controller_manager.stopController(controller_name_))
+    return false;
 
-    return true;
-  };
+  return true;
 }
 
 }  // namespace fzi_cartesian_controllers

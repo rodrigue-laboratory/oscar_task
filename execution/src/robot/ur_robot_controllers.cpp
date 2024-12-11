@@ -17,8 +17,11 @@ SetIO::SetIO(ros::NodeHandle& nh, const std::string& server_name) : server_name_
   service_client_ = std::make_shared<ros::ServiceClient>(nh.serviceClient<ur_msgs::SetIO>(server_name_));
 }
 
-ControllerCallback SetIO::generateCallback(const SubTaskSolution& solution)
+bool SetIO::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager)
 {
+  auto& properties = sub_trajectory.info.properties;
+
   /**
    * Prepare Parameters
    */
@@ -26,26 +29,23 @@ ControllerCallback SetIO::generateCallback(const SubTaskSolution& solution)
   ur_msgs::SetIORequest request;
 
   bool success = true;
-  success &=
-      task_builder::getPropertyValue(*solution.stage_ptr, task_builder::ur_robot_controllers::IO_REQUEST, request);
+  success &= task_builder::getPropertyValueReverse(properties, task_builder::ur_robot_controllers::IO_REQUEST, request);
 
   if (!success)
-    return nullptr;
+    return false;
 
   /**
    * Create Callback
    */
-  return [&service_client = service_client_, request](ControllerManager& controller_manager) {
-    ur_msgs::SetIO msg;
-    msg.request = request;
+  ur_msgs::SetIO msg;
+  msg.request = request;
 
-    if (!service_client->call(msg) || !msg.response.success)
-    {
-      ROS_ERROR("Failed to call the ur_msgs::SetIO server");
-      return false;
-    }
-    return true;
-  };
+  if (!service_client_->call(msg) || !msg.response.success)
+  {
+    ROS_ERROR("Failed to call the ur_msgs::SetIO server");
+    return false;
+  }
+  return true;
 }
 
 SetPayload::SetPayload(ros::NodeHandle& nh, const std::string& server_name,
@@ -56,8 +56,11 @@ SetPayload::SetPayload(ros::NodeHandle& nh, const std::string& server_name,
   service_client_ = std::make_shared<ros::ServiceClient>(nh.serviceClient<ur_msgs::SetPayload>(server_name_));
 }
 
-ControllerCallback SetPayload::generateCallback(const SubTaskSolution& solution)
+bool SetPayload::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                     planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager)
 {
+  auto& properties = sub_trajectory.info.properties;
+
   /**
    * Prepare Parameters
    */
@@ -66,23 +69,21 @@ ControllerCallback SetPayload::generateCallback(const SubTaskSolution& solution)
   std::vector<geometry_msgs::InertiaStamped> object_inertias;
 
   bool success = true;
-  success &= task_builder::getPropertyValue(*solution.stage_ptr, task_builder::ur_robot_controllers::PAYLOAD_INERTIAS,
-                                            object_inertias);
+  success &= task_builder::getPropertyValueReverse(properties, task_builder::ur_robot_controllers::PAYLOAD_INERTIAS,
+                                                   object_inertias);
   success &=
-      task_builder::getPropertyValue(*solution.stage_ptr, task_builder::ur_robot_controllers::PAYLOAD_OPERATION, op);
+      task_builder::getPropertyValueReverse(properties, task_builder::ur_robot_controllers::PAYLOAD_OPERATION, op);
 
   if (!success)
-    return nullptr;
+    return false;
 
-  auto& scene = solution.scene;
-
-  if (!scene->knowsFrameTransform(current_inertia_.header.frame_id))
+  if (!planning_scene->knowsFrameTransform(current_inertia_.header.frame_id))
   {
     ROS_ERROR_STREAM("cannot get transform from planning scene: " << current_inertia_.header.frame_id);
-    return nullptr;
+    return false;
   }
 
-  auto tf_ref_global = scene->getFrameTransform(current_inertia_.header.frame_id).inverse();
+  auto tf_ref_global = planning_scene->getFrameTransform(current_inertia_.header.frame_id).inverse();
 
   // CoM numerator (m * d) of current inertia
   Eigen::Vector3d vector_total_com =
@@ -93,15 +94,16 @@ ControllerCallback SetPayload::generateCallback(const SubTaskSolution& solution)
   double total_mass = current_inertia_.inertia.m;
   for (const auto& inertia : object_inertias)
   {
-    if (!scene->knowsFrameTransform(inertia.header.frame_id))
+    if (!planning_scene->knowsFrameTransform(inertia.header.frame_id))
     {
       ROS_ERROR_STREAM("cannot get transform from planning scene: " << inertia.header.frame_id);
-      return nullptr;
+      return false;
     }
 
     Eigen::Vector3d vector_object_com =
         Eigen::Vector3d(inertia.inertia.com.x, inertia.inertia.com.y, inertia.inertia.com.z);
-    Eigen::Vector3d vector_global_object_com = scene->getFrameTransform(inertia.header.frame_id) * vector_object_com;
+    Eigen::Vector3d vector_global_object_com =
+        planning_scene->getFrameTransform(inertia.header.frame_id) * vector_object_com;
     Eigen::Vector3d vector_ref_object_com = tf_ref_global * vector_global_object_com;
 
     if (op == task_builder::ur_robot_controllers::PayloadOperation::ADD)
@@ -122,7 +124,7 @@ ControllerCallback SetPayload::generateCallback(const SubTaskSolution& solution)
   if (total_mass == 0.0)
   {
     ROS_ERROR_STREAM("Cannot update CoM with an empty mass: " << total_mass);
-    return nullptr;
+    return false;
   }
 
   vector_total_com = vector_total_com / total_mass;
@@ -143,17 +145,15 @@ ControllerCallback SetPayload::generateCallback(const SubTaskSolution& solution)
   /**
    * Create Callback
    */
-  return [&service_client = service_client_, request](ControllerManager& controller_manager) {
-    ur_msgs::SetPayload msg;
-    msg.request = request;
+  ur_msgs::SetPayload msg;
+  msg.request = request;
 
-    if (!service_client->call(msg) || !msg.response.success)
-    {
-      ROS_ERROR("Failed to call the ur_msgs::SetPayload server");
-      return false;
-    }
-    return true;
-  };
+  if (!service_client_->call(msg) || !msg.response.success)
+  {
+    ROS_ERROR("Failed to call the ur_msgs::SetPayload server");
+    return false;
+  }
+  return true;
 }
 
 SetSpeedSliderFraction::SetSpeedSliderFraction(ros::NodeHandle& nh, const std::string& server_name)
@@ -164,35 +164,36 @@ SetSpeedSliderFraction::SetSpeedSliderFraction(ros::NodeHandle& nh, const std::s
       std::make_shared<ros::ServiceClient>(nh.serviceClient<ur_msgs::SetSpeedSliderFraction>(server_name_));
 }
 
-ControllerCallback SetSpeedSliderFraction::generateCallback(const SubTaskSolution& solution)
+bool SetSpeedSliderFraction::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                                 planning_scene::PlanningSceneConstPtr planning_scene,
+                                 ControllerManager& controller_manager)
 {
+  auto& properties = sub_trajectory.info.properties;
+
   /**
    * Prepare Parameters
    */
-
   ur_msgs::SetSpeedSliderFractionRequest request;
 
   bool success = true;
-  success &= task_builder::getPropertyValue(*solution.stage_ptr,
-                                            task_builder::ur_robot_controllers::SPEED_SLIDER_FRACTION_REQUEST, request);
+  success &= task_builder::getPropertyValueReverse(
+      properties, task_builder::ur_robot_controllers::SPEED_SLIDER_FRACTION_REQUEST, request);
 
   if (!success)
-    return nullptr;
+    return false;
 
   /**
    * Create Callback
    */
-  return [&service_client = service_client_, request](ControllerManager& controller_manager) {
-    ur_msgs::SetSpeedSliderFraction msg;
-    msg.request = request;
+  ur_msgs::SetSpeedSliderFraction msg;
+  msg.request = request;
 
-    if (!service_client->call(msg) || !msg.response.success)
-    {
-      ROS_ERROR("Failed to call the ur_msgs::SetSpeedSliderFraction server");
-      return false;
-    }
-    return true;
-  };
+  if (!service_client_->call(msg) || !msg.response.success)
+  {
+    ROS_ERROR("Failed to call the ur_msgs::SetSpeedSliderFraction server");
+    return false;
+  }
+  return true;
 }
 
 }  // namespace ur_robot_controllers

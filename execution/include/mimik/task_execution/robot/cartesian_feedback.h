@@ -13,7 +13,8 @@ class StartFeedback : public ControllerBase
 public:
   StartFeedback(ros::NodeHandle& nh, const std::string& server_name);
 
-  ControllerCallback generateCallback(const SubTaskSolution& solution) override;
+  bool run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+           planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager) override;
 
 private:
   const std::string server_name_;
@@ -26,7 +27,8 @@ class StopFeedback : public ControllerBase
 public:
   StopFeedback(ros::NodeHandle& nh, const std::string& server_name);
 
-  ControllerCallback generateCallback(const SubTaskSolution& solution) override;
+  bool run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+           planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager) override;
 
 private:
   const std::string server_name_;
@@ -40,7 +42,8 @@ public:
   SendGoal(ros::NodeHandle& nh, const std::string& pose_server_name, const std::string& twist_server_name,
            const std::string& wrench_server_name);
 
-  ControllerCallback generateCallback(const SubTaskSolution& solution) override;
+  bool run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+           planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager) override;
 
 private:
   const std::string pose_server_name_;

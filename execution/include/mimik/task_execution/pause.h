@@ -11,7 +11,8 @@ class Pause : public ControllerBase
 public:
   Pause();
 
-  ControllerCallback generateCallback(const SubTaskSolution& solution) override;
+  bool run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+           planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager) override;
 };
 
 }  // namespace pause

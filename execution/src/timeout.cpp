@@ -11,27 +11,28 @@ namespace timeout {
 
 Timeout::Timeout() : ControllerBase(){};
 
-ControllerCallback Timeout::generateCallback(const SubTaskSolution& solution)
+bool Timeout::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                  planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager)
 {
+  auto& properties = sub_trajectory.info.properties;
+
   /**
    * Prepare Parameters
    */
 
   double timeout;
 
-  if (!task_builder::getPropertyValue(*solution.stage_ptr, task_builder::timeout::TIMEOUT, timeout))
-    return nullptr;
+  if (!task_builder::getPropertyValueReverse(properties, task_builder::timeout::TIMEOUT, timeout))
+    return false;
 
   /**
    * Create Callback
    */
-  return [timeout](ControllerManager& controller_manager) {
-    std::cout << "Sleeping for " << timeout << "seconds..." << std::endl;
+  std::cout << "Sleeping for " << timeout << "seconds..." << std::endl;
 
-    std::this_thread::sleep_for(std::chrono::seconds(static_cast<int>(timeout)));
+  std::this_thread::sleep_for(std::chrono::seconds(static_cast<int>(timeout)));
 
-    return true;
-  };
+  return true;
 }
 
 }  // namespace timeout

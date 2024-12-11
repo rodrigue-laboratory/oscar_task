@@ -10,18 +10,17 @@ namespace pause {
 
 Pause::Pause() : ControllerBase(){};
 
-ControllerCallback Pause::generateCallback(const SubTaskSolution& solution)
+bool Pause::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager)
 {
   /**
    * Create Callback
    */
-  return [](ControllerManager& controller_manager) {
-    std::cout << "Pausing system, press ENTER to continue..." << std::endl;
+  std::cout << "Pausing system, press ENTER to continue..." << std::endl;
 
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+  std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
-    return true;
-  };
+  return true;
 }
 
 }  // namespace pause

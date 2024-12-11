@@ -14,7 +14,8 @@ class MimikPipetteP200 : public ControllerBase
 public:
   MimikPipetteP200(const std::string& server_name);
 
-  ControllerCallback generateCallback(const SubTaskSolution& solution) override;
+  bool run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+           planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager) override;
 
 private:
   const std::string server_name_;

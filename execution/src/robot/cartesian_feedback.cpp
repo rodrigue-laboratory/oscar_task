@@ -145,8 +145,11 @@ StartFeedback::StartFeedback(ros::NodeHandle& nh, const std::string& server_name
       std::make_shared<ros::ServiceClient>(nh.serviceClient<task_space_feedback::StartFeedback>(server_name_));
 }
 
-ControllerCallback StartFeedback::generateCallback(const SubTaskSolution& solution)
+bool StartFeedback::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                        planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager)
 {
+  auto& properties = sub_trajectory.info.properties;
+
   /**
    * Prepare Parameters
    */
@@ -155,38 +158,33 @@ ControllerCallback StartFeedback::generateCallback(const SubTaskSolution& soluti
   std::string wrench_topic_name;
 
   bool success = true;
-  success &= task_builder::getPropertyValue(
-      *solution.stage_ptr, task_builder::cartesian_feedback::CARTESIAN_START_POSE_TOPIC, pose_topic_name);
-  success &= task_builder::getPropertyValue(
-      *solution.stage_ptr, task_builder::cartesian_feedback::CARTESIAN_START_TWIST_TOPIC, twist_topic_name);
-  success &= task_builder::getPropertyValue(
-      *solution.stage_ptr, task_builder::cartesian_feedback::CARTESIAN_START_WRENCH_TOPIC, wrench_topic_name);
+  success &= task_builder::getPropertyValueReverse(
+      properties, task_builder::cartesian_feedback::CARTESIAN_START_POSE_TOPIC, pose_topic_name);
+  success &= task_builder::getPropertyValueReverse(
+      properties, task_builder::cartesian_feedback::CARTESIAN_START_TWIST_TOPIC, twist_topic_name);
+  success &= task_builder::getPropertyValueReverse(
+      properties, task_builder::cartesian_feedback::CARTESIAN_START_WRENCH_TOPIC, wrench_topic_name);
 
   /**
-   * Create Callback
+   * Run
    */
-  return [&service_client_start_feedback = service_client_start_feedback_, pose_topic_name = pose_topic_name,
-          twist_topic_name = twist_topic_name, wrench_topic_name = wrench_topic_name
+  // 1- Start feedback aggregator
+  task_space_feedback::StartFeedback start_feedback_msg;
 
-  ](ControllerManager& controller_manager) {
-    // 1- Start feedback aggregator
-    task_space_feedback::StartFeedback start_feedback_msg;
+  if (!pose_topic_name.empty())
+    start_feedback_msg.request.pose_topic = pose_topic_name;
+  if (!twist_topic_name.empty())
+    start_feedback_msg.request.twist_topic = twist_topic_name;
+  if (!wrench_topic_name.empty())
+    start_feedback_msg.request.wrench_topic = wrench_topic_name;
 
-    if (!pose_topic_name.empty())
-      start_feedback_msg.request.pose_topic = pose_topic_name;
-    if (!twist_topic_name.empty())
-      start_feedback_msg.request.twist_topic = twist_topic_name;
-    if (!wrench_topic_name.empty())
-      start_feedback_msg.request.wrench_topic = wrench_topic_name;
-
-    if (!service_client_start_feedback->call(start_feedback_msg) || !start_feedback_msg.response.success)
-    {
-      ROS_ERROR("Failed to start the feedback server '%s'", start_feedback_msg.response.message.c_str());
-      return false;
-    }
-    return true;
-  };
-}
+  if (!service_client_start_feedback_->call(start_feedback_msg) || !start_feedback_msg.response.success)
+  {
+    ROS_ERROR("Failed to start the feedback server '%s'", start_feedback_msg.response.message.c_str());
+    return false;
+  }
+  return true;
+};
 
 StopFeedback::StopFeedback(ros::NodeHandle& nh, const std::string& server_name)
   : server_name_(server_name), ControllerBase()
@@ -196,24 +194,24 @@ StopFeedback::StopFeedback(ros::NodeHandle& nh, const std::string& server_name)
       std::make_shared<ros::ServiceClient>(nh.serviceClient<std_srvs::Trigger>(server_name_));
 }
 
-ControllerCallback StopFeedback::generateCallback(const SubTaskSolution& solution)
+bool StopFeedback::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                       planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager)
 {
   /**
    * Prepare Parameters
    */
+
   /**
    * Create Callback
    */
-  return [&service_client_stop_feedback = service_client_stop_feedback_](ControllerManager& controller_manager) {
-    std_srvs::Trigger stop_feedback_trigger_msg;
-    if (!service_client_stop_feedback->call(stop_feedback_trigger_msg) || !stop_feedback_trigger_msg.response.success)
-    {
-      ROS_ERROR("Failed to stop the feedback server '%s'", stop_feedback_trigger_msg.response.message.c_str());
-      return false;
-    }
+  std_srvs::Trigger stop_feedback_trigger_msg;
+  if (!service_client_stop_feedback_->call(stop_feedback_trigger_msg) || !stop_feedback_trigger_msg.response.success)
+  {
+    ROS_ERROR("Failed to stop the feedback server '%s'", stop_feedback_trigger_msg.response.message.c_str());
+    return false;
+  }
 
-    return true;
-  };
+  return true;
 }
 
 SendGoal::SendGoal(ros::NodeHandle& nh, const std::string& pose_server_name, const std::string& twist_server_name,
@@ -233,8 +231,11 @@ SendGoal::SendGoal(ros::NodeHandle& nh, const std::string& pose_server_name, con
       nh.serviceClient<task_space_feedback::GetWrenchFeedback>(wrench_server_name));
 }
 
-ControllerCallback SendGoal::generateCallback(const SubTaskSolution& solution)
+bool SendGoal::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                   planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager)
 {
+  auto& properties = sub_trajectory.info.properties;
+
   /**
    * Prepare Parameters
    */
@@ -244,284 +245,278 @@ ControllerCallback SendGoal::generateCallback(const SubTaskSolution& solution)
   double timeout;
 
   bool success = true;
-  success &= task_builder::getPropertyValue(*solution.stage_ptr, task_builder::cartesian_feedback::CARTESIAN_GOAL_POSE,
-                                            relative_pose);
-  success &= task_builder::getPropertyValue(*solution.stage_ptr, task_builder::cartesian_feedback::CARTESIAN_GOAL_TWIST,
-                                            twist);
-  success &= task_builder::getPropertyValue(*solution.stage_ptr,
-                                            task_builder::cartesian_feedback::CARTESIAN_GOAL_WRENCH, wrench);
-  success &= task_builder::getPropertyValue(*solution.stage_ptr,
-                                            task_builder::cartesian_feedback::CARTESIAN_GOAL_TIMEOUT, timeout);
+  success &= task_builder::getPropertyValueReverse(properties, task_builder::cartesian_feedback::CARTESIAN_GOAL_POSE,
+                                                   relative_pose);
+  success &=
+      task_builder::getPropertyValueReverse(properties, task_builder::cartesian_feedback::CARTESIAN_GOAL_TWIST, twist);
+  success &= task_builder::getPropertyValueReverse(properties, task_builder::cartesian_feedback::CARTESIAN_GOAL_WRENCH,
+                                                   wrench);
+  success &= task_builder::getPropertyValueReverse(properties, task_builder::cartesian_feedback::CARTESIAN_GOAL_TIMEOUT,
+                                                   timeout);
   if (!success)
-    return nullptr;
+    return false;
 
   /**
    * Create Callback
    */
-  return [&service_client_pose_feedback = service_client_pose_feedback_,      //
-          &service_client_twist_feedback = service_client_twist_feedback_,    //
-          &service_client_wrench_feedback = service_client_wrench_feedback_,  //
-          relative_pose = relative_pose, twist = twist, wrench = wrench,
-          timeout = timeout](ControllerManager& controller_manager) {
-    // 1- Wait until goals are reached or timedout
-    double elapsed_time = 0;
-    double duration = 0.001;
-    double current_time = ros::Time::now().toSec();
+  // 1- Wait until goals are reached or timedout
+  double elapsed_time = 0;
+  double duration = 0.001;
+  double current_time = ros::Time::now().toSec();
 
-    std::size_t consecutive_reaches = 20;
+  std::size_t consecutive_reaches = 20;
 
-    WrenchTargetReached target_wrench_counter;
+  WrenchTargetReached target_wrench_counter;
 
-    bool success = false;
-    task_space_feedback::GetPoseFeedback pose_feedback_msg;
-    task_space_feedback::GetTwistFeedback twist_feedback_msg;
-    task_space_feedback::GetWrenchFeedback wrench_feedback_msg;
-    while (elapsed_time < timeout)
+  success = false;
+  task_space_feedback::GetPoseFeedback pose_feedback_msg;
+  task_space_feedback::GetTwistFeedback twist_feedback_msg;
+  task_space_feedback::GetWrenchFeedback wrench_feedback_msg;
+  while (elapsed_time < timeout)
+  {
+    bool rc = true;
+
+    // Pose
+    if (!relative_pose.topic_name.empty())
     {
-      bool rc = true;
-
-      // Pose
-      if (!relative_pose.topic_name.empty())
+      if (service_client_pose_feedback_->call(pose_feedback_msg) && pose_feedback_msg.response.success)
       {
-        if (service_client_pose_feedback->call(pose_feedback_msg) && pose_feedback_msg.response.success)
+        if (relative_pose.check_position_x)
         {
-          if (relative_pose.check_position_x)
-          {
-            double target =
-                pose_feedback_msg.response.pose_feedback.initial.pose.position.x + relative_pose.goal.pose.position.x;
+          double target =
+              pose_feedback_msg.response.pose_feedback.initial.pose.position.x + relative_pose.goal.pose.position.x;
 
-            rc &= isTargetReached2(pose_feedback_msg.response.pose_feedback.min.pose.position.x,
-                                   pose_feedback_msg.response.pose_feedback.max.pose.position.x, target);
-          }
-
-          if (relative_pose.check_position_y)
-          {
-            double target =
-                pose_feedback_msg.response.pose_feedback.initial.pose.position.y + relative_pose.goal.pose.position.y;
-
-            rc &= isTargetReached2(pose_feedback_msg.response.pose_feedback.min.pose.position.y,
-                                   pose_feedback_msg.response.pose_feedback.max.pose.position.y, target);
-          }
-
-          if (relative_pose.check_position_z)
-          {
-            double target =
-                pose_feedback_msg.response.pose_feedback.initial.pose.position.z + relative_pose.goal.pose.position.z;
-
-            rc &= isTargetReached2(pose_feedback_msg.response.pose_feedback.min.pose.position.z,
-                                   pose_feedback_msg.response.pose_feedback.max.pose.position.z, target);
-          }
+          rc &= isTargetReached2(pose_feedback_msg.response.pose_feedback.min.pose.position.x,
+                                 pose_feedback_msg.response.pose_feedback.max.pose.position.x, target);
         }
-        else
+
+        if (relative_pose.check_position_y)
         {
-          rc &= false;
-          ROS_WARN("Failed to get pose feedback '%s'", pose_feedback_msg.response.message.c_str());
+          double target =
+              pose_feedback_msg.response.pose_feedback.initial.pose.position.y + relative_pose.goal.pose.position.y;
+
+          rc &= isTargetReached2(pose_feedback_msg.response.pose_feedback.min.pose.position.y,
+                                 pose_feedback_msg.response.pose_feedback.max.pose.position.y, target);
+        }
+
+        if (relative_pose.check_position_z)
+        {
+          double target =
+              pose_feedback_msg.response.pose_feedback.initial.pose.position.z + relative_pose.goal.pose.position.z;
+
+          rc &= isTargetReached2(pose_feedback_msg.response.pose_feedback.min.pose.position.z,
+                                 pose_feedback_msg.response.pose_feedback.max.pose.position.z, target);
         }
       }
-      // Twist
-      if (!twist.topic_name.empty())
+      else
       {
-        if (service_client_twist_feedback->call(twist_feedback_msg) && twist_feedback_msg.response.success)
+        rc &= false;
+        ROS_WARN("Failed to get pose feedback '%s'", pose_feedback_msg.response.message.c_str());
+      }
+    }
+    // Twist
+    if (!twist.topic_name.empty())
+    {
+      if (service_client_twist_feedback_->call(twist_feedback_msg) && twist_feedback_msg.response.success)
+      {
+        if (twist.check_linear_velocity_x)
         {
-          if (twist.check_linear_velocity_x)
-          {
-            double target = twist.goal.twist.linear.x;
+          double target = twist.goal.twist.linear.x;
 
-            rc &= isTargetReached2(twist_feedback_msg.response.twist_feedback.min.twist.linear.x,
-                                   twist_feedback_msg.response.twist_feedback.max.twist.linear.x, target);
-          }
-          if (twist.check_linear_velocity_y)
-          {
-            double target = twist.goal.twist.linear.y;
-
-            rc &= isTargetReached2(twist_feedback_msg.response.twist_feedback.min.twist.linear.y,
-                                   twist_feedback_msg.response.twist_feedback.max.twist.linear.y, target);
-          }
-          if (twist.check_linear_velocity_z)
-          {
-            double target = twist.goal.twist.linear.z;
-
-            rc &= isTargetReached2(twist_feedback_msg.response.twist_feedback.min.twist.linear.z,
-                                   twist_feedback_msg.response.twist_feedback.max.twist.linear.z, target);
-          }
-          if (twist.check_angular_velocity_x)
-          {
-            double target = twist.goal.twist.angular.x;
-
-            rc &= isTargetReached2(twist_feedback_msg.response.twist_feedback.min.twist.angular.x,
-                                   twist_feedback_msg.response.twist_feedback.max.twist.angular.x, target);
-          }
-          if (twist.check_angular_velocity_y)
-          {
-            double target = twist.goal.twist.angular.y;
-
-            rc &= isTargetReached2(twist_feedback_msg.response.twist_feedback.min.twist.angular.y,
-                                   twist_feedback_msg.response.twist_feedback.max.twist.angular.y, target);
-          }
-          if (twist.check_angular_velocity_z)
-          {
-            double target = twist.goal.twist.angular.z;
-
-            rc &= isTargetReached2(twist_feedback_msg.response.twist_feedback.min.twist.angular.z,
-                                   twist_feedback_msg.response.twist_feedback.max.twist.angular.z, target);
-          }
+          rc &= isTargetReached2(twist_feedback_msg.response.twist_feedback.min.twist.linear.x,
+                                 twist_feedback_msg.response.twist_feedback.max.twist.linear.x, target);
         }
-        else
+        if (twist.check_linear_velocity_y)
         {
-          rc &= false;
-          ROS_WARN("Failed to get twist feedback '%s'", twist_feedback_msg.response.message.c_str());
+          double target = twist.goal.twist.linear.y;
+
+          rc &= isTargetReached2(twist_feedback_msg.response.twist_feedback.min.twist.linear.y,
+                                 twist_feedback_msg.response.twist_feedback.max.twist.linear.y, target);
+        }
+        if (twist.check_linear_velocity_z)
+        {
+          double target = twist.goal.twist.linear.z;
+
+          rc &= isTargetReached2(twist_feedback_msg.response.twist_feedback.min.twist.linear.z,
+                                 twist_feedback_msg.response.twist_feedback.max.twist.linear.z, target);
+        }
+        if (twist.check_angular_velocity_x)
+        {
+          double target = twist.goal.twist.angular.x;
+
+          rc &= isTargetReached2(twist_feedback_msg.response.twist_feedback.min.twist.angular.x,
+                                 twist_feedback_msg.response.twist_feedback.max.twist.angular.x, target);
+        }
+        if (twist.check_angular_velocity_y)
+        {
+          double target = twist.goal.twist.angular.y;
+
+          rc &= isTargetReached2(twist_feedback_msg.response.twist_feedback.min.twist.angular.y,
+                                 twist_feedback_msg.response.twist_feedback.max.twist.angular.y, target);
+        }
+        if (twist.check_angular_velocity_z)
+        {
+          double target = twist.goal.twist.angular.z;
+
+          rc &= isTargetReached2(twist_feedback_msg.response.twist_feedback.min.twist.angular.z,
+                                 twist_feedback_msg.response.twist_feedback.max.twist.angular.z, target);
         }
       }
-
-      // Wrench
-      if (!wrench.topic_name.empty())
+      else
       {
-        if (service_client_wrench_feedback->call(wrench_feedback_msg) && wrench_feedback_msg.response.success)
-        {
-          if (wrench.check_force_x)
-          {
-            // feedback from sensor is opposite from target
-            double target = -wrench.goal.wrench.force.x;
-
-            if (isTargetReached(wrench_feedback_msg.response.wrench_feedback.initial.wrench.force.x,
-                                wrench_feedback_msg.response.wrench_feedback.current.wrench.force.x, target))
-              target_wrench_counter.ctr_force_x++;
-            else
-              target_wrench_counter.ctr_force_x = 0;
-
-            if (target_wrench_counter.ctr_force_x >= consecutive_reaches)
-              rc &= true;
-            else
-              rc &= false;
-          }
-          if (wrench.check_force_y)
-          {
-            double target = -wrench.goal.wrench.force.y;
-            if (isTargetReached(wrench_feedback_msg.response.wrench_feedback.initial.wrench.force.y,
-                                wrench_feedback_msg.response.wrench_feedback.current.wrench.force.y, target))
-              target_wrench_counter.ctr_force_y++;
-            else
-              target_wrench_counter.ctr_force_y = 0;
-
-            if (target_wrench_counter.ctr_force_y >= consecutive_reaches)
-              rc &= true;
-            else
-              rc &= false;
-          }
-          if (wrench.check_force_z)
-          {
-            double target = -wrench.goal.wrench.force.z;
-            if (isTargetReached(wrench_feedback_msg.response.wrench_feedback.initial.wrench.force.z,
-                                wrench_feedback_msg.response.wrench_feedback.current.wrench.force.z, target))
-              target_wrench_counter.ctr_force_z++;
-            else
-              target_wrench_counter.ctr_force_z = 0;
-
-            if (target_wrench_counter.ctr_force_z >= consecutive_reaches)
-              rc &= true;
-            else
-              rc &= false;
-          }
-          if (wrench.check_torque_x)
-          {
-            double target = -wrench.goal.wrench.torque.x;
-            if (isTargetReached(wrench_feedback_msg.response.wrench_feedback.initial.wrench.torque.x,
-                                wrench_feedback_msg.response.wrench_feedback.current.wrench.torque.x, target))
-              target_wrench_counter.ctr_torque_x++;
-            else
-              target_wrench_counter.ctr_torque_x = 0;
-
-            if (target_wrench_counter.ctr_torque_x >= consecutive_reaches)
-              rc &= true;
-            else
-              rc &= false;
-          }
-          if (wrench.check_torque_y)
-          {
-            double target = -wrench.goal.wrench.torque.y;
-            if (isTargetReached(wrench_feedback_msg.response.wrench_feedback.initial.wrench.torque.y,
-                                wrench_feedback_msg.response.wrench_feedback.current.wrench.torque.y, target))
-              target_wrench_counter.ctr_torque_y++;
-            else
-              target_wrench_counter.ctr_torque_y = 0;
-
-            if (target_wrench_counter.ctr_torque_y >= consecutive_reaches)
-              rc &= true;
-            else
-              rc &= false;
-          }
-          if (wrench.check_torque_z)
-          {
-            double target = -wrench.goal.wrench.torque.z;
-            if (isTargetReached(wrench_feedback_msg.response.wrench_feedback.initial.wrench.torque.z,
-                                wrench_feedback_msg.response.wrench_feedback.current.wrench.torque.z, target))
-              target_wrench_counter.ctr_torque_z++;
-            else
-              target_wrench_counter.ctr_torque_z = 0;
-
-            if (target_wrench_counter.ctr_torque_z >= consecutive_reaches)
-              rc &= true;
-            else
-              rc &= false;
-          }
-        }
-        else
-        {
-          rc &= false;
-          ROS_WARN("Failed to get wrench feedback '%s'", wrench_feedback_msg.response.message.c_str());
-        }
+        rc &= false;
+        ROS_WARN("Failed to get twist feedback '%s'", twist_feedback_msg.response.message.c_str());
       }
-
-      if (rc)
-      {
-        success = true;
-        break;
-      }
-
-      ros::Duration(duration).sleep();
-
-      elapsed_time = ros::Time::now().toSec() - current_time;
     }
 
-    if (!success)
+    // Wrench
+    if (!wrench.topic_name.empty())
     {
-      if (wrench.check_force_x)
-        printTargetWrenchForceStatus(wrench_feedback_msg.response.wrench_feedback.min.wrench.force.x,
-                                     wrench_feedback_msg.response.wrench_feedback.max.wrench.force.x,
-                                     wrench.goal.wrench.force.x);
-      if (wrench.check_force_y)
-        printTargetWrenchForceStatus(wrench_feedback_msg.response.wrench_feedback.min.wrench.force.y,
-                                     wrench_feedback_msg.response.wrench_feedback.max.wrench.force.y,
-                                     wrench.goal.wrench.force.y);
-      if (wrench.check_force_z)
-        printTargetWrenchForceStatus(wrench_feedback_msg.response.wrench_feedback.min.wrench.force.z,
-                                     wrench_feedback_msg.response.wrench_feedback.max.wrench.force.z,
-                                     wrench.goal.wrench.force.z);
-      if (wrench.check_torque_x)
-        printTargetWrenchTorqueStatus(wrench_feedback_msg.response.wrench_feedback.min.wrench.torque.x,
-                                      wrench_feedback_msg.response.wrench_feedback.max.wrench.torque.x,
-                                      wrench.goal.wrench.torque.x);
-      if (wrench.check_torque_y)
-        printTargetWrenchTorqueStatus(wrench_feedback_msg.response.wrench_feedback.min.wrench.torque.y,
-                                      wrench_feedback_msg.response.wrench_feedback.max.wrench.torque.y,
-                                      wrench.goal.wrench.torque.y);
-      if (wrench.check_torque_z)
-        printTargetWrenchTorqueStatus(wrench_feedback_msg.response.wrench_feedback.min.wrench.torque.z,
-                                      wrench_feedback_msg.response.wrench_feedback.max.wrench.torque.z,
-                                      wrench.goal.wrench.torque.z);
+      if (service_client_wrench_feedback_->call(wrench_feedback_msg) && wrench_feedback_msg.response.success)
+      {
+        if (wrench.check_force_x)
+        {
+          // feedback from sensor is opposite from target
+          double target = -wrench.goal.wrench.force.x;
 
-      ROS_ERROR_STREAM("wrench goal:\n" << wrench);
-      ROS_ERROR_STREAM("wrench feedback:\n" << wrench_feedback_msg.response.wrench_feedback);
-      ROS_ERROR_STREAM("relative pose goal:\n" << relative_pose);
-      ROS_ERROR_STREAM("relative pose feedback:\n" << pose_feedback_msg.response.pose_feedback);
-      ROS_ERROR_STREAM("twist goal:\n" << twist);
-      ROS_ERROR_STREAM("twist feedback:\n" << twist_feedback_msg.response.twist_feedback);
+          if (isTargetReached(wrench_feedback_msg.response.wrench_feedback.initial.wrench.force.x,
+                              wrench_feedback_msg.response.wrench_feedback.current.wrench.force.x, target))
+            target_wrench_counter.ctr_force_x++;
+          else
+            target_wrench_counter.ctr_force_x = 0;
 
-      return false;
+          if (target_wrench_counter.ctr_force_x >= consecutive_reaches)
+            rc &= true;
+          else
+            rc &= false;
+        }
+        if (wrench.check_force_y)
+        {
+          double target = -wrench.goal.wrench.force.y;
+          if (isTargetReached(wrench_feedback_msg.response.wrench_feedback.initial.wrench.force.y,
+                              wrench_feedback_msg.response.wrench_feedback.current.wrench.force.y, target))
+            target_wrench_counter.ctr_force_y++;
+          else
+            target_wrench_counter.ctr_force_y = 0;
+
+          if (target_wrench_counter.ctr_force_y >= consecutive_reaches)
+            rc &= true;
+          else
+            rc &= false;
+        }
+        if (wrench.check_force_z)
+        {
+          double target = -wrench.goal.wrench.force.z;
+          if (isTargetReached(wrench_feedback_msg.response.wrench_feedback.initial.wrench.force.z,
+                              wrench_feedback_msg.response.wrench_feedback.current.wrench.force.z, target))
+            target_wrench_counter.ctr_force_z++;
+          else
+            target_wrench_counter.ctr_force_z = 0;
+
+          if (target_wrench_counter.ctr_force_z >= consecutive_reaches)
+            rc &= true;
+          else
+            rc &= false;
+        }
+        if (wrench.check_torque_x)
+        {
+          double target = -wrench.goal.wrench.torque.x;
+          if (isTargetReached(wrench_feedback_msg.response.wrench_feedback.initial.wrench.torque.x,
+                              wrench_feedback_msg.response.wrench_feedback.current.wrench.torque.x, target))
+            target_wrench_counter.ctr_torque_x++;
+          else
+            target_wrench_counter.ctr_torque_x = 0;
+
+          if (target_wrench_counter.ctr_torque_x >= consecutive_reaches)
+            rc &= true;
+          else
+            rc &= false;
+        }
+        if (wrench.check_torque_y)
+        {
+          double target = -wrench.goal.wrench.torque.y;
+          if (isTargetReached(wrench_feedback_msg.response.wrench_feedback.initial.wrench.torque.y,
+                              wrench_feedback_msg.response.wrench_feedback.current.wrench.torque.y, target))
+            target_wrench_counter.ctr_torque_y++;
+          else
+            target_wrench_counter.ctr_torque_y = 0;
+
+          if (target_wrench_counter.ctr_torque_y >= consecutive_reaches)
+            rc &= true;
+          else
+            rc &= false;
+        }
+        if (wrench.check_torque_z)
+        {
+          double target = -wrench.goal.wrench.torque.z;
+          if (isTargetReached(wrench_feedback_msg.response.wrench_feedback.initial.wrench.torque.z,
+                              wrench_feedback_msg.response.wrench_feedback.current.wrench.torque.z, target))
+            target_wrench_counter.ctr_torque_z++;
+          else
+            target_wrench_counter.ctr_torque_z = 0;
+
+          if (target_wrench_counter.ctr_torque_z >= consecutive_reaches)
+            rc &= true;
+          else
+            rc &= false;
+        }
+      }
+      else
+      {
+        rc &= false;
+        ROS_WARN("Failed to get wrench feedback '%s'", wrench_feedback_msg.response.message.c_str());
+      }
     }
 
-    return true;
-  };
+    if (rc)
+    {
+      success = true;
+      break;
+    }
+
+    ros::Duration(duration).sleep();
+
+    elapsed_time = ros::Time::now().toSec() - current_time;
+  }
+
+  if (!success)
+  {
+    if (wrench.check_force_x)
+      printTargetWrenchForceStatus(wrench_feedback_msg.response.wrench_feedback.min.wrench.force.x,
+                                   wrench_feedback_msg.response.wrench_feedback.max.wrench.force.x,
+                                   wrench.goal.wrench.force.x);
+    if (wrench.check_force_y)
+      printTargetWrenchForceStatus(wrench_feedback_msg.response.wrench_feedback.min.wrench.force.y,
+                                   wrench_feedback_msg.response.wrench_feedback.max.wrench.force.y,
+                                   wrench.goal.wrench.force.y);
+    if (wrench.check_force_z)
+      printTargetWrenchForceStatus(wrench_feedback_msg.response.wrench_feedback.min.wrench.force.z,
+                                   wrench_feedback_msg.response.wrench_feedback.max.wrench.force.z,
+                                   wrench.goal.wrench.force.z);
+    if (wrench.check_torque_x)
+      printTargetWrenchTorqueStatus(wrench_feedback_msg.response.wrench_feedback.min.wrench.torque.x,
+                                    wrench_feedback_msg.response.wrench_feedback.max.wrench.torque.x,
+                                    wrench.goal.wrench.torque.x);
+    if (wrench.check_torque_y)
+      printTargetWrenchTorqueStatus(wrench_feedback_msg.response.wrench_feedback.min.wrench.torque.y,
+                                    wrench_feedback_msg.response.wrench_feedback.max.wrench.torque.y,
+                                    wrench.goal.wrench.torque.y);
+    if (wrench.check_torque_z)
+      printTargetWrenchTorqueStatus(wrench_feedback_msg.response.wrench_feedback.min.wrench.torque.z,
+                                    wrench_feedback_msg.response.wrench_feedback.max.wrench.torque.z,
+                                    wrench.goal.wrench.torque.z);
+
+    ROS_ERROR_STREAM("wrench goal:\n" << wrench);
+    ROS_ERROR_STREAM("wrench feedback:\n" << wrench_feedback_msg.response.wrench_feedback);
+    ROS_ERROR_STREAM("relative pose goal:\n" << relative_pose);
+    ROS_ERROR_STREAM("relative pose feedback:\n" << pose_feedback_msg.response.pose_feedback);
+    ROS_ERROR_STREAM("twist goal:\n" << twist);
+    ROS_ERROR_STREAM("twist feedback:\n" << twist_feedback_msg.response.twist_feedback);
+
+    return false;
+  }
+
+  return true;
 }
 
 }  // namespace cartesian_feedback
