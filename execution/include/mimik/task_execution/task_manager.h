@@ -12,8 +12,6 @@
 namespace mimik {
 namespace task_execution {
 
-using ControllerCallbackPair = std::pair<std::string, ControllerCallback>;
-
 /**
  * @brief Creates execution callbacks from an MTC task, based on callbacks added at runtime
  */
@@ -25,18 +23,37 @@ public:
 
   void addController(const std::string& id, ControllerBasePtr controller);
 
-  std::vector<ControllerCallbackPair> generateCallbacks(moveit::task_constructor::Task& task,
-                                                        planning_scene::PlanningScenePtr start_scene = nullptr,
-                                                        bool skip_1st_diff = false);
+  void setInitialPlanningScene(planning_scene::PlanningScenePtr planning_scene);
+  void setInitialPlanningScene(const moveit_msgs::PlanningScene& planning_scene,
+                               const moveit::core::RobotModelConstPtr& robot_model);
 
-  bool execute(const std::vector<ControllerCallbackPair>& callbacks);
+  void addSolution(const moveit_task_constructor_msgs::Solution& solution);
+  void addSubTrajectory(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory);
+
+  bool executeSolution();
 
 private:
+  bool isSceneQueueEmpty();
+  bool isSceneMsgQueueEmpty();
+  bool isSubTrajectoryQueueEmpty();
+
+  std::atomic_bool run_scene_worker_{ true };
+
+  std::queue<planning_scene::PlanningSceneConstPtr> scene_queue_;
+  std::queue<const moveit_msgs::PlanningScene*> scene_msg_queue_;
+  std::queue<const moveit_task_constructor_msgs::SubTrajectory*> sub_trajectory_queue_;
+
+  std::mutex mutex_scene_queue_;
+  std::mutex mutex_scene_msg_queue_;
+  std::mutex mutex_sub_trajectory_queue_;
+
   bool initialized_ = false;
 
   std::map<std::string, ControllerBasePtr> controller_map_;
 
   std::shared_ptr<ControllerManager> controller_manager_;
+
+  planning_scene::PlanningScenePtr initial_scene_;
 };
 
 }  // namespace task_execution
