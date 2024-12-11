@@ -20,8 +20,9 @@ constexpr char CARTESIAN_CONTROLLER_CONFIG[] = "controller_config";
 constexpr char SET_KINEMATIC_CHAIN_OFFSETS_REQUEST[] = "controller_kinematic_chain_offset_request";
 constexpr char TARGET_WRENCH_CONFIG[] = "controller_target_wrench";
 
-using SetKinematicChainOffsetsCallback = std::function<bool(
-    const planning_scene::PlanningScenePtr, cartesian_controller_base::SetKinematicChainOffsetsRequest& chain_offsets)>;
+using SetKinematicChainOffsetsCallback =
+    std::function<bool(const planning_scene::PlanningSceneConstPtr,
+                       cartesian_controller_base::SetKinematicChainOffsetsRequest& chain_offsets)>;
 
 struct StateFeedbackTopics
 {

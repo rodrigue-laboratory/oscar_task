@@ -84,7 +84,7 @@ void startForceController(moveit::task_constructor::PropertyMap& pmap, const std
   // Resolve kinematic chain offsets as a callback (post planning)
   SetKinematicChainOffsetsCallback callback =
       [offset_base_name, base_link, eef_link, eef_offset_name, offset_base,
-       eef_offset](const planning_scene::PlanningScenePtr scene,
+       eef_offset](const planning_scene::PlanningSceneConstPtr scene,
                    cartesian_controller_base::SetKinematicChainOffsetsRequest& chain_offsets) {
         // Fill pre chain segment
         if (!offset_base_name.empty())
