@@ -33,19 +33,31 @@ public:
   bool executeSolution();
 
 private:
+  struct ExecuteParams
+  {
+    const moveit_task_constructor_msgs::SubTrajectory* sub_trajectory;
+    planning_scene::PlanningSceneConstPtr planning_scene;
+    ControllerBasePtr controller;
+  };
+
   bool isSceneQueueEmpty();
   bool isSceneMsgQueueEmpty();
   bool isSubTrajectoryQueueEmpty();
+  bool isExecuteParamsQueueEmpty();
 
+  std::atomic_bool run_controller_worker_{ true };
   std::atomic_bool run_scene_worker_{ true };
+  std::atomic_bool run_trajectory_merger_worker_{ true };
 
   std::queue<planning_scene::PlanningSceneConstPtr> scene_queue_;
   std::queue<const moveit_msgs::PlanningScene*> scene_msg_queue_;
   std::queue<const moveit_task_constructor_msgs::SubTrajectory*> sub_trajectory_queue_;
+  std::queue<std::shared_ptr<ExecuteParams>> execute_params_queue_;
 
   std::mutex mutex_scene_queue_;
   std::mutex mutex_scene_msg_queue_;
   std::mutex mutex_sub_trajectory_queue_;
+  std::mutex mutex_execute_params_queue_;
 
   bool initialized_ = false;
 
