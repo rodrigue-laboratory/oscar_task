@@ -114,6 +114,14 @@ void moveToSecondStop(moveit::task_constructor::ContainerBase& container, const 
   container.add(std::move(stage));
 }
 
+moveit::task_constructor::Stage::pointer
+sendCommand(const std::string& stage_name, const std::vector<moveit_task_constructor_msgs::Property>& properties)
+{
+  auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>(stage_name);
+  stage->properties().fromMsgs(properties);
+  return stage;
+}
+
 moveit::task_constructor::Stage::pointer sendCommand(const std::string& stage_name, const std::string& controller_id,
                                                      const ros_robotic_tools::PipetteCommand& command)
 {

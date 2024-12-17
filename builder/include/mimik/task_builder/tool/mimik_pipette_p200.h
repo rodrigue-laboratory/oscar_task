@@ -47,6 +47,9 @@ void moveToSecondStop(moveit::task_constructor::ContainerBase& mtc_container, co
                       const std::string& controller_id, double speed = MAX_SPEED);
 
 /// Create Stage
+moveit::task_constructor::Stage::pointer sendCommand(const std::string& stage_name,
+                                                     const std::vector<moveit_task_constructor_msgs::Property>&);
+
 moveit::task_constructor::Stage::pointer sendCommand(const std::string& stage_name, const std::string& controller_id,
                                                      const ros_robotic_tools::PipetteCommand& command);
 
