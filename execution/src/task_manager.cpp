@@ -49,7 +49,7 @@ mergeSubTrajectories(const std::vector<moveit_task_constructor_msgs::SubTrajecto
   return sub_trajectory;
 }
 
-TaskManager::TaskManager()
+TaskManager::TaskManager(std::size_t pool_size) : MAX_POOL_SIZE(pool_size)
 {
   ros::NodeHandle nh;
 
@@ -57,6 +57,29 @@ TaskManager::TaskManager()
 
   if (controller_manager_->init())
     initialized_ = true;
+
+  initial_scenes_.reserve(MAX_POOL_SIZE);
+  scene_queues_.reserve(MAX_POOL_SIZE);
+  scene_msg_queues_.reserve(MAX_POOL_SIZE);
+  sub_trajectory_queues_.reserve(MAX_POOL_SIZE);
+  execute_params_queues_.reserve(MAX_POOL_SIZE);
+
+  for (std::size_t i = 0; i < MAX_POOL_SIZE; ++i)
+  {
+    run_controller_workers_.emplace_back(true);
+    run_scene_workers_.emplace_back(true);
+    run_trajectory_merger_workers_.emplace_back(true);
+
+    scene_queues_.emplace_back();
+    scene_msg_queues_.emplace_back();
+    sub_trajectory_queues_.emplace_back();
+    execute_params_queues_.emplace_back();
+
+    mutex_scene_queues_.emplace_back();
+    mutex_scene_msg_queues_.emplace_back();
+    mutex_sub_trajectory_queues_.emplace_back();
+    mutex_execute_params_queues_.emplace_back();
+  }
 };
 
 void TaskManager::addController(const std::string& id, ControllerBasePtr controller)
@@ -67,63 +90,66 @@ void TaskManager::addController(const std::string& id, ControllerBasePtr control
     ROS_WARN("Previous callback was overwritten");
 }
 
-void TaskManager::addSolution(const moveit_task_constructor_msgs::Solution& solution)
+void TaskManager::addSolution(const moveit_task_constructor_msgs::Solution& solution, PoolID id)
+
 {
   for (const auto& sub_trajectory : solution.sub_trajectory)
-    addSubTrajectory(sub_trajectory);
+    addSubTrajectory(sub_trajectory, id);
 }
 
-void TaskManager::addSubTrajectory(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory)
+void TaskManager::addSubTrajectory(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory, PoolID id)
 {
   {
-    std::lock_guard<std::mutex> lock(mutex_sub_trajectory_queue_);
-    sub_trajectory_queue_.push(&sub_trajectory);
+    std::lock_guard<std::mutex> lock(mutex_sub_trajectory_queues_[id]);
+    sub_trajectory_queues_[id].push(&sub_trajectory);
   }
   {
-    std::lock_guard<std::mutex> lock(mutex_scene_msg_queue_);
-    scene_msg_queue_.push(&sub_trajectory.scene_diff);
+    std::lock_guard<std::mutex> lock(mutex_scene_msg_queues_[id]);
+    scene_msg_queues_[id].push(&sub_trajectory.scene_diff);
   }
 }
 
-void TaskManager::setInitialPlanningScene(planning_scene::PlanningScenePtr planning_scene)
+void TaskManager::setInitialPlanningScene(planning_scene::PlanningSceneConstPtr planning_scene, PoolID id)
 {
-  initial_scene_ = planning_scene;
+  initial_scenes_[id] = planning_scene;
 }
 
 void TaskManager::setInitialPlanningScene(const moveit_msgs::PlanningScene& planning_scene,
-                                          const moveit::core::RobotModelConstPtr& robot_model)
+                                          const moveit::core::RobotModelConstPtr& robot_model, PoolID id)
 {
-  initial_scene_ = std::make_shared<planning_scene::PlanningScene>(robot_model);
-  initial_scene_->setPlanningSceneMsg(planning_scene);
+  auto stage_ptr = std::make_shared<planning_scene::PlanningScene>(robot_model);
+  stage_ptr->setPlanningSceneMsg(planning_scene);
+
+  initial_scenes_[id] = std::const_pointer_cast<const planning_scene::PlanningScene>(stage_ptr);
 }
 
-bool TaskManager::isSceneQueueEmpty()
+bool TaskManager::isSceneQueueEmpty(PoolID id)
 {
-  std::lock_guard<std::mutex> lock(mutex_scene_queue_);
-  return scene_queue_.empty();
+  std::lock_guard<std::mutex> lock(mutex_scene_queues_[id]);
+  return scene_queues_[id].empty();
 }
 
-bool TaskManager::isSceneMsgQueueEmpty()
+bool TaskManager::isSceneMsgQueueEmpty(PoolID id)
 {
-  std::lock_guard<std::mutex> lock(mutex_scene_msg_queue_);
-  return scene_msg_queue_.empty();
+  std::lock_guard<std::mutex> lock(mutex_scene_msg_queues_[id]);
+  return scene_msg_queues_[id].empty();
 }
 
-bool TaskManager::isSubTrajectoryQueueEmpty()
+bool TaskManager::isSubTrajectoryQueueEmpty(PoolID id)
 {
-  std::lock_guard<std::mutex> lock(mutex_sub_trajectory_queue_);
-  return sub_trajectory_queue_.empty();
+  std::lock_guard<std::mutex> lock(mutex_sub_trajectory_queues_[id]);
+  return sub_trajectory_queues_[id].empty();
 }
 
-bool TaskManager::isExecuteParamsQueueEmpty()
+bool TaskManager::isExecuteParamsQueueEmpty(PoolID id)
 {
-  std::lock_guard<std::mutex> lock(mutex_execute_params_queue_);
-  return execute_params_queue_.empty();
+  std::lock_guard<std::mutex> lock(mutex_execute_params_queues_[id]);
+  return execute_params_queues_[id].empty();
 }
 
-bool TaskManager::executeSolution()
+bool TaskManager::executeSolution(PoolID id)
 {
-  if (!initial_scene_)
+  if (!initial_scenes_[id])
   {
     ROS_ERROR("Not initial PlanningScene supplied, must call setInitialPlanningScene");
     return false;
@@ -132,19 +158,19 @@ bool TaskManager::executeSolution()
   /**
    *  Compute subsequent PlanningScenes
    */
-  run_scene_worker_ = true;
+  run_scene_workers_[id] = true;
   std::thread scene_worker{ [&]() {
-    planning_scene::PlanningSceneConstPtr prev_scene_ptr = initial_scene_;
+    planning_scene::PlanningSceneConstPtr prev_scene_ptr = initial_scenes_[id];
 
-    while (run_scene_worker_)
+    while (run_scene_workers_[id])
     {
-      while (!isSceneMsgQueueEmpty() && run_scene_worker_)
+      while (!isSceneMsgQueueEmpty(id) && run_scene_workers_[id])
       {
         const moveit_msgs::PlanningScene* scene_msg_ptr;
         {
-          std::lock_guard<std::mutex> lock(mutex_scene_msg_queue_);
-          scene_msg_ptr = scene_msg_queue_.front();
-          scene_msg_queue_.pop();
+          std::lock_guard<std::mutex> lock(mutex_scene_msg_queues_[id]);
+          scene_msg_ptr = scene_msg_queues_[id].front();
+          scene_msg_queues_[id].pop();
         }
 
         if (!scene_msg_ptr)
@@ -162,11 +188,11 @@ bool TaskManager::executeSolution()
 
         // Store next PlanningScene object
         {
-          std::lock_guard<std::mutex> lock(mutex_scene_queue_);
-          scene_queue_.push(next_scene_ptr);
+          std::lock_guard<std::mutex> lock(mutex_scene_queues_[id]);
+          scene_queues_[id].push(next_scene_ptr);
         }
       }
-      if (!run_scene_worker_)
+      if (!run_scene_workers_[id])
         break;
 
       std::this_thread::sleep_for(std::chrono::milliseconds(10));
@@ -183,31 +209,31 @@ bool TaskManager::executeSolution()
   planning_scene::PlanningSceneConstPtr merge_scene;
   ControllerBasePtr merge_controller;
 
-  run_trajectory_merger_worker_ = true;
+  run_trajectory_merger_workers_[id] = true;
   std::string merge_controller_id = "joint_position_controller";
   std::string previous_controller_id = "";
   bool queue_is_empty = false;
   bool send_current_trajectory;
 
   std::thread trajectory_merger_worker{ [&]() {
-    while (run_trajectory_merger_worker_)
+    while (run_trajectory_merger_workers_[id])
     {
-      while (!isSubTrajectoryQueueEmpty() && !isSceneQueueEmpty() && run_trajectory_merger_worker_)
+      while (!isSubTrajectoryQueueEmpty(id) && !isSceneQueueEmpty(id) && run_trajectory_merger_workers_[id])
       {
         // Retrieve SubTrajectory and PlanningScene from queue
         planning_scene::PlanningSceneConstPtr scene_ptr;
         const moveit_task_constructor_msgs::SubTrajectory* sub_trajectory_ptr;
         {
-          std::lock_guard<std::mutex> lock(mutex_sub_trajectory_queue_);
-          sub_trajectory_ptr = sub_trajectory_queue_.front();
-          sub_trajectory_queue_.pop();
+          std::lock_guard<std::mutex> lock(mutex_sub_trajectory_queues_[id]);
+          sub_trajectory_ptr = sub_trajectory_queues_[id].front();
+          sub_trajectory_queues_[id].pop();
 
-          queue_is_empty = sub_trajectory_queue_.empty();
+          queue_is_empty = sub_trajectory_queues_[id].empty();
         }
         {
-          std::lock_guard<std::mutex> lock(mutex_scene_queue_);
-          scene_ptr = scene_queue_.front();
-          scene_queue_.pop();
+          std::lock_guard<std::mutex> lock(mutex_scene_queues_[id]);
+          scene_ptr = scene_queues_[id].front();
+          scene_queues_[id].pop();
         }
 
         // Get the controller ID
@@ -276,8 +302,8 @@ bool TaskManager::executeSolution()
           merge_subtrajectories.clear();
 
           {
-            std::lock_guard<std::mutex> lock(mutex_execute_params_queue_);
-            execute_params_queue_.push(execute_params);
+            std::lock_guard<std::mutex> lock(mutex_execute_params_queues_[id]);
+            execute_params_queues_[id].push(execute_params);
           }
         }
 
@@ -290,13 +316,13 @@ bool TaskManager::executeSolution()
           execute_params->sub_trajectory = sub_trajectory_ptr;
 
           {
-            std::lock_guard<std::mutex> lock(mutex_execute_params_queue_);
-            execute_params_queue_.push(execute_params);
+            std::lock_guard<std::mutex> lock(mutex_execute_params_queues_[id]);
+            execute_params_queues_[id].push(execute_params);
           }
         }
       }
 
-      if (!run_trajectory_merger_worker_)
+      if (!run_trajectory_merger_workers_[id])
       {
         break;
       }
@@ -308,23 +334,23 @@ bool TaskManager::executeSolution()
   /**
    *  Controller worker
    */
-  while (run_controller_worker_)
+  while (run_controller_workers_[id])
   {
-    while (!isExecuteParamsQueueEmpty())
+    while (!isExecuteParamsQueueEmpty(id))
     {
       // Retrieve ExecuteParam
       std::shared_ptr<ExecuteParams> execute_params;
       {
-        std::lock_guard<std::mutex> lock(mutex_execute_params_queue_);
-        execute_params = execute_params_queue_.front();
-        execute_params_queue_.pop();
+        std::lock_guard<std::mutex> lock(mutex_execute_params_queues_[id]);
+        execute_params = execute_params_queues_[id].front();
+        execute_params_queues_[id].pop();
       }
 
       auto& controller = execute_params->controller;
       auto& scene = execute_params->planning_scene;
       auto& sub_trajectory = execute_params->sub_trajectory;
 
-      // bool success = controller->run(*sub_trajectory, scene, *controller_manager_);
+      bool success = controller->run(*sub_trajectory, scene, *controller_manager_);
 
       // if (!success)
       // {
@@ -333,15 +359,15 @@ bool TaskManager::executeSolution()
       // }
     }
 
-    if (isSubTrajectoryQueueEmpty() && isExecuteParamsQueueEmpty())
+    if (isSubTrajectoryQueueEmpty(id) && isExecuteParamsQueueEmpty(id))
     {
       break;
     }
     std::this_thread::sleep_for(std::chrono::milliseconds(10));
   }
 
-  run_scene_worker_ = false;
-  run_trajectory_merger_worker_ = false;
+  run_scene_workers_[id] = false;
+  run_trajectory_merger_workers_[id] = false;
   scene_worker.join();
   trajectory_merger_worker.join();
 
