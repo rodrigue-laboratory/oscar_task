@@ -281,11 +281,12 @@ bool MoveToEndTrajectory::run(const moveit_task_constructor_msgs::SubTrajectory&
    */
   std::size_t pool_id = 1;
 
-  // task_manager_->setInitialPlanningScene(planning_scene, pool_id)
+  task_manager_->setInitialPlanningScene(planning_scene, pool_id);
 
   task_manager_->addSolution(solution_msg, pool_id);
 
-  if (!task_manager_->executeSolution(pool_id))
+  planning_scene::PlanningSceneConstPtr dummy_scene;
+  if (!task_manager_->executeSolution(pool_id, dummy_scene))
   {
     ROS_ERROR("task manager execution failed inside MoveToJointEndTrajectory controller");
     return false;

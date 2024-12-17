@@ -147,7 +147,7 @@ bool TaskManager::isExecuteParamsQueueEmpty(PoolID id)
   return execute_params_queues_[id].empty();
 }
 
-bool TaskManager::executeSolution(PoolID id)
+bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstPtr& end_scene)
 {
   if (!initial_scenes_[id])
   {
@@ -350,6 +350,8 @@ bool TaskManager::executeSolution(PoolID id)
       auto& scene = execute_params->planning_scene;
       auto& sub_trajectory = execute_params->sub_trajectory;
 
+      end_scene = scene;
+
       bool success = controller->run(*sub_trajectory, scene, *controller_manager_);
 
       // if (!success)
@@ -359,6 +361,7 @@ bool TaskManager::executeSolution(PoolID id)
       // }
     }
 
+    // stop criteria
     if (isSubTrajectoryQueueEmpty(id) && isExecuteParamsQueueEmpty(id))
     {
       break;
