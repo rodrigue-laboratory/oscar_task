@@ -1,6 +1,7 @@
 #include <mimik/task_execution/robot/move_to_solution.h>
 #include <mimik/task_builder/robot/move_to_solution.h>
-#include <mimik/task_builder/shared_to_unique.h>
+
+#include <mimik/task_builder/tool/mimik_pipette_p200.h>
 
 #include <mimik/task_builder/property_helper.h>
 #include <mimik/task_builder/property_names.h>
@@ -9,6 +10,7 @@
 #include <moveit/task_constructor/stages/fixed_state.h>
 #include <moveit/task_constructor/stages/predicate_filter.h>
 #include <moveit/task_constructor/stages/move_to.h>
+#include <moveit/task_constructor/stages/move_relative.h>
 #include <moveit/task_constructor/solvers/joint_interpolation.h>
 
 #include <moveit/planning_scene/planning_scene.h>
@@ -41,12 +43,16 @@ bool MoveToEndTrajectory::run(const moveit_task_constructor_msgs::SubTrajectory&
   double max_distance;
   std::string group_name;
   std::string move_to_controller_id;
+  mimik_task_msgs::MtcTask pre_stage_msg;
+
   // std::shared_ptr<moveit::task_constructor::Stage> pre_stage_ptr = nullptr;
 
   bool success = true;
   success &=
       task_builder::getPropertyValueReverse(properties, task_builder::move_to_solution::MAX_DISTANCE, max_distance);
   success &= task_builder::getPropertyValueReverse(properties, task_builder::move_to_solution::GROUP_NAME, group_name);
+  success &=
+      task_builder::getPropertyValueReverse(properties, task_builder::move_to_solution::PRE_STAGE_MSG, pre_stage_msg);
 
   if (!success)
     return false;
@@ -130,17 +136,45 @@ bool MoveToEndTrajectory::run(const moveit_task_constructor_msgs::SubTrajectory&
   }
 
   /**
-   * Custom stage
+   * Pre stage hook
    */
-  // if (pre_stage_ptr)
-  // {
-  //   // change ownership: shared to unique
-  //   // https://stackoverflow.com/a/77182137
-  //   moveit::task_constructor::Stage::pointer unique_stage{ nullptr };
-  //   unique_stage = task_builder::sharedToUnique(pre_stage_ptr);
+  if (!pre_stage_msg.containers.empty())
+  {
+    // deserialize
 
-  //   t.add(std::move(unique_stage));
-  // }
+    for (const auto& container_msg : pre_stage_msg.containers)
+    {
+      if (container_msg.id == container_msg.SERIAL)
+      {
+        for (const auto& stage_msg : container_msg.stages)
+        {
+          if (stage_msg.id == stage_msg.MOVE_RELATIVE)
+          {
+            auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(stage_msg.name);
+            stage->properties().fromMsgs(stage_msg.properties);
+            t.add(std::move(stage));
+          }
+
+          else if (stage_msg.id == stage_msg.PIPETTE_CMD)
+          {
+            auto stage = mimik::task_builder::pipette_p200::sendCommand(stage_msg.name, stage_msg.properties);
+            t.add(std::move(stage));
+          }
+          else
+          {
+            ROS_ERROR("The stage id has not been implemented...");
+
+            return false;
+          }
+        }
+      }
+      else
+      {
+        ROS_ERROR("Only the Serial container has been implemented...");
+        return false;
+      }
+    }
+  }
 
   /**
    * Move to Joint constraint
@@ -214,10 +248,6 @@ bool MoveToEndTrajectory::run(const moveit_task_constructor_msgs::SubTrajectory&
     t.add(std::move(applicability_filter));
   }
 
-  // Populate Stage ID
-  // -----------------
-  t.compute_stage_id();
-
   /**
    * Plan
    */
@@ -241,9 +271,26 @@ bool MoveToEndTrajectory::run(const moveit_task_constructor_msgs::SubTrajectory&
     return false;
   }
 
+  moveit_task_constructor_msgs::Solution solution_msg;
+  t.solutions().front()->toMsg(solution_msg, &t.introspection());
+
+  // task_manager_->executeSolution(solution_msg);
+
   /**
    * Execute
    */
+  std::size_t pool_id = 1;
+
+  // task_manager_->setInitialPlanningScene(planning_scene, pool_id)
+
+  task_manager_->addSolution(solution_msg, pool_id);
+
+  if (!task_manager_->executeSolution(pool_id))
+  {
+    ROS_ERROR("task manager execution failed inside MoveToJointEndTrajectory controller");
+    return false;
+  }
+
   // auto callbacks = task_manager->generateCallbacks(t, scene, true);
 
   // if (!task_manager->execute(callbacks))

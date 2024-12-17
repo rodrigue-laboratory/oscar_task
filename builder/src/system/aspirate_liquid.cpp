@@ -9,6 +9,8 @@
 #include <mimik/task_builder/robot/passthrough_controllers.h>
 #include <mimik/task_builder/system/apply_wrench.h>
 
+#include <mimik_task_msgs/MtcTask.h>
+
 #include <moveit/task_constructor/stages/modify_planning_scene.h>
 #include <moveit/task_constructor/stages/move_relative.h>
 
@@ -463,9 +465,11 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
 
     /// Post end-trajectory Move to Joint Constraint
     {
-      std::shared_ptr<moveit::task_constructor::SerialContainer> serial{
-        new moveit::task_constructor::SerialContainer("post trajectory"), task_builder::fake_deleter{}
-      };
+      mimik_task_msgs::MtcTask task_msg;
+      task_msg.containers.emplace_back();
+
+      auto& serial_msg = task_msg.containers.back();
+      serial_msg.id = serial_msg.SERIAL;
 
       /// Move Relative upwards by small amount
       {
@@ -482,11 +486,25 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
 
         passthrough_controllers::executeTrajectory(stage->properties(), "joint_position_controller");
 
-        serial->add(std::move(stage));
+        // Serialize stage
+        serial_msg.stages.emplace_back();
+        auto& stage_msg = serial_msg.stages.back();
+        stage_msg.id = 0;
+        stage_msg.name = stage->name();
+
+        stage->properties().fillMsgs(stage_msg.properties);
       }
 
-      // aspirate
-      serial->add(std::move(pipette_command_stage));
+      /// aspirate
+      {
+        // Serialize stage
+        serial_msg.stages.emplace_back();
+        auto& stage_msg = serial_msg.stages.back();
+        stage_msg.id = 1;
+        stage_msg.name = pipette_command_stage->name();
+
+        pipette_command_stage->properties().fillMsgs(stage_msg.properties);
+      }
 
       /// Move Relative upwards by pre_retreat distance
       if (contact.retreat_offset != 0.0)
@@ -504,13 +522,19 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
 
         passthrough_controllers::executeTrajectory(stage->properties(), "joint_position_controller");
 
-        serial->add(std::move(stage));
+        // Serialize stage
+        serial_msg.stages.emplace_back();
+        auto& stage_msg = serial_msg.stages.back();
+        stage_msg.id = 0;
+        stage_msg.name = stage->name();
+
+        stage->properties().fillMsgs(stage_msg.properties);
       }
 
       double max_distance = 0.8;
 
       auto callback = move_to_solution::moveToEndTrajectory(move_to_solution_id_.end_trajectory, planning_group_,
-                                                            max_distance, serial);
+                                                            max_distance, task_msg);
       pre_retreat_wrapper->insertCallback(callback);
     }
   }
