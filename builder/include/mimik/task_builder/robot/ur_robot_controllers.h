@@ -4,15 +4,14 @@
 
 #include <ur_msgs/SetIORequest.h>
 #include <ur_msgs/SetSpeedSliderFractionRequest.h>
-#include <geometry_msgs/InertiaStamped.h>
+#include <mimik_task_msgs/Payload.h>
 
 namespace mimik {
 namespace task_builder {
 namespace ur_robot_controllers {
 
 constexpr char IO_REQUEST[] = "io_request";
-constexpr char PAYLOAD_INERTIAS[] = "payload_inertias";
-constexpr char PAYLOAD_OPERATION[] = "payload_operation";
+constexpr char PAYLOAD_INERTIAS[] = "payload";
 constexpr char SPEED_SLIDER_FRACTION_REQUEST[] = "speed_slider_fraction_request";
 
 enum class PayloadOperation : bool
@@ -25,7 +24,7 @@ void setIO(moveit::task_constructor::PropertyMap& pmap, const std::string& contr
            const ur_msgs::SetIORequest& request);
 
 void setPayload(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
-                const std::vector<geometry_msgs::InertiaStamped>& inertias, PayloadOperation op);
+                const mimik_task_msgs::Payload& payload);
 
 void setSpeedSliderFraction(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
                             const ur_msgs::SetSpeedSliderFractionRequest& request);
@@ -34,8 +33,7 @@ moveit::task_constructor::Stage::pointer setIO(const std::string& stage_name, co
                                                const ur_msgs::SetIORequest& request);
 
 moveit::task_constructor::Stage::pointer setPayload(const std::string& stage_name, const std::string& controller_id,
-                                                    const std::vector<geometry_msgs::InertiaStamped>& inertias,
-                                                    PayloadOperation op);
+                                                    const mimik_task_msgs::Payload& payload);
 
 moveit::task_constructor::Stage::pointer setSpeedSliderFraction(const std::string& stage_name,
                                                                 const std::string& controller_id,
@@ -45,8 +43,7 @@ void setIO(moveit::task_constructor::ContainerBase& container, const std::string
            const std::string& controller_id, const ur_msgs::SetIORequest& request);
 
 void setPayload(moveit::task_constructor::ContainerBase& container, const std::string& stage_name,
-                const std::string& controller_id, const std::vector<geometry_msgs::InertiaStamped>& inertias,
-                PayloadOperation op);
+                const std::string& controller_id, const mimik_task_msgs::Payload& payload);
 
 void setSpeedSliderFraction(moveit::task_constructor::ContainerBase& container, const std::string& stage_name,
                             const std::string& controller_id, const ur_msgs::SetSpeedSliderFractionRequest& request);

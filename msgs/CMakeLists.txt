@@ -19,6 +19,7 @@ add_message_files(DIRECTORY msg FILES
   MtcContainer.msg
   MtcStage.msg
   MtcTask.msg
+  Payload.msg
 )
 
 generate_messages(DEPENDENCIES ${MSG_DEPS})

@@ -192,7 +192,8 @@ void GraspObjectFromGripper::setupNoContact(moveit::task_constructor::ContainerB
     grasp_container->add(std::move(grasp_stage));
 
     // compute COG
-    std::vector<geometry_msgs::InertiaStamped> inertias;
+    mimik_task_msgs::Payload payload;
+    payload.operation = payload.ADD;
 
     for (const auto& pair : attached_object_names)
     {
@@ -202,11 +203,10 @@ void GraspObjectFromGripper::setupNoContact(moveit::task_constructor::ContainerB
       if (object == object_map.end())
         throw std::runtime_error("Cannot find atached object: " + object_id);
 
-      inertias.emplace_back(object->second->inertia());
+      payload.inertias.emplace_back(object->second->inertia());
     }
 
-    auto payload_stage = ur_robot_controllers::setPayload("update CoM", set_payload_id_.send_command, inertias,
-                                                          ur_robot_controllers::PayloadOperation::ADD);
+    auto payload_stage = ur_robot_controllers::setPayload("update CoM", set_payload_id_.send_command, payload);
     grasp_container->add(std::move(payload_stage));
   }
 
@@ -398,7 +398,8 @@ void UngraspObjectFromGripper::setupInContact(moveit::task_constructor::Containe
     release_container->add(std::move(release_object_stage));
 
     // compute COG
-    std::vector<geometry_msgs::InertiaStamped> inertias;
+    mimik_task_msgs::Payload payload;
+    payload.operation = payload.SUBSTRACT;
 
     for (const auto& pair : detach_object_names)
     {
@@ -408,11 +409,10 @@ void UngraspObjectFromGripper::setupInContact(moveit::task_constructor::Containe
       if (object == object_map.end())
         throw std::runtime_error("Cannot find atached object: " + object_id);
 
-      inertias.emplace_back(object->second->inertia());
+      payload.inertias.emplace_back(object->second->inertia());
     }
 
-    auto payload_stage = ur_robot_controllers::setPayload("update CoM", set_payload_id_.send_command, inertias,
-                                                          ur_robot_controllers::PayloadOperation::SUBSTRACT);
+    auto payload_stage = ur_robot_controllers::setPayload("update CoM", set_payload_id_.send_command, payload);
     release_container->add(std::move(payload_stage));
   }
 
@@ -624,7 +624,8 @@ void UngraspObjectFromGripper::setupNoContact(moveit::task_constructor::Containe
     release_container->add(std::move(release_object_stage));
 
     // compute COG
-    std::vector<geometry_msgs::InertiaStamped> inertias;
+    mimik_task_msgs::Payload payload;
+    payload.operation = payload.SUBSTRACT;
 
     for (const auto& pair : detach_object_names)
     {
@@ -634,11 +635,10 @@ void UngraspObjectFromGripper::setupNoContact(moveit::task_constructor::Containe
       if (object == object_map.end())
         throw std::runtime_error("Cannot find atached object: " + object_id);
 
-      inertias.emplace_back(object->second->inertia());
+      payload.inertias.emplace_back(object->second->inertia());
     }
 
-    auto payload_stage = ur_robot_controllers::setPayload("update CoM", set_payload_id_.send_command, inertias,
-                                                          ur_robot_controllers::PayloadOperation::SUBSTRACT);
+    auto payload_stage = ur_robot_controllers::setPayload("update CoM", set_payload_id_.send_command, payload);
     release_container->add(std::move(payload_stage));
   }
 

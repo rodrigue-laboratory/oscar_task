@@ -16,11 +16,10 @@ void setIO(moveit::task_constructor::PropertyMap& pmap, const std::string& contr
 }
 
 void setPayload(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
-                const std::vector<geometry_msgs::InertiaStamped>& inertias, PayloadOperation op)
+                const mimik_task_msgs::Payload& payload)
 {
   pmap.set(property_name::CONTROLLER_ID, controller_id);
-  pmap.set(PAYLOAD_INERTIAS, inertias);
-  pmap.set(PAYLOAD_OPERATION, op);
+  pmap.set(PAYLOAD_INERTIAS, payload);
 }
 
 void setSpeedSliderFraction(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
@@ -40,11 +39,10 @@ moveit::task_constructor::Stage::pointer setIO(const std::string& stage_name, co
 }
 
 moveit::task_constructor::Stage::pointer setPayload(const std::string& stage_name, const std::string& controller_id,
-                                                    const std::vector<geometry_msgs::InertiaStamped>& inertias,
-                                                    PayloadOperation op)
+                                                    const mimik_task_msgs::Payload& payload)
 {
   auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>(stage_name);
-  setPayload(stage->properties(), controller_id, inertias, op);
+  setPayload(stage->properties(), controller_id, payload);
 
   return stage;
 }
@@ -67,10 +65,9 @@ void setIO(moveit::task_constructor::ContainerBase& container, const std::string
   container.add(std::move(stage));
 }
 void setPayload(moveit::task_constructor::ContainerBase& container, const std::string& stage_name,
-                const std::string& controller_id, const std::vector<geometry_msgs::InertiaStamped>& inertias,
-                PayloadOperation op)
+                const std::string& controller_id, const mimik_task_msgs::Payload& payload)
 {
-  auto stage = setPayload(stage_name, controller_id, inertias, op);
+  auto stage = setPayload(stage_name, controller_id, payload);
 
   container.add(std::move(stage));
 }
