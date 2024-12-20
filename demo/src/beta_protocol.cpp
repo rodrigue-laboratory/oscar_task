@@ -84,6 +84,7 @@
 #include <sodf/elements/touchscreen.h>
 #include <sodf/elements/transform.h>
 #include <sodf/conversion.h>
+#include <sodf/geometry/utilities.h>
 
 #include <mimik/task_execution/pause.h>
 #include <mimik/task_execution/task_manager.h>
@@ -99,6 +100,8 @@
 
 #include <mimik/task_demo/constants.h>
 
+#include <moveit_msgs/GetPlanningScene.h>
+
 constexpr char CONFIG_PARAMETER[] = "config_file";
 constexpr char SIMULATION_PARAMETER[] = "simulation";
 
@@ -107,12 +110,12 @@ constexpr std::size_t SHAKEOFF_BACK_AND_FORTH = 30;  // to dry out ethanol 70 fr
 /**
  * Execute task on a real robot
  */
-void executeTask(moveit::task_constructor::Task& task, ros::NodeHandle& nh)
+std::shared_ptr<mimik::task_execution::TaskManager> createTaskManager(ros::NodeHandle& nh)
 {
   using namespace mimik::task_execution;
   using namespace mimik::task_demo;
 
-  auto manager = std::make_shared<TaskManager>();
+  auto manager = std::make_shared<TaskManager>(2);
 
   // Robot
   auto joint_position_controller = std::make_shared<MtcExecuteTaskSolution>(ROS_CONTROLLER::JOINT_POSITION_CONTROLLER,
@@ -184,10 +187,7 @@ void executeTask(moveit::task_constructor::Task& task, ros::NodeHandle& nh)
   manager->addController(CONTROLLER_ID::TIMEOUT, timeout);
   manager->addController(CONTROLLER_ID::PAUSE, pause);
 
-  auto callbacks = manager->generateCallbacks(task);
-
-  // run task
-  manager->execute(callbacks);
+  return manager;
 }
 
 void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::CollisionObject>& collision_objects)
@@ -774,6 +774,9 @@ int main(int argc, char** argv)
   pnh.getParam(CONFIG_PARAMETER, filename);
   pnh.getParam(SIMULATION_PARAMETER, simulation);
 
+  // Task Manager
+  auto task_manager = createTaskManager(nh);
+
   // MTC task
   using namespace mimik::task_builder;
   using namespace moveit::task_constructor;
@@ -793,8 +796,10 @@ int main(int argc, char** argv)
   t.setProperty("eef", MOVEIT_PLANNING::PIPETTE_EEF);
 
   moveit::task_constructor::Stage* monitoring_stage_ptr;
-  auto planning_scene = std::make_shared<planning_scene::PlanningScene>(t.getRobotModel());
-  auto& state = planning_scene->getCurrentStateNonConst();
+  auto initial_scene = std::make_shared<planning_scene::PlanningScene>(t.getRobotModel());
+  auto initial_scene_const = std::const_pointer_cast<planning_scene::PlanningScene>(initial_scene);
+
+  auto& state = initial_scene->getCurrentStateNonConst();
   std::map<std::string, double> start_joint_constraint = {
     { "ur3_elbow_joint", 1.3243558 },     { "ur3_shoulder_lift_joint", -1.4725343 },
     { "ur3_shoulder_pan_joint", 0.45 },   { "ur3_wrist_1_joint", 4.13503406 },
@@ -817,7 +822,7 @@ int main(int argc, char** argv)
 
       for (const auto& object : collision_objects)
       {
-        if (!planning_scene->processCollisionObjectMsg(object))
+        if (!initial_scene->processCollisionObjectMsg(object))
         {
           ROS_ERROR_STREAM("Cannot process collision object " << object.id);
           return 0;
@@ -827,7 +832,7 @@ int main(int argc, char** argv)
       auto fixed_state = std::make_unique<stages::FixedState>("fixed state");
 
       fixed_state->setIgnoreCollisions(true);
-      fixed_state->setState(planning_scene);
+      fixed_state->setState(initial_scene);
 
       t.add(std::move(fixed_state));
     }
@@ -852,11 +857,46 @@ int main(int argc, char** argv)
 
   else
   {
+    ros::ServiceClient client = nh.serviceClient<moveit_msgs::GetPlanningScene>("get_planning_scene");
+
+    ros::Duration timeout(2.0);
+    if (client.waitForExistence(timeout))
+    {
+      moveit_msgs::GetPlanningScene::Request req;
+      moveit_msgs::GetPlanningScene::Response res;
+
+      req.components.components =
+          moveit_msgs::PlanningSceneComponents::SCENE_SETTINGS | moveit_msgs::PlanningSceneComponents::ROBOT_STATE |
+          moveit_msgs::PlanningSceneComponents::ROBOT_STATE_ATTACHED_OBJECTS |
+          moveit_msgs::PlanningSceneComponents::WORLD_OBJECT_NAMES |
+          moveit_msgs::PlanningSceneComponents::WORLD_OBJECT_GEOMETRY | moveit_msgs::PlanningSceneComponents::OCTOMAP |
+          moveit_msgs::PlanningSceneComponents::TRANSFORMS |
+          moveit_msgs::PlanningSceneComponents::ALLOWED_COLLISION_MATRIX |
+          moveit_msgs::PlanningSceneComponents::LINK_PADDING_AND_SCALING |
+          moveit_msgs::PlanningSceneComponents::OBJECT_COLORS;
+
+      if (client.call(req, res))
+      {
+        initial_scene->setPlanningSceneMsg(res.scene);
+      }
+      else
+      {
+        throw std::runtime_error("could not get planning scene from service");
+      }
+    }
+
     // Current State
     {
-      auto current_state = std::make_unique<stages::CurrentState>("current state");
+      auto fixed_state = std::make_unique<stages::FixedState>("fixed state");
 
-      t.add(std::move(current_state));
+      fixed_state->setIgnoreCollisions(true);
+      fixed_state->setState(initial_scene);
+
+      t.add(std::move(fixed_state));
+
+      // auto current_state = std::make_unique<stages::CurrentState>("current state");
+
+      // t.add(std::move(current_state));
     }
     /**
      * Allow collision newport_base -> every collision objects wrt.
@@ -3459,8 +3499,34 @@ int main(int argc, char** argv)
 
   // Run Task
   // --------
-  executeTask(t, nh);
+  // introspection needed to populate message
+  moveit_task_constructor_msgs::Solution solution_msg;
+  auto start = std::chrono::high_resolution_clock::now();
+  t.solutions().front()->toMsg(solution_msg, &t.introspection());
+  auto stop = std::chrono::high_resolution_clock::now();
+  std::cout << "toMsg = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count() << std::endl;
 
-  ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
-  ros::waitForShutdown();
+  std::size_t pool_id = 0;
+  planning_scene::PlanningSceneConstPtr end_scene;
+
+  start = std::chrono::high_resolution_clock::now();
+  task_manager->setInitialPlanningScene(initial_scene_const, pool_id);
+  stop = std::chrono::high_resolution_clock::now();
+  std::cout << "setInitialPlanningScene = "
+            << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count() << std::endl;
+
+  start = std::chrono::high_resolution_clock::now();
+  task_manager->addSolution(solution_msg, pool_id);
+  stop = std::chrono::high_resolution_clock::now();
+  std::cout << "addSolution = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count()
+            << std::endl;
+
+  start = std::chrono::high_resolution_clock::now();
+  task_manager->executeSolution(pool_id, end_scene);
+  stop = std::chrono::high_resolution_clock::now();
+  std::cout << "executeSolution = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count()
+            << std::endl;
+
+  // ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+  // ros::waitForShutdown();
 }
