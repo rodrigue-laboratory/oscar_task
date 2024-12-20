@@ -9,8 +9,6 @@
 #include <task_space_feedback/GetTwistFeedback.h>
 #include <task_space_feedback/GetWrenchFeedback.h>
 
-#include <task_space_feedback/RelativePoseGoal.h>
-
 // #include <cstdlib>
 // #include <string>
 namespace mimik {
@@ -145,46 +143,58 @@ StartFeedback::StartFeedback(ros::NodeHandle& nh, const std::string& server_name
       std::make_shared<ros::ServiceClient>(nh.serviceClient<task_space_feedback::StartFeedback>(server_name_));
 }
 
-bool StartFeedback::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-                        planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager)
+bool StartFeedback::loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                                      planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params)
 {
   auto& properties = sub_trajectory.info.properties;
 
-  /**
-   * Prepare Parameters
-   */
-  std::string pose_topic_name;
-  std::string twist_topic_name;
-  std::string wrench_topic_name;
+  Parameters params;
 
   bool success = true;
   success &= task_builder::getPropertyValueReverse(
-      properties, task_builder::cartesian_feedback::CARTESIAN_START_POSE_TOPIC, pose_topic_name);
+      properties, task_builder::cartesian_feedback::CARTESIAN_START_POSE_TOPIC, params.pose_topic_name);
   success &= task_builder::getPropertyValueReverse(
-      properties, task_builder::cartesian_feedback::CARTESIAN_START_TWIST_TOPIC, twist_topic_name);
+      properties, task_builder::cartesian_feedback::CARTESIAN_START_TWIST_TOPIC, params.twist_topic_name);
   success &= task_builder::getPropertyValueReverse(
-      properties, task_builder::cartesian_feedback::CARTESIAN_START_WRENCH_TOPIC, wrench_topic_name);
+      properties, task_builder::cartesian_feedback::CARTESIAN_START_WRENCH_TOPIC, params.wrench_topic_name);
 
-  /**
-   * Run
-   */
-  // 1- Start feedback aggregator
-  task_space_feedback::StartFeedback start_feedback_msg;
+  any_params = std::move(params);
 
-  if (!pose_topic_name.empty())
-    start_feedback_msg.request.pose_topic = pose_topic_name;
-  if (!twist_topic_name.empty())
-    start_feedback_msg.request.twist_topic = twist_topic_name;
-  if (!wrench_topic_name.empty())
-    start_feedback_msg.request.wrench_topic = wrench_topic_name;
-
-  if (!service_client_start_feedback_->call(start_feedback_msg) || !start_feedback_msg.response.success)
-  {
-    ROS_ERROR("Failed to start the feedback server '%s'", start_feedback_msg.response.message.c_str());
-    return false;
-  }
   return true;
 };
+
+bool StartFeedback::runMtcSolution(const std::any& any_params, ControllerManager& controller_manager)
+{
+  const auto& params = std::any_cast<const Parameters&>(any_params);
+  return run(params.pose_topic_name, params.twist_topic_name, params.wrench_topic_name);
+}
+
+bool StartFeedback::run(const std::string& pose_topic, const std::string& twist_topic, const std::string& wrench_topic)
+{
+  task_space_feedback::StartFeedback start_feedback_msg;
+
+  if (!pose_topic.empty())
+    start_feedback_msg.request.pose_topic = pose_topic;
+  if (!twist_topic.empty())
+    start_feedback_msg.request.twist_topic = twist_topic;
+  if (!wrench_topic.empty())
+    start_feedback_msg.request.wrench_topic = wrench_topic;
+
+  if (!service_client_start_feedback_->call(start_feedback_msg))
+  {
+    ROS_ERROR_STREAM("Failed to call the task_space_feedback::StartFeedback service '" << server_name_ << "'");
+    return false;
+  }
+
+  if (!start_feedback_msg.response.success)
+  {
+    ROS_ERROR_STREAM("Unsuccessful response from task_space_feedback::StartFeedback service: "
+                     << start_feedback_msg.response.message);
+    return false;
+  }
+
+  return true;
+}
 
 StopFeedback::StopFeedback(ros::NodeHandle& nh, const std::string& server_name)
   : server_name_(server_name), ControllerBase()
@@ -194,20 +204,30 @@ StopFeedback::StopFeedback(ros::NodeHandle& nh, const std::string& server_name)
       std::make_shared<ros::ServiceClient>(nh.serviceClient<std_srvs::Trigger>(server_name_));
 }
 
-bool StopFeedback::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-                       planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager)
+bool StopFeedback::loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                                     planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params)
 {
-  /**
-   * Prepare Parameters
-   */
+  return true;
+}
 
-  /**
-   * Create Callback
-   */
+bool StopFeedback::runMtcSolution(const std::any& any_params, ControllerManager& controller_manager)
+{
+  return run();
+}
+
+bool StopFeedback::run()
+{
   std_srvs::Trigger stop_feedback_trigger_msg;
-  if (!service_client_stop_feedback_->call(stop_feedback_trigger_msg) || !stop_feedback_trigger_msg.response.success)
+  if (!service_client_stop_feedback_->call(stop_feedback_trigger_msg))
   {
-    ROS_ERROR("Failed to stop the feedback server '%s'", stop_feedback_trigger_msg.response.message.c_str());
+    ROS_ERROR_STREAM("Failed to call the task_space_feedback::StopFeedback service '" << server_name_ << "'");
+    return false;
+  }
+
+  if (!stop_feedback_trigger_msg.response.success)
+  {
+    ROS_ERROR_STREAM("Unsuccessful response from task_space_feedback::StopFeedback service: "
+                     << stop_feedback_trigger_msg.response.message);
     return false;
   }
 
@@ -231,35 +251,38 @@ SendGoal::SendGoal(ros::NodeHandle& nh, const std::string& pose_server_name, con
       nh.serviceClient<task_space_feedback::GetWrenchFeedback>(wrench_server_name));
 }
 
-bool SendGoal::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-                   planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager)
+bool SendGoal::loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                                 planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params)
 {
   auto& properties = sub_trajectory.info.properties;
 
-  /**
-   * Prepare Parameters
-   */
-  task_space_feedback::RelativePoseGoal relative_pose;
-  task_space_feedback::TwistGoal twist;
-  task_space_feedback::WrenchGoal wrench;
-  double timeout;
+  Parameters params;
 
   bool success = true;
   success &= task_builder::getPropertyValueReverse(properties, task_builder::cartesian_feedback::CARTESIAN_GOAL_POSE,
-                                                   relative_pose);
-  success &=
-      task_builder::getPropertyValueReverse(properties, task_builder::cartesian_feedback::CARTESIAN_GOAL_TWIST, twist);
+                                                   params.relative_pose);
+  success &= task_builder::getPropertyValueReverse(properties, task_builder::cartesian_feedback::CARTESIAN_GOAL_TWIST,
+                                                   params.twist);
   success &= task_builder::getPropertyValueReverse(properties, task_builder::cartesian_feedback::CARTESIAN_GOAL_WRENCH,
-                                                   wrench);
+                                                   params.wrench);
   success &= task_builder::getPropertyValueReverse(properties, task_builder::cartesian_feedback::CARTESIAN_GOAL_TIMEOUT,
-                                                   timeout);
+                                                   params.timeout);
   if (!success)
     return false;
 
-  /**
-   * Create Callback
-   */
-  // 1- Wait until goals are reached or timedout
+  return true;
+}
+
+bool SendGoal::runMtcSolution(const std::any& any_params, ControllerManager& controller_manager)
+{
+  const auto& params = std::any_cast<const Parameters&>(any_params);
+  return run(params.relative_pose, params.twist, params.wrench, params.timeout);
+}
+
+bool SendGoal::run(const task_space_feedback::RelativePoseGoal& relative_pose,
+                   const task_space_feedback::TwistGoal& twist, const task_space_feedback::WrenchGoal& wrench,
+                   double timeout)
+{
   double elapsed_time = 0;
   double duration = 0.001;
   double current_time = ros::Time::now().toSec();
@@ -268,7 +291,7 @@ bool SendGoal::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajec
 
   WrenchTargetReached target_wrench_counter;
 
-  success = false;
+  bool success = false;
   task_space_feedback::GetPoseFeedback pose_feedback_msg;
   task_space_feedback::GetTwistFeedback twist_feedback_msg;
   task_space_feedback::GetWrenchFeedback wrench_feedback_msg;

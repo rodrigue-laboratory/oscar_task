@@ -11,8 +11,11 @@ class Timeout : public ControllerBase
 public:
   Timeout();
 
-  bool run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-           planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager) override;
+  bool loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                         planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params) override;
+
+  bool runMtcSolution(const std::any& any_params, ControllerManager& controller_manager) override;
+  bool run(double timeout_seconds);
 };
 
 }  // namespace timeout

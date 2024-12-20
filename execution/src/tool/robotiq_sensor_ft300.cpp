@@ -1,7 +1,5 @@
 #include <mimik/task_execution/tool/robotiq_sensor_ft300.h>
 
-#include <robotiq_ft_sensor/sensor_accessor.h>
-
 #include <mimik/task_builder/property_helper.h>
 #include <mimik/task_builder/property_names.h>
 
@@ -15,27 +13,42 @@ RobotiqSensorFT300::RobotiqSensorFT300(ros::NodeHandle& nh, const std::string& s
       std::make_shared<ros::ServiceClient>(nh.serviceClient<robotiq_ft_sensor::sensor_accessor>(server_name_));
 }
 
-bool RobotiqSensorFT300::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-                             planning_scene::PlanningSceneConstPtr planning_scene,
-                             ControllerManager& controller_manager)
+bool RobotiqSensorFT300::loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                                           planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params)
 {
   auto& properties = sub_trajectory.info.properties;
 
   /**
    * Prepare Parameters
    */
-  robotiq_ft_sensor::sensor_accessor req;
+  robotiq_ft_sensor::sensor_accessorRequest req;
 
-  if (!task_builder::getPropertyValueReverse(properties, task_builder::property_name::CONTROLLER_GOAL, req))
+  bool success = true;
+  success &= task_builder::getPropertyValueReverse(properties, task_builder::property_name::CONTROLLER_GOAL, req);
+
+  if (!success)
     return false;
 
+  any_params = std::move(req);
+
+  return true;
+}
+bool RobotiqSensorFT300::runMtcSolution(const std::any& any_params, ControllerManager& controller_manager)
+{
+  auto& request = std::any_cast<const robotiq_ft_sensor::sensor_accessorRequest&>(any_params);
+  return run(request);
+}
+
+bool RobotiqSensorFT300::run(const robotiq_ft_sensor::sensor_accessorRequest& request)
+{
   /**
    * Create Callback
    */
+  robotiq_ft_sensor::sensor_accessorResponse response;
   ros::Duration(0.2).sleep();
-  if (!service_client_ft_sensor_->call(req) || !req.response.success)
+  if (!service_client_ft_sensor_->call(request, response) || !response.success)
   {
-    ROS_ERROR_STREAM("Failed to tare the ft sensor: " << req.response.res);
+    ROS_ERROR_STREAM("Failed to tare the ft sensor: " << response.res);
     return false;
   }
 

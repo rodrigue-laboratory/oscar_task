@@ -4,6 +4,8 @@
 
 #include <mimik/task_execution/controller_base.h>
 
+#include <robotiq_ft_sensor/sensor_accessor.h>
+
 namespace mimik {
 namespace task_execution {
 
@@ -12,8 +14,11 @@ class RobotiqSensorFT300 : public ControllerBase
 public:
   RobotiqSensorFT300(ros::NodeHandle& nh, const std::string& server_name);
 
-  bool run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-           planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager) override;
+  bool loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                         planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params) override;
+
+  bool runMtcSolution(const std::any& any_params, ControllerManager& controller_manager) override;
+  bool run(const robotiq_ft_sensor::sensor_accessorRequest& request);
 
 private:
   const std::string server_name_;

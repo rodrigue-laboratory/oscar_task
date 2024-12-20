@@ -147,6 +147,13 @@ bool TaskManager::isExecuteParamsQueueEmpty(PoolID id)
   return execute_params_queues_[id].empty();
 }
 
+void TaskManager::stopExecution(PoolID id)
+{
+  run_scene_workers_[id] = false;
+  run_trajectory_merger_workers_[id] = false;
+  run_controller_workers_[id] = false;
+}
+
 bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstPtr& end_scene)
 {
   if (!initial_scenes_[id])
@@ -155,10 +162,13 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
     return false;
   }
 
+  run_scene_workers_[id] = true;
+  run_trajectory_merger_workers_[id] = true;
+  run_controller_workers_[id] = true;
+
   /**
    *  Compute subsequent PlanningScenes
    */
-  run_scene_workers_[id] = true;
   std::thread scene_worker{ [&]() {
     planning_scene::PlanningSceneConstPtr prev_scene_ptr = initial_scenes_[id];
 
@@ -181,7 +191,16 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
 
         // Create subsequent PlanningScene object
         auto next_scene_ptr = planning_scene::PlanningScene::clone(prev_scene_ptr);
+
+        std::cout << "next scene collision objects size = " << next_scene_ptr->getWorld()->size() << std::endl;
+        std::cout << "collision objects size = " << scene_msg_ptr->world.collision_objects.size() << std::endl;
+
+        auto start = std::chrono::high_resolution_clock::now();
+
         next_scene_ptr->setPlanningSceneDiffMsg(*scene_msg_ptr);
+        auto stop = std::chrono::high_resolution_clock::now();
+        std::cout << "setPlanningSceneDiffMsg = "
+                  << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count() << std::endl;
 
         // Update previous scene with the next one
         prev_scene_ptr = next_scene_ptr;
@@ -209,7 +228,6 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
   planning_scene::PlanningSceneConstPtr merge_scene;
   ControllerBasePtr merge_controller;
 
-  run_trajectory_merger_workers_[id] = true;
   std::string merge_controller_id = "joint_position_controller";
   std::string previous_controller_id = "";
   bool queue_is_empty = false;
@@ -296,10 +314,17 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
           auto execute_params = std::make_shared<ExecuteParams>();
           execute_params->controller = merge_controller;
           execute_params->planning_scene = merge_scene;
-          execute_params->sub_trajectory =
-              std::make_shared<moveit_task_constructor_msgs::SubTrajectory>(mergeSubTrajectories(merge_subtrajectories))
-                  .get();
+          auto sub_trajectory = mergeSubTrajectories(merge_subtrajectories);
           merge_subtrajectories.clear();
+
+          // fill std::any parameters
+          bool success = execute_params->controller->loadMtcParameters(sub_trajectory, execute_params->planning_scene,
+                                                                       execute_params->controller_any_params);
+          // if (!success)
+          // {
+          //   stopExecution(id);
+          //   break;
+          // }
 
           {
             std::lock_guard<std::mutex> lock(mutex_execute_params_queues_[id]);
@@ -313,7 +338,15 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
           auto execute_params = std::make_shared<ExecuteParams>();
           execute_params->controller = it->second;
           execute_params->planning_scene = scene_ptr;
-          execute_params->sub_trajectory = sub_trajectory_ptr;
+
+          // fill std::any parameters
+          bool success = execute_params->controller->loadMtcParameters(
+              *sub_trajectory_ptr, execute_params->planning_scene, execute_params->controller_any_params);
+          // if (!success)
+          // {
+          //   stopExecution(id);
+          //   break;
+          // }
 
           {
             std::lock_guard<std::mutex> lock(mutex_execute_params_queues_[id]);
@@ -346,13 +379,13 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
         execute_params_queues_[id].pop();
       }
 
-      auto& controller = execute_params->controller;
       auto& scene = execute_params->planning_scene;
-      auto& sub_trajectory = execute_params->sub_trajectory;
+      auto& controller = execute_params->controller;
+      auto& any_params = execute_params->controller_any_params;
 
       end_scene = scene;
 
-      bool success = controller->run(*sub_trajectory, scene, *controller_manager_);
+      bool success = controller->runMtcSolution(any_params, *controller_manager_);
 
       // if (!success)
       // {
@@ -369,8 +402,7 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
     std::this_thread::sleep_for(std::chrono::milliseconds(10));
   }
 
-  run_scene_workers_[id] = false;
-  run_trajectory_merger_workers_[id] = false;
+  stopExecution(id);
   scene_worker.join();
   trajectory_merger_worker.join();
 

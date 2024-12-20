@@ -17,14 +17,10 @@ SetIO::SetIO(ros::NodeHandle& nh, const std::string& server_name) : server_name_
   service_client_ = std::make_shared<ros::ServiceClient>(nh.serviceClient<ur_msgs::SetIO>(server_name_));
 }
 
-bool SetIO::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-                planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager)
+bool SetIO::loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                              planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params)
 {
   auto& properties = sub_trajectory.info.properties;
-
-  /**
-   * Prepare Parameters
-   */
 
   ur_msgs::SetIORequest request;
 
@@ -34,17 +30,33 @@ bool SetIO::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajector
   if (!success)
     return false;
 
-  /**
-   * Create Callback
-   */
-  ur_msgs::SetIO msg;
-  msg.request = request;
+  any_params = std::move(request);
 
-  if (!service_client_->call(msg) || !msg.response.success)
+  return true;
+}
+
+bool SetIO::runMtcSolution(const std::any& any_params, ControllerManager& controller_manager)
+{
+  const auto& request = std::any_cast<const ur_msgs::SetIORequest&>(any_params);
+  return run(request);
+}
+
+bool SetIO::run(const ur_msgs::SetIORequest& request)
+{
+  ur_msgs::SetIOResponse response;
+
+  if (!service_client_->call(request, response))
   {
-    ROS_ERROR("Failed to call the ur_msgs::SetIO server");
+    ROS_ERROR_STREAM("Failed to call the ur_msgs::SetIO service '" << server_name_ << "'");
     return false;
   }
+
+  if (!response.success)
+  {
+    ROS_ERROR_STREAM("Unsuccessful response from ur_msgs::SetIO service '" << server_name_ << "'");
+    return false;
+  }
+
   return true;
 }
 
@@ -56,23 +68,16 @@ SetPayload::SetPayload(ros::NodeHandle& nh, const std::string& server_name,
   service_client_ = std::make_shared<ros::ServiceClient>(nh.serviceClient<ur_msgs::SetPayload>(server_name_));
 }
 
-bool SetPayload::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-                     planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager)
+bool SetPayload::loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                                   planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params)
 {
   auto& properties = sub_trajectory.info.properties;
 
-  /**
-   * Prepare Parameters
-   */
-
-  task_builder::ur_robot_controllers::PayloadOperation op;
-  std::vector<geometry_msgs::InertiaStamped> object_inertias;
+  mimik_task_msgs::Payload payload;
 
   bool success = true;
-  success &= task_builder::getPropertyValueReverse(properties, task_builder::ur_robot_controllers::PAYLOAD_INERTIAS,
-                                                   object_inertias);
   success &=
-      task_builder::getPropertyValueReverse(properties, task_builder::ur_robot_controllers::PAYLOAD_OPERATION, op);
+      task_builder::getPropertyValueReverse(properties, task_builder::ur_robot_controllers::PAYLOAD_INERTIAS, payload);
 
   if (!success)
     return false;
@@ -92,7 +97,7 @@ bool SetPayload::run(const moveit_task_constructor_msgs::SubTrajectory& sub_traj
 
   // CoM numerator of objects in the current_inertia_ frame
   double total_mass = current_inertia_.inertia.m;
-  for (const auto& inertia : object_inertias)
+  for (const auto& inertia : payload.inertias)
   {
     if (!planning_scene->knowsFrameTransform(inertia.header.frame_id))
     {
@@ -106,17 +111,22 @@ bool SetPayload::run(const moveit_task_constructor_msgs::SubTrajectory& sub_traj
         planning_scene->getFrameTransform(inertia.header.frame_id) * vector_object_com;
     Eigen::Vector3d vector_ref_object_com = tf_ref_global * vector_global_object_com;
 
-    if (op == task_builder::ur_robot_controllers::PayloadOperation::ADD)
+    if (payload.operation == payload.ADD)
     {
       // add to current CoM
       vector_total_com += vector_ref_object_com * inertia.inertia.m;
       total_mass += inertia.inertia.m;
     }
-    else
+    else if (payload.operation == payload.SUBSTRACT)
     {
       // substract from CoM
       vector_total_com -= vector_ref_object_com * inertia.inertia.m;
       total_mass -= inertia.inertia.m;
+    }
+    else
+    {
+      ROS_ERROR_STREAM("Unavailable payload operation");
+      return false;
     }
   }
 
@@ -142,17 +152,33 @@ bool SetPayload::run(const moveit_task_constructor_msgs::SubTrajectory& sub_traj
   request.center_of_gravity.y = vector_total_com.y();
   request.center_of_gravity.z = vector_total_com.z();
 
-  /**
-   * Create Callback
-   */
-  ur_msgs::SetPayload msg;
-  msg.request = request;
+  any_params = std::move(request);
 
-  if (!service_client_->call(msg) || !msg.response.success)
+  return true;
+}
+
+bool SetPayload::runMtcSolution(const std::any& any_params, ControllerManager& controller_manager)
+{
+  const auto& request = std::any_cast<const ur_msgs::SetPayloadRequest&>(any_params);
+  return run(request);
+}
+
+bool SetPayload::run(const ur_msgs::SetPayloadRequest& request)
+{
+  ur_msgs::SetPayloadResponse response;
+
+  if (!service_client_->call(request, response))
   {
-    ROS_ERROR("Failed to call the ur_msgs::SetPayload server");
+    ROS_ERROR_STREAM("Failed to call the ur_msgs::SetPayload service '" << server_name_ << "'");
     return false;
   }
+
+  if (!response.success)
+  {
+    ROS_ERROR_STREAM("Unsuccessful response from ur_msgs::SetPayload service '" << server_name_ << "'");
+    return false;
+  }
+
   return true;
 }
 
@@ -164,9 +190,9 @@ SetSpeedSliderFraction::SetSpeedSliderFraction(ros::NodeHandle& nh, const std::s
       std::make_shared<ros::ServiceClient>(nh.serviceClient<ur_msgs::SetSpeedSliderFraction>(server_name_));
 }
 
-bool SetSpeedSliderFraction::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-                                 planning_scene::PlanningSceneConstPtr planning_scene,
-                                 ControllerManager& controller_manager)
+bool SetSpeedSliderFraction::loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                                               planning_scene::PlanningSceneConstPtr planning_scene,
+                                               std::any& any_params)
 {
   auto& properties = sub_trajectory.info.properties;
 
@@ -182,17 +208,33 @@ bool SetSpeedSliderFraction::run(const moveit_task_constructor_msgs::SubTrajecto
   if (!success)
     return false;
 
-  /**
-   * Create Callback
-   */
-  ur_msgs::SetSpeedSliderFraction msg;
-  msg.request = request;
+  any_params = std::move(request);
 
-  if (!service_client_->call(msg) || !msg.response.success)
+  return true;
+}
+
+bool SetSpeedSliderFraction::runMtcSolution(const std::any& any_params, ControllerManager& controller_manager)
+{
+  const auto& request = std::any_cast<const ur_msgs::SetSpeedSliderFractionRequest&>(any_params);
+  return run(request);
+}
+
+bool SetSpeedSliderFraction::run(const ur_msgs::SetSpeedSliderFractionRequest& request)
+{
+  ur_msgs::SetSpeedSliderFractionResponse response;
+
+  if (!service_client_->call(request, response))
   {
-    ROS_ERROR("Failed to call the ur_msgs::SetSpeedSliderFraction server");
+    ROS_ERROR_STREAM("Failed to call the ur_msgs::SetSpeedSliderFraction service '" << server_name_ << "'");
     return false;
   }
+
+  if (!response.success)
+  {
+    ROS_ERROR_STREAM("Unsuccessful response from ur_msgs::SetSpeedSliderFraction service '" << server_name_ << "'");
+    return false;
+  }
+
   return true;
 }
 

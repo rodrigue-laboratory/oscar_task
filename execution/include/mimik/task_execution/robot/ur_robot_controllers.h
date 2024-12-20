@@ -5,6 +5,10 @@
 #include <geometry_msgs/InertiaStamped.h>
 
 #include <ros/ros.h>
+#include <any>
+#include <ur_msgs/SetIORequest.h>
+#include <ur_msgs/SetPayload.h>
+#include <ur_msgs/SetSpeedSliderFraction.h>
 
 namespace mimik {
 namespace task_execution {
@@ -15,8 +19,14 @@ class SetIO : public ControllerBase
 public:
   SetIO(ros::NodeHandle& nh, const std::string& server_name);
 
-  bool run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-           planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager) override;
+  bool loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                         planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params) override;
+
+  bool runMtcSolution(const std::any& any_params, ControllerManager& controller_manager) override;
+  bool run(const ur_msgs::SetIORequest& request);
+
+  // bool run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+  //          planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager) override;
 
 private:
   const std::string server_name_;
@@ -29,8 +39,11 @@ class SetPayload : public ControllerBase
 public:
   SetPayload(ros::NodeHandle& nh, const std::string& server_name, const geometry_msgs::InertiaStamped& current_inertia);
 
-  bool run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-           planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager) override;
+  bool loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                         planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params) override;
+
+  bool runMtcSolution(const std::any& any_params, ControllerManager& controller_manager) override;
+  bool run(const ur_msgs::SetPayloadRequest& request);
 
 private:
   const std::string server_name_;
@@ -43,8 +56,11 @@ class SetSpeedSliderFraction : public ControllerBase
 public:
   SetSpeedSliderFraction(ros::NodeHandle& nh, const std::string& server_name);
 
-  bool run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-           planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager) override;
+  bool loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                         planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params) override;
+
+  bool runMtcSolution(const std::any& any_params, ControllerManager& controller_manager) override;
+  bool run(const ur_msgs::SetSpeedSliderFractionRequest& request);
 
 private:
   const std::string server_name_;

@@ -14,8 +14,11 @@ class MimikPipetteP200 : public ControllerBase
 public:
   MimikPipetteP200(const std::string& server_name);
 
-  bool run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-           planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager) override;
+  bool loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                         planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params) override;
+
+  bool runMtcSolution(const std::any& any_params, ControllerManager& controller_manager) override;
+  bool run(const ros_robotic_tools::PipetteCommandGoal& goal);
 
 private:
   const std::string server_name_;

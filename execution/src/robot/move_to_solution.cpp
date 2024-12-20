@@ -31,31 +31,29 @@ MoveToEndTrajectory::MoveToEndTrajectory(TaskManagerPtr task_manager, const std:
   client_ = nh.serviceClient<moveit_msgs::GetPlanningScene>("get_planning_scene");
 }
 
-bool MoveToEndTrajectory::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-                              planning_scene::PlanningSceneConstPtr planning_scene,
-                              ControllerManager& controller_manager)
+bool MoveToEndTrajectory::loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                                            planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params)
 {
   auto& properties = sub_trajectory.info.properties;
 
-  /**
-   * Prepare Parameters
-   */
   double max_distance;
   std::string group_name;
   std::string move_to_controller_id;
   mimik_task_msgs::MtcTask pre_stage_msg;
 
-  // std::shared_ptr<moveit::task_constructor::Stage> pre_stage_ptr = nullptr;
-
   bool success = true;
   success &=
       task_builder::getPropertyValueReverse(properties, task_builder::move_to_solution::MAX_DISTANCE, max_distance);
   success &= task_builder::getPropertyValueReverse(properties, task_builder::move_to_solution::GROUP_NAME, group_name);
+
   success &=
       task_builder::getPropertyValueReverse(properties, task_builder::move_to_solution::PRE_STAGE_MSG, pre_stage_msg);
 
   if (!success)
     return false;
+
+  Parameters params;
+  params.planning_scene = planning_scene::PlanningScene::clone(planning_scene);
 
   auto& joint_trajectory = sub_trajectory.trajectory.joint_trajectory;
 
@@ -79,42 +77,21 @@ bool MoveToEndTrajectory::run(const moveit_task_constructor_msgs::SubTrajectory&
     joint_constraint.insert({ joint_trajectory.joint_names[i], joint_trajectory.points.back().positions[i] });
   }
 
-  /// Replace robot state with actual state
-  moveit_msgs::GetPlanningScene::Request req;
-  moveit_msgs::GetPlanningScene::Response res;
-
-  req.components.components = moveit_msgs::PlanningSceneComponents::ROBOT_STATE;
-  // moveit_msgs::PlanningSceneComponents::SCENE_SETTINGS | moveit_msgs::PlanningSceneComponents::ROBOT_STATE |
-  // moveit_msgs::PlanningSceneComponents::ROBOT_STATE_ATTACHED_OBJECTS |
-  // moveit_msgs::PlanningSceneComponents::WORLD_OBJECT_NAMES |
-  // moveit_msgs::PlanningSceneComponents::WORLD_OBJECT_GEOMETRY | moveit_msgs::PlanningSceneComponents::OCTOMAP |
-  // moveit_msgs::PlanningSceneComponents::TRANSFORMS |
-  // moveit_msgs::PlanningSceneComponents::ALLOWED_COLLISION_MATRIX |
-  // moveit_msgs::PlanningSceneComponents::LINK_PADDING_AND_SCALING |
-  // moveit_msgs::PlanningSceneComponents::OBJECT_COLORS;
-
-  auto scene = planning_scene::PlanningScene::clone(planning_scene);
-  if (client_.call(req, res))
-    scene->setCurrentState(res.scene.robot_state);
-  else
-  {
-    ROS_ERROR("failed to acquire current PlanningScene");
-    return false;
-  }
-
   /**
    * Initialize Task
    */
-  moveit::task_constructor::Task t;
-  {
-    t.stages()->setName("Move to joint");
+  params.task = std::make_shared<moveit::task_constructor::Task>();
+  auto& task = params.task;
 
-    t.setRobotModel(scene->getRobotModel());
-    t.setProperty("group", group_name);
-    t.setProperty("eef", "gripper");
+  {
+    task->stages()->setName("Move to joint");
+
+    task->setRobotModel(params.planning_scene->getRobotModel());
+    task->setProperty("group", group_name);
+    task->setProperty("eef", "gripper");
   }
 
-  robot_model::RobotModelConstPtr robot_model = t.getRobotModel();
+  robot_model::RobotModelConstPtr robot_model = task->getRobotModel();
 
   /**
    * Initialize Solvers
@@ -130,9 +107,9 @@ bool MoveToEndTrajectory::run(const moveit_task_constructor_msgs::SubTrajectory&
    */
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::FixedState>("fixed state");
-    stage->setState(scene);
+    stage->setState(params.planning_scene);
 
-    t.add(std::move(stage));
+    task->add(std::move(stage));
   }
 
   /**
@@ -150,15 +127,16 @@ bool MoveToEndTrajectory::run(const moveit_task_constructor_msgs::SubTrajectory&
         {
           if (stage_msg.id == stage_msg.MOVE_RELATIVE)
           {
-            auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>(stage_msg.name);
+            auto stage =
+                std::make_unique<moveit::task_constructor::stages::MoveRelative>(stage_msg.name, joint_interpolation);
             stage->properties().fromMsgs(stage_msg.properties);
-            t.add(std::move(stage));
+            task->add(std::move(stage));
           }
 
           else if (stage_msg.id == stage_msg.PIPETTE_CMD)
           {
             auto stage = mimik::task_builder::pipette_p200::sendCommand(stage_msg.name, stage_msg.properties);
-            t.add(std::move(stage));
+            task->add(std::move(stage));
           }
           else
           {
@@ -245,15 +223,70 @@ bool MoveToEndTrajectory::run(const moveit_task_constructor_msgs::SubTrajectory&
           return true;
         });
 
-    t.add(std::move(applicability_filter));
+    task->add(std::move(applicability_filter));
   }
 
-  /**
-   * Plan
-   */
+  // // Plan
+  // try
+  // {
+  //   if (!task->plan(5))
+  //   {
+  //     ROS_WARN("Plan failed");
+
+  //     ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+  //     ros::waitForShutdown();
+  //     return false;
+  //   }
+  // }
+  // catch (moveit::task_constructor::InitStageException e)
+  // {
+  //   ROS_ERROR_STREAM(e);
+
+  //   ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+  //   ros::waitForShutdown();
+  //   return false;
+  // }
+  // ros::waitForShutdown();
+
+  any_params = std::move(params);
+
+  return true;
+};
+
+bool MoveToEndTrajectory::runMtcSolution(const std::any& any_params, ControllerManager& controller_manager)
+{
+  auto& params = std::any_cast<const Parameters&>(any_params);
+  return run(params.task, params.planning_scene);
+}
+
+bool MoveToEndTrajectory::run(moveit::task_constructor::TaskPtr task, planning_scene::PlanningScenePtr planning_scene)
+{
+  /// Replace robot state with actual state
+  moveit_msgs::GetPlanningScene::Request req;
+  moveit_msgs::GetPlanningScene::Response res;
+
+  req.components.components = moveit_msgs::PlanningSceneComponents::ROBOT_STATE;
+  // moveit_msgs::PlanningSceneComponents::SCENE_SETTINGS | moveit_msgs::PlanningSceneComponents::ROBOT_STATE |
+  // moveit_msgs::PlanningSceneComponents::ROBOT_STATE_ATTACHED_OBJECTS |
+  // moveit_msgs::PlanningSceneComponents::WORLD_OBJECT_NAMES |
+  // moveit_msgs::PlanningSceneComponents::WORLD_OBJECT_GEOMETRY | moveit_msgs::PlanningSceneComponents::OCTOMAP |
+  // moveit_msgs::PlanningSceneComponents::TRANSFORMS |
+  // moveit_msgs::PlanningSceneComponents::ALLOWED_COLLISION_MATRIX |
+  // moveit_msgs::PlanningSceneComponents::LINK_PADDING_AND_SCALING |
+  // moveit_msgs::PlanningSceneComponents::OBJECT_COLORS;
+
+  if (client_.call(req, res))
+    planning_scene->setCurrentState(res.scene.robot_state);
+  else
+  {
+    ROS_ERROR("Failed to acquire current PlanningScene");
+    return false;
+  }
+
+  // Plan
   try
   {
-    if (!t.plan(5))
+    if (!task->plan(5))
     {
       ROS_WARN("Plan failed");
 
@@ -272,17 +305,12 @@ bool MoveToEndTrajectory::run(const moveit_task_constructor_msgs::SubTrajectory&
   }
 
   moveit_task_constructor_msgs::Solution solution_msg;
-  t.solutions().front()->toMsg(solution_msg, &t.introspection());
+  task->solutions().front()->toMsg(solution_msg);
 
-  // task_manager_->executeSolution(solution_msg);
-
-  /**
-   * Execute
-   */
+  // Execute
   std::size_t pool_id = 1;
 
   task_manager_->setInitialPlanningScene(planning_scene, pool_id);
-
   task_manager_->addSolution(solution_msg, pool_id);
 
   planning_scene::PlanningSceneConstPtr dummy_scene;
@@ -291,17 +319,8 @@ bool MoveToEndTrajectory::run(const moveit_task_constructor_msgs::SubTrajectory&
     ROS_ERROR("task manager execution failed inside MoveToJointEndTrajectory controller");
     return false;
   }
-
-  // auto callbacks = task_manager->generateCallbacks(t, scene, true);
-
-  // if (!task_manager->execute(callbacks))
-  // {
-  //   ROS_ERROR("task manager execution failed inside MoveToJointEndTrajectory controller");
-  //   return false;
-  // }
-
   return true;
-};
+}
 
 }  // namespace move_to_solution
 }  // namespace task_execution

@@ -38,15 +38,18 @@ public:
 private:
   struct ExecuteParams
   {
-    const moveit_task_constructor_msgs::SubTrajectory* sub_trajectory;
+    // const moveit_task_constructor_msgs::SubTrajectory* sub_trajectory;
     planning_scene::PlanningSceneConstPtr planning_scene;
     ControllerBasePtr controller;
+    std::any controller_any_params;
   };
 
   bool isSceneQueueEmpty(PoolID id);
   bool isSceneMsgQueueEmpty(PoolID id);
   bool isSubTrajectoryQueueEmpty(PoolID id);
   bool isExecuteParamsQueueEmpty(PoolID id);
+
+  void stopExecution(PoolID id);
 
   std::deque<std::atomic_bool> run_controller_workers_;
   std::deque<std::atomic_bool> run_scene_workers_;

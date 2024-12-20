@@ -13,31 +13,36 @@ MtcExecuteTaskSolution::MtcExecuteTaskSolution(const std::string& controller_nam
           server_name_);
 };
 
-bool MtcExecuteTaskSolution::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-                                 planning_scene::PlanningSceneConstPtr planning_scene,
-                                 ControllerManager& controller_manager)
+bool MtcExecuteTaskSolution::loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                                               planning_scene::PlanningSceneConstPtr planning_scene,
+                                               std::any& any_params)
 {
-  /**
-   * Prepare Parameters
-   */
   moveit_task_constructor_msgs::ExecuteTaskSolutionGoal action_goal;
   action_goal.solution.task_id = sub_trajectory.info.id;
   action_goal.solution.sub_trajectory.push_back(sub_trajectory);
 
-  // The scene is currently not needed
-  // solution.scene->getPlanningSceneMsg(action_goal.solution.start_scene);
-
   std::cout << "waypoints: " << action_goal.solution.sub_trajectory.front().trajectory.joint_trajectory.points.size()
             << std::endl;
 
+  any_params = std::move(action_goal);
+  return true;
+}
+
+bool MtcExecuteTaskSolution::runMtcSolution(const std::any& any_params, ControllerManager& controller_manager)
+{
+  auto& goal = std::any_cast<const moveit_task_constructor_msgs::ExecuteTaskSolutionGoal&>(any_params);
+  return run(goal, controller_manager);
+}
+
+bool MtcExecuteTaskSolution::run(const moveit_task_constructor_msgs::ExecuteTaskSolutionGoal& goal,
+                                 ControllerManager& controller_manager)
+{
   // start controller
   controller_manager.startController(controller_name_);
 
   // send goal
-  // std::cout << "waiting for action lib server" << std::endl;
-  // action_client->waitForServer();
   std::cout << "sending goal" << std::endl;
-  action_client_->sendGoal(action_goal);
+  action_client_->sendGoal(goal);
   action_client_->waitForResult();
 
   if (action_client_->getState() != actionlib::SimpleClientGoalState::StateEnum::SUCCEEDED)

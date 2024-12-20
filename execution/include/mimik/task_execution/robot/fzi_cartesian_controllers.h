@@ -12,8 +12,10 @@
 
 #include <cartesian_controller_base/CartesianControllerConfig.h>
 #include <cartesian_controller_base/PDGainsConfig.h>
+#include <cartesian_controller_base/SetKinematicChainOffsets.h>
 #include <dynamic_reconfigure/Reconfigure.h>
 #include <dynamic_reconfigure/client.h>
+#include <geometry_msgs/WrenchStamped.h>
 
 namespace mimik {
 namespace task_execution {
@@ -24,10 +26,23 @@ constexpr std::size_t CARTESIAN_SPACE_DIMENSIONS = 6;
 class StartForceController : public ControllerBase
 {
 public:
+  struct Parameters
+  {
+    cartesian_controller_base::CartesianControllerConfig controller_config;
+    std::array<cartesian_controller_base::PDGainsConfig, CARTESIAN_SPACE_DIMENSIONS> pd_gains;
+    cartesian_controller_base::SetKinematicChainOffsetsRequest chain_offsets_request;
+  };
+
   StartForceController(ros::NodeHandle& nh, const std::string& controller_name);
 
-  bool run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-           planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager) override;
+  bool loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                         planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params) override;
+
+  bool runMtcSolution(const std::any& any_params, ControllerManager& controller_manager) override;
+  bool run(const cartesian_controller_base::CartesianControllerConfig& controller_config,
+           const std::array<cartesian_controller_base::PDGainsConfig, CARTESIAN_SPACE_DIMENSIONS>& pd_gains,
+           const cartesian_controller_base::SetKinematicChainOffsetsRequest& chain_offsets_request,
+           ControllerManager& controller_manager);
 
 private:
   const std::string controller_name_;
@@ -50,8 +65,11 @@ class StopForceController : public ControllerBase
 public:
   StopForceController(const std::string& controller_name);
 
-  bool run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-           planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager) override;
+  bool loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                         planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params) override;
+
+  bool runMtcSolution(const std::any& any_params, ControllerManager& controller_manager) override;
+  bool run(ControllerManager& controller_manager);
 
 private:
   const std::string controller_name_;
@@ -62,8 +80,11 @@ class SendWrench : public ControllerBase
 public:
   SendWrench(ros::NodeHandle& nh, const std::string& controller_name);
 
-  bool run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-           planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager) override;
+  bool loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                         planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params) override;
+
+  bool runMtcSolution(const std::any& any_params, ControllerManager& controller_manager) override;
+  bool run(const geometry_msgs::WrenchStamped& wrench);
 
 private:
   const std::string controller_name_;

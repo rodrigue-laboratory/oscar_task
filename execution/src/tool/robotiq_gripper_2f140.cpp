@@ -3,10 +3,6 @@
 #include <mimik/task_builder/property_helper.h>
 #include <mimik/task_builder/property_names.h>
 
-// control_msgs
-#include <control_msgs/Robotiq2fGripperCommandGoal.h>
-#include <control_msgs/Robotiq2fGripperCommandAction.h>
-
 namespace mimik {
 namespace task_execution {
 
@@ -16,34 +12,41 @@ RobotiqGripper2f140::RobotiqGripper2f140(const std::string& server_name) : serve
       std::make_shared<actionlib::SimpleActionClient<control_msgs::Robotiq2fGripperCommandAction>>(server_name_);
 };
 
-bool RobotiqGripper2f140::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-                              planning_scene::PlanningSceneConstPtr planning_scene,
-                              ControllerManager& controller_manager)
+bool RobotiqGripper2f140::loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                                            planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params)
 {
   auto& properties = sub_trajectory.info.properties;
-
-  /**
-   * Prepare Parameters
-   */
   control_msgs::Robotiq2fGripperCommandGoal action_goal;
 
-  if (!task_builder::getPropertyValueReverse(properties, task_builder::property_name::CONTROLLER_GOAL,
-                                             action_goal.command))
+  bool success = true;
+  success &= task_builder::getPropertyValueReverse(properties, task_builder::property_name::CONTROLLER_GOAL,
+                                                   action_goal.command);
+  if (!success)
     return false;
 
-  /**
-   * Create Callback
-   */
-  std::cout << "goal:\n" << action_goal << std::endl;
-  std::cout << "gap_size = " << action_goal.command.gap_size << std::endl;
-  std::cout << "gap_size_offset = " << action_goal.command.gap_size_offset << std::endl;
-  std::cout << "speed = " << action_goal.command.speed << std::endl;
-  std::cout << "effort_scaling = " << action_goal.command.effort_scaling << std::endl;
+  any_params = std::move(action_goal);
+
+  return true;
+}
+
+bool RobotiqGripper2f140::runMtcSolution(const std::any& any_params, ControllerManager& controller_manager)
+{
+  const auto& goal = std::any_cast<const control_msgs::Robotiq2fGripperCommandGoal&>(any_params);
+  return run(goal);
+}
+
+bool RobotiqGripper2f140::run(const control_msgs::Robotiq2fGripperCommandGoal& goal)
+{
+  std::cout << "goal:\n" << goal << std::endl;
+  std::cout << "gap_size = " << goal.command.gap_size << std::endl;
+  std::cout << "gap_size_offset = " << goal.command.gap_size_offset << std::endl;
+  std::cout << "speed = " << goal.command.speed << std::endl;
+  std::cout << "effort_scaling = " << goal.command.effort_scaling << std::endl;
 
   std::cout << "waiting for action lib server" << std::endl;
   action_client_->waitForServer();
   std::cout << "sending goal" << std::endl;
-  action_client_->sendGoal(action_goal);
+  action_client_->sendGoal(goal);
   action_client_->waitForResult();
 
   if (action_client_->getState() != actionlib::SimpleClientGoalState::StateEnum::SUCCEEDED)
@@ -62,7 +65,7 @@ bool RobotiqGripper2f140::run(const moveit_task_constructor_msgs::SubTrajectory&
   std::cout << "stalled      = " << static_cast<bool>(result->stalled) << std::endl;
 
   // We should detect a grasped object
-  if (action_goal.command.gap_size_offset)
+  if (goal.command.gap_size_offset)
   {
     if (!result->stalled)
     {
@@ -74,8 +77,8 @@ bool RobotiqGripper2f140::run(const moveit_task_constructor_msgs::SubTrajectory&
   // Validate end position
   if (!result->reached_goal)
   {
-    double gap_error = action_goal.command.gap_size - result->gap_size;
-    ROS_ERROR_STREAM("Target gap size is " << action_goal.command.gap_size << ". Current is " << result->gap_size
+    double gap_error = goal.command.gap_size - result->gap_size;
+    ROS_ERROR_STREAM("Target gap size is " << goal.command.gap_size << ". Current is " << result->gap_size
                                            << ". Error is " << gap_error << ".");
     return false;
   }

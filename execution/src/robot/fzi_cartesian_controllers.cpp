@@ -7,13 +7,69 @@
 #include <task_space_feedback/StartFeedback.h>
 #include <task_space_feedback/GetWrenchFeedback.h>
 
-#include <cartesian_controller_base/SetKinematicChainOffsets.h>
-
-#include <eigen_conversions/eigen_kdl.h>
+#include <tf2_eigen/tf2_eigen.h>
 
 namespace mimik {
 namespace task_execution {
 namespace fzi_cartesian_controllers {
+
+bool createKinematicChainOffsetsRequest(const std::string& offset_base_name, const std::string& base_link,
+                                        const std::string& eef_link, const std::string& eef_offset_name,
+                                        const Eigen::Isometry3d& offset_base, const Eigen::Isometry3d& eef_offset,
+                                        planning_scene::PlanningSceneConstPtr scene,
+                                        cartesian_controller_base::SetKinematicChainOffsetsRequest& request)
+{
+  // Fill pre chain segment
+  if (!offset_base_name.empty())
+  {
+    if (!scene->knowsFrameTransform(base_link))
+    {
+      ROS_ERROR("base_link not known in the PlanningScene");
+      return false;
+    }
+    if (!scene->knowsFrameTransform(offset_base_name))
+    {
+      ROS_ERROR("new_base_link not known in the PlanningScene");
+      return false;
+    }
+
+    ROS_WARN_STREAM("base_link = " << base_link);
+    ROS_WARN_STREAM("new_base_link = " << offset_base_name);
+
+    auto& global_to_base = scene->getFrameTransform(base_link);
+    auto& global_to_new_base = scene->getFrameTransform(offset_base_name) * offset_base;
+    auto new_base_to_base = global_to_new_base.inverse() * global_to_base;
+    // auto new_base_to_base = global_to_root.inverse() * global_to_new_base;
+    // new_base_to_root = new_base_to_root.inverse();
+
+    // Update request
+    request.pre_robot_chain_offset.header.frame_id = "new base";
+
+    request.pre_robot_chain_offset.pose = tf2::toMsg(new_base_to_base);
+    // tf::poseEigenToMsg(, request.pre_robot_chain_offset.pose);
+  }
+
+  // Fill post chain segment
+  if (!eef_offset_name.empty())
+  {
+    if (!scene->knowsFrameTransform(eef_link) || !scene->knowsFrameTransform(eef_offset_name))
+    {
+      ROS_ERROR("eef_link or eef_offset not known in the PlanningScene");
+      return false;
+    }
+
+    auto& global_to_eef = scene->getFrameTransform(eef_link);
+    auto& global_to_eef_offset = scene->getFrameTransform(eef_offset_name) * eef_offset;
+
+    auto eef_to_eef_offset = global_to_eef.inverse() * global_to_eef_offset;
+
+    // Update request
+    request.post_robot_chain_offset.header.frame_id = eef_offset_name;
+    request.post_robot_chain_offset.pose = tf2::toMsg(eef_to_eef_offset);
+  }
+
+  return true;
+};
 
 StartForceController::StartForceController(ros::NodeHandle& nh, const std::string& controller_name)
 
@@ -49,50 +105,65 @@ StartForceController::StartForceController(ros::NodeHandle& nh, const std::strin
   }
 }
 
-bool StartForceController::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-                               planning_scene::PlanningSceneConstPtr planning_scene,
-                               ControllerManager& controller_manager)
+bool StartForceController::loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                                             planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params)
 {
+  using namespace task_builder;
+  using namespace task_builder::fzi_cartesian_controllers;
+
   auto& properties = sub_trajectory.info.properties;
+  Parameters params;
+  std::string offset_base_name;
+  std::string base_link;
+  std::string eef_link;
+  std::string eef_offset_name;
+  geometry_msgs::Pose offset_base_msg;
+  geometry_msgs::Pose eef_offset_msg;
 
-  /**
-   * Prepare Parameters
-   */
-  cartesian_controller_base::CartesianControllerConfig controller_config;
-  std::array<cartesian_controller_base::PDGainsConfig, CARTESIAN_SPACE_DIMENSIONS> pd_gains;
-  cartesian_controller_base::SetKinematicChainOffsets chain_offsets;
   bool success = true;
+  success &= getPropertyValueReverse(properties, CARTESIAN_CONTROLLER_CONFIG, params.controller_config);
+  success &= getPropertyValueReverse(properties, CARTESIAN_PD_GAINS, params.pd_gains);
+  success &= getPropertyValueReverse(properties, KINEMATIC_CHAIN_OFFSET_BASE_NAME, offset_base_name);
+  success &= getPropertyValueReverse(properties, KINEMATIC_CHAIN_BASE_LINK, base_link);
+  success &= getPropertyValueReverse(properties, KINEMATIC_CHAIN_EEF_LINK, eef_link);
+  success &= getPropertyValueReverse(properties, KINEMATIC_CHAIN_EEF_OFFSET_NAME, eef_offset_name);
+  success &= getPropertyValueReverse(properties, KINEMATIC_CHAIN_OFFSET_BASE, offset_base_msg);
+  success &= getPropertyValueReverse(properties, KINEMATIC_CHAIN_EEF_OFFSET, eef_offset_msg);
 
-  success &= task_builder::getPropertyValueReverse(
-      properties, task_builder::fzi_cartesian_controllers::CARTESIAN_CONTROLLER_CONFIG, controller_config);
-  success &= task_builder::getPropertyValueReverse(
-      properties, task_builder::fzi_cartesian_controllers::CARTESIAN_PD_GAINS, pd_gains);
+  Eigen::Isometry3d offset_base;
+  Eigen::Isometry3d eef_offset;
+  tf2::fromMsg(offset_base_msg, offset_base);
+  tf2::fromMsg(eef_offset_msg, eef_offset);
 
-  // Spatial Pose can be added through a callback or the property map
-  task_builder::fzi_cartesian_controllers::SetKinematicChainOffsetsCallback callback;
-  task_builder::getPropertyValueReverse(properties, task_builder::property_name::CONTROLLER_CALLBACK, callback);
-
-  if (callback)
-    success &= callback(planning_scene, chain_offsets.request);
-  else
-    success &= task_builder::getPropertyValueReverse(
-        properties, task_builder::fzi_cartesian_controllers::SET_KINEMATIC_CHAIN_OFFSETS_REQUEST, chain_offsets.request);
+  success &= createKinematicChainOffsetsRequest(offset_base_name,  //
+                                                base_link,         //
+                                                eef_link,          //
+                                                eef_offset_name,   //
+                                                offset_base,       //
+                                                eef_offset,        //
+                                                planning_scene,    //
+                                                params.chain_offsets_request);
 
   if (!success)
     return false;
 
-  ROS_WARN_STREAM(chain_offsets.request);
+  any_params = std::move(params);
 
-  /**
-   * Create Callback
-   */
-  // return [&service_client_ctrl_tare_gravity = service_client_controller_tare_gravity_,                  //
-  //         &service_client_controller_set_chain_offsets = service_client_controller_set_chain_offsets_,  //
-  //         &dyn_reconf_config = dyn_reconf_ctrl_config_,                                                 //
-  //         &dyn_reconf_gains = dyn_reconf_ctrl_cartesian_gains_,                                         //
-  //         &controller_name = controller_name_,                                                          //
-  //         controller_config, pd_gains, chain_offsets,
-  //         scene = solution.scene](ControllerManager& controller_manager) mutable {
+  return true;
+}
+
+bool StartForceController::runMtcSolution(const std::any& any_params, ControllerManager& controller_manager)
+{
+  const auto& params = std::any_cast<const Parameters&>(any_params);
+  return run(params.controller_config, params.pd_gains, params.chain_offsets_request, controller_manager);
+}
+
+bool StartForceController::run(
+    const cartesian_controller_base::CartesianControllerConfig& controller_config,
+    const std::array<cartesian_controller_base::PDGainsConfig, CARTESIAN_SPACE_DIMENSIONS>& pd_gains,
+    const cartesian_controller_base::SetKinematicChainOffsetsRequest& chain_offsets_request,
+    ControllerManager& controller_manager)
+{
   // TODO make sure that the controller is not running
 
   // 1- Configure the solver
@@ -113,7 +184,9 @@ bool StartForceController::run(const moveit_task_constructor_msgs::SubTrajectory
   }
 
   // 3- Configure the kinematic chains offsets
-  if (!service_client_controller_set_chain_offsets_->call(chain_offsets) || !chain_offsets.response.success)
+  cartesian_controller_base::SetKinematicChainOffsetsResponse chain_offsets_response;
+  if (!service_client_controller_set_chain_offsets_->call(chain_offsets_request, chain_offsets_response) ||
+      !chain_offsets_response.success)
   {
     ROS_ERROR("Failed to apply the kinematic chain offsets");
     return false;
@@ -143,8 +216,8 @@ SendWrench::SendWrench(ros::NodeHandle& nh, const std::string& controller_name)
       std::make_shared<ros::Publisher>(nh.advertise<geometry_msgs::WrenchStamped>(wrench_topic_name, 1));
 }
 
-bool SendWrench::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-                     planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager)
+bool SendWrench::loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                                   planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params)
 {
   auto& properties = sub_trajectory.info.properties;
 
@@ -156,14 +229,26 @@ bool SendWrench::run(const moveit_task_constructor_msgs::SubTrajectory& sub_traj
   bool success = true;
   success &= task_builder::getPropertyValueReverse(
       properties, task_builder::fzi_cartesian_controllers::TARGET_WRENCH_CONFIG, target_wrench);
+
   if (!success)
     return false;
 
-  /**
-   * Create Callback
-   */
-  target_wrench.header.stamp = ros::Time::now();
-  publisher_target_wrench_->publish(target_wrench);
+  any_params = std::move(target_wrench);
+
+  return true;
+}
+
+bool SendWrench::runMtcSolution(const std::any& any_params, ControllerManager& controller_manager)
+{
+  geometry_msgs::WrenchStamped wrench = std::any_cast<geometry_msgs::WrenchStamped>(any_params);
+  wrench.header.stamp = ros::Time::now();
+
+  return run(wrench);
+}
+
+bool SendWrench::run(const geometry_msgs::WrenchStamped& wrench)
+{
+  publisher_target_wrench_->publish(wrench);
 
   return true;
 }
@@ -173,17 +258,20 @@ StopForceController::StopForceController(const std::string& controller_name)
 {
 }
 
-bool StopForceController::run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-                              planning_scene::PlanningSceneConstPtr planning_scene,
-                              ControllerManager& controller_manager)
+bool StopForceController::loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                                            planning_scene::PlanningSceneConstPtr planning_scene, std::any& parameters)
 {
-  /**
-   * Prepare Parameters
-   */
+  // no parameters
+  return true;
+}
 
-  /**
-   * Create Callback
-   */
+bool StopForceController::runMtcSolution(const std::any& any_params, ControllerManager& controller_manager)
+{
+  return run(controller_manager);
+}
+
+bool StopForceController::run(ControllerManager& controller_manager)
+{
   // stop force controller
   if (!controller_manager.stopController(controller_name_))
     return false;

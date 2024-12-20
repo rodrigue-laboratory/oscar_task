@@ -12,10 +12,19 @@ namespace move_to_solution {
 class MoveToEndTrajectory : public ControllerBase
 {
 public:
+  struct Parameters
+  {
+    planning_scene::PlanningScenePtr planning_scene;
+    moveit::task_constructor::TaskPtr task;
+  };
+
   MoveToEndTrajectory(TaskManagerPtr task_manager, const std::string& post_execute_controller_id);
 
-  bool run(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
-           planning_scene::PlanningSceneConstPtr planning_scene, ControllerManager& controller_manager) override;
+  bool loadMtcParameters(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory,
+                         planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params) override;
+
+  bool runMtcSolution(const std::any& any_params, ControllerManager& controller_manager) override;
+  bool run(moveit::task_constructor::TaskPtr task, planning_scene::PlanningScenePtr planning_scene);
 
 private:
   TaskManagerPtr task_manager_;
