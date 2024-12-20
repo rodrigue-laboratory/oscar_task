@@ -31,6 +31,10 @@ bool getPropertyValue(const moveit::task_constructor::Stage& stage, const std::s
   {
     ROS_WARN_STREAM("Undeclared property `" << e.name() << "` in stage: " << stage.name() << " (id = " << id << ")");
   }
+  catch (moveit::task_constructor::Property::type_error& e)
+  {
+    ROS_WARN_STREAM("Type error for property `" << e.name() << "` in stage: " << stage.name() << " (id = " << id << ")");
+  }
   catch (boost::bad_any_cast&)
   {
     ROS_WARN_STREAM("Bad anycast `" << name << "` in stage: " << stage.name() << " (id = " << id << ")");
@@ -62,6 +66,10 @@ bool getPropertyValue(const std::vector<moveit_task_constructor_msgs::Property>&
     catch (moveit::task_constructor::Property::undeclared& e)
     {
       ROS_WARN_STREAM("Undeclared property `" << e.name() << "`");
+    }
+    catch (moveit::task_constructor::Property::type_error& e)
+    {
+      ROS_WARN_STREAM("Type error for property `" << e.name() << "`");
     }
     catch (boost::bad_any_cast&)
     {
@@ -97,6 +105,10 @@ bool getPropertyValueReverse(const std::vector<moveit_task_constructor_msgs::Pro
     catch (moveit::task_constructor::Property::undeclared& e)
     {
       ROS_WARN_STREAM("Undeclared property `" << e.name() << "`");
+    }
+    catch (moveit::task_constructor::Property::type_error& e)
+    {
+      ROS_WARN_STREAM("Type error for property `" << e.name() << "`");
     }
     catch (boost::bad_any_cast&)
     {
