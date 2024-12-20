@@ -62,6 +62,7 @@
 #include <mimik/task_builder/robot/ur_robot_controllers.h>
 #include <mimik/task_builder/tool/biorad_thermocycler_t100.h>
 #include <mimik/task_builder/tool/mimik_pipette_p200.h>
+#include <mimik/task_builder/tool/robotiq_gripper_2f140.h>
 
 #include <mimik/task_builder/sodf/sodf_to_moveit.h>
 
@@ -96,7 +97,11 @@
 #include <mimik/task_execution/tool/robotiq_sensor_ft300.h>
 #include <mimik/task_execution/tool/mimik_pipette_p200.h>
 
+#include <mimik/vision/realsense.h>
+#include <ros_colony_morphology/GetColonyMorphology.h>
+
 #include <mimik/task_demo/constants.h>
+#include <eigen_conversions/eigen_msg.h>
 #include <moveit_msgs/GetPlanningScene.h>
 
 constexpr char CONFIG_PARAMETER[] = "config_file";
@@ -397,9 +402,8 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   sodf::ObjectPtr stylus_adapter;
   {
     KDL::Frame frame;
-    frame.p = KDL::Vector(-0.2921 - 0.0508, -0.0127 + 0.0508, 0);
-
-    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
+    // frame.p = KDL::Vector(-0.2921 - 0.0508, -0.0127 + 0.0508, 0);
+    auto tf = sodf::geometry::Transform(frame, "stylus_adapter/insert/fit1/to", "newport_tabletop/insert/LL22/from");
 
     stylus_adapter = createUdeSStylusAdapter("stylus_adapter", tf);
     object_map.insert({ stylus_adapter->id(), stylus_adapter });
@@ -410,9 +414,9 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   sodf::ObjectPtr stylus;
   {
     KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
+    frame.M = KDL::Rotation::RPY(0, 0, 0);
 
-    auto tf = sodf::geometry::Transform(frame, "", "stylus_adapter/insert/stylus/tip/from");
+    auto tf = sodf::geometry::Transform(frame, "stylus/insert/tip/into", "stylus_adapter/insert/stylus/tip/from");
 
     stylus = createUdeSStylus("stylus", tf);
     object_map.insert({ stylus->id(), stylus });
@@ -548,7 +552,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   sodf::ObjectPtr electrophoresis;
   {
     KDL::Frame frame;
-    frame.p = KDL::Vector(-0.3429, -0.1524, 0);
+    frame.p = KDL::Vector(-0.3429, -0.1524 - 0.0254, 0);
 
     auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
     electrophoresis = createBioradMiniSubCellGT("electrophoresis", tf);
@@ -563,7 +567,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, 0, 0);
 
-    auto tf = sodf::geometry::Transform(frame, "petri_lid_adapter/insert/fit1/to", "newport_tabletop/insert/NN17/from");
+    auto tf = sodf::geometry::Transform(frame, "petri_lid_adapter/insert/fit1/to", "newport_tabletop/insert/PP17/from");
 
     petri_lid_adapter = createSarstedtPetriDishLidAdapter("petri_lid_adapter", tf);
     object_map.emplace(petri_lid_adapter->id(), petri_lid_adapter);
@@ -576,7 +580,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, 0, 0);
 
-    auto tf = sodf::geometry::Transform(frame, "backlight_base/insert/fit1/to", "newport_tabletop/insert/HH16/from");
+    auto tf = sodf::geometry::Transform(frame, "backlight_base/insert/fit1/to", "newport_tabletop/insert/II17/from");
 
     backlight_base = createMimikBacklightModuleBase("backlight_base", tf);
     if (!backlight_base)
@@ -1029,7 +1033,7 @@ int main(int argc, char** argv)
     },
   };
 
-  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_thermo_to_gel{
+  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_thermo_to_electrophoresis{
     // insert phase
     .insert_distance = {
       .pre_approach = 0.06,  //
@@ -1089,7 +1093,7 @@ int main(int argc, char** argv)
     },
   };
 
-  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_tube_to_gel{
+  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_tube_to_electrophoresis{
     // insert phase
     .insert_distance = {
       .pre_approach = 0.06,  //
@@ -1139,6 +1143,142 @@ int main(int argc, char** argv)
       .min_distance_above_bottom = 0.005,
     },
     .dispense_below_liquid_distance = 0.005,
+
+    // eject phase
+    .eject_distance = {
+      .pre_approach = 0.0,
+      .approach = 0.1,
+      .pre_retreat = 0.0,
+      .retreat = 0.1,
+    },
+  };
+
+  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_thermo_to_petri{
+    // insert phase
+    .insert_distance = {
+      .pre_approach = 0.06,  //
+      .approach = 0.006,     //
+      .pre_retreat = 0.006,  //
+      .retreat = 0.2,        //
+    },
+
+    .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
+    .insert_contact_force = {
+      .target_force = 20,
+      .error_scale = 0.4,
+    },
+
+    // aspirate phase
+    .aspirate_distance = {
+      .pre_approach = 0.1,
+      .approach = 0.005,
+      .pre_retreat = 0.005,
+      .retreat = 0.1,
+    },
+
+    .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
+    .aspirate_contact_force = {
+      .target_force = 5.5,
+      .target_force_feedback = 4.5,
+      .error_scale = 0.4,
+      .retreat_offset = 0.0005,
+    },
+    .aspirate_contact_criteria = {
+      .min_distance_above_bottom = 0.005,
+    },
+    .aspirate_below_liquid_distance = 0.005,
+    .aspirate_from_offset = sodf::RPY(0, sodf::toRadians(0), sodf::toRadians(0)).pretranslate(Eigen::Vector3d(0,0,0)),
+
+    // dispense phase
+    .dispense_distance = {
+      .pre_approach = 0.1,
+      .approach = 0.015,
+      .pre_retreat = 0.015,
+      .retreat = 0.15,
+    },
+
+    .dispense_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,  //
+    .dispense_contact_force = {
+      .target_force = 5.5,
+      .target_force_feedback = 4.5,
+      .error_scale = 0.4,
+      .retreat_offset = 0.0,
+    },
+    .dispense_contact_criteria = {
+      .min_distance_above_bottom = 0.005,
+    },
+    .dispense_below_liquid_distance = 0.0,
+    .dispense_from_offset = sodf::RPY(0, sodf::toRadians(0), sodf::toRadians(0)).pretranslate(Eigen::Vector3d(0,0,0)),
+    .dispense_to_offset = sodf::RPY(M_PI_2, 0, 0),
+
+
+    // eject phase
+    .eject_distance = {
+      .pre_approach = 0.0,
+      .approach = 0.1,
+      .pre_retreat = 0.0,
+      .retreat = 0.1,
+    },
+  };
+
+  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_tube_to_petri{
+    // insert phase
+    .insert_distance = {
+      .pre_approach = 0.06,  //
+      .approach = 0.006,     //
+      .pre_retreat = 0.006,  //
+      .retreat = 0.2,        //
+    },
+
+    .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
+    .insert_contact_force = {
+      .target_force = 20,
+      .error_scale = 0.4,
+    },
+
+    // aspirate phase
+    .aspirate_distance = {
+      .pre_approach = 0.1,
+      .approach = 0.005,
+      .pre_retreat = 0.005,
+      .retreat = 0.1,
+    },
+
+    .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
+    .aspirate_contact_force = {
+      .target_force = 5.5,
+      .target_force_feedback = 4.5,
+      .error_scale = 0.4,
+      .retreat_offset = 0.0005,
+    },
+    .aspirate_contact_criteria = {
+      .min_distance_above_bottom = 0.005,
+    },
+    .aspirate_below_liquid_distance = 0.005,
+    .aspirate_from_offset = sodf::RPY(0, sodf::toRadians(0), sodf::toRadians(0)).pretranslate(Eigen::Vector3d(0,0,0)),
+
+    // dispense phase
+    .dispense_distance = {
+      .pre_approach = 0.1,
+      .approach = 0.015,
+      .pre_retreat = 0.015,
+      .retreat = 0.15,
+    },
+
+    .dispense_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,  //
+    .dispense_contact_force = {
+      .target_force = 5.5,
+      .target_force_feedback = 4.5,
+      .error_scale = 0.4,
+      .retreat_offset = 0.0,
+    },
+    .dispense_contact_criteria = {
+      .min_distance_above_bottom = 0.005,
+    },
+    .dispense_below_liquid_distance = 0.0,
+    .dispense_from_offset = sodf::RPY(0, sodf::toRadians(0), sodf::toRadians(0)).pretranslate(Eigen::Vector3d(0,0,0)),
+    .dispense_to_offset = sodf::RPY(-M_PI_2, 0, 0).pretranslate(Eigen::Vector3d(-0.0015,0,0)),
+
 
     // eject phase
     .eject_distance = {
@@ -1252,124 +1392,157 @@ int main(int argc, char** argv)
   }
 
   /**
-   * Insert TipC1 to Pipette
+   * Pipette 75 uL from 2X_Mix to MM
    */
   {
-    std::string from = "pipette_tcp";
-    std::string to = "tip_C1/insert/head/top/from";
-    double pre_approach = 0.06;
-    double approach = 0.006;
-    double pre_retreat = approach;
-    double retreat = 0.1;
-
-    insert_tip.setupNoContact(*t.stages(),           //
-                              monitoring_stage_ptr,  //
-                              pilz_planner_lin,      //
-                              sodf_map,              //
-                              from,                  //
-                              to,                    //
-                              pre_approach,          //
-                              approach,              //
-                              pre_retreat,           //
-                              retreat);              //
-  }
-
-  /**
-   * Move to First Stop Pipette
-   */
-  {
-    auto stage = pipette_p200::moveToFirstStop("move to 1st stop", pipette_id.send_command, volume_offset_1st_stop,
-                                               pipette_p200::MAX_SPEED);
-    t.add(std::move(stage));
-  }
-
-  /**
-   * Aspirate 12,5 uL from tube 2xmix
-   */
-  {
-    std::string from = "tip_C1/insert/tip/into";
-    std::string to = "tube_2xmix/container";
-
-    double pre_approach = 0.06;
-    double approach = 0.005;
-    double pre_retreat = approach;
-    double retreat = 0.2;
-
-    ApproachContactForce contact_force;
-    contact_force.target_force = 5.5;
-    contact_force.error_scale = 0.4;
-
-    double min_distance_above_bottom = 0.005;
-    double distance_below_liquid = 0.005;
-    double volume = 12.5e-06;
-    double speed = 0.001;
-    size_t back_and_forth = 0;
-
-    aspirate_liquid.setupAlternate(*t.stages(),                    //
-                                   monitoring_stage_ptr,           //
+    forward_pipette_sequence.setup(*t.stages(),                    //
                                    pilz_planner_lin,               //
                                    sodf_map,                       //
-                                   from,                           //
-                                   Eigen::Isometry3d::Identity(),  //
-                                   to,                             //
-                                   distance_below_liquid,          //
-                                   min_distance_above_bottom,      //
-                                   pre_approach,                   //
-                                   approach,                       //
-                                   pre_retreat,                    //
-                                   retreat,                        //
-                                   contact_force,                  //
-                                   volume,                         //
-                                   speed,                          //
-                                   back_and_forth);                //
+                                   "pipette_tcp",                  // insert_from
+                                   "tip_C1/insert/head/top/from",  // insert_to
+                                   "tip_C1/insert/tip/into",       // aspirate_from
+                                   "tube_2xmix/container",         // aspirate_to
+                                   "tip_C1/insert/tip/into",       // dispense_from
+                                   "pcr/container/C3",             // dispense_to
+                                   "tip_C1/insert/tip/into",       // eject_from
+                                   "tip_bin/top",                  // eject_to
+                                   volume_offset_1st_stop,         // volume_offset_1st_stop
+                                   75e-06,                         // volume,
+                                   0.001,                          // speed,
+                                   pipette_seq_tube_to_thermo);    // params
   }
 
   /**
-   * Dispense 12,5 uL to Reaction1
+   * Pipette 63 uL from Water to MM
    */
   {
-    std::string from = "tip_C1/insert/tip/into";
-    std::string to = "pcr/container/G1";
-
-    double pre_approach = 0.1;
-    double approach = 0.005;
-    double pre_retreat = approach;
-    double retreat = 0.1;
-
-    ApproachContactForce contact_force;
-    contact_force.target_force = 5.5;
-    contact_force.error_scale = 0.4;
-
-    double min_distance_above_bottom = 0.005;
-    double distance_below_liquid = 0.005;
-    double volume = 12.5e-06 + volume_offset_1st_stop;
-    double speed = 0.001;
-    size_t back_and_forth = 0;
-
-    dispense_liquid.setupAlternate(*t.stages(),                    //
-                                   monitoring_stage_ptr,           //
+    forward_pipette_sequence.setup(*t.stages(),                    //
                                    pilz_planner_lin,               //
                                    sodf_map,                       //
-                                   from,                           //
-                                   Eigen::Isometry3d::Identity(),  //
-                                   to,                             //
-                                   distance_below_liquid,          //
-                                   min_distance_above_bottom,      //
-                                   pre_approach,                   //
-                                   approach,                       //
-                                   pre_retreat,                    //
-                                   retreat,                        //
-                                   contact_force,                  //
-                                   volume,                         //
-                                   speed,                          //
-                                   back_and_forth);                //
+                                   "pipette_tcp",                  // insert_from
+                                   "tip_C2/insert/head/top/from",  // insert_to
+                                   "tip_C2/insert/tip/into",       // aspirate_from
+                                   "pcr/container/C5",             // aspirate_to
+                                   "tip_C2/insert/tip/into",       // dispense_from
+                                   "pcr/container/C3",             // dispense_to
+                                   "tip_C2/insert/tip/into",       // eject_from
+                                   "tip_bin/top",                  // eject_to
+                                   volume_offset_1st_stop,         // volume_offset_1st_stop
+                                   63e-06,                         // volume,
+                                   0.001,                          // speed,
+                                   pipette_seq_on_thermo);         // params
+  }
+
+  /**
+   * Pipette 6 uL from Primer_F to MM
+   */
+  {
+    forward_pipette_sequence.setup(*t.stages(),                    //
+                                   pilz_planner_lin,               //
+                                   sodf_map,                       //
+                                   "pipette_tcp",                  // insert_from
+                                   "tip_C3/insert/head/top/from",  // insert_to
+                                   "tip_C3/insert/tip/into",       // aspirate_from
+                                   "pcr/container/C1",             // aspirate_to
+                                   "tip_C3/insert/tip/into",       // dispense_from
+                                   "pcr/container/C3",             // dispense_to
+                                   "tip_C3/insert/tip/into",       // eject_from
+                                   "tip_bin/top",                  // eject_to
+                                   volume_offset_1st_stop,         // volume_offset_1st_stop
+                                   6e-06,                          // volume,
+                                   0.001,                          // speed,
+                                   pipette_seq_on_thermo);         // params
+  }
+
+  /**
+   * Pipette 6 uL from Primer_R to MM
+   */
+  {
+    forward_pipette_sequence.setup(*t.stages(),                    //
+                                   pilz_planner_lin,               //
+                                   sodf_map,                       //
+                                   "pipette_tcp",                  // insert_from
+                                   "tip_C4/insert/head/top/from",  // insert_to
+                                   "tip_C4/insert/tip/into",       // aspirate_from
+                                   "pcr/container/D1",             // aspirate_to
+                                   "tip_C4/insert/tip/into",       // dispense_from
+                                   "pcr/container/C3",             // dispense_to
+                                   "tip_C4/insert/tip/into",       // eject_from
+                                   "tip_bin/top",                  // eject_to
+                                   volume_offset_1st_stop,         // volume_offset_1st_stop
+                                   6e-06,                          // volume,
+                                   0.001,                          // speed,
+                                   pipette_seq_on_thermo);         // params
+  }
+
+  /**
+   * Aspirate 144uL from MM
+   */
+  {
+    forward_pipette_sequence.setup(*t.stages(),                    //
+                                   pilz_planner_lin,               //
+                                   sodf_map,                       //
+                                   "pipette_tcp",                  // insert_from
+                                   "tip_C5/insert/head/top/from",  // insert_to
+                                   "tip_C5/insert/tip/into",       // aspirate_from
+                                   "pcr/container/C3",             // aspirate_to
+                                   volume_offset_1st_stop,         // volume_offset_1st_stop
+                                   144e-06,                        // volume,
+                                   0.001,                          // speed,
+                                   pipette_seq_on_thermo);         // params
+  }
+
+  /**
+   * Dispense 24uL to R_1/../R_6
+   */
+  {
+    std::vector<std::string> container_ids{ "G1", "G2", "G3", "G4", "G5", "G6" };
+
+    for (const auto& id : container_ids)
+    {
+      std::string from = "tip_C5/insert/tip/into";
+      std::string to = "pcr/container/" + id;
+
+      double pre_approach = 0.1;
+      double approach = 0.005;
+      double pre_retreat = approach;
+      double retreat = 0.1;
+
+      ApproachContactForce contact_force;
+      contact_force.target_force = 5.5;
+      contact_force.error_scale = 0.4;
+
+      double min_distance_above_bottom = 0.005;
+      double distance_below_liquid = 0.005;
+      double volume = 24e-06;
+      double speed = 0.001;
+      size_t back_and_forth = 0;
+
+      dispense_liquid.setupAlternate(*t.stages(),                    //
+                                     monitoring_stage_ptr,           //
+                                     pilz_planner_lin,               //
+                                     sodf_map,                       //
+                                     from,                           //
+                                     Eigen::Isometry3d::Identity(),  //
+                                     to,                             //
+                                     distance_below_liquid,          //
+                                     min_distance_above_bottom,      //
+                                     pre_approach,                   //
+                                     approach,                       //
+                                     pre_retreat,                    //
+                                     retreat,                        //
+                                     contact_force,                  //
+                                     volume,                         //
+                                     speed,                          //
+                                     back_and_forth);                //
+    }
   }
 
   /**
    * Eject Tip
    */
   {
-    std::string from = "tip_C1/insert/tip/into";
+    std::string from = "tip_C5/insert/tip/into";
     std::string to = "tip_bin/top";
     double pre_approach = 0.0;
     double approach = 0.1;
@@ -1387,186 +1560,6 @@ int main(int argc, char** argv)
   }
 
   /**
-   * Pipette 12.5 uL from 2xmix ro reaction2
-   */
-  {
-    forward_pipette_sequence.setup(*t.stages(),                    //
-                                   pilz_planner_lin,               //
-                                   sodf_map,                       //
-                                   "pipette_tcp",                  // insert_from
-                                   "tip_C2/insert/head/top/from",  // insert_to
-                                   "tip_C2/insert/tip/into",       // aspirate_from
-                                   "tube_2xmix/container",         // aspirate_to
-                                   "tip_C2/insert/tip/into",       // dispense_from
-                                   "pcr/container/H1",             // dispense_to
-                                   "tip_C2/insert/tip/into",       // eject_from
-                                   "tip_bin/top",                  // eject_to
-                                   volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   12.5e-06,                       // volume
-                                   0.001,                          // speed
-                                   pipette_seq_tube_to_thermo);    // params
-  }
-
-  /**
-   * Pipette 9.5 uL from water ro reaction1 and reaction2
-   */
-  {
-    forward_pipette_sequence.setup(*t.stages(),                    //
-                                   pilz_planner_lin,               //
-                                   sodf_map,                       //
-                                   "pipette_tcp",                  // insert_from
-                                   "tip_C3/insert/head/top/from",  // insert_to
-                                   "tip_C3/insert/tip/into",       // aspirate_from
-                                   "tube_water/container",         // aspirate_to
-                                   "tip_C3/insert/tip/into",       // dispense_from
-                                   "pcr/container/G1",             // dispense_to
-                                   "tip_C3/insert/tip/into",       // eject_from
-                                   "tip_bin/top",                  // eject_to
-                                   volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   12.5e-06,                       // volume
-                                   0.001,                          // speed
-                                   pipette_seq_tube_to_thermo);    // params
-
-    forward_pipette_sequence.setup(*t.stages(),                    //
-                                   pilz_planner_lin,               //
-                                   sodf_map,                       //
-                                   "pipette_tcp",                  // insert_from
-                                   "tip_C4/insert/head/top/from",  // insert_to
-                                   "tip_C4/insert/tip/into",       // aspirate_from
-                                   "tube_water/container",         // aspirate_to
-                                   "tip_C4/insert/tip/into",       // dispense_from
-                                   "pcr/container/H1",             // dispense_to
-                                   "tip_C4/insert/tip/into",       // eject_from
-                                   "tip_bin/top",                  // eject_to
-                                   volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   12.5e-06,                       // volume
-                                   0.001,                          // speed
-                                   pipette_seq_tube_to_thermo);    // params
-  }
-
-  /**
-   * Prepare reaction1
-   *
-   * - 1ul from Template_1 to Reaction_1
-   * - 1ul from Primer_1_F to Reaction_1
-   * - 1ul from Primer_1_R to Reaction_1
-   *
-   */
-  {
-    forward_pipette_sequence.setup(*t.stages(),                    //
-                                   pilz_planner_lin,               //
-                                   sodf_map,                       //
-                                   "pipette_tcp",                  // insert_from
-                                   "tip_C5/insert/head/top/from",  // insert_to
-                                   "tip_C5/insert/tip/into",       // aspirate_from
-                                   "pcr/container/C1",             // aspirate_to
-                                   "tip_C5/insert/tip/into",       // dispense_from
-                                   "pcr/container/G1",             // dispense_to
-                                   "tip_C5/insert/tip/into",       // eject_from
-                                   "tip_bin/top",                  // eject_to
-                                   volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   1e-06,                          // volume
-                                   0.001,                          // speed
-                                   pipette_seq_on_thermo);         // params
-
-    forward_pipette_sequence.setup(*t.stages(),                    //
-                                   pilz_planner_lin,               //
-                                   sodf_map,                       //
-                                   "pipette_tcp",                  // insert_from
-                                   "tip_C6/insert/head/top/from",  // insert_to
-                                   "tip_C6/insert/tip/into",       // aspirate_from
-                                   "pcr/container/C2",             // aspirate_to
-                                   "tip_C6/insert/tip/into",       // dispense_from
-                                   "pcr/container/G1",             // dispense_to
-                                   "tip_C6/insert/tip/into",       // eject_from
-                                   "tip_bin/top",                  // eject_to
-                                   volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   1e-06,                          // volume
-                                   0.001,                          // speed
-                                   pipette_seq_on_thermo);         // params
-
-    forward_pipette_sequence.setup(*t.stages(),                                   //
-                                   pilz_planner_lin,                              //
-                                   sodf_map,                                      //
-                                   "pipette_tcp",                                 // insert_from
-                                   "tip_C7/insert/head/top/from",                 // insert_to
-                                   "tip_C7/insert/tip/into",                      // aspirate_from
-                                   "pcr/container/C3",                            // aspirate_to
-                                   "tip_C7/insert/tip/into",                      // dispense_from
-                                   "pcr/container/G1",                            // dispense_to
-                                   "tip_C7/insert/tip/into",                      // eject_from
-                                   "tip_bin/top",                                 // eject_to
-                                   volume_offset_1st_stop + 10e-06,               // volume_offset_1st_stop
-                                   1e-06,                                         // volume
-                                   0.001,                                         // speed
-                                   10e-06,                                        // mix volume
-                                   mimik::task_builder::pipette_p200::MAX_SPEED,  // mix speed
-                                   5,                                             // mix back and forth
-                                   pipette_seq_on_thermo);                        // params
-  }
-
-  /**
-   * Prepare reaction2
-   *
-   * - 1ul from Template_1 to Reaction_1
-   * - 1ul from Primer_1_F to Reaction_1
-   * - 1ul from Primer_1_R to Reaction_1
-   *
-   */
-  {
-    forward_pipette_sequence.setup(*t.stages(),                    //
-                                   pilz_planner_lin,               //
-                                   sodf_map,                       //
-                                   "pipette_tcp",                  // insert_from
-                                   "tip_C8/insert/head/top/from",  // insert_to
-                                   "tip_C8/insert/tip/into",       // aspirate_from
-                                   "pcr/container/D1",             // aspirate_to
-                                   "tip_C8/insert/tip/into",       // dispense_from
-                                   "pcr/container/H1",             // dispense_to
-                                   "tip_C8/insert/tip/into",       // eject_from
-                                   "tip_bin/top",                  // eject_to
-                                   volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   1e-06,                          // volume
-                                   0.001,                          // speed
-                                   pipette_seq_on_thermo);         // params
-
-    forward_pipette_sequence.setup(*t.stages(),                    //
-                                   pilz_planner_lin,               //
-                                   sodf_map,                       //
-                                   "pipette_tcp",                  // insert_from
-                                   "tip_C9/insert/head/top/from",  // insert_to
-                                   "tip_C9/insert/tip/into",       // aspirate_from
-                                   "pcr/container/D2",             // aspirate_to
-                                   "tip_C9/insert/tip/into",       // dispense_from
-                                   "pcr/container/H1",             // dispense_to
-                                   "tip_C9/insert/tip/into",       // eject_from
-                                   "tip_bin/top",                  // eject_to
-                                   volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   1e-06,                          // volume
-                                   0.001,                          // speed
-                                   pipette_seq_on_thermo);         // params
-
-    forward_pipette_sequence.setup(*t.stages(),                                   //
-                                   pilz_planner_lin,                              //
-                                   sodf_map,                                      //
-                                   "pipette_tcp",                                 // insert_from
-                                   "tip_C10/insert/head/top/from",                // insert_to
-                                   "tip_C10/insert/tip/into",                     // aspirate_from
-                                   "pcr/container/D3",                            // aspirate_to
-                                   "tip_C10/insert/tip/into",                     // dispense_from
-                                   "pcr/container/H1",                            // dispense_to
-                                   "tip_C10/insert/tip/into",                     // eject_from
-                                   "tip_bin/top",                                 // eject_to
-                                   volume_offset_1st_stop + 10e-06,               // volume_offset_1st_stop
-                                   1e-06,                                         // volume
-                                   0.001,                                         // speed
-                                   10e-06,                                        // mix volume
-                                   mimik::task_builder::pipette_p200::MAX_SPEED,  // mix speed
-                                   5,                                             // mix back and forth
-                                   pipette_seq_on_thermo);                        // params
-  }
-
-  /**
    * Switch Tool: pipette to gripper
    *
    * Helps IK solver find a pose
@@ -1612,20 +1605,6 @@ int main(int argc, char** argv)
                                           insert,                         //
                                           pre_retreat,                    //
                                           retreat);                       //
-                                                                          //
-    // ungrasp_release_object.setupInContact(*t.stages(),                    //
-    //                                       pilz_planner_lin,               //
-    //                                       sodf_map,                       //
-    //                                       from,                           //
-    //                                       Eigen::Isometry3d::Identity(),  //
-    //                                       to,                             //
-    //                                       Eigen::Isometry3d::Identity(),  //
-    //                                       pre_insert,                     //
-    //                                       insert,                         //
-    //                                       pre_retreat,                    //
-    //                                       retreat,                        //
-    //                                       target_force,                   //
-    //                                       error_scaling);                 //
   }
 
   /**
@@ -1642,191 +1621,24 @@ int main(int argc, char** argv)
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
     stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
 
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
     t.add(std::move(stage));
   }
 
   /**
-   * Close Thermocycler
-   */
-  {
-    biorad::thermocycler_t100::closeLid(*t.stages(),                     //
-                                        MOVEIT_PLANNING::GRIPPER_GROUP,  //
-                                        MOVEIT_PLANNING::GRIPPER_EEF,    //
-                                        ROBOT_LINK::GRIPPER_TCP_LINK,    //
-                                        pilz_planner_lin,                //
-                                        joint_position_id,               //
-                                        gripper_id,                      //
-                                        sodf_map,                        //
-                                        "thermocycler");                 //
-  }
-
-  /**
-   * Grasp Stylus
+   * Grasp Petri Lid
    */
   {
     std::string from = ROBOT_LINK::GRIPPER_TCP_LINK;
-    std::string to = "stylus/grasp/head";
+    std::string to = "petri_lid/grasp/head";
 
     auto to_offset = sodf::RPY(M_PI, 0, 0);
-    to_offset.translate(Eigen::Vector3d(-0.0125, 0, 0));
-
-    double approach = 0.06;
-    double retreat = 0.08;
-
-    double grasp_speed = 0.25;
-    double grasp_force_scaling = 1.0;
-
-    grasp_object.setupNoContact(*t.stages(),           //
-                                pilz_planner_lin,      //
-                                sodf_map,              //
-                                from,                  //
-                                to,                    //
-                                to_offset,             //
-                                approach,              //
-                                retreat,               //
-                                grasp_speed,           //
-                                grasp_force_scaling);  //
-  }
-
-  /**
-   * Perform PCR Cycle
-   */
-  {
-    std::string from = "stylus/insert/tip/into";
-    std::string to = "thermocycler/touchscreen/center";
-
-    Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
-    to_offset.translate(Eigen::Vector3d(0.01, 0, 0));
-
-    double approach = 0.02;
-    double retreat = 0.02;
-
-    std::string end_state = "saved_protocols";
-
-    std::vector<std::string> end_actions{ "main_folder",                //
-                                          "file_1",                     //
-                                          "run",                        //
-                                          "volume",                     //
-                                          "two",                        //
-                                          "five",                       //
-                                          "ok",          "ok_popup" };  //
-
-    push_button.pushTouchscreenButtonSequence(*t.stages(),       //
-                                              pilz_planner_lin,  //
-                                              sodf_map,          //
-                                              from,              //
-                                              to,                //
-                                              to_offset,         //
-                                              end_state,         //
-                                              end_actions,       //
-                                              approach,          //
-                                              retreat);          //
-  }
-
-  /**
-   * Wait for a time period
-   */
-  {
-    mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 9300);
-  }
-
-  /**
-   * Put PCR to 4°C
-   */
-  {
-    std::string from = "stylus/insert/tip/into";
-    std::string to = "thermocycler/touchscreen/center";
-
-    Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
-    to_offset.translate(Eigen::Vector3d(0.005, 0, 0));
-
-    double approach = 0.02;
-    double retreat = 0.02;
-
-    std::string end_state = "incubate_bloc_temperature_keyboard";
-
-    std::vector<std::string> end_actions{ "four",             //
-                                          "ok",               //
-                                          "hold_time",        //
-                                          "infinity",         //
-                                          "ok",               //
-                                          "lid_temperature",  //
-                                          "off",              //
-                                          "ok",               //
-                                          "run" };            //
-
-    push_button.pushTouchscreenButtonSequence(*t.stages(),       //
-                                              pilz_planner_lin,  //
-                                              sodf_map,          //
-                                              from,              //
-                                              to,                //
-                                              to_offset,         //
-                                              end_state,         //
-                                              end_actions,       //
-                                              approach,          //
-                                              retreat);          //
-  }
-
-  /**
-   * Replace Stylus
-   */
-  {
-    std::string from = "stylus/insert/tip/into";
-    std::string to = "stylus_adapter/insert/stylus/tip/from";
-
-    double pre_insert = 0.1;
-    double insert = 0.015;
-    double pre_retreat = insert;
-    double retreat = 0.1;
-
-    double target_force = 20;
-    double error_scaling = 0.2;
-
-    ungrasp_release_object.setupInContact(*t.stages(),                    //
-                                          pilz_planner_lin,               //
-                                          sodf_map,                       //
-                                          from,                           //
-                                          Eigen::Isometry3d::Identity(),  //
-                                          to,                             //
-                                          Eigen::Isometry3d::Identity(),  //
-                                          pre_insert,                     //
-                                          insert,                         //
-                                          pre_retreat,                    //
-                                          retreat,                        //
-                                          target_force,                   //
-                                          error_scaling);                 //
-  }
-
-  /**
-   * Open Thermocycler
-   */
-  {
-    biorad::thermocycler_t100::openLid(*t.stages(),                     //
-                                       MOVEIT_PLANNING::GRIPPER_GROUP,  //
-                                       ROBOT_LINK::GRIPPER_TCP_LINK,    //
-                                       pilz_planner_lin,                //
-                                       pilz_planner_circ,               //
-                                       joint_position_id,               //
-                                       gripper_id,                      //
-                                       sodf_map,                        //
-                                       "thermocycler");                 //
-  }
-
-  /**
-   * Grasp PCR Lid
-   */
-  {
-    std::string from = ROBOT_LINK::GRIPPER_TCP_LINK;
-    std::string to = "pcr_lid/grasp/wide";
-
-    auto to_offset = sodf::RPY(M_PI, 0, 0);
+    to_offset.translate(Eigen::Vector3d(0.0044 / 2.0, 0, 0));
 
     double approach = 0.06;
     double retreat = 0.06;
 
     double grasp_speed = 0.03;
-    double grasp_force_scaling = 1.0;
+    double grasp_force_scaling = 0.0;
 
     grasp_object.setupNoContact(*t.stages(),           //
                                 pilz_planner_lin,      //
@@ -1841,210 +1653,22 @@ int main(int argc, char** argv)
   }
 
   /**
-   *  Move Relative
+   * Replace Petri Lid
    */
   {
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
+    std::string from = "petri_lid/insert/base/into";
+    std::string to = "petri_lid_adapter/insert/petri/from";
 
-    geometry_msgs::Vector3Stamped direction;
-    direction.header.frame_id = "pcr_lid";
-    direction.vector.x = -0.2;
-    direction.vector.z = 0.05;
-    stage->setDirection(direction);
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
+    auto to_offset = sodf::RPY(-M_PI_2, 0, 0);
+    to_offset.pretranslate(Eigen::Vector3d(0, 0, 0));
 
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-
-  /**
-   * Switch Tool: gripper to pipette
-   *
-   * Helps IK solver find a pose
-   */
-  {
-    auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
-
-    std::map<std::string, double> joint;
-    joint.emplace("ur3_wrist_3_joint", -M_PI);
-    stage->setDirection(joint);
-    stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
-    stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
-
-    stage->properties().set(property_name::CONTROLLER_ID, joint_position_id.controller);
-
-    t.add(std::move(stage));
-  }
-
-  /**
-   * Pipette 5 uL from sucrose loading dye to gel1 and gel2
-   */
-  {
-    forward_pipette_sequence.setup(*t.stages(),                     //
-                                   pilz_planner_lin,                //
-                                   sodf_map,                        //
-                                   "pipette_tcp",                   // insert_from
-                                   "tip_C11/insert/head/top/from",  // insert_to
-                                   "tip_C11/insert/tip/into",       // aspirate_from
-                                   "tube_sld/container",            // aspirate_to
-                                   "tip_C11/insert/tip/into",       // dispense_from
-                                   "pcr/container/G3",              // dispense_to
-                                   "tip_C11/insert/tip/into",       // eject_from
-                                   "tip_bin/top",                   // eject_to
-                                   volume_offset_1st_stop,          // volume_offset_1st_stop
-                                   5e-06,                           // volume
-                                   0.001,                           // speed
-                                   pipette_seq_tube_to_thermo);     // params
-
-    forward_pipette_sequence.setup(*t.stages(),                     //
-                                   pilz_planner_lin,                //
-                                   sodf_map,                        //
-                                   "pipette_tcp",                   // insert_from
-                                   "tip_C12/insert/head/top/from",  // insert_to
-                                   "tip_C12/insert/tip/into",       // aspirate_from
-                                   "tube_sld/container",            // aspirate_to
-                                   "tip_C12/insert/tip/into",       // dispense_from
-                                   "pcr/container/H3",              // dispense_to
-                                   "tip_C12/insert/tip/into",       // eject_from
-                                   "tip_bin/top",                   // eject_to
-                                   volume_offset_1st_stop,          // volume_offset_1st_stop
-                                   5e-06,                           // volume
-                                   0.001,                           // speed
-                                   pipette_seq_tube_to_thermo);     // params
-  }
-
-  /**
-   * Pipette 5 uL from Reaction1/2 to gel1/2
-   */
-  {
-    forward_pipette_sequence.setup(*t.stages(),                                   //
-                                   pilz_planner_lin,                              //
-                                   sodf_map,                                      //
-                                   "pipette_tcp",                                 // insert_from
-                                   "tip_D1/insert/head/top/from",                 // insert_to
-                                   "tip_D1/insert/tip/into",                      // aspirate_from
-                                   "pcr/container/G1",                            // aspirate_to
-                                   "tip_D1/insert/tip/into",                      // dispense_from
-                                   "pcr/container/G3",                            // dispense_to
-                                   "tip_D1/insert/tip/into",                      // eject_from
-                                   "tip_bin/top",                                 // eject_to
-                                   volume_offset_1st_stop,                        // volume_offset_1st_stop
-                                   5e-06,                                         // volume
-                                   0.01,                                          // speed
-                                   5e-06,                                         // mix volume
-                                   mimik::task_builder::pipette_p200::MAX_SPEED,  // mix speed
-                                   5,                                             // mix back and forth
-                                   pipette_seq_on_thermo);                        // params
-
-    forward_pipette_sequence.setup(*t.stages(),                                   //
-                                   pilz_planner_lin,                              //
-                                   sodf_map,                                      //
-                                   "pipette_tcp",                                 // insert_from
-                                   "tip_D2/insert/head/top/from",                 // insert_to
-                                   "tip_D2/insert/tip/into",                      // aspirate_from
-                                   "pcr/container/H1",                            // aspirate_to
-                                   "tip_D2/insert/tip/into",                      // dispense_from
-                                   "pcr/container/H3",                            // dispense_to
-                                   "tip_D2/insert/tip/into",                      // eject_from
-                                   "tip_bin/top",                                 // eject_to
-                                   volume_offset_1st_stop,                        // volume_offset_1st_stop
-                                   5e-06,                                         // volume
-                                   0.01,                                          // speed
-                                   5e-06,                                         // mix volume
-                                   mimik::task_builder::pipette_p200::MAX_SPEED,  // mix speed
-                                   5,                                             // mix back and forth
-                                   pipette_seq_on_thermo);                        // params
-  }
-
-  /**
-   * Put samples on Gel
-   */
-  {
-    forward_pipette_sequence.setup(*t.stages(),                     //
-                                   pilz_planner_lin,                //
-                                   sodf_map,                        //
-                                   "pipette_tcp",                   // insert_from
-                                   "tip_D3/insert/head/top/from",   // insert_to
-                                   "tip_D3/insert/tip/into",        // aspirate_from
-                                   "tube_ladder/container",         // aspirate_to
-                                   "tip_D3/insert/tip/into",        // dispense_from
-                                   "electrophoresis/container/A1",  // dispense_to
-                                   "tip_D3/insert/tip/into",        // eject_from
-                                   "tip_bin/top",                   // eject_to
-                                   0.0,                             // volume_offset_1st_stop
-                                   5e-06,                           // volume
-                                   0.0005,                          // speed
-                                   pipette_seq_tube_to_gel);        // params
-
-    forward_pipette_sequence.setup(*t.stages(),                     //
-                                   pilz_planner_lin,                //
-                                   sodf_map,                        //
-                                   "pipette_tcp",                   // insert_from
-                                   "tip_D4/insert/head/top/from",   // insert_to
-                                   "tip_D4/insert/tip/into",        // aspirate_from
-                                   "pcr/container/G3",              // aspirate_to
-                                   "tip_D4/insert/tip/into",        // dispense_from
-                                   "electrophoresis/container/B1",  // dispense_to
-                                   "tip_D4/insert/tip/into",        // eject_from
-                                   "tip_bin/top",                   // eject_to
-                                   0.0,                             // volume_offset_1st_stop
-                                   10e-06,                          // volume
-                                   0.0005,                          // speed
-                                   pipette_seq_thermo_to_gel);      // params
-
-    forward_pipette_sequence.setup(*t.stages(),                     //
-                                   pilz_planner_lin,                //
-                                   sodf_map,                        //
-                                   "pipette_tcp",                   // insert_from
-                                   "tip_D5/insert/head/top/from",   // insert_to
-                                   "tip_D5/insert/tip/into",        // aspirate_from
-                                   "pcr/container/H3",              // aspirate_to
-                                   "tip_D5/insert/tip/into",        // dispense_from
-                                   "electrophoresis/container/C1",  // dispense_to
-                                   "tip_D5/insert/tip/into",        // eject_from
-                                   "tip_bin/top",                   // eject_to
-                                   0.0,                             // volume_offset_1st_stop
-                                   10e-06,                          // volume
-                                   0.0005,                          // speed
-                                   pipette_seq_thermo_to_gel);      // params
-  }
-
-  /**
-   * Switch Tool: pipette to gripper
-   *
-   * Helps IK solver find a pose
-   */
-  {
-    auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
-
-    std::map<std::string, double> joint;
-    joint.emplace("ur3_wrist_3_joint", M_PI);
-    stage->setDirection(joint);
-    stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
-    stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
-
-    stage->properties().set(property_name::CONTROLLER_ID, joint_position_id.controller);
-
-    t.add(std::move(stage));
-  }
-
-  /**
-   * Replace PCR Lid
-   */
-  {
-    std::string from = "pcr_lid/grasp/wide";
-    std::string to = "pcr/insert/top/from";
-
-    double pre_insert = 0.1;
+    double pre_insert = 0.06;
     double insert = 0.015;
     double pre_retreat = insert;
-    double retreat = 0.1;
+    double retreat = 0.18;
 
-    double target_force = 5;
-    double error_scaling = 0.2;
+    // double target_force = 5;
+    // double error_scaling = 0.2;
 
     ungrasp_release_object.setupNoContact(*t.stages(),                    //
                                           pilz_planner_lin,               //
@@ -2052,287 +1676,64 @@ int main(int argc, char** argv)
                                           from,                           //
                                           Eigen::Isometry3d::Identity(),  //
                                           to,                             //
-                                          Eigen::Isometry3d::Identity(),  //
-                                          pre_insert,                     //
-                                          insert,                         //
-                                          pre_retreat,                    //
-                                          retreat);                       //
-  }
-
-  /**
-   * Close Thermocycler
-   */
-  {
-    biorad::thermocycler_t100::closeLid(*t.stages(),                     //
-                                        MOVEIT_PLANNING::GRIPPER_GROUP,  //
-                                        MOVEIT_PLANNING::GRIPPER_EEF,    //
-                                        ROBOT_LINK::GRIPPER_TCP_LINK,    //
-                                        pilz_planner_lin,                //
-                                        joint_position_id,               //
-                                        gripper_id,                      //
-                                        sodf_map,                        //
-                                        "thermocycler");                 //
-  }
-
-  /**
-   *  Move Relative
-   */
-  {
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
-
-    geometry_msgs::Vector3Stamped direction;
-    direction.header.frame_id = "thermocycler";
-    direction.vector.x = -0.2;
-    direction.vector.z = 0.05;
-    stage->setDirection(direction);
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
-
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-
-  /**
-   * Grasp Stylus
-   */
-  {
-    std::string from = ROBOT_LINK::GRIPPER_TCP_LINK;
-    std::string to = "stylus/grasp/head";
-
-    auto to_offset = sodf::RPY(M_PI, 0, 0);
-    to_offset.translate(Eigen::Vector3d(-0.0125, 0, 0));
-
-    double approach = 0.08;
-    double retreat = 0.15;
-
-    double grasp_speed = 0.25;
-    double grasp_force_scaling = 1.0;
-
-    grasp_object.setupNoContact(*t.stages(),           //
-                                pilz_planner_lin,      //
-                                sodf_map,              //
-                                from,                  //
-                                to,                    //
-                                to_offset,             //
-                                approach,              //
-                                retreat,               //
-                                grasp_speed,           //
-                                grasp_force_scaling);  //
-  }
-
-  /**
-   * Pause the system
-   */
-  {
-    mimik::task_builder::pause::setPause(*t.stages(), CONTROLLER_ID::PAUSE);
-  }
-
-  /**
-   *  Move Relative
-   */
-  {
-    auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
-
-    geometry_msgs::TwistStamped twist;
-    twist.header.frame_id = "newport_tabletop";
-    twist.twist.linear.y = -0.244268 - 0.0381396;
-    twist.twist.angular.x = 0;
-    twist.twist.angular.y = 0;
-    twist.twist.angular.z = M_PI_2;
-    stage->setDirection(twist);
-
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame("stylus");
-
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-
-  // Pose after the previous stage
-  // header:
-  //   seq: 0
-  //   stamp: 0.000000000
-  //   frame_id: newport_tabletop
-  // child_frame_id: stylus
-  // transform:
-  //   translation:
-  //     x: -0.342901
-  //     y: 0.0381396
-  //     z: 0.160013
-  //   rotation:
-  //     x: 2.65536e-05
-  //     y: -1.5553e-05
-  //     z: 0.707065
-  //     w: 0.707148
-
-  // translation:
-  //   x: 0.0174885
-  //   y: -0.244268
-  //   z: 0.0657976
-  // rotation:
-  //   x: -0.479414
-  //   y: 1.05689e-05
-  //   z: 0.877589
-  //   w: 3.71267e-06
-
-  /**
-   *  Move Relative
-   */
-  {
-    auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
-
-    geometry_msgs::TwistStamped twist;
-    twist.header.frame_id = "newport_tabletop";
-    twist.twist.linear.x = 0.0174885 - -0.342901;
-    twist.twist.angular.x = 0;
-    twist.twist.angular.y = 0;
-    twist.twist.angular.z = M_PI_2;
-    stage->setDirection(twist);
-
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame("stylus");
-
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-
-  /**
-   *  Move Relative
-   */
-  {
-    auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
-
-    geometry_msgs::TwistStamped twist;
-    twist.header.frame_id = "newport_tabletop";
-    twist.twist.linear.z = 0.0657976 - 0.160013;
-    twist.twist.angular.x = 0;
-    twist.twist.angular.y = -1.2;
-    twist.twist.angular.z = 0.0;
-    stage->setDirection(twist);
-
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame("stylus");
-
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-
-  /**
-   *  Move Relative
-   */
-  {
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
-
-    geometry_msgs::Vector3Stamped direction;
-    direction.header.frame_id = ROBOT_LINK::GRIPPER_TCP_LINK;
-    direction.vector.x = 0.02;
-    direction.vector.y = 0.0;
-    direction.vector.z = 0.0;
-    stage->setDirection(direction);
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
-
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-
-  /**
-   *  Move Relative
-   */
-  {
-    auto stage = std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", pilz_planner_lin);
-
-    geometry_msgs::Vector3Stamped direction;
-    direction.header.frame_id = ROBOT_LINK::GRIPPER_TCP_LINK;
-    direction.vector.x = -0.02;
-    direction.vector.y = 0.0;
-    direction.vector.z = 0.0;
-    stage->setDirection(direction);
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
-
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-
-  /**
-   *  Move Relative
-   */
-  {
-    auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
-
-    geometry_msgs::TwistStamped twist;
-    twist.header.frame_id = "newport_tabletop";
-    twist.twist.linear.z = -(0.0657976 - 0.160013);
-    twist.twist.angular.x = 0;
-    twist.twist.angular.y = 1.2;
-    twist.twist.angular.z = 0.0;
-    stage->setDirection(twist);
-
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame("stylus");
-
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-
-  /**
-   *  Move Relative
-   */
-  {
-    auto stage =
-        std::make_unique<moveit::task_constructor::stages::MoveRelative>("Move Relative", cartesian_path_twist);
-
-    geometry_msgs::TwistStamped twist;
-    twist.header.frame_id = "newport_tabletop";
-    twist.twist.linear.x = -(0.0174885 - -0.342901);
-    twist.twist.angular.x = 0;
-    twist.twist.angular.y = 0;
-    twist.twist.angular.z = -M_PI_2;
-    stage->setDirection(twist);
-
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
-    stage->setIKFrame("stylus");
-
-    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
-    t.add(std::move(stage));
-  }
-
-  /**
-   * Replace Stylus
-   */
-  {
-    std::string from = "stylus/insert/tip/into";
-    std::string to = "stylus_adapter/insert/stylus/tip/from";
-
-    double pre_insert = 0.1;
-    double insert = 0.015;
-    double pre_retreat = insert;
-    double retreat = 0.1;
-
-    double target_force = 20;
-    double error_scaling = 0.2;
-
-    ungrasp_release_object.setupInContact(*t.stages(),                    //
-                                          pilz_planner_lin,               //
-                                          sodf_map,                       //
-                                          from,                           //
-                                          Eigen::Isometry3d::Identity(),  //
-                                          to,                             //
-                                          Eigen::Isometry3d::Identity(),  //
+                                          to_offset,                      //
                                           pre_insert,                     //
                                           insert,                         //
                                           pre_retreat,                    //
                                           retreat,                        //
-                                          target_force,                   //
-                                          error_scaling);                 //
+                                          0.0924 + 0.02,                  //
+                                          0.03);                          //
   }
 
-  t.compute_stage_id();
+  /**
+   * Open Gripper (Full)
+   */
+  {
+    mimik::task_builder::robotiq::gripper_2f140::openGripper(*t.stages(), gripper_id.send_command, 0.0, 0.0);
+  }
+
+  /**
+   * Prepare for Picture (wo subframes)
+   */
+  double picture_depth = 0.12;
+  {
+    auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("move to picture", pilz_planner_lin);
+
+    geometry_msgs::PoseStamped goal;
+    goal.header.frame_id = "petri";
+
+    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+
+    double gel_height = 0;
+    if (auto petri = sodf_map.find("petri"); petri != sodf_map.end())
+    {
+      auto container = petri->second->getElement<sodf::elements::Container>("container");
+      gel_height = container->getCurrentHeight();
+    }
+    else
+    {
+      throw std::runtime_error("");
+    }
+
+    ROS_INFO_STREAM("gel height = " << gel_height);
+
+    auto pose = sodf::getRootToElementFrameEigen(sodf_map, goal.header.frame_id, "container");
+    pose.translate(Eigen::Vector3d(-picture_depth - gel_height, 0.0, 0.0));
+
+    auto r = sodf::RPY(M_PI, 0, 0);
+
+    pose = pose * r;
+
+    tf::poseEigenToMsg(pose, goal.pose);
+    stage->setGoal(goal);
+
+    auto offset = sodf::RPY(0, -M_PI_2, M_PI_2);
+    stage->setIKFrame(offset, "camera_color_optical_frame");
+
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
+    t.add(std::move(stage));
+  }
+
   // ----
   try
   {
@@ -2354,30 +1755,120 @@ int main(int argc, char** argv)
     return 0;
   }
 
-  if (simulation)
-  {
-    // Execute in simulation
-    ROS_INFO("Executing solution trajectory (Press ENTER)");
-    moveit_benchmark_suite::waitForKeyPress();
+  // if (simulation)
+  // {
+  //   // Execute in simulation
+  //   ROS_INFO("Executing solution trajectory (Press ENTER)");
+  //   moveit_benchmark_suite::waitForKeyPress();
 
-    moveit_msgs::MoveItErrorCodes execute_result;
+  //   moveit_msgs::MoveItErrorCodes execute_result;
 
-    execute_result = t.execute(*t.solutions().back());
+  //   execute_result = t.execute(*t.solutions().back());
 
-    if (execute_result.val != moveit_msgs::MoveItErrorCodes::SUCCESS)
-      ROS_ERROR_STREAM("Task execution failed and returned: " << execute_result.val);
+  //   if (execute_result.val != moveit_msgs::MoveItErrorCodes::SUCCESS)
+  //     ROS_ERROR_STREAM("Task execution failed and returned: " << execute_result.val);
 
-    ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
-    ros::waitForShutdown();
-    return 0;
-  }
+  //   ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+  //   ros::waitForShutdown();
+  //   return 0;
+  // }
 
   ROS_INFO("Prepare Best Solution (Press ENTER)");
   moveit_benchmark_suite::waitForKeyPress();
 
   // Run Task
   // --------
-  executeTask(t, nh);
+  std::size_t pool_id = 0;
+  planning_scene::PlanningSceneConstPtr end_scene;
+
+  // introspection needed to populate message
+  moveit_task_constructor_msgs::Solution solution_msg;
+  auto start = std::chrono::high_resolution_clock::now();
+  t.solutions().front()->toMsg(solution_msg, &t.introspection());
+  auto stop = std::chrono::high_resolution_clock::now();
+  std::cout << "toMsg = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count() << std::endl;
+
+  start = std::chrono::high_resolution_clock::now();
+  task_manager->setInitialPlanningScene(initial_scene_const, pool_id);
+  stop = std::chrono::high_resolution_clock::now();
+  std::cout << "setInitialPlanningScene = "
+            << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count() << std::endl;
+
+  start = std::chrono::high_resolution_clock::now();
+  task_manager->addSolution(solution_msg, pool_id);
+  stop = std::chrono::high_resolution_clock::now();
+  std::cout << "addSolution = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count()
+            << std::endl;
+
+  start = std::chrono::high_resolution_clock::now();
+  task_manager->executeSolution(pool_id, end_scene);
+  stop = std::chrono::high_resolution_clock::now();
+  std::cout << "executeSolution = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count()
+            << std::endl;
+
+  /// Find best picking colonies
+  ros::ServiceClient client = nh.serviceClient<ros_colony_morphology::GetColonyMorphology>("get_colony_morphology");
+  mimik::vision::RealSenseCamera rs(nh, "/camera");
+  {
+    // set ROI
+    double radius = 0.0873 / 2.0;
+    auto info_msg = rs.getRGBCameraInfo();
+
+    Eigen::Vector3d point1{ -radius, -radius, picture_depth };  // upper-lefr
+    Eigen::Vector3d point2{ radius, radius, picture_depth };    // down-right
+
+    Eigen::Vector2d pixels1;
+    Eigen::Vector2d pixels2;
+    mimik::vision::projection(info_msg, point1, pixels1);
+    mimik::vision::projection(info_msg, point2, pixels2);
+
+    int left = static_cast<int>(pixels1[0]);
+    int top = static_cast<int>(pixels1[1]);
+    int right = static_cast<int>(pixels2[0]);
+    int bottom = static_cast<int>(pixels2[1]);
+
+    rs.setRGBAutoExposureROI(left, right, top, bottom);
+
+    // wait 3 sconds
+
+    // take stream
+    auto image = rs.getRGBImage();
+
+    // analyse
+    ros_colony_morphology::GetColonyMorphologyRequest req;
+    ros_colony_morphology::GetColonyMorphologyResponse res;
+    req.max_cells = 15;
+
+    req.image = *image;
+    req.mask_petri_dish = true;
+    req.dish_diameter = 882;
+    req.dish_offset = 134;
+    req.weight_area = 2.0;
+    req.weight_compactness = 1.0;
+    req.weight_eccentricity = 0.25;
+    req.weight_min_distance_nn = 2.0;
+    req.weight_solidity = 1.0;
+
+    req.cell_min_diameter = 0;
+    req.cell_max_diameter = 0;
+    req.cell_min_compactness = 0.6;
+    req.cell_min_solidity = 0.85;
+    req.cell_max_eccentricity = 0.8;
+
+    req.std_weight_area = 1.5;
+
+    req.send_image_result = true;
+
+    if (!client.call(req, res))
+      throw std::runtime_error("Call to GetColonyMorphology failed");
+
+    if (res.cell_metrics.empty())
+      throw std::runtime_error("Failed to find colonies");
+  }
+
+  /// Analyse Picture
+
+  /// Continue planning
 
   ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
   ros::waitForShutdown();

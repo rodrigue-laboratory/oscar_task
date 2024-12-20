@@ -14,9 +14,13 @@
     <depend>robotiq_ft_sensor</depend>
     <depend>robotiq_2f_gripper_control</depend>
     <depend>cartesian_controller_base</depend>
+    <depend>ros_colony_morphology</depend>
     <depend>ros_robotic_tools</depend>
     <depend>mimik_task_builder</depend>
     <depend>mimik_task_execution</depend>
+    <depend>mimik_vision</depend>
     <depend>moveit_benchmark_suite_mtc</depend>
     <depend>task_space_feedback</depend>
+    <depend>google_cloud_cpp_vision</depend>
+
 </package>

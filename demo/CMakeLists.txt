@@ -3,6 +3,8 @@ project(mimik_task_demo)
 
 set(CMAKE_CXX_STANDARD 17)
 
+find_package(google_cloud_cpp_vision REQUIRED)
+
 find_package(catkin REQUIRED COMPONENTS
   roscpp
   robotiq_ft_sensor
@@ -11,6 +13,8 @@ find_package(catkin REQUIRED COMPONENTS
   moveit_benchmark_suite_mtc
   mimik_task_builder
   mimik_task_execution
+  mimik_vision
+  ros_colony_morphology
   ros_robotic_tools
   task_space_feedback
 )
@@ -27,9 +31,13 @@ catkin_package(
     cartesian_controller_base
     mimik_task_builder
     mimik_task_execution
+    mimik_vision
     moveit_benchmark_suite_mtc
+    ros_colony_morphology
     ros_robotic_tools
     task_space_feedback
+  DEPENDS
+  google_cloud_cpp_vision
 )
 
 include_directories(include
@@ -43,7 +51,7 @@ add_library(${PROJECT_NAME} INTERFACE)
 function(demo name)
   add_executable(${name} src/${name}.cpp)
   add_dependencies(${name} ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
-  target_link_libraries(${name} ${PROJECT_NAME} ${catkin_LIBRARIES})
+  target_link_libraries(${name} ${PROJECT_NAME} ${catkin_LIBRARIES} google-cloud-cpp::vision)
   target_include_directories(${name} SYSTEM PUBLIC ${catkin_INCLUDE_DIRS})
   set_target_properties(${name} PROPERTIES OUTPUT_NAME ${name} PREFIX "")
   install(TARGETS ${name}
