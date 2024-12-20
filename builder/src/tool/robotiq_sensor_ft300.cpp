@@ -10,7 +10,7 @@ namespace robotiq {
 namespace sensor_ft300 {
 
 void sendCommand(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
-                 const robotiq_ft_sensor::sensor_accessor& msg)
+                 const robotiq_ft_sensor::sensor_accessorRequest& msg)
 
 {
   pmap.set(property_name::CONTROLLER_ID, controller_id);
@@ -20,14 +20,14 @@ void sendCommand(moveit::task_constructor::PropertyMap& pmap, const std::string&
 void tareSensor(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id)
 
 {
-  robotiq_ft_sensor::sensor_accessor msg;
-  msg.request.command_id = msg.request.COMMAND_SET_ZERO;
+  robotiq_ft_sensor::sensor_accessorRequest msg;
+  msg.command_id = msg.COMMAND_SET_ZERO;
 
   sendCommand(pmap, controller_id, msg);
 }
 
 moveit::task_constructor::Stage::pointer sendCommand(const std::string& stage_name, const std::string& controller_id,
-                                                     const robotiq_ft_sensor::sensor_accessor& msg)
+                                                     const robotiq_ft_sensor::sensor_accessorRequest& msg)
 {
   auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>(stage_name);
   sendCommand(stage->properties(), controller_id, msg);
@@ -42,7 +42,7 @@ moveit::task_constructor::Stage::pointer tareSensor(const std::string& stage_nam
 }
 
 void sendCommand(moveit::task_constructor::ContainerBase& container, const std::string& stage_name,
-                 const std::string& controller_id, const robotiq_ft_sensor::sensor_accessor& msg)
+                 const std::string& controller_id, const robotiq_ft_sensor::sensor_accessorRequest& msg)
 {
   auto stage = sendCommand(stage_name, controller_id, msg);
   container.add(std::move(stage));
@@ -55,7 +55,7 @@ void tareSensor(moveit::task_constructor::ContainerBase& container, const std::s
   container.add(std::move(stage));
 }
 
-StageCallback sendCommand(const std::string& controller_id, const robotiq_ft_sensor::sensor_accessor& msg)
+StageCallback sendCommand(const std::string& controller_id, const robotiq_ft_sensor::sensor_accessorRequest& msg)
 {
   return [controller_id, msg](moveit::task_constructor::Stage& stage) {
     // append controller name to stage name
