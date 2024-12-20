@@ -17,12 +17,14 @@ namespace fzi_cartesian_controllers {
 
 constexpr char CARTESIAN_PD_GAINS[] = "controller_cartesian_pd_gains";
 constexpr char CARTESIAN_CONTROLLER_CONFIG[] = "controller_config";
-constexpr char SET_KINEMATIC_CHAIN_OFFSETS_REQUEST[] = "controller_kinematic_chain_offset_request";
 constexpr char TARGET_WRENCH_CONFIG[] = "controller_target_wrench";
 
-using SetKinematicChainOffsetsCallback =
-    std::function<bool(const planning_scene::PlanningSceneConstPtr,
-                       cartesian_controller_base::SetKinematicChainOffsetsRequest& chain_offsets)>;
+constexpr char KINEMATIC_CHAIN_OFFSET_BASE[] = "controller_offset_base";
+constexpr char KINEMATIC_CHAIN_OFFSET_BASE_NAME[] = "controller_offset_base_name";
+constexpr char KINEMATIC_CHAIN_BASE_LINK[] = "controller_base_link";
+constexpr char KINEMATIC_CHAIN_EEF_LINK[] = "controller_eef_link";
+constexpr char KINEMATIC_CHAIN_EEF_OFFSET_NAME[] = "controller_eef_offset_name";
+constexpr char KINEMATIC_CHAIN_EEF_OFFSET[] = "controller_eef_offset";
 
 struct StateFeedbackTopics
 {
@@ -36,7 +38,9 @@ StateFeedbackTopics fillStateFeedbackTopics(const std::string& controller_name);
 void startForceController(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
                           const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
                           const cartesian_controller_base::CartesianControllerConfig& controller_config,
-                          const cartesian_controller_base::SetKinematicChainOffsetsRequest& chain_offsets);
+                          const std::string& offset_base_name, const std::string& base_link,
+                          const std::string& eef_link, const std::string& eef_offset_name,
+                          const Eigen::Isometry3d& offset_base, const Eigen::Isometry3d& eef_offset);
 
 void stopForceController(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id);
 
@@ -46,7 +50,9 @@ void sendWrench(moveit::task_constructor::PropertyMap& pmap, const std::string& 
 void startForceController(moveit::task_constructor::ContainerBase& container, const std::string& stage_name,
                           const std::string& controller_id, const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
                           const cartesian_controller_base::CartesianControllerConfig& controller_config,
-                          const cartesian_controller_base::SetKinematicChainOffsetsRequest& chain_offsets);
+                          const std::string& offset_base_name, const std::string& base_link,
+                          const std::string& eef_link, const std::string& eef_offset_name,
+                          const Eigen::Isometry3d& offset_base, const Eigen::Isometry3d& eef_offset);
 
 void stopForceController(moveit::task_constructor::ContainerBase& container, const std::string& stage_name,
                          const std::string& controller_id);
@@ -74,11 +80,6 @@ moveit::task_constructor::Stage::pointer stopForceController(const std::string& 
                                                              const std::string& controller_id);
 moveit::task_constructor::Stage::pointer sendWrench(const std::string& stage_name, const std::string& controller_id,
                                                     const geometry_msgs::WrenchStamped& target_wrench);
-
-StageCallback startForceController(const std::string& controller_id,
-                                   const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
-                                   const cartesian_controller_base::CartesianControllerConfig& controller_config,
-                                   const cartesian_controller_base::SetKinematicChainOffsetsRequest& chain_offsets);
 
 StageCallback startForceController(const std::string& controller_id,
                                    const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
