@@ -129,11 +129,10 @@ void executeTask(moveit::task_constructor::Task& task, ros::NodeHandle& nh)
 
   geometry_msgs::InertiaStamped current_inertia;
   current_inertia.header.frame_id = "ur3_tool0";
-  // current_inertia.inertia.m = 2.326725;
-  current_inertia.inertia.m = 2.45;
-  current_inertia.inertia.com.x = -0.028326;
-  current_inertia.inertia.com.y = -0.00211;
-  current_inertia.inertia.com.z = 0.0919603;
+  current_inertia.inertia.m = 2.45;  // Added 100 grams to theoretical mass: 2.35729
+  current_inertia.inertia.com.x = -0.0292785;
+  current_inertia.inertia.com.y = -0.00277538;
+  current_inertia.inertia.com.z = 0.0922715;
 
   auto ur_set_payload = std::make_shared<ur_robot_controllers::SetPayload>(
       nh, ROS_SERVER::ROBOT_SET_PAYLOAD_SERVICE_SERVER, current_inertia);
