@@ -12,14 +12,15 @@ find_package(catkin REQUIRED COMPONENTS
 
 # ROS messages, services and actions
 add_message_files(DIRECTORY msg FILES
-  PDGains.msg
-  PIDGains.msg
   CartesianPDGains.msg
   CartesianPIDGains.msg
+  FziCartesianControllerConfig.msg
   MtcContainer.msg
   MtcStage.msg
   MtcTask.msg
   Payload.msg
+  PDGains.msg
+  PIDGains.msg
 )
 
 generate_messages(DEPENDENCIES ${MSG_DEPS})
