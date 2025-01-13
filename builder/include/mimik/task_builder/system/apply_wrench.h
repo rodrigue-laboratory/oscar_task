@@ -11,7 +11,7 @@
 #include <mimik/task_builder/robot/fzi_cartesian_controllers.h>
 
 #include <mimik_task_msgs/CartesianPDGains.h>
-#include <cartesian_controller_base/CartesianControllerConfig.h>
+#include <mimik_task_msgs/FziCartesianControllerConfig.h>
 
 namespace mimik {
 namespace task_builder {
@@ -35,7 +35,7 @@ struct ApplyWrenchParameters
                         const Eigen::Isometry3d controller_robot_eef_offset_extra,
                         const fzi_cartesian_controllers::StateFeedbackTopics& controller_feedback_topics,
                         const mimik_task_msgs::CartesianPDGains& controller_spatial_pd_gains,
-                        const cartesian_controller_base::CartesianControllerConfig& controller_config,
+                        const mimik_task_msgs::FziCartesianControllerConfig& controller_config,
                         const geometry_msgs::WrenchStamped& controller_target_wrench,
                         const task_space_feedback::RelativePoseGoal& feedback_relative_pose_goal,
                         const task_space_feedback::TwistGoal& feedback_twist_goal,
@@ -60,7 +60,7 @@ struct ApplyWrenchParameters
   fzi_cartesian_controllers::StateFeedbackTopics controller_feedback_topics;
 
   mimik_task_msgs::CartesianPDGains controller_spatial_pd_gains;
-  cartesian_controller_base::CartesianControllerConfig controller_config;
+  mimik_task_msgs::FziCartesianControllerConfig controller_config;
   geometry_msgs::WrenchStamped controller_target_wrench;
 
   // Cartesian Feedback

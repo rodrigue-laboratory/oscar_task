@@ -138,9 +138,14 @@ bool StartForceController::loadMtcParameters(const moveit_task_constructor_msgs:
   geometry_msgs::Pose offset_base_msg;
   geometry_msgs::Pose eef_offset_msg;
   mimik_task_msgs::CartesianPDGains pd_gains_msg;
+  mimik_task_msgs::FziCartesianControllerConfig fzi_controller_config;
 
   bool success = true;
-  success &= getPropertyValueReverse(properties, CARTESIAN_CONTROLLER_CONFIG, params.controller_config);
+  success &= getPropertyValueReverse(properties, CARTESIAN_CONTROLLER_CONFIG, fzi_controller_config);
+  params.controller_config.error_scale = fzi_controller_config.error_scale;
+  params.controller_config.iterations = fzi_controller_config.iterations;
+  params.controller_config.publish_state_feedback = fzi_controller_config.publish_state_feedback;
+
   success &= getPropertyValueReverse(properties, CARTESIAN_PD_GAINS, pd_gains_msg);
   convertCartesianPDGains(pd_gains_msg, params.pd_gains);
 

@@ -61,7 +61,7 @@ ApplyWrenchParameters::ApplyWrenchParameters(
 
     const fzi_cartesian_controllers::StateFeedbackTopics& controller_feedback_topics,
     const mimik_task_msgs::CartesianPDGains& controller_spatial_pd_gains,
-    const cartesian_controller_base::CartesianControllerConfig& controller_config,
+    const mimik_task_msgs::FziCartesianControllerConfig& controller_config,
     const geometry_msgs::WrenchStamped& controller_target_wrench,
     const task_space_feedback::RelativePoseGoal& feedback_relative_pose_goal,
     const task_space_feedback::TwistGoal& feedback_twist_goal,

@@ -2,10 +2,10 @@
 
 #include <mimik/task_builder/stage_wrapper.h>
 #include <mimik_task_msgs/CartesianPDGains.h>
+#include <mimik_task_msgs/FziCartesianControllerConfig.h>
 
 #include <geometry_msgs/WrenchStamped.h>
 
-#include <cartesian_controller_base/CartesianControllerConfig.h>
 #include <cartesian_controller_base/PDGainsConfig.h>
 #include <cartesian_controller_base/SetKinematicChainOffsetsRequest.h>
 
@@ -37,7 +37,7 @@ StateFeedbackTopics fillStateFeedbackTopics(const std::string& controller_name);
 
 void startForceController(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
                           const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
-                          const cartesian_controller_base::CartesianControllerConfig& controller_config,
+                          const mimik_task_msgs::FziCartesianControllerConfig& controller_config,
                           const std::string& offset_base_name, const std::string& base_link,
                           const std::string& eef_link, const std::string& eef_offset_name,
                           const Eigen::Isometry3d& offset_base, const Eigen::Isometry3d& eef_offset);
@@ -49,7 +49,7 @@ void sendWrench(moveit::task_constructor::PropertyMap& pmap, const std::string& 
 
 void startForceController(moveit::task_constructor::ContainerBase& container, const std::string& stage_name,
                           const std::string& controller_id, const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
-                          const cartesian_controller_base::CartesianControllerConfig& controller_config,
+                          const mimik_task_msgs::FziCartesianControllerConfig& controller_config,
                           const std::string& offset_base_name, const std::string& base_link,
                           const std::string& eef_link, const std::string& eef_offset_name,
                           const Eigen::Isometry3d& offset_base, const Eigen::Isometry3d& eef_offset);
@@ -63,12 +63,12 @@ void sendWrench(moveit::task_constructor::ContainerBase& container, const std::s
 moveit::task_constructor::Stage::pointer
 startForceController(const std::string& stage_name, const std::string& controller_id,
                      const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
-                     const cartesian_controller_base::CartesianControllerConfig& controller_config,
+                     const mimik_task_msgs::FziCartesianControllerConfig& controller_config,
                      const cartesian_controller_base::SetKinematicChainOffsetsRequest& chain_offsets);
 moveit::task_constructor::Stage::pointer
 startForceController(const std::string& stage_name, const std::string& controller_id,
                      const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
-                     const cartesian_controller_base::CartesianControllerConfig& controller_config,
+                     const mimik_task_msgs::FziCartesianControllerConfig& controller_config,
                      const std::string& offset_base_name, const std::string& base_link, const std::string& eef_link,
                      const std::string& eef_offset_name,
                      const Eigen::Isometry3d& offset_base = Eigen::Isometry3d::Identity(),
@@ -83,7 +83,7 @@ moveit::task_constructor::Stage::pointer sendWrench(const std::string& stage_nam
 
 StageCallback startForceController(const std::string& controller_id,
                                    const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
-                                   const cartesian_controller_base::CartesianControllerConfig& controller_config,
+                                   const mimik_task_msgs::FziCartesianControllerConfig& controller_config,
                                    const std::string& offset_base_name, const std::string& base_link,
                                    const std::string& eef_link, const std::string& eef_offset_name,
                                    const Eigen::Isometry3d& offset_base = Eigen::Isometry3d::Identity(),
