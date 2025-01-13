@@ -73,7 +73,7 @@ bool getPropertyValue(const std::vector<moveit_task_constructor_msgs::Property>&
     }
     catch (boost::bad_any_cast&)
     {
-      ROS_WARN_STREAM("Bad anycast `" << name);
+      ROS_WARN_STREAM("Bad anycast `" << name << "`");
     }
     return false;
   }
@@ -112,7 +112,7 @@ bool getPropertyValueReverse(const std::vector<moveit_task_constructor_msgs::Pro
     }
     catch (boost::bad_any_cast&)
     {
-      ROS_WARN_STREAM("Bad anycast `" << name);
+      ROS_WARN_STREAM("Bad anycast `" << name << "`");
     }
 
     return false;
