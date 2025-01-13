@@ -58,11 +58,11 @@ TaskManager::TaskManager(std::size_t pool_size) : MAX_POOL_SIZE(pool_size)
   if (controller_manager_->init())
     initialized_ = true;
 
-  initial_scenes_.reserve(MAX_POOL_SIZE);
-  scene_queues_.reserve(MAX_POOL_SIZE);
-  scene_msg_queues_.reserve(MAX_POOL_SIZE);
-  sub_trajectory_queues_.reserve(MAX_POOL_SIZE);
-  execute_params_queues_.reserve(MAX_POOL_SIZE);
+  initial_scenes_.resize(MAX_POOL_SIZE);
+  scene_queues_.resize(MAX_POOL_SIZE);
+  scene_msg_queues_.resize(MAX_POOL_SIZE);
+  sub_trajectory_queues_.resize(MAX_POOL_SIZE);
+  execute_params_queues_.resize(MAX_POOL_SIZE);
 
   for (std::size_t i = 0; i < MAX_POOL_SIZE; ++i)
   {
