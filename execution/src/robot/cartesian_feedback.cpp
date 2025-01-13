@@ -273,6 +273,7 @@ bool SendGoal::loadMtcParameters(const moveit_task_constructor_msgs::SubTrajecto
   if (!success)
     return false;
 
+  any_params = std::move(params);
   return true;
 }
 
