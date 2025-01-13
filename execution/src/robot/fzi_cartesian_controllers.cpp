@@ -13,6 +13,24 @@ namespace mimik {
 namespace task_execution {
 namespace fzi_cartesian_controllers {
 
+void convertCartesianPDGains(const mimik_task_msgs::CartesianPDGains& pd_gains_msg,
+                             std::array<cartesian_controller_base::PDGainsConfig, 6>& pd_gains)
+{
+  pd_gains[0].p = pd_gains_msg.trans_x.p;
+  pd_gains[0].d = pd_gains_msg.trans_x.d;
+  pd_gains[1].p = pd_gains_msg.trans_y.p;
+  pd_gains[1].d = pd_gains_msg.trans_y.d;
+  pd_gains[2].p = pd_gains_msg.trans_z.p;
+  pd_gains[2].d = pd_gains_msg.trans_z.d;
+
+  pd_gains[3].p = pd_gains_msg.rot_x.p;
+  pd_gains[3].d = pd_gains_msg.rot_x.d;
+  pd_gains[4].p = pd_gains_msg.rot_y.p;
+  pd_gains[4].d = pd_gains_msg.rot_y.d;
+  pd_gains[5].p = pd_gains_msg.rot_z.p;
+  pd_gains[5].d = pd_gains_msg.rot_z.d;
+}
+
 bool createKinematicChainOffsetsRequest(const std::string& offset_base_name, const std::string& base_link,
                                         const std::string& eef_link, const std::string& eef_offset_name,
                                         const Eigen::Isometry3d& offset_base, const Eigen::Isometry3d& eef_offset,
@@ -119,10 +137,13 @@ bool StartForceController::loadMtcParameters(const moveit_task_constructor_msgs:
   std::string eef_offset_name;
   geometry_msgs::Pose offset_base_msg;
   geometry_msgs::Pose eef_offset_msg;
+  mimik_task_msgs::CartesianPDGains pd_gains_msg;
 
   bool success = true;
   success &= getPropertyValueReverse(properties, CARTESIAN_CONTROLLER_CONFIG, params.controller_config);
-  success &= getPropertyValueReverse(properties, CARTESIAN_PD_GAINS, params.pd_gains);
+  success &= getPropertyValueReverse(properties, CARTESIAN_PD_GAINS, pd_gains_msg);
+  convertCartesianPDGains(pd_gains_msg, params.pd_gains);
+
   success &= getPropertyValueReverse(properties, KINEMATIC_CHAIN_OFFSET_BASE_NAME, offset_base_name);
   success &= getPropertyValueReverse(properties, KINEMATIC_CHAIN_BASE_LINK, base_link);
   success &= getPropertyValueReverse(properties, KINEMATIC_CHAIN_EEF_LINK, eef_link);

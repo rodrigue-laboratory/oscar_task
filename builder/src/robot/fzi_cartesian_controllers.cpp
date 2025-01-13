@@ -12,28 +12,6 @@ namespace mimik {
 namespace task_builder {
 namespace fzi_cartesian_controllers {
 
-namespace {
-
-void convertCartesianPDGains(const ::mimik_task_msgs::CartesianPDGains& pd_gains_msg,
-                             std::array<cartesian_controller_base::PDGainsConfig, 6>& pd_gains)
-{
-  pd_gains[0].p = pd_gains_msg.trans_x.p;
-  pd_gains[0].d = pd_gains_msg.trans_x.d;
-  pd_gains[1].p = pd_gains_msg.trans_y.p;
-  pd_gains[1].d = pd_gains_msg.trans_y.d;
-  pd_gains[2].p = pd_gains_msg.trans_z.p;
-  pd_gains[2].d = pd_gains_msg.trans_z.d;
-
-  pd_gains[3].p = pd_gains_msg.rot_x.p;
-  pd_gains[3].d = pd_gains_msg.rot_x.d;
-  pd_gains[4].p = pd_gains_msg.rot_y.p;
-  pd_gains[4].d = pd_gains_msg.rot_y.d;
-  pd_gains[5].p = pd_gains_msg.rot_z.p;
-  pd_gains[5].d = pd_gains_msg.rot_z.d;
-}
-
-}  // namespace
-
 StateFeedbackTopics fillStateFeedbackTopics(const std::string& controller_name)
 {
   StateFeedbackTopics fillStateFeedbackTopics(const std::string& controller_name);
@@ -53,10 +31,7 @@ void startForceController(moveit::task_constructor::PropertyMap& pmap, const std
                           const Eigen::Isometry3d& offset_base, const Eigen::Isometry3d& eef_offset)
 {
   pmap.set(property_name::CONTROLLER_ID, controller_id);
-
-  std::array<cartesian_controller_base::PDGainsConfig, 6> pd_gains;
-  convertCartesianPDGains(cartesian_pd, pd_gains);
-  pmap.set(CARTESIAN_PD_GAINS, pd_gains);
+  pmap.set(CARTESIAN_PD_GAINS, cartesian_pd);
   pmap.set(CARTESIAN_CONTROLLER_CONFIG, controller_config);
 
   geometry_msgs::Pose offset_base_msg = tf2::toMsg(offset_base);
