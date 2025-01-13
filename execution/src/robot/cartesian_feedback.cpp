@@ -158,6 +158,9 @@ bool StartFeedback::loadMtcParameters(const moveit_task_constructor_msgs::SubTra
   success &= task_builder::getPropertyValueReverse(
       properties, task_builder::cartesian_feedback::CARTESIAN_START_WRENCH_TOPIC, params.wrench_topic_name);
 
+  if (!success)
+    return false;
+
   any_params = std::move(params);
 
   return true;
