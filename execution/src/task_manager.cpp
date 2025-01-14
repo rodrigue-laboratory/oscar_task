@@ -273,7 +273,7 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
         std::cout << "controller id = " << controller_id << std::endl;
 
         // store trajectory to be merged later
-        if (controller_id.compare(merge_controller_id) == 0)
+        if (controller_id.compare(merge_controller_id) == 0 && !queue_is_empty)
         {
           std::cout << "Merging ..." << std::endl;
           send_current_trajectory = false;
@@ -292,7 +292,7 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
           }
           else
           {
-            if (previous_controller_id.compare(controller_id) == 0 && !queue_is_empty)
+            if (previous_controller_id.compare(controller_id) == 0)
               continue;
           }
         }
