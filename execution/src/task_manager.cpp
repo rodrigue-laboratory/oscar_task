@@ -408,6 +408,7 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
     // stop criteria
     if (isSubTrajectoryQueueEmpty(id) && isExecuteParamsQueueEmpty(id))
     {
+      ROS_INFO_STREAM("Stop criteria triggered on pool id #" << id);
       break;
     }
     std::this_thread::sleep_for(std::chrono::milliseconds(10));
