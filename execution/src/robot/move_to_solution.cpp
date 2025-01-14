@@ -169,59 +169,58 @@ bool MoveToEndTrajectory::loadMtcParameters(const moveit_task_constructor_msgs::
 
     auto applicability_filter =
         std::make_unique<moveit::task_constructor::stages::PredicateFilter>("assert max distance", std::move(stage));
-    applicability_filter->setPredicate(
-        [max_distance, robot_model](const moveit::task_constructor::SolutionBase& s, std::string& comment) {
-          moveit_task_constructor_msgs::Solution solution;
+    applicability_filter->setPredicate([max_distance, robot_model](const moveit::task_constructor::SolutionBase& s,
+                                                                   std::string& comment) {
+      moveit_task_constructor_msgs::Solution solution;
 
-          s.toMsg(solution);
+      s.toMsg(solution);
 
-          if (!solution.sub_trajectory.empty() &&
-              !solution.sub_trajectory.begin()->trajectory.joint_trajectory.points.empty())
-          {
-            robot_state::RobotState rs_start(robot_model);
+      if (!solution.sub_trajectory.empty() &&
+          !solution.sub_trajectory.begin()->trajectory.joint_trajectory.points.empty())
+      {
+        robot_state::RobotState rs_start(robot_model);
 
-            bool rc = true;
+        bool rc = true;
 
-            rc &= moveit::core::robotStateMsgToRobotState(solution.start_scene.robot_state, rs_start);
+        rc &= moveit::core::robotStateMsgToRobotState(solution.start_scene.robot_state, rs_start);
 
-            if (!rc)
-            {
-              comment = "cannot create robot start state from scene robot msg";
-              ROS_ERROR_STREAM(comment);
-              return false;
-            }
+        if (!rc)
+        {
+          comment = "cannot create robot start state from scene robot msg";
+          ROS_ERROR_STREAM(comment);
+          return false;
+        }
 
-            robot_state::RobotState rs_end(rs_start);
+        robot_state::RobotState rs_end(rs_start);
 
-            rc &= moveit::core::jointTrajPointToRobotState(
-                solution.sub_trajectory.begin()->trajectory.joint_trajectory,
-                solution.sub_trajectory.begin()->trajectory.joint_trajectory.points.size() - 1, rs_end);
+        rc &= moveit::core::jointTrajPointToRobotState(
+            solution.sub_trajectory.begin()->trajectory.joint_trajectory,
+            solution.sub_trajectory.begin()->trajectory.joint_trajectory.points.size() - 1, rs_end);
 
-            if (!rc)
-            {
-              comment = "cannot create robot end state from joint trajectory msg";
-              ROS_ERROR_STREAM(comment);
-              return false;
-            }
+        if (!rc)
+        {
+          comment = "cannot create robot end state from joint trajectory msg";
+          ROS_ERROR_STREAM(comment);
+          return false;
+        }
 
-            rs_start.printStateInfo();
-            rs_end.printStateInfo();
+        rs_start.printStateInfo();
+        rs_end.printStateInfo();
 
-            double distance = rs_start.distance(rs_end);
-            ROS_INFO_STREAM("distance = " << distance);
+        double distance = rs_start.distance(rs_end);
+        ROS_INFO_STREAM("distance = " << distance);
 
-            if (distance > max_distance)
-            {
-              ROS_ERROR_STREAM("sum of joint distance between start and end trajectory does not respect max distance, "
-                               << distance << " > " << max_distance);
-              comment = "sum of joint distance between start and end trajectory does not respect max distance";
-              return false;
-            }
-            ROS_INFO_STREAM("sum of joint distance between start and end trajectory does not respect max distance, "
-                            << distance << " > " << max_distance);
-          }
-          return true;
-        });
+        if (distance > max_distance)
+        {
+          ROS_ERROR_STREAM("sum of joint distance between start and end trajectory does not respect max distance, "
+                           << distance << " > " << max_distance);
+          comment = "sum of joint distance between start and end trajectory does not respect max distance";
+          return false;
+        }
+        ROS_INFO_STREAM("sum of joint distance between start and end trajectory: " << distance << " < " << max_distance);
+      }
+      return true;
+    });
 
     task->add(std::move(applicability_filter));
   }
