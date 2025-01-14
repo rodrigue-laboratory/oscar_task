@@ -321,11 +321,12 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
           // fill std::any parameters
           bool success = execute_params->controller->loadMtcParameters(sub_trajectory, execute_params->planning_scene,
                                                                        execute_params->controller_any_params);
-          // if (!success)
-          // {
-          //   stopExecution(id);
-          //   break;
-          // }
+          if (!success)
+          {
+            ROS_ERROR_STREAM("Cannot load MTC parameters from " << execute_params->controller_id);
+            stopExecution(id);
+            break;
+          }
 
           {
             std::lock_guard<std::mutex> lock(mutex_execute_params_queues_[id]);
@@ -344,11 +345,13 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
           // fill std::any parameters
           bool success = execute_params->controller->loadMtcParameters(
               *sub_trajectory_ptr, execute_params->planning_scene, execute_params->controller_any_params);
-          // if (!success)
-          // {
-          //   stopExecution(id);
-          //   break;
-          // }
+          if (!success)
+          {
+            ROS_ERROR_STREAM("Cannot load MTC parameters from " << execute_params->controller_id);
+
+            stopExecution(id);
+            break;
+          }
 
           {
             std::lock_guard<std::mutex> lock(mutex_execute_params_queues_[id]);
