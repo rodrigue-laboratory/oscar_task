@@ -395,11 +395,14 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
 
       bool success = controller->runMtcSolution(any_params, *controller_manager_);
 
-      // if (!success)
-      // {
-      //   run_controller_worker_ = false;
-      //   break;
-      // }
+      if (!success)
+      {
+        ROS_ERROR_STREAM("Error when running controller: " << execute_params->controller_id);
+        ROS_ERROR_STREAM("Stopping execution pool id #" << id);
+
+        run_controller_workers_[id] = false;
+        break;
+      }
     }
 
     // stop criteria
