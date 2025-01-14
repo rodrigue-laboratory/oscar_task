@@ -1637,6 +1637,7 @@ int main(int argc, char** argv)
     stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
     stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
 
+    passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
     t.add(std::move(stage));
   }
 
