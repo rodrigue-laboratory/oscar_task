@@ -41,6 +41,7 @@ private:
     // const moveit_task_constructor_msgs::SubTrajectory* sub_trajectory;
     planning_scene::PlanningSceneConstPtr planning_scene;
     ControllerBasePtr controller;
+    std::string controller_id;
     std::any controller_any_params;
   };
 

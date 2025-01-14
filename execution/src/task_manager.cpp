@@ -313,6 +313,7 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
           // add to execute queue
           auto execute_params = std::make_shared<ExecuteParams>();
           execute_params->controller = merge_controller;
+          execute_params->controller_id = merge_controller_id;
           execute_params->planning_scene = merge_scene;
           auto sub_trajectory = mergeSubTrajectories(merge_subtrajectories);
           merge_subtrajectories.clear();
@@ -337,6 +338,7 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
           std::cout << "Sending current trajectory" << std::endl;
           auto execute_params = std::make_shared<ExecuteParams>();
           execute_params->controller = it->second;
+          execute_params->controller_id = it->first;
           execute_params->planning_scene = scene_ptr;
 
           // fill std::any parameters
@@ -384,6 +386,9 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
       auto& any_params = execute_params->controller_any_params;
 
       end_scene = scene;
+
+      ROS_INFO_STREAM("Running controller: " << execute_params->controller_id << " (pool id #" << id << ")");
+      ROS_INFO_STREAM("with param type: " << any_params.type().name());
 
       bool success = controller->runMtcSolution(any_params, *controller_manager_);
 
