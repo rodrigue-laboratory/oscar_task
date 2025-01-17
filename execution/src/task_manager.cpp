@@ -231,7 +231,6 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
   std::string merge_controller_id = "joint_position_controller";
   std::string previous_controller_id = "";
   bool queue_is_empty = false;
-  bool send_current_trajectory;
   std::atomic_bool merger_worker_is_idle = false;  // true = has consumed every sub_trajectory and scene queues and
                                                    // pushed the last execute_params to the queue
 
@@ -264,11 +263,12 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
         std::string controller_id;
         task_builder::getPropertyValueReverse(properties, task_builder::property_name::CONTROLLER_ID, controller_id);
 
-        if (controller_id.empty())
+        bool send_current_trajectory = false;
+        if (controller_id.empty() && merge_subtrajectories.empty())
           continue;
 
         auto it = controller_map_.find(controller_id);
-        if (it == controller_map_.end())
+        if (it == controller_map_.end() && !controller_id.empty())
         {
           ROS_ERROR_STREAM("Cannot find " << controller_id << ". Did you forget to add the subtask?");
           return false;
@@ -302,7 +302,8 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
         }
         else
         {
-          send_current_trajectory = true;
+          if (!controller_id.empty())
+            send_current_trajectory = true;
         }
 
         // update previous state
