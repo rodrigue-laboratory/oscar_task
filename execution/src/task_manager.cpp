@@ -232,12 +232,16 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
   std::string previous_controller_id = "";
   bool queue_is_empty = false;
   bool send_current_trajectory;
+  std::atomic_bool merger_worker_is_idle = false;  // true = has consumed every sub_trajectory and scene queues and
+                                                   // pushed the last execute_params to the queue
 
   std::thread trajectory_merger_worker{ [&]() {
     while (run_trajectory_merger_workers_[id])
     {
       while (!isSubTrajectoryQueueEmpty(id) && !isSceneQueueEmpty(id) && run_trajectory_merger_workers_[id])
       {
+        merger_worker_is_idle = false;
+
         // Retrieve SubTrajectory and PlanningScene from queue
         planning_scene::PlanningSceneConstPtr scene_ptr;
         const moveit_task_constructor_msgs::SubTrajectory* sub_trajectory_ptr;
@@ -360,6 +364,9 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
         }
       }
 
+      // idle mode, used for the stop criteria in the controller worker thread
+      merger_worker_is_idle = true;
+
       if (!run_trajectory_merger_workers_[id])
       {
         break;
@@ -406,7 +413,7 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
     }
 
     // stop criteria
-    if (isSubTrajectoryQueueEmpty(id) && isExecuteParamsQueueEmpty(id))
+    if (isSubTrajectoryQueueEmpty(id) && isExecuteParamsQueueEmpty(id) && merger_worker_is_idle)
     {
       ROS_INFO_STREAM("Stop criteria triggered on pool id #" << id);
       break;
