@@ -85,6 +85,7 @@ demo(alpha_protocol)
 demo(beta_protocol)
 demo(gamma_protocol)
 demo(grasp_ungrasp_stylus_open_close_thermocycler)
+demo(pick_colony)
 # demo(dispense_1uL_to_empty_well)
 
 install(DIRECTORY launch config
