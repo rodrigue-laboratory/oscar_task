@@ -52,8 +52,101 @@ sodf::ObjectPtr createNewportOpticalTableVH3660(const sodf::ObjectID& id, const 
 
         auto element = std::make_unique<elements::Insertion>(tf, 0.0);
 
-        if (!object->addElement(element_id, std::move(element)))
-          return nullptr;
+        // with calibration
+        if (tag == "GG8")
+        {
+          KDL::Frame frame;
+          frame.p = KDL::Vector(-0.241262, 0.420167 - 0.0254, 0.0);
+          frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+          auto tf = geometry::Transform(frame, "insert/" + tag + "/from", "root");
+
+          auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+          if (!object->addElement(tf.frameId(), std::move(element)))
+            return nullptr;
+        }
+        else if (tag == "GG12")
+        {
+          KDL::Frame frame;
+          frame.p = KDL::Vector(-0.241377, 0.318934 - 0.0254, 0.0);
+          frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+          auto tf = geometry::Transform(frame, "insert/" + tag + "/from", "root");
+
+          auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+          if (!object->addElement(tf.frameId(), std::move(element)))
+            return nullptr;
+        }
+        else if (tag == "LL22")
+        {
+          KDL::Frame frame;
+          frame.p = KDL::Vector(-0.368363, 0.064663 - 0.0254, 0.0);
+          frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+          auto tf = geometry::Transform(frame, "insert/" + tag + "/from", "root");
+
+          auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+          if (!object->addElement(tf.frameId(), std::move(element)))
+            return nullptr;
+        }
+        else if (tag == "JJ24")
+        {
+          KDL::Frame frame;
+          frame.p = KDL::Vector(-0.31789, 0.0136876 - 0.0254, 0.0);
+          frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+          auto tf = geometry::Transform(frame, "insert/" + tag + "/from", "root");
+
+          auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+          if (!object->addElement(tf.frameId(), std::move(element)))
+            return nullptr;
+        }
+        else if (tag == "V8")
+        {
+          KDL::Frame frame;
+          frame.p = KDL::Vector(0.0383489, 0.419425 - 0.0254, 0.0);
+          frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+          auto tf = geometry::Transform(frame, "insert/" + tag + "/from", "root");
+
+          auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+          if (!object->addElement(tf.frameId(), std::move(element)))
+            return nullptr;
+        }
+        else if (tag == "T12")
+        {
+          KDL::Frame frame;
+          frame.p = KDL::Vector(0.0889037, 0.318546 - 0.0254, 0.0);
+          frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+          auto tf = geometry::Transform(frame, "insert/" + tag + "/from", "root");
+
+          auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+          if (!object->addElement(tf.frameId(), std::move(element)))
+            return nullptr;
+        }
+        else if (tag == "EE17")
+        {
+          KDL::Frame frame;
+          frame.p = KDL::Vector(-0.190696, 0.190907 - 0.0254, 0.0);
+          frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+          auto tf = geometry::Transform(frame, "insert/" + tag + "/from", "root");
+
+          auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+          if (!object->addElement(tf.frameId(), std::move(element)))
+            return nullptr;
+        }
+        else if (tag == "II19")
+        {
+          KDL::Frame frame;
+          frame.p = KDL::Vector(-0.292296, 0.139831 - 0.0254, 0.0);
+          frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+          auto tf = geometry::Transform(frame, "insert/" + tag + "/from", "root");
+
+          auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+          if (!object->addElement(tf.frameId(), std::move(element)))
+            return nullptr;
+        }
+        // no calibration, theoretical
+        else
+        {
+          if (!object->addElement(element_id, std::move(element)))
+            return nullptr;
+        }
 
         frame.p.y(frame.p.y() - col_space);
       }
