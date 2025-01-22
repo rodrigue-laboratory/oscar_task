@@ -594,7 +594,7 @@ sodf::ObjectPtr createBioradThermocyclerT100Adapter(const sodf::ObjectID& id, co
   {
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
-    frame.p = KDL::Vector(0.0508, -0.024, 0.0);
+    frame.p = KDL::Vector(-0.024, 0.0508, 0.0);
 
     auto tf = geometry::Transform(frame, "insert/fit1/to", "root");
 
@@ -608,7 +608,7 @@ sodf::ObjectPtr createBioradThermocyclerT100Adapter(const sodf::ObjectID& id, co
   {
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
-    frame.p = KDL::Vector(-0.0508, -0.024, 0.0);
+    frame.p = KDL::Vector(-0.024, -0.0508, 0.0);
 
     auto tf = geometry::Transform(frame, "insert/fit2/to", "root");
 
@@ -646,6 +646,7 @@ sodf::ObjectPtr createBioradThermocyclerT100Adapter(const sodf::ObjectID& id, co
       return nullptr;
   }
 
+  object->init();
   return object;
 }
 
