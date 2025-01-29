@@ -136,7 +136,7 @@ sodf::ObjectPtr createSarstedtTip200(const sodf::ObjectID& id, const sodf::geome
   {
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
-    frame.p = KDL::Vector(0, 0, 0.0456);
+    frame.p = KDL::Vector(0, 0, 0.0458);
 
     // into
     auto tf1 = geometry::Transform(frame, "insert/head/top/into", "root");
