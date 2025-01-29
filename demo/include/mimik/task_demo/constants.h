@@ -11,6 +11,7 @@ namespace ROBOT_LINK {
 constexpr char BASE_LINK[] = "ur3_base_link";
 constexpr char PIPETTE_TCP_LINK[] = "pipette_tcp";
 constexpr char GRIPPER_TCP_LINK[] = "robotiq_2f140_tcp";
+constexpr char CAMERA_COLOR_OPTICAL_LINK[] = "camera_color_optical_frame";
 
 }  // namespace ROBOT_LINK
 
