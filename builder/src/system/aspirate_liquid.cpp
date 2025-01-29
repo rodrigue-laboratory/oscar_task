@@ -828,20 +828,20 @@ void AspirateLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
 
   to_element_offset = to_element_offset * to_offset;
 
-  setupInContact(container,             //
-                 monitoring_stage_ptr,  //
-                 solver,                //
-                 from,                  //
-                 from_element_offset,   //
-                 to,                    //
-                 to_element_offset,     //
-                 pre_approach,          //
-                 approach,              //
-                 pre_retreat,           //
-                 retreat,               //
-                 contact,               //
-                 volume,                //
-                 speed,                 //
+  setupInContact(container,                    //
+                 monitoring_stage_ptr,         //
+                 solver,                       //
+                 std::string(from_object_sv),  //
+                 from_element_offset,          //
+                 std::string(to_object_sv),    //
+                 to_element_offset,            //
+                 pre_approach,                 //
+                 approach,                     //
+                 pre_retreat,                  //
+                 retreat,                      //
+                 contact,                      //
+                 volume,                       //
+                 speed,                        //
                  back_and_forth);
 
   double si_volume = volume * 0.001;
@@ -1324,23 +1324,23 @@ void DispenseLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
 
   to_element_offset = to_element_offset * to_offset;
 
-  setupInContact(container,             //
-                 monitoring_stage_ptr,  //
-                 solver,                //
-                 from,                  //
-                 from_element_offset,   //
-                 to,                    //
-                 to_element_offset,     //
-                 pre_approach,          //
-                 approach,              //
-                 pre_retreat,           //
-                 retreat,               //
-                 contact,               //
-                 volume,                //
-                 speed,                 //
-                 mix_volume,            //
-                 mix_speed,             //
-                 mix_back_and_forth,    //
+  setupInContact(container,                    //
+                 monitoring_stage_ptr,         //
+                 solver,                       //
+                 std::string(from_object_sv),  //
+                 from_element_offset,          //
+                 std::string(to_object_sv),    //
+                 to_element_offset,            //
+                 pre_approach,                 //
+                 approach,                     //
+                 pre_retreat,                  //
+                 retreat,                      //
+                 contact,                      //
+                 volume,                       //
+                 speed,                        //
+                 mix_volume,                   //
+                 mix_speed,                    //
+                 mix_back_and_forth,           //
                  dispense_all);
 
   double si_volume = volume * 0.001;
@@ -1483,21 +1483,22 @@ void DispenseLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
     // force control
     to_element_offset = to_element_offset * to_offset;
     setupInContact(container,
-                   monitoring_stage_ptr,  //
-                   solver, std::string(from_object_sv),
-                   from_element_offset,        //
-                   std::string(to_object_sv),  //
-                   to_element_offset,          //
-                   pre_approach,               //
-                   approach,                   //
-                   pre_retreat,                //
-                   retreat,                    //
-                   contact,                    //
-                   volume,                     //
-                   speed,                      //
-                   mix_volume,                 //
-                   mix_speed,                  //
-                   mix_back_and_forth,         //
+                   monitoring_stage_ptr,         //
+                   solver,                       //
+                   std::string(from_object_sv),  //
+                   from_element_offset,          //
+                   std::string(to_object_sv),    //
+                   to_element_offset,            //
+                   pre_approach,                 //
+                   approach,                     //
+                   pre_retreat,                  //
+                   retreat,                      //
+                   contact,                      //
+                   volume,                       //
+                   speed,                        //
+                   mix_volume,                   //
+                   mix_speed,                    //
+                   mix_back_and_forth,           //
                    dispense_all);
   }
   else
