@@ -484,43 +484,48 @@ void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& cont
   /**
    * Insert Tip to Pipette
    */
-  if (parameters.insert_approach_contact == ApproachContactType::NO_CONTACT)
-  {
-    insert_.setupNoContact(container,                                //
-                           nullptr,                                  //
-                           solver,                                   //
-                           sodf_map,                                 //
-                           insert_from,                              //
-                           parameters.insert_from_offset,            //
-                           insert_to,                                //
-                           parameters.insert_to_offset,              //
-                           parameters.insert_distance.pre_approach,  //
-                           parameters.insert_distance.approach,      //
-                           parameters.insert_distance.pre_retreat,   //
-                           parameters.insert_distance.retreat);      //
-  }
-  else if (parameters.insert_approach_contact == ApproachContactType::WITH_CONTACT)
-  {
-    std::runtime_error("ApproachContactType::WITH_CONTACT not implemented");
-  }
-  else
-  {
-    std::runtime_error("ApproachContactType::ALTERNATE not implemented");
-  }
 
-  /**
-   * Move to First Stop Pipette
-   */
+  if (!insert_from.empty() && !insert_to.empty())
   {
-    auto stage = mimik::task_builder::pipette_p200::moveToFirstStop("move to 1st stop", pipette_id_.send_command,
-                                                                    volume_offset_1st_stop,
-                                                                    mimik::task_builder::pipette_p200::MAX_SPEED);
-    container.add(std::move(stage));
-  }
+    if (parameters.insert_approach_contact == ApproachContactType::NO_CONTACT)
+    {
+      insert_.setupNoContact(container,                                //
+                             nullptr,                                  //
+                             solver,                                   //
+                             sodf_map,                                 //
+                             insert_from,                              //
+                             parameters.insert_from_offset,            //
+                             insert_to,                                //
+                             parameters.insert_to_offset,              //
+                             parameters.insert_distance.pre_approach,  //
+                             parameters.insert_distance.approach,      //
+                             parameters.insert_distance.pre_retreat,   //
+                             parameters.insert_distance.retreat);      //
+    }
+    else if (parameters.insert_approach_contact == ApproachContactType::WITH_CONTACT)
+    {
+      std::runtime_error("ApproachContactType::WITH_CONTACT not implemented");
+    }
+    else
+    {
+      std::runtime_error("ApproachContactType::ALTERNATE not implemented");
+    }
 
+    /**
+     * Move to First Stop Pipette
+     */
+    {
+      auto stage = mimik::task_builder::pipette_p200::moveToFirstStop("move to 1st stop", pipette_id_.send_command,
+                                                                      volume_offset_1st_stop,
+                                                                      mimik::task_builder::pipette_p200::MAX_SPEED);
+      container.add(std::move(stage));
+    }
+  }
   /**
    * Aspirate
    */
+  if (!aspirate_from.empty() && !aspirate_to.empty())
+
   {
     double volume = aspirate_volume;
     double speed = aspirate_speed;
