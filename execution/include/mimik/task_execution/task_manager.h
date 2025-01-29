@@ -33,7 +33,8 @@ public:
   void addSolution(const moveit_task_constructor_msgs::Solution& solution, PoolID id);
   void addSubTrajectory(const moveit_task_constructor_msgs::SubTrajectory& sub_trajectory, PoolID id);
 
-  bool executeSolution(PoolID id, planning_scene::PlanningSceneConstPtr& end_scene);
+  bool executeSolution(PoolID id, planning_scene::PlanningSceneConstPtr& end_scene,
+                       const std::string& merge_controller_id = "", bool pause = false);
 
 private:
   struct ExecuteParams

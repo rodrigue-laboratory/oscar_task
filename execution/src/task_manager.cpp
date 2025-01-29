@@ -154,7 +154,8 @@ void TaskManager::stopExecution(PoolID id)
   run_controller_workers_[id] = false;
 }
 
-bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstPtr& end_scene)
+bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstPtr& end_scene,
+                                  const std::string& merge_controller_id, bool pause)
 {
   if (!initial_scenes_[id])
   {
@@ -228,7 +229,7 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
   planning_scene::PlanningSceneConstPtr merge_scene;
   ControllerBasePtr merge_controller;
 
-  std::string merge_controller_id = "joint_position_controller";
+  // std::string merge_controller_id = "joint_position_controller";
   std::string previous_controller_id = "";
   bool queue_is_empty = false;
   std::atomic_bool merger_worker_is_idle = false;  // true = has consumed every sub_trajectory and scene queues and
@@ -400,6 +401,12 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
 
       ROS_INFO_STREAM("Running controller: " << execute_params->controller_id << " (pool id #" << id << ")");
       ROS_INFO_STREAM("with param type: " << any_params.type().name());
+
+      if (pause)
+      {
+        std::cout << "Pausing system, press ENTER to continue..." << std::endl;
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+      }
 
       bool success = controller->runMtcSolution(any_params, *controller_manager_);
 
