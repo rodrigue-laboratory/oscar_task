@@ -1243,7 +1243,7 @@ void DispenseLiquid::setupNoContact(moveit::task_constructor::ContainerBase& con
                  mix_back_and_forth,           //
                  dispense_all);
 
-  element_container->addVolume(si_volume);
+  element_container->removeVolume(si_volume);
 }
 
 void DispenseLiquid::setupInContact(moveit::task_constructor::ContainerBase& container,             //
@@ -1344,7 +1344,7 @@ void DispenseLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
                  dispense_all);
 
   double si_volume = volume * 0.001;
-  element_container->addVolume(si_volume);
+  element_container->removeVolume(si_volume);
 }
 void DispenseLiquid::setupAlternate(moveit::task_constructor::ContainerBase& container,             //
                                     moveit::task_constructor::Stage* monitoring_stage_ptr,          //
@@ -1525,7 +1525,7 @@ void DispenseLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
                    dispense_all);
   }
 
-  element_container->addVolume(si_volume);
+  element_container->removeVolume(si_volume);
 }
 
 }  // namespace task_builder
