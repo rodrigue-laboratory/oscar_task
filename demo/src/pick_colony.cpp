@@ -801,6 +801,12 @@ int main(int argc, char** argv)
       rm.world.collision_objects.resize(1);
       rm.world.collision_objects[0].operation = moveit_msgs::CollisionObject::REMOVE;
       psi.applyPlanningScene(rm);
+
+      if (!psi.applyCollisionObjects(collision_objects))
+      {
+        ROS_ERROR_STREAM("Failed to add collision object to planning scene");
+        return -1;
+      }
     }
 
     ros::ServiceClient client = nh.serviceClient<moveit_msgs::GetPlanningScene>("get_planning_scene");
@@ -861,16 +867,14 @@ int main(int argc, char** argv)
     }
 
     {  // Add collision objects
-      auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("Add World");
+       // auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("Add World");
 
-      for (const auto& object : collision_objects)
-        stage->addObject(object);
+      // for (const auto& object : collision_objects)
+      //   stage->addObject(object);
 
-      t1.add(std::move(stage));
+      // t1.add(std::move(stage));
     }
   }
-  std::cout << "initial_state = " << std::endl;
-  initial_scene->getCurrentState().printStateInfo();
 
   // Construct MTC Task
   // ------------------
