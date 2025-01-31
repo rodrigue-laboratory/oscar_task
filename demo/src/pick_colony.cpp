@@ -1398,7 +1398,7 @@ int main(int argc, char** argv)
       .retreat = 0.1,
     },
 
-    .aspirate_approach_contact = mimik::task_builder::ApproachContactType::WITH_CONTACT,  //
+    .aspirate_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,  //
     .aspirate_contact_force = {
       .target_force = 5.5,
       .target_force_feedback = 4.5,
@@ -1414,12 +1414,12 @@ int main(int argc, char** argv)
     // dispense phase
     .dispense_distance = {
       .pre_approach = 0.1,
-      .approach = 0.015,
-      .pre_retreat = 0.015,
-      .retreat = 0.15,
+      .approach = 0.005,
+      .pre_retreat = 0.005,
+      .retreat = 0.1,
     },
 
-    .dispense_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,  //
+    .dispense_approach_contact = mimik::task_builder::ApproachContactType::WITH_CONTACT,  //
     .dispense_contact_force = {
       .target_force = 5.5,
       .target_force_feedback = 4.5,
@@ -1430,8 +1430,8 @@ int main(int argc, char** argv)
       .min_distance_above_bottom = 0.005,
     },
     .dispense_below_liquid_distance = 0.0,
-    .dispense_from_offset = sodf::RPY(0, sodf::toRadians(0), sodf::toRadians(0)).pretranslate(Eigen::Vector3d(0,0,0)),
-    .dispense_to_offset = sodf::RPY(-M_PI_2, 0, 0).pretranslate(Eigen::Vector3d(-0.0015,0,0)),
+    // .dispense_from_offset = sodf::RPY(0, sodf::toRadians(0), sodf::toRadians(0)).pretranslate(Eigen::Vector3d(0,0,0)),
+    // .dispense_to_offset = sodf::RPY(-M_PI_2, 0, 0).pretranslate(Eigen::Vector3d(-0.0015,0,0)),
 
     // eject phase
     .eject_distance = {
@@ -1468,7 +1468,9 @@ int main(int argc, char** argv)
     .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
     .aspirate_contact_force = {
       .target_force = 5.5,
+      .target_force_feedback = 4.5,
       .error_scale = 0.4,
+      .retreat_offset = 0.0005,
     },
     .aspirate_contact_criteria = {
       .min_distance_above_bottom = 0.005,
@@ -1486,8 +1488,10 @@ int main(int argc, char** argv)
     .dispense_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,  //
     .dispense_contact_force = {
       .target_force = 5.5,
+      .target_force_feedback = 4.5,
       .error_scale = 0.4,
-    },
+      .retreat_offset = 0.0005,
+  },
     .dispense_contact_criteria = {
       .min_distance_above_bottom = 0.005,
     },
@@ -1528,7 +1532,9 @@ int main(int argc, char** argv)
     .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
     .aspirate_contact_force = {
       .target_force = 5.5,
+      .target_force_feedback = 4.5,
       .error_scale = 0.4,
+      .retreat_offset = 0.0005,
     },
     .aspirate_contact_criteria = {
       .min_distance_above_bottom = 0.005,
@@ -1546,7 +1552,9 @@ int main(int argc, char** argv)
     .dispense_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,  //
     .dispense_contact_force = {
       .target_force = 5.5,
+      .target_force_feedback = 4.5,
       .error_scale = 0.4,
+      .retreat_offset = 0.0005,
     },
     .dispense_contact_criteria = {
       .min_distance_above_bottom = 0.005,
