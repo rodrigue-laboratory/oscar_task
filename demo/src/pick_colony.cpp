@@ -1574,10 +1574,10 @@ int main(int argc, char** argv)
     auto stage = cartesian_feedback::stopFeedback("stop cartesian feedback", feedback_id.stop);
     t1.add(std::move(stage));
   }
-  // {
-  //   auto stage = pipette_p200::ejectTip("eject tip", pipette_id.send_command, 0.01);
-  //   t.add(std::move(stage));
-  // }
+  {
+    auto stage = pipette_p200::ejectTip("eject tip", pipette_id.send_command, 0.01);
+    t1.add(std::move(stage));
+  }
 
   {
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("move to start state", joint_interpolation);
@@ -2047,6 +2047,16 @@ int main(int argc, char** argv)
     }
 
     /**
+     * Move to First Stop Pipette
+     */
+    {
+      auto stage = mimik::task_builder::pipette_p200::moveToFirstStop("move to 1st stop", pipette_id.send_command,
+                                                                      volume_offset_1st_stop,
+                                                                      mimik::task_builder::pipette_p200::MAX_SPEED);
+      t2.add(std::move(stage));
+    }
+
+    /**
      * Pick Colony 1..6
      */
     double distance_offset = 0.001;
@@ -2094,22 +2104,22 @@ int main(int argc, char** argv)
       if (trans_index == 0)
       {
         pre_approach_distance = 0.12;
-        approach_distance = 0.002;
-        pre_retreat_distance = 0.002;
+        approach_distance = 0.003;
+        pre_retreat_distance = 0.003;
         retreat_distance = 0.01;
       }
       else if (trans_index == translation_offsets.size() - 1)
       {
         pre_approach_distance = 0.01;
-        approach_distance = 0.002;
-        pre_retreat_distance = 0.002;
+        approach_distance = 0.003;
+        pre_retreat_distance = 0.003;
         retreat_distance = 0.12;
       }
       else
       {
         pre_approach_distance = 0.01;
-        approach_distance = 0.002;
-        pre_retreat_distance = 0.002;
+        approach_distance = 0.003;
+        pre_retreat_distance = 0.003;
         retreat_distance = 0.01;
       }
 
@@ -2150,9 +2160,19 @@ int main(int argc, char** argv)
         element_frame.translation() =
             Eigen::Vector3d(0, 0, 0);  // remove translation, already contained in the colony offset
 
-        to_frame_offset.translate(Eigen::Vector3d(0, 0, 0.0005));
+        // to_frame_offset.translate(Eigen::Vector3d(0, 0, 0.0005));
+        ROS_WARN_STREAM("to_frame_offset1 (wrt. petri) =\n" << to_frame_offset.matrix());
         to_frame_offset = to_frame_offset * element_frame;
       }
+
+      ROS_WARN_STREAM("from_frame_offset (wrt. pipette_tcp) =\n" << from_frame_offset.matrix());
+      ROS_WARN_STREAM("to_frame_offset2 (wrt. petri) =\n" << to_frame_offset.matrix());
+
+      // Apply offset o 2.27mm + 1mm to enter it
+      {
+        to_frame_offset.pretranslate(Eigen::Vector3d(0, 0, -0.00227 - 0.001));
+      }
+      ROS_WARN_STREAM("to_frame_offset3 (wrt. petri) =\n" << to_frame_offset.matrix());
 
       // std::cout << "from_frame_offset:\n" << from_frame_offset.matrix() << std::endl;
       // std::cout << "to_frame_offset:\n" << to_frame_offset.matrix() << std::endl;
@@ -2191,19 +2211,22 @@ int main(int argc, char** argv)
                                      sodf_map,                                              //
                                      "",                                                    // insert_from
                                      "",                                                    // insert_to
-                                     "tip_D" + std::to_string(i + 1) + "/insert/tip/into",  // aspirate_from
-                                     "pcr/container/G" + std::to_string(i + 1),             // aspirate_to
-                                     "",                                                    // dispense_from
-                                     "",                                                    // dispense_to
+                                     "",                                                    // aspirate_from
+                                     "",                                                    // aspirate_to
+                                     "tip_D" + std::to_string(i + 1) + "/insert/tip/into",  // dispense_from
+                                     "pcr/container/G" + std::to_string(i + 1),             // dispense_to
                                      "tip_D" + std::to_string(i + 1) + "/insert/tip/into",  // eject_from
                                      "tip_bin/top",                                         // eject_to
-                                     0.0,                                                   // volume_offset_1st_stop
-                                     10.0e-06,                                              // volume
-                                     0.015,                                                 // speed
-                                     10.0e-06,                                              // mix volume
-                                     0.015,                                                 // mix speed
-                                     5,                                                     // mix back and forth
-                                     pipette_seq_petri_to_thermo);                          // params
+                                     volume_offset_1st_stop,                                // volume_offset_1st_stop
+                                     0.0,                                                   // aspirate_volume
+                                     0.0,                                                   // aspirate_speed
+                                     0,                             // aspirate_mix_back_and_forth
+                                     10.0e-06,                      // dispense volume
+                                     0.005,                         // dispense_speed
+                                     10.0e-06,                      // dispense_mix volume
+                                     0.005,                         // dispense_mix speed
+                                     10,                            // dispense_mix_back_and_forth
+                                     pipette_seq_petri_to_thermo);  // params
     }
   }
 
