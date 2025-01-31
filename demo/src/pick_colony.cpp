@@ -2026,7 +2026,7 @@ int main(int argc, char** argv)
     t2.add(std::move(stage));
   }
 
-  for (std::size_t i = 0; i < 6; ++i)
+  for (std::size_t i = 0; i < 5; ++i)
   {
     /**
      * Insert Tip
@@ -2188,7 +2188,7 @@ int main(int argc, char** argv)
     }
 
     /**
-     * Place Colony in R_1..R_6
+     * Place Colony in R_1..R_5
      */
     {
       forward_pipette_sequence.setup(*t2.stages(),                                          //
@@ -2511,10 +2511,10 @@ int main(int argc, char** argv)
   }
 
   /**
-   * Pipette 25 uL from sucrose loading dye to R_1..6
+   * Pipette 25 uL from sucrose loading dye to R_1..5
    */
   {
-    for (std::size_t i = 0; i < 6; ++i)
+    for (std::size_t i = 0; i < 5; ++i)
     {
       forward_pipette_sequence.setup(*t2.stages(),                                               //
                                      pilz_planner_lin,                                           //
@@ -2535,7 +2535,7 @@ int main(int argc, char** argv)
   }
 
   /**
-   * Put ladder + R_1..6 to electrophoresis Gel
+   * Put ladder + R_1..5 to electrophoresis Gel
    */
   {
     forward_pipette_sequence.setup(*t2.stages(),                    //
