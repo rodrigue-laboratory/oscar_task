@@ -1623,11 +1623,6 @@ int main(int argc, char** argv)
       throw std::runtime_error("");
     }
 
-    // TODO remove this, only used for petri with no gel
-    {
-      gel_height = 0;
-    }
-
     ROS_INFO_STREAM("gel height = " << gel_height);
 
     auto pose = sodf::getRootToElementFrameEigen(sodf_map, goal.header.frame_id, "container");
