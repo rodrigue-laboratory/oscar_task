@@ -495,15 +495,38 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
         stage->properties().fillMsgs(stage_msg.properties);
       }
 
-      /// aspirate
+      /// Pipette Command (can be a stage or a serial container
       {
-        // Serialize stage
-        serial_msg.stages.emplace_back();
-        auto& stage_msg = serial_msg.stages.back();
-        stage_msg.id = 1;
-        stage_msg.name = pipette_command_stage->name();
+        auto container = dynamic_cast<moveit::task_constructor::ContainerBase*>(pipette_command_stage.get());
 
-        pipette_command_stage->properties().fillMsgs(stage_msg.properties);
+        if (container)
+        {
+          // container
+          auto stage_cb = [&serial_msg](const moveit::task_constructor::Stage& stage, unsigned int) {
+            serial_msg.stages.emplace_back();
+
+            auto& stage_msg = serial_msg.stages.back();
+            stage_msg.id = 1;
+            stage_msg.name = stage.name();
+            stage.properties().fillMsgs(stage_msg.properties);
+            std::cout << stage.name() << std::endl;
+            return true;
+          };
+
+          container->traverseChildren(stage_cb);
+
+          // container
+        }
+        else
+        {
+          // is a stage
+          serial_msg.stages.emplace_back();
+          auto& stage_msg = serial_msg.stages.back();
+          stage_msg.id = 1;
+          stage_msg.name = pipette_command_stage->name();
+
+          pipette_command_stage->properties().fillMsgs(stage_msg.properties);
+        }
       }
 
       /// Move Relative upwards by pre_retreat distance
