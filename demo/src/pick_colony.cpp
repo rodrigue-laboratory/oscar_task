@@ -2328,8 +2328,12 @@ int main(int argc, char** argv)
     std::string from = "stylus/insert/tip/into";
     std::string to = "thermocycler/touchscreen/center";
 
+    // calibrate wrt touchscreen
+    Eigen::Isometry3d from_offset = Eigen::Isometry3d::Identity();
+    from_offset.pretranslate(Eigen::Vector3d(0, -0.0008, -0.0021));
+
     Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
-    to_offset.translate(Eigen::Vector3d(0.01, 0, 0));
+    to_offset.translate(Eigen::Vector3d(0.005, 0, 0));
 
     double approach = 0.02;
     double retreat = 0.02;
@@ -2348,6 +2352,7 @@ int main(int argc, char** argv)
                                               pilz_planner_lin,  //
                                               sodf_map,          //
                                               from,              //
+                                              from_offset,       //
                                               to,                //
                                               to_offset,         //
                                               end_state,         //
@@ -2369,6 +2374,10 @@ int main(int argc, char** argv)
   {
     std::string from = "stylus/insert/tip/into";
     std::string to = "thermocycler/touchscreen/center";
+
+    // calibrate wrt touchscreen
+    Eigen::Isometry3d from_offset = Eigen::Isometry3d::Identity();
+    from_offset.pretranslate(Eigen::Vector3d(0, -0.0008, -0.0021));
 
     Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
     to_offset.translate(Eigen::Vector3d(0.005, 0, 0));
@@ -2392,6 +2401,7 @@ int main(int argc, char** argv)
                                               pilz_planner_lin,  //
                                               sodf_map,          //
                                               from,              //
+                                              from_offset,       //
                                               to,                //
                                               to_offset,         //
                                               end_state,         //
