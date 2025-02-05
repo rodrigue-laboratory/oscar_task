@@ -404,6 +404,8 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
     auto stage =
         std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>("allow collision (post approach)");
     stage->allowCollisions(to_token, from_token, true);
+    stage->allowCollisions("thermocycler", from_token, true);
+    stage->allowCollisions("tube_rack", from_token, true);
 
     pre_approach_wrapper->insertStageAfter(std::move(stage));
   }
@@ -570,6 +572,8 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
       auto stage = std::make_unique<moveit::task_constructor::stages::ModifyPlanningScene>(
           "disallow collision (post pre-retreat)");
       stage->allowCollisions(to_token, from_token, false);
+      stage->allowCollisions("thermocycler", from_token, false);
+      stage->allowCollisions("tube_rack", from_token, false);
 
       retreat_wrapper->insertStageBefore(std::move(stage));
     }
