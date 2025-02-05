@@ -130,7 +130,7 @@ sodf::ObjectPtr createUdeSAluminumTubeRack(const sodf::ObjectID& id, const sodf:
 
     auto tf = geometry::Transform(frame, "mesh", "root");
     std::string url =
-        "package://mimik_description/meshes/udes/aluminium_tube_rack/collision/aluminum_bloc_tube_coarse.stl";
+        "package://mimik_description/meshes/udes/aluminium_tube_rack/collision/aluminum_bloc_tube_coarse_3k.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
@@ -143,7 +143,7 @@ sodf::ObjectPtr createUdeSAluminumTubeRack(const sodf::ObjectID& id, const sodf:
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
 
-    auto tf = geometry::Transform(frame, "insert/into", "root");
+    auto tf = geometry::Transform(frame, "insert/frame/into", "root");
     std::string element_id = tf.frameId();
 
     auto element = std::make_unique<elements::Insertion>(tf, 0.0);
@@ -152,17 +152,70 @@ sodf::ObjectPtr createUdeSAluminumTubeRack(const sodf::ObjectID& id, const sodf:
       return nullptr;
   }
 
-  // Element -> Container 1.7mL
+  // Element -> Insertion Fit1
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
+    frame.p = KDL::Vector(-0.05497195, 0.0254, 0.0);
+
+    auto tf = geometry::Transform(frame, "insert/fit1/into", "root");
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(tf.frameId(), std::move(element)))
+      return nullptr;
+  }
+  // Element -> Insertion Fit2
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
+    frame.p = KDL::Vector(-0.05497195, -0.0254, 0.0);
+
+    auto tf = geometry::Transform(frame, "insert/fit2/into", "root");
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(tf.frameId(), std::move(element)))
+      return nullptr;
+  }
+  // Element -> Insertion Fit3
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
+    frame.p = KDL::Vector(0.04662805, 0.0254, 0.0);
+
+    auto tf = geometry::Transform(frame, "insert/fit3/into", "root");
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(tf.frameId(), std::move(element)))
+      return nullptr;
+  }
+  // Element -> Insertion Fit4
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
+    frame.p = KDL::Vector(0.04662805, -0.0254, 0.0);
+
+    auto tf = geometry::Transform(frame, "insert/fit4/into", "root");
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(tf.frameId(), std::move(element)))
+      return nullptr;
+  }
+
+  // Element A1-5 to K1-5 excluding B-D-F-H-J -> Container 1.7mL
   {
     std::vector<geometry::BaseVolumePtr> shape;
-    shape.push_back(std::make_shared<geometry::CylinderVolume>(0.011, 0.03175));
+    shape.push_back(std::make_shared<geometry::CylinderVolume>(0.0111125 / 2.0, 0.0317611));
 
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
-    frame.p = KDL::Vector(0.056178, 0.041402, 0.003175);
+    frame.p = KDL::Vector(0.05617845, 0.041402, 0.00316387);
 
-    std::vector<double> col_spaces = { 0.02035, 0.020351, 0.02035, 0.020351, 0 };
-    double row_space = 0.020116;
+    std::vector<double> col_spaces = { 0.020701, 0.020701, 0.020, 0.020, 0 };
+    double row_space = 0.0201168;
 
     char row_name = 'A';
     for (std::size_t row = 1; row < 7; ++row)
@@ -187,14 +240,14 @@ sodf::ObjectPtr createUdeSAluminumTubeRack(const sodf::ObjectID& id, const sodf:
       frame.p.x(frame.p.x() - row_space);
     }
   }
-  // Element -> Container 200uL
+  // Element B1-4 to J1-4 excluding A-C-E-G-I -> Container 200uL
   {
     std::vector<geometry::BaseVolumePtr> shape;
-    shape.push_back(std::make_shared<geometry::CylinderVolume>(0.00625, 0.02813));
+    shape.push_back(std::make_shared<geometry::CylinderVolume>(0.00635 / 2.0, 0.01549673));
 
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
-    frame.p = KDL::Vector(0.04612005000, 0.03105150000, 0.021336);
+    frame.p = KDL::Vector(0.04612005000, 0.03105150000, 0.019428);
 
     double col_space = 0.01998980000;
     double row_space = 0.02062480000;
@@ -223,6 +276,33 @@ sodf::ObjectPtr createUdeSAluminumTubeRack(const sodf::ObjectID& id, const sodf:
     }
   }
 
+  // Element L1 to L8 -> Container 200uL
+  {
+    std::vector<geometry::BaseVolumePtr> shape;
+    shape.push_back(std::make_shared<geometry::CylinderVolume>(0.00635 / 2.0, 0.01549673));
+
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+    frame.p = KDL::Vector(-0.0585597, 0.0315, 0.019428);
+
+    double col_space = 0.009;
+
+    char row_name = 'L';
+    for (std::size_t col = 1; col < 9; ++col)
+    {
+      std::string tag = row_name + std::to_string(col);
+      auto tf = geometry::Transform(frame, "container/" + tag, "root");
+      std::string element_id = tf.frameId();
+
+      auto element = std::make_unique<elements::Container>(shape, tf);
+
+      if (!object->addElement(element_id, std::move(element)))
+        return nullptr;
+
+      frame.p.y(frame.p.y() - col_space);
+    }
+  }
+
   object->init();
   return object;
 }
@@ -235,7 +315,7 @@ sodf::ObjectPtr createUdeSAluminumTubeRackAdapter(const sodf::ObjectID& id, cons
     KDL::Frame frame;
 
     auto tf = geometry::Transform(frame, "mesh", "root");
-    std::string url = "package://mimik_description/meshes/mimik/udes_aluminium_tube_rack_adapter/collision/44.stl";
+    std::string url = "package://mimik_description/meshes/mimik/udes_aluminium_tube_rack_adapter/collision/500.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
@@ -262,7 +342,7 @@ sodf::ObjectPtr createUdeSAluminumTubeRackAdapter(const sodf::ObjectID& id, cons
   {
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
-    frame.p = KDL::Vector(-0.127, 0.0254, 0.0);
+    frame.p = KDL::Vector(-0.1016, 0.0254, 0.0);
 
     auto tf = geometry::Transform(frame, "insert/fit1/into", "root");
 
@@ -275,11 +355,90 @@ sodf::ObjectPtr createUdeSAluminumTubeRackAdapter(const sodf::ObjectID& id, cons
   {
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
-    frame.p = KDL::Vector(0.127, -0.0254, 0.0);
+    frame.p = KDL::Vector(-0.1016, -0.0254, 0.0);
 
     auto tf = geometry::Transform(frame, "insert/fit2/into", "root");
 
     auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(tf.frameId(), std::move(element)))
+      return nullptr;
+  }
+  // Element -> Insertion Fit3
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
+    frame.p = KDL::Vector(0.1016, 0.0254, 0.0);
+
+    auto tf = geometry::Transform(frame, "insert/fit3/into", "root");
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(tf.frameId(), std::move(element)))
+      return nullptr;
+  }
+  // Element -> Insertion Fit4
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
+    frame.p = KDL::Vector(0.1016, -0.0254, 0.0);
+
+    auto tf = geometry::Transform(frame, "insert/fit4/into", "root");
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.0);
+
+    if (!object->addElement(tf.frameId(), std::move(element)))
+      return nullptr;
+  }
+
+  // Element -> Insertion Fit1 Aluminium Bloc
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
+    frame.p = KDL::Vector(-0.0508, 0.0254, 0.005);
+
+    auto tf = geometry::Transform(frame, "insert/tube-rack/fit1/from", "root");
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.008);
+
+    if (!object->addElement(tf.frameId(), std::move(element)))
+      return nullptr;
+  }
+  // Element -> Insertion Fit2 Aluminium Bloc
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
+    frame.p = KDL::Vector(-0.0508, -0.0254, 0.005);
+
+    auto tf = geometry::Transform(frame, "insert/tube-rack/fit2/from", "root");
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.008);
+
+    if (!object->addElement(tf.frameId(), std::move(element)))
+      return nullptr;
+  }
+  // Element -> Insertion Fit3 Aluminium Bloc
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
+    frame.p = KDL::Vector(0.0508, 0.0254, 0.005);
+
+    auto tf = geometry::Transform(frame, "insert/tube-rack/fit3/from", "root");
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.008);
+
+    if (!object->addElement(tf.frameId(), std::move(element)))
+      return nullptr;
+  }
+  // Element -> Insertion Fit4 Aluminium Bloc
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
+    frame.p = KDL::Vector(0.0508, -0.0254, 0.005);
+
+    auto tf = geometry::Transform(frame, "insert/tube-rack/fit4/from", "root");
+
+    auto element = std::make_unique<elements::Insertion>(tf, 0.008);
 
     if (!object->addElement(tf.frameId(), std::move(element)))
       return nullptr;
