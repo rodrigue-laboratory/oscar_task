@@ -275,7 +275,12 @@ bool MoveToEndTrajectory::run(moveit::task_constructor::TaskPtr task, planning_s
   // moveit_msgs::PlanningSceneComponents::OBJECT_COLORS;
 
   if (client_.call(req, res))
+  {
+    // add attached collision objects
+    // TODO get from service GetPlanningScene with component: ROBOT_STATE_ATTACHED_OBJECTS
+    planning_scene->getAttachedCollisionObjectMsgs(res.scene.robot_state.attached_collision_objects);
     planning_scene->setCurrentState(res.scene.robot_state);
+  }
   else
   {
     ROS_ERROR("Failed to acquire current PlanningScene");
