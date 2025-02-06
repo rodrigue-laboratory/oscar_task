@@ -636,8 +636,10 @@ void AspirateLiquid::setupNoContact(moveit::task_constructor::ContainerBase& con
                                     double speed,                                                   //
                                     std::size_t back_and_forth)
 {
+  std::size_t up_down = (back_and_forth == 0) ? 0 : back_and_forth * 2 + 1;
+
   auto post_approach_stage =
-      pipette_p200::aspirateVolume("aspirate_liquid", pipette_id_.send_command, volume, speed, back_and_forth * 2 + 1);
+      pipette_p200::aspirateVolume("aspirate_liquid", pipette_id_.send_command, volume, speed, up_down);
 
   AspirateDispenseBase::setupNoContact(container,                       //
                                        monitoring_stage_ptr,            //
@@ -800,8 +802,9 @@ void AspirateLiquid::setupInContact(moveit::task_constructor::ContainerBase& con
                                     std::size_t back_and_forth)
 
 {
+  std::size_t up_down = (back_and_forth == 0) ? 0 : back_and_forth * 2 + 1;
   auto post_approach_stage =
-      pipette_p200::aspirateVolume("aspirate_liquid", pipette_id_.send_command, volume, speed, back_and_forth * 2 + 1);
+      pipette_p200::aspirateVolume("aspirate_liquid", pipette_id_.send_command, volume, speed, up_down);
 
   AspirateDispenseBase::setupInContact(container,                       //
                                        monitoring_stage_ptr,            //
