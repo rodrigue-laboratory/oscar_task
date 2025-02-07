@@ -3153,7 +3153,7 @@ int main(int argc, char** argv)
                                      25.0e-06,                     // dispense volume
                                      0.001,                        // dispense speed
                                      10.0e-06,                     // mix dispense volume
-                                     0.001,                        // mix dispense speed
+                                     0.005,                        // mix dispense speed
                                      5,                            // mix dispense back and forth
                                      pipette_seq_tube_to_thermo);  // params
     }
