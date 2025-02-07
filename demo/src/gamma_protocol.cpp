@@ -1811,6 +1811,11 @@ int main(int argc, char** argv)
                                    volume_offset_1st_stop,         // volume_offset_1st_stop
                                    6.0e-06,                        // volume,
                                    0.001,                          // speed,
+                                   6.0e-06,                        // volume,
+                                   0.001,                          // speed,
+                                   50.0e-06,                       // dispense mix volume
+                                   0.005,                          // dispense mix speed,
+                                   5,                              // dispense mix back and forth
                                    pipette_seq_on_thermo);         // params
   }
 
