@@ -736,6 +736,8 @@ int main(int argc, char** argv)
   // Task Manager
   auto task_manager = createTaskManager(nh);
 
+  std::string merge_controller_id = "joint_position_controller";
+
   // Camera
   // mimik::vision::RealSenseCamera rs(nh, "/camera");
   // if (!simulation)
@@ -2153,7 +2155,7 @@ int main(int argc, char** argv)
             << std::endl;
 
   start = std::chrono::high_resolution_clock::now();
-  task_manager->executeSolution(pool_id, end_scene);
+  task_manager->executeSolution(pool_id, end_scene, merge_controller_id);
   stop = std::chrono::high_resolution_clock::now();
   std::cout << "executeSolution = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count()
             << std::endl;
@@ -3602,7 +3604,7 @@ int main(int argc, char** argv)
             << std::endl;
 
   start = std::chrono::high_resolution_clock::now();
-  task_manager->executeSolution(pool_id, end_scene2);
+  task_manager->executeSolution(pool_id, end_scene2, merge_controller_id);
   stop = std::chrono::high_resolution_clock::now();
   std::cout << "executeSolution = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count()
             << std::endl;
