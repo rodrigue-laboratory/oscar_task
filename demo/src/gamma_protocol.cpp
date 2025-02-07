@@ -2975,7 +2975,7 @@ int main(int argc, char** argv)
    * Wait for a time period
    */
   {
-    // mimik::task_builder::timeout::setTimeout(*t2.stages(), CONTROLLER_ID::TIMEOUT, 9300);
+    mimik::task_builder::timeout::setTimeout(*t2.stages(), CONTROLLER_ID::TIMEOUT, 10800);
   }
 
   // /**
