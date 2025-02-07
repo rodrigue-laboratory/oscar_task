@@ -2801,6 +2801,75 @@ int main(int argc, char** argv)
   }
 
   /**
+   * Grasp Petri Lid
+   */
+  {
+    std::string from = ROBOT_LINK::GRIPPER_TCP_LINK;
+    std::string to = "petri_lid/grasp/head";
+
+    auto to_offset = sodf::RPY(M_PI, 0, 0);
+    to_offset.translate(Eigen::Vector3d(0.0044 / 2.0, 0, 0));
+
+    double approach = 0.06;
+    double retreat = 0.06;
+
+    double grasp_speed = 0.03;
+    double grasp_force_scaling = 0.0;
+
+    grasp_object.setupNoContact(*t2.stages(),          //
+                                pilz_planner_lin,      //
+                                sodf_map,              //
+                                from,                  //
+                                to,                    //
+                                to_offset,             //
+                                approach,              //
+                                retreat,               //
+                                grasp_speed,           //
+                                grasp_force_scaling);  //
+  }
+
+  /**
+   * Replace Petri Lid
+   */
+  {
+    std::string from = "petri_lid/insert/base/into";
+    std::string to = "petri/insert/lid/from";
+
+    auto to_offset = sodf::RPY(0, 0, 0);
+    to_offset.pretranslate(Eigen::Vector3d(0, 0, 0));
+
+    double pre_insert = 0.06;
+    double insert = 0.015;
+    double pre_retreat = insert;
+    double retreat = 0.18;
+
+    // double target_force = 5;
+    // double error_scaling = 0.2;
+
+    ungrasp_release_object.setupNoContact(*t2.stages(),                   //
+                                          pilz_planner_lin,               //
+                                          sodf_map,                       //
+                                          from,                           //
+                                          Eigen::Isometry3d::Identity(),  //
+                                          to,                             //
+                                          to_offset,                      //
+                                          pre_insert,                     //
+                                          insert,                         //
+                                          pre_retreat,                    //
+                                          retreat,                        //
+                                          0.0924 + 0.02,                  //
+                                          0.03);                          //
+  }
+
+  // /**
+  //  * Open Gripper (Full)
+  //  */
+  // {
+  //   mimik::task_builder::robotiq::gripper_2f140::openGripper(
+  //       *t2.stages(), gripper_id.send_command, mimik::task_builder::robotiq::gripper_2f140::MAX_SPEED, 0.0);
+  // }
+
+  /**
    * Close Thermocycler
    */
   {
