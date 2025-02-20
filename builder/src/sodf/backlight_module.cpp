@@ -32,7 +32,7 @@ sodf::ObjectPtr createMimikBacklightModuleBase(const sodf::ObjectID& id, const s
     frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
     frame.p = KDL::Vector(-0.0508, 0.0254, 0.0);
 
-    auto tf = geometry::Transform(frame, "insert/fit1/to", "root");
+    auto tf = geometry::Transform(frame, "insert/fit1/into", "root");
 
     auto element = std::make_unique<elements::Insertion>(tf, 0.0);
 
@@ -46,7 +46,7 @@ sodf::ObjectPtr createMimikBacklightModuleBase(const sodf::ObjectID& id, const s
     frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
     frame.p = KDL::Vector(-0.0508, -0.0254, 0.0);
 
-    auto tf = geometry::Transform(frame, "insert/fit2/to", "root");
+    auto tf = geometry::Transform(frame, "insert/fit2/into", "root");
 
     auto element = std::make_unique<elements::Insertion>(tf, 0.0);
 
@@ -60,7 +60,7 @@ sodf::ObjectPtr createMimikBacklightModuleBase(const sodf::ObjectID& id, const s
     frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
     frame.p = KDL::Vector(0.0508, 0.0254, 0.0);
 
-    auto tf = geometry::Transform(frame, "insert/fit3/to", "root");
+    auto tf = geometry::Transform(frame, "insert/fit3/into", "root");
 
     auto element = std::make_unique<elements::Insertion>(tf, 0.0);
 
@@ -74,7 +74,7 @@ sodf::ObjectPtr createMimikBacklightModuleBase(const sodf::ObjectID& id, const s
     frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
     frame.p = KDL::Vector(0.0508, -0.0254, 0.0);
 
-    auto tf = geometry::Transform(frame, "insert/fit4/to", "root");
+    auto tf = geometry::Transform(frame, "insert/fit4/into", "root");
 
     auto element = std::make_unique<elements::Insertion>(tf, 0.0);
 

@@ -289,7 +289,8 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(M_PI, 0, 0);
 
-    auto tf = sodf::geometry::Transform(frame, "spreader_adapter/insert/fit1/to", "newport_tabletop/insert/NN28/from");
+    auto tf =
+        sodf::geometry::Transform(frame, "spreader_adapter/insert/fit1/into", "newport_tabletop/insert/NN28/from");
 
     spreader_adapter = createUdeSSpreaderAdapter("spreader_adapter", tf);
     object_map.emplace(spreader_adapter->id(), spreader_adapter);
@@ -318,7 +319,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     frame.M = KDL::Rotation::RPY(0, 0, 0);
 
     auto tf =
-        sodf::geometry::Transform(frame, "petri_control_adapter/insert/fit1/to", "newport_tabletop/insert/JJ31/from");
+        sodf::geometry::Transform(frame, "petri_control_adapter/insert/fit1/into", "newport_tabletop/insert/JJ31/from");
 
     petri_control_adapter = createSarstedtPetriDishAdapter("petri_control_adapter", tf);
     object_map.emplace(petri_control_adapter->id(), petri_control_adapter);
@@ -354,7 +355,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, 0, 0);
 
-    auto tf = sodf::geometry::Transform(frame, "petri_lid_control_adapter/insert/fit1/to",
+    auto tf = sodf::geometry::Transform(frame, "petri_lid_control_adapter/insert/fit1/into",
                                         "newport_tabletop/insert/JJ36/from");
 
     petri_lid_control_adapter = createSarstedtPetriDishLidAdapter("petri_lid_control_adapter", tf);
@@ -380,8 +381,8 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, 0, 0);
 
-    auto tf =
-        sodf::geometry::Transform(frame, "petri_transform_adapter/insert/fit1/to", "newport_tabletop/insert/OO31/from");
+    auto tf = sodf::geometry::Transform(frame, "petri_transform_adapter/insert/fit1/into",
+                                        "newport_tabletop/insert/OO31/from");
 
     petri_transform_adapter = createSarstedtPetriDishAdapter("petri_transform_adapter", tf);
     object_map.emplace(petri_transform_adapter->id(), petri_transform_adapter);
@@ -417,7 +418,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     KDL::Frame frame;
     frame.M = KDL::Rotation::RPY(0, 0, 0);
 
-    auto tf = sodf::geometry::Transform(frame, "petri_lid_transform_adapter/insert/fit1/to",
+    auto tf = sodf::geometry::Transform(frame, "petri_lid_transform_adapter/insert/fit1/into",
                                         "newport_tabletop/insert/OO36/from");
 
     petri_lid_transform_adapter = createSarstedtPetriDishLidAdapter("petri_lid_transform_adapter", tf);
@@ -581,7 +582,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   {
     KDL::Frame frame;
     // frame.p = KDL::Vector(-0.2921 - 0.0508, -0.0127 + 0.0508, 0);
-    auto tf = sodf::geometry::Transform(frame, "stylus_adapter/insert/fit1/to", "newport_tabletop/insert/LL21/from");
+    auto tf = sodf::geometry::Transform(frame, "stylus_adapter/insert/fit1/into", "newport_tabletop/insert/LL21/from");
 
     stylus_adapter = createUdeSStylusAdapter("stylus_adapter", tf);
     object_map.insert({ stylus_adapter->id(), stylus_adapter });

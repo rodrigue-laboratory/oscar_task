@@ -235,7 +235,7 @@ sodf::ObjectPtr createTipRackAdapter200(const sodf::ObjectID& id, const sodf::ge
     frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
     frame.p = KDL::Vector(0.0, 0.0508, 0.0);
 
-    auto tf = geometry::Transform(frame, "insert/fit1/to", "root");
+    auto tf = geometry::Transform(frame, "insert/fit1/into", "root");
 
     auto element = std::make_unique<elements::Insertion>(tf, 0.0);
 
@@ -249,7 +249,7 @@ sodf::ObjectPtr createTipRackAdapter200(const sodf::ObjectID& id, const sodf::ge
     frame.M = KDL::Rotation::RPY(0.0, M_PI_2, 0.0);
     frame.p = KDL::Vector(0.0, -0.0508, 0.0);
 
-    auto tf = geometry::Transform(frame, "insert/fit2/to", "root");
+    auto tf = geometry::Transform(frame, "insert/fit2/into", "root");
 
     auto element = std::make_unique<elements::Insertion>(tf, 0.0);
 

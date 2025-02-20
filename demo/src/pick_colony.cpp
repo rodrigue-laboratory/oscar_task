@@ -228,10 +228,11 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     thermocycler_adapter = createBioradThermocyclerT100Adapter("thermocycler_adapter", tf);
 
     // constraint on 2 points
-    auto frame = sodf::geometry::alignCenterFrames(newport_tabletop->displayInRootEigen("insert/V8/from"),
-                                                   newport_tabletop->displayInRootEigen("insert/T12/from"),
-                                                   thermocycler_adapter->displayInRootEigen("insert/fit1/to"),
-                                                   thermocycler_adapter->displayInRootEigen("insert/fit4/to"), 1.0e-03);
+    auto frame =
+        sodf::geometry::alignCenterFrames(newport_tabletop->displayInRootEigen("insert/V8/from"),
+                                          newport_tabletop->displayInRootEigen("insert/T12/from"),
+                                          thermocycler_adapter->displayInRootEigen("insert/fit1/into"),
+                                          thermocycler_adapter->displayInRootEigen("insert/fit4/into"), 1.0e-03);
 
     thermocycler_adapter->setTransform(sodf::geometry::Transform(frame, "", "newport_tabletop"));
 
@@ -320,8 +321,8 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     // constraint on 2 points
     auto frame = sodf::geometry::alignCenterFrames(newport_tabletop->displayInRootEigen("insert/GG8/from"),
                                                    newport_tabletop->displayInRootEigen("insert/GG12/from"),
-                                                   tip_rack_adapter->displayInRootEigen("insert/fit1/to"),
-                                                   tip_rack_adapter->displayInRootEigen("insert/fit2/to"), 1.0e-03);
+                                                   tip_rack_adapter->displayInRootEigen("insert/fit1/into"),
+                                                   tip_rack_adapter->displayInRootEigen("insert/fit2/into"), 1.0e-03);
 
     tip_rack_adapter->setTransform(sodf::geometry::Transform(frame, "", "newport_tabletop"));
 
@@ -440,8 +441,8 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     // constraint on 2 points
     auto frame = sodf::geometry::alignCenterFrames(newport_tabletop->displayInRootEigen("insert/LL22/from"),
                                                    newport_tabletop->displayInRootEigen("insert/JJ24/from"),
-                                                   stylus_adapter->displayInRootEigen("insert/fit1/to"),
-                                                   stylus_adapter->displayInRootEigen("insert/fit4/to"), 1.0e-03);
+                                                   stylus_adapter->displayInRootEigen("insert/fit1/into"),
+                                                   stylus_adapter->displayInRootEigen("insert/fit4/into"), 1.0e-03);
 
     stylus_adapter->setTransform(sodf::geometry::Transform(frame, "", "newport_tabletop"));
 
@@ -623,8 +624,8 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     // constraint on 2 points
     auto frame = sodf::geometry::alignCenterFrames(newport_tabletop->displayInRootEigen("insert/II19/from"),
                                                    newport_tabletop->displayInRootEigen("insert/EE17/from"),
-                                                   backlight_base->displayInRootEigen("insert/fit2/to"),
-                                                   backlight_base->displayInRootEigen("insert/fit3/to"), 1.0e-03);
+                                                   backlight_base->displayInRootEigen("insert/fit2/into"),
+                                                   backlight_base->displayInRootEigen("insert/fit3/into"), 1.0e-03);
 
     backlight_base->setTransform(sodf::geometry::Transform(frame, "", "newport_tabletop"));
 
