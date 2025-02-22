@@ -1820,7 +1820,7 @@ int main(int argc, char** argv)
     req.cell_min_solidity = 0.85;
     req.cell_max_eccentricity = 0.8;
 
-    req.std_weight_area = 1.5;
+    req.std_weight_diameter = 1.5;
 
     req.send_image_result = true;
 
