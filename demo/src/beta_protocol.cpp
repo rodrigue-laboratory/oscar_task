@@ -849,6 +849,8 @@ int main(int argc, char** argv)
         if (co.header.frame_id == "newport_tabletop")
           stage->allowCollisions(co.id, "newport_base", true);
       }
+      stage->allowCollisions("thermocycler", "newport_base", true);
+
       monitoring_stage_ptr = stage.get();  // Forward current_state on to grasp pose generator
 
       t.add(std::move(stage));
@@ -910,6 +912,8 @@ int main(int argc, char** argv)
         if (co.header.frame_id == "newport_tabletop")
           stage->allowCollisions(co.id, "newport_base", true);
       }
+      stage->allowCollisions("thermocycler", "newport_base", true);
+
       monitoring_stage_ptr = stage.get();  // Forward current_state on to grasp pose generator
 
       t.add(std::move(stage));
@@ -2038,6 +2042,7 @@ int main(int argc, char** argv)
         "Allow collision: spreader -> reservoir");
 
     stage->allowCollisions("spreader", "reservoir", true);
+    stage->allowCollisions("spreader", "newport_base", true);
 
     t.add(std::move(stage));
   }
@@ -2120,6 +2125,7 @@ int main(int argc, char** argv)
         "Disallow collision: spreader -> reservoir");
 
     stage->allowCollisions("spreader", "reservoir", false);
+    stage->allowCollisions("spreader", "newport_base", false);
 
     t.add(std::move(stage));
   }
@@ -3151,6 +3157,7 @@ int main(int argc, char** argv)
         "Allow collision: spreader -> reservoir");
 
     stage->allowCollisions("spreader", "reservoir", true);
+    stage->allowCollisions("spreader", "newport_base", true);
 
     t.add(std::move(stage));
   }
@@ -3232,6 +3239,7 @@ int main(int argc, char** argv)
         "Disallow collision: spreader -> reservoir");
 
     stage->allowCollisions("spreader", "reservoir", false);
+    stage->allowCollisions("spreader", "newport_base", false);
 
     t.add(std::move(stage));
   }
