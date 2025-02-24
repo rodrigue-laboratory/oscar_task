@@ -205,14 +205,34 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     sodfToMoveit(newport_tabletop, object_map, collision_objects);
   }
 
+  // Thermocycler Adapter
+  sodf::ObjectPtr thermocycler_adapter;
+  {
+    auto tf = sodf::geometry::Transform(KDL::Frame(), "", "");
+    thermocycler_adapter = createBioradThermocyclerT100Adapter("thermocycler_adapter", tf);
+
+    // constraint on 2 points
+    auto frame =
+        sodf::geometry::alignCenterFrames(newport_tabletop->displayInRootEigen("insert/V8/from"),
+                                          newport_tabletop->displayInRootEigen("insert/T12/from"),
+                                          thermocycler_adapter->displayInRootEigen("insert/fit1/into"),
+                                          thermocycler_adapter->displayInRootEigen("insert/fit4/into"), 1.0e-03);
+
+    thermocycler_adapter->setTransform(sodf::geometry::Transform(frame, "", "newport_tabletop"));
+
+    // convert to a MoveIt collision object
+    object_map.emplace(thermocycler_adapter->id(), thermocycler_adapter);
+    sodfToMoveit(thermocycler_adapter, object_map, collision_objects);
+  }
+
   // Thermocycler
   sodf::ObjectPtr thermocycler;
   {
     KDL::Frame frame;
-    frame.p = KDL::Vector(0.1129 - 0.0508, 0.2921 + 0.0508, 0);
-    // frame.p = KDL::Vector(0.1129, 0.2667, 0);
+    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
 
-    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
+    auto tf = sodf::geometry::Transform(frame, "", "thermocycler_adapter/insert/thermocycler/from");
+
     thermocycler = createBioradThermocyclerT100("thermocycler", tf, ThermocyclerState::CLOSED);
     object_map.emplace(thermocycler->id(), thermocycler);
 
@@ -464,12 +484,10 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   // Tip Rack Adapter
   sodf::ObjectPtr tip_rack_adapter;
   {
-    KDL::Frame frame;
-    frame.p = KDL::Vector(-0.1905 - 0.0508, 0.2921 + 0.0508, 0);
-    // frame.p = KDL::Vector(-0.2413, 0.2413, 0);
-    // frame.p = KDL::Vector(-0.2413, 0.1143, 0);
+    KDL::Frame f;
+    f.p = KDL::Vector(-0.1905 - 0.0508, 0.2921 + 0.0508, 0);
 
-    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
+    auto tf = sodf::geometry::Transform(f, "", "newport_tabletop");
 
     tip_rack_adapter = createTipRackAdapter200("tip_rack_adapter", tf);
     object_map.emplace(tip_rack_adapter->id(), tip_rack_adapter);
