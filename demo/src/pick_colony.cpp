@@ -279,17 +279,34 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     pcr->addParent(thermocycler);
     thermocycler->addChildren(pcr);
 
-    // Add 50uL to specific containers
-    std::vector<std::string> containers{ "C1", "C2", "C3", "D1", "D2", "D3" };
-
-    for (const auto& tag : containers)
+    // Primer_F
     {
-      auto container = pcr->getElement<sodf::elements::Container>("container/" + tag);
+      auto container = pcr->getElement<sodf::elements::Container>("container/E1");
       if (!container)
         throw std::runtime_error("Cannot find element ");
 
-      double volume = 0.00005;
+      double volume = 50e-06;
+      double si_volume = volume * 0.001;
+      container->addVolume(si_volume);
+    }
 
+    // Primer_R
+    {
+      auto container = pcr->getElement<sodf::elements::Container>("container/F1");
+      if (!container)
+        throw std::runtime_error("Cannot find element ");
+
+      double volume = 50e-06;
+      double si_volume = volume * 0.001;
+      container->addVolume(si_volume);
+    }
+    // Water
+    {
+      auto container = pcr->getElement<sodf::elements::Container>("container/E5");
+      if (!container)
+        throw std::runtime_error("Cannot find element ");
+
+      double volume = 100e-06;
       double si_volume = volume * 0.001;
       container->addVolume(si_volume);
     }
@@ -469,32 +486,43 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   // Tube Rack Adapter
   sodf::ObjectPtr tube_rack_adapter;
   {
-    KDL::Frame frame;
-    // frame.M = KDL::Rotation::RPY(0, 0, M_PI_2);
-    // frame.p = KDL::Vector(-0.2413 - 0.0508 - 0.0254, 0.1143 + 0.0508, 0);
-
-    // auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
-
-    frame.M = KDL::Rotation::RPY(M_PI_2, 0, 0);
-
-    auto tf =
-        sodf::geometry::Transform(frame, "tube_rack_adapter/insert/fit1/into", "newport_tabletop/insert/KK5/from");
-
+    auto tf = sodf::geometry::Transform(KDL::Frame(), "", "");
     tube_rack_adapter = createUdeSAluminumTubeRackAdapter("tube_rack_adapter", tf);
-    object_map.insert({ tube_rack_adapter->id(), tube_rack_adapter });
+
+    // constraint on 2 points
+    auto frame = sodf::geometry::alignCenterFrames(newport_tabletop->displayInRootEigen("insert/KK6/from"),
+                                                   newport_tabletop->displayInRootEigen("insert/MM14/from"),
+                                                   tube_rack_adapter->displayInRootEigen("insert/fit1/into"),
+                                                   tube_rack_adapter->displayInRootEigen("insert/fit4/into"), 1.0e-03);
+
+    tube_rack_adapter->setTransform(sodf::geometry::Transform(frame, "", "newport_tabletop"));
+
+    // convert to a MoveIt collision object
+    object_map.emplace(tube_rack_adapter->id(), tube_rack_adapter);
     sodfToMoveit(tube_rack_adapter, object_map, collision_objects);
   }
 
   // Tube Rack
   sodf::ObjectPtr tube_rack;
   {
-    KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
-
-    auto tf = sodf::geometry::Transform(frame, "", "tube_rack_adapter/insert/tube_rack/from");
-
+    auto tf = sodf::geometry::Transform(KDL::Frame(), "", "");
     tube_rack = createUdeSAluminumTubeRack("tube_rack", tf);
-    object_map.insert({ tube_rack->id(), tube_rack });
+
+    // constraint on 2 points
+    auto frame = sodf::geometry::alignCenterFrames(tube_rack_adapter->displayInRootEigen("insert/tube-rack/fit1/from"),
+                                                   tube_rack_adapter->displayInRootEigen("insert/tube-rack/fit4/from"),
+                                                   tube_rack->displayInRootEigen("insert/fit1/into"),
+                                                   tube_rack->displayInRootEigen("insert/fit4/into"), 1.0e-03);
+
+    std::cout << "tube rack=\n" << frame.matrix();
+
+    tube_rack->setTransform(sodf::geometry::Transform(frame, "", "tube_rack_adapter"));
+
+    tube_rack->addParent(tube_rack_adapter);
+    tube_rack_adapter->addChildren(tube_rack);
+
+    // convert to a MoveIt collision object
+    object_map.emplace(tube_rack->id(), tube_rack);
     sodfToMoveit(tube_rack, object_map, collision_objects);
   }
 
@@ -515,7 +543,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     if (!container)
       throw std::runtime_error("Cannot find element ");
 
-    double volume = 50e-06;
+    double volume = 100e-06;
 
     double si_volume = volume * 0.001;
     container->addVolume(si_volume);
@@ -538,7 +566,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     if (!container)
       throw std::runtime_error("Cannot find element ");
 
-    double volume = 0.000500;
+    double volume = 500e-06;
 
     double si_volume = volume * 0.001;
     container->addVolume(si_volume);
@@ -561,7 +589,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     if (!container)
       throw std::runtime_error("Cannot find element ");
 
-    double volume = 0.000500;
+    double volume = 100e-06;
 
     double si_volume = volume * 0.001;
     container->addVolume(si_volume);
@@ -583,7 +611,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     if (!container)
       throw std::runtime_error("Cannot find element ");
 
-    double volume = 0.000500;
+    double volume = 100e-06;
 
     double si_volume = volume * 0.001;
     container->addVolume(si_volume);
@@ -605,12 +633,18 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   // Petri Dish Lid Adapter
   sodf::ObjectPtr petri_lid_adapter;
   {
-    KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0, 0, 0);
-
-    auto tf = sodf::geometry::Transform(frame, "petri_lid_adapter/insert/fit1/to", "newport_tabletop/insert/PP17/from");
-
+    auto tf = sodf::geometry::Transform(KDL::Frame(), "", "");
     petri_lid_adapter = createSarstedtPetriDishLidAdapter("petri_lid_adapter", tf);
+
+    // constraint on 2 points
+    auto frame = sodf::geometry::alignCenterFrames(newport_tabletop->displayInRootEigen("insert/PP17/from"),
+                                                   newport_tabletop->displayInRootEigen("insert/MM20/from"),
+                                                   petri_lid_adapter->displayInRootEigen("insert/fit1/into"),
+                                                   petri_lid_adapter->displayInRootEigen("insert/fit4/into"), 1.0e-03);
+
+    petri_lid_adapter->setTransform(sodf::geometry::Transform(frame, "", "newport_tabletop"));
+
+    // convert to a MoveIt collision object
     object_map.emplace(petri_lid_adapter->id(), petri_lid_adapter);
     sodfToMoveit(petri_lid_adapter, object_map, collision_objects);
   }
@@ -669,7 +703,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     container->addVolume(si_volume);
   }
 
-  // // Petri Dish Lid
+  // Petri Dish Lid
   // sodf::ObjectPtr petri_lid;
   // {
   //   KDL::Frame frame;
@@ -2084,14 +2118,21 @@ int main(int argc, char** argv)
       auto move_to_wrapper = std::make_unique<StageWrapper>();
       move_to_wrapper->insertCallback(passthrough_controllers::executeTrajectory(joint_position_id.controller));
       auto pre_approach_wrapper = std::make_unique<StageWrapper>();
-      pre_approach_wrapper->insertCallback(passthrough_controllers::executeTrajectory(joint_position_id.controller));
+      {
+        pre_approach_wrapper->insertCallback(passthrough_controllers::executeTrajectory(joint_position_id.controller));
+
+        auto stage = mimik::task_builder::pause::setPause("pause execution", CONTROLLER_ID::PAUSE);
+
+        // pre_approach_wrapper->insertStageAfter(std::move(stage));
+      }
+
       auto approach_wrapper = std::make_unique<StageWrapper>();
       {
         approach_wrapper->insertCallback(passthrough_controllers::executeTrajectory(joint_position_id.controller));
 
         auto stage = mimik::task_builder::pause::setPause("pause execution", CONTROLLER_ID::PAUSE);
 
-        approach_wrapper->insertStageAfter(std::move(stage));
+        // approach_wrapper->insertStageAfter(std::move(stage));
       }
 
       auto pre_retreat_wrapper = std::make_unique<StageWrapper>();
@@ -2384,7 +2425,7 @@ int main(int argc, char** argv)
    * Wait for a time period
    */
   {
-    mimik::task_builder::timeout::setTimeout(*t2.stages(), CONTROLLER_ID::TIMEOUT, 9300);
+    // mimik::task_builder::timeout::setTimeout(*t2.stages(), CONTROLLER_ID::TIMEOUT, 9300);
   }
 
   /**
