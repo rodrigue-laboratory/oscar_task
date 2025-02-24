@@ -40,7 +40,7 @@ bool MimikPipetteP200::run(const ros_robotic_tools::PipetteCommandGoal& goal)
 {
   std::cout << "waiting for action lib server" << std::endl;
   action_client_->waitForServer();
-  std::cout << "sending goal" << std::endl;
+  std::cout << "sending goal\n" << goal << std::endl;
   action_client_->sendGoal(goal);
   action_client_->waitForResult();
 
