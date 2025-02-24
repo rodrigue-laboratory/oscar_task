@@ -138,7 +138,7 @@ std::shared_ptr<mimik::task_execution::TaskManager> createTaskManager(ros::NodeH
       std::make_shared<move_to_solution::MoveToEndTrajectory>(manager, CONTROLLER_ID::JOINT_POSITION_CONTROLLER);
 
   geometry_msgs::InertiaStamped current_inertia;
-  current_inertia.header.frame_id = "ur3_tool0";
+  current_inertia.header.frame_id = "panda_tool0";
   current_inertia.inertia.m = 2.45;  // Added 100 grams to theoretical mass: 2.35729
   current_inertia.inertia.com.x = -0.0292785;
   current_inertia.inertia.com.y = -0.00277538;
@@ -857,9 +857,8 @@ int main(int argc, char** argv)
 
   // Get config
   std::string filename;
-  bool simulation;
+  bool simulation = true;
   pnh.getParam(CONFIG_PARAMETER, filename);
-  pnh.getParam(SIMULATION_PARAMETER, simulation);
 
   // Task Manager
   auto task_manager = createTaskManager(nh);
@@ -876,7 +875,7 @@ int main(int argc, char** argv)
   // Construct Task
   // --------------
   Task t;
-  t.stages()->setName("Dispense liquid into well");
+  t.stages()->setName("Beta Protocol (Panda)");
 
   t.loadRobotModel();
   t.setProperty("group", MOVEIT_PLANNING::PIPETTE_GROUP);
