@@ -756,7 +756,7 @@ int main(int argc, char** argv)
   // Construct Task
   // --------------
   Task t1;
-  t1.stages()->setName("Dispense liquid into well");
+  t1.stages()->setName("Gamma Protocol (UR)");
 
   t1.loadRobotModel();
   t1.setProperty("group", MOVEIT_PLANNING::PIPETTE_GROUP);

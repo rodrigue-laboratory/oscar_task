@@ -560,7 +560,7 @@ int main(int argc, char** argv)
   // Construct Task
   // --------------
   Task t;
-  t.stages()->setName("Dispense liquid into well");
+  t.stages()->setName("Alpha Protocol (UR)");
 
   t.loadRobotModel();
   t.setProperty("group", MOVEIT_PLANNING::PIPETTE_GROUP);
