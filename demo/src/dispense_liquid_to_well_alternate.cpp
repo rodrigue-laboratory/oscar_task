@@ -309,21 +309,21 @@ int main(int argc, char** argv)
   auto planning_scene = std::make_shared<planning_scene::PlanningScene>(t.getRobotModel());
   auto& state = planning_scene->getCurrentStateNonConst();
 
-  std::map<std::string, double> start_joint_constraint = { { "ur3_elbow_joint", 1.3047313690185547 },
-                                                           { "ur3_shoulder_lift_joint", -1.2794840971576136 },
+  std::map<std::string, double> start_joint_constraint = { { "ur_elbow_joint", 1.3047313690185547 },
+                                                           { "ur_shoulder_lift_joint", -1.2794840971576136 },
                                                            {
-                                                               "ur3_shoulder_pan_joint",
+                                                               "ur_shoulder_pan_joint",
                                                                0.34411317110061646,
                                                            },
                                                            {
-                                                               "ur3_wrist_1_joint",
+                                                               "ur_wrist_1_joint",
                                                                3.9373087882995605,
                                                            },
                                                            {
-                                                               "ur3_wrist_2_joint",
+                                                               "ur_wrist_2_joint",
                                                                -1.8290942350970667,
                                                            },
-                                                           { "ur3_wrist_3_joint", -4.463329736386434 } };
+                                                           { "ur_wrist_3_joint", -4.463329736386434 } };
 
   if (simulation)
   {

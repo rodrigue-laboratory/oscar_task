@@ -89,7 +89,7 @@
 constexpr char CONFIG_PARAMETER[] = "config_file";
 constexpr char SIMULATION_PARAMETER[] = "simulation";
 constexpr char ARM_GROUP_NAME[] = "eef_gripper";
-constexpr char FZI_ROBOT_BASE_LINK[] = "ur3_base_link";
+constexpr char FZI_ROBOT_BASE_LINK[] = "ur_base_link";
 
 // Controllers
 constexpr char ROBOT_JOINT_POSITION_CONTROLLER_NAME[] = "pos_joint_traj_controller";
@@ -211,8 +211,8 @@ int main(int argc, char** argv)
 
   // set valid start state for simulation
   std::map<std::string, double> positions = {
-    { "ur3_elbow_joint", -1.382301 },    { "ur3_shoulder_lift_joint", -2.02 }, { "ur3_shoulder_pan_joint", -1.6468927 },
-    { "ur3_wrist_1_joint", 5.34175471 }, { "ur3_wrist_2_joint", 1.0325368 },   { "ur3_wrist_3_joint", 5.45694644 }
+    { "ur_elbow_joint", -1.382301 },    { "ur_shoulder_lift_joint", -2.02 }, { "ur_shoulder_pan_joint", -1.6468927 },
+    { "ur_wrist_1_joint", 5.34175471 }, { "ur_wrist_2_joint", 1.0325368 },   { "ur_wrist_3_joint", 5.45694644 }
   };
 
   for (const auto& position : positions)

@@ -138,7 +138,7 @@ std::shared_ptr<mimik::task_execution::TaskManager> createTaskManager(ros::NodeH
       std::make_shared<move_to_solution::MoveToEndTrajectory>(manager, CONTROLLER_ID::JOINT_POSITION_CONTROLLER);
 
   geometry_msgs::InertiaStamped current_inertia;
-  current_inertia.header.frame_id = "ur3_tool0";
+  current_inertia.header.frame_id = "ur_tool0";
   current_inertia.inertia.m = 2.45;  // Added 100 grams to theoretical mass: 2.35729
   current_inertia.inertia.com.x = -0.0292785;
   current_inertia.inertia.com.y = -0.00277538;
@@ -801,9 +801,9 @@ int main(int argc, char** argv)
 
   auto& state = initial_scene->getCurrentStateNonConst();
   std::map<std::string, double> start_joint_constraint = {
-    { "ur3_elbow_joint", 1.3243558 },     { "ur3_shoulder_lift_joint", -1.4725343 },
-    { "ur3_shoulder_pan_joint", 0.45 },   { "ur3_wrist_1_joint", 4.13503406 },
-    { "ur3_wrist_2_joint", -1.87919601 }, { "ur3_wrist_3_joint", -1.2394979635821741 }
+    { "ur_elbow_joint", 1.3243558 },     { "ur_shoulder_lift_joint", -1.4725343 },
+    { "ur_shoulder_pan_joint", 0.45 },   { "ur_wrist_1_joint", 4.13503406 },
+    { "ur_wrist_2_joint", -1.87919601 }, { "ur_wrist_3_joint", -1.2394979635821741 }
   };
 
   // Base     =  25.78
@@ -1480,7 +1480,7 @@ int main(int argc, char** argv)
         std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
 
     std::map<std::string, double> joint;
-    joint.emplace("ur3_wrist_3_joint", -M_PI);
+    joint.emplace("ur_wrist_3_joint", -M_PI);
     stage->setDirection(joint);
     stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
     stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
@@ -1587,7 +1587,7 @@ int main(int argc, char** argv)
         std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
 
     std::map<std::string, double> joint;
-    joint.emplace("ur3_wrist_3_joint", M_PI);
+    joint.emplace("ur_wrist_3_joint", M_PI);
     stage->setDirection(joint);
     stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
     stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
@@ -1910,7 +1910,7 @@ int main(int argc, char** argv)
         std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
 
     std::map<std::string, double> joint;
-    joint.emplace("ur3_wrist_3_joint", -M_PI);
+    joint.emplace("ur_wrist_3_joint", -M_PI);
     stage->setDirection(joint);
     stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
     stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
@@ -1951,7 +1951,7 @@ int main(int argc, char** argv)
         std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
 
     std::map<std::string, double> joint;
-    joint.emplace("ur3_wrist_3_joint", M_PI);
+    joint.emplace("ur_wrist_3_joint", M_PI);
     stage->setDirection(joint);
     stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
     stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
@@ -2416,7 +2416,7 @@ int main(int argc, char** argv)
         std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
 
     std::map<std::string, double> joint;
-    joint.emplace("ur3_wrist_3_joint", -M_PI);
+    joint.emplace("ur_wrist_3_joint", -M_PI);
     stage->setDirection(joint);
     stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
     stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
@@ -2460,7 +2460,7 @@ int main(int argc, char** argv)
         std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
 
     std::map<std::string, double> joint;
-    joint.emplace("ur3_wrist_3_joint", M_PI);
+    joint.emplace("ur_wrist_3_joint", M_PI);
     stage->setDirection(joint);
     stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
     stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
@@ -2672,7 +2672,7 @@ int main(int argc, char** argv)
         std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
 
     std::map<std::string, double> joint;
-    joint.emplace("ur3_wrist_3_joint", -M_PI);
+    joint.emplace("ur_wrist_3_joint", -M_PI);
     stage->setDirection(joint);
     stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
     stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
@@ -2748,7 +2748,7 @@ int main(int argc, char** argv)
         std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
 
     std::map<std::string, double> joint;
-    joint.emplace("ur3_wrist_3_joint", M_PI);
+    joint.emplace("ur_wrist_3_joint", M_PI);
     stage->setDirection(joint);
     stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
     stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
@@ -3024,7 +3024,7 @@ int main(int argc, char** argv)
         std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
 
     std::map<std::string, double> joint;
-    joint.emplace("ur3_wrist_3_joint", -M_PI);
+    joint.emplace("ur_wrist_3_joint", -M_PI);
     stage->setDirection(joint);
     stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
     stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
@@ -3066,7 +3066,7 @@ int main(int argc, char** argv)
         std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
 
     std::map<std::string, double> joint;
-    joint.emplace("ur3_wrist_3_joint", M_PI);
+    joint.emplace("ur_wrist_3_joint", M_PI);
     stage->setDirection(joint);
     stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
     stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);

@@ -305,62 +305,62 @@ Visualization Manager:
             Alpha: 1
             Show Axes: false
             Show Trail: false
-          ur3_base:
+          ur_base:
             Alpha: 1
             Show Axes: false
             Show Trail: false
-          ur3_base_link:
+          ur_base_link:
             Alpha: 1
             Show Axes: false
             Show Trail: false
-          ur3_base_link_inertia:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          ur3_flange:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-          ur3_forearm_link:
+          ur_base_link_inertia:
             Alpha: 1
             Show Axes: false
             Show Trail: false
             Value: true
-          ur3_mounting_plate_base:
+          ur_flange:
+            Alpha: 1
+            Show Axes: false
+            Show Trail: false
+          ur_forearm_link:
             Alpha: 1
             Show Axes: false
             Show Trail: false
             Value: true
-          ur3_mounting_plate_robotside:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-          ur3_shoulder_link:
+          ur_mounting_plate_base:
             Alpha: 1
             Show Axes: false
             Show Trail: false
             Value: true
-          ur3_tool0:
+          ur_mounting_plate_robotside:
             Alpha: 1
             Show Axes: false
             Show Trail: false
-          ur3_upper_arm_link:
-            Alpha: 1
-            Show Axes: false
-            Show Trail: false
-            Value: true
-          ur3_wrist_1_link:
+          ur_shoulder_link:
             Alpha: 1
             Show Axes: false
             Show Trail: false
             Value: true
-          ur3_wrist_2_link:
+          ur_tool0:
+            Alpha: 1
+            Show Axes: false
+            Show Trail: false
+          ur_upper_arm_link:
             Alpha: 1
             Show Axes: false
             Show Trail: false
             Value: true
-          ur3_wrist_3_link:
+          ur_wrist_1_link:
+            Alpha: 1
+            Show Axes: false
+            Show Trail: false
+            Value: true
+          ur_wrist_2_link:
+            Alpha: 1
+            Show Axes: false
+            Show Trail: false
+            Value: true
+          ur_wrist_3_link:
             Alpha: 1
             Show Axes: false
             Show Trail: false

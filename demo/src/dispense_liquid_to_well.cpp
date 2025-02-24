@@ -170,22 +170,22 @@ int main(int argc, char** argv)
 
   // set valid start state for simulation
   // std::map<std::string, double> positions = {
-  //   { "ur3_elbow_joint", -1.382301 },    { "ur3_shoulder_lift_joint", -2.02 }, { "ur3_shoulder_pan_joint", -1.6468927
-  //   }, { "ur3_wrist_1_joint", 5.34175471 }, { "ur3_wrist_2_joint", 1.0325368 },   { "ur3_wrist_3_joint", 5.45694644 }
+  //   { "ur_elbow_joint", -1.382301 },    { "ur_shoulder_lift_joint", -2.02 }, { "ur_shoulder_pan_joint", -1.6468927
+  //   }, { "ur_wrist_1_joint", 5.34175471 }, { "ur_wrist_2_joint", 1.0325368 },   { "ur_wrist_3_joint", 5.45694644 }
   // };
   std::map<std::string, double> positions = {
-    { "ur3_elbow_joint", 1.810013771057129 },            //
-    { "ur3_shoulder_lift_joint", -1.8768027464496058 },  //
-    { "ur3_shoulder_pan_joint", 0.4657556712627411 },    //
+    { "ur_elbow_joint", 1.810013771057129 },            //
+    { "ur_shoulder_lift_joint", -1.8768027464496058 },  //
+    { "ur_shoulder_pan_joint", 0.4657556712627411 },    //
     {
-        "ur3_wrist_1_joint",
+        "ur_wrist_1_joint",
         4.082522392272949,
     },  //
     {
-        "ur3_wrist_2_joint",
+        "ur_wrist_2_joint",
         -1.8780882994281214,
-    },                                            //
-    { "ur3_wrist_3_joint", -4.3649999539004725 }  //
+    },                                           //
+    { "ur_wrist_3_joint", -4.3649999539004725 }  //
   };
 
   for (const auto& position : positions)
