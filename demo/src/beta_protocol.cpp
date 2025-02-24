@@ -951,7 +951,7 @@ int main(int argc, char** argv)
   // ------------------
 
   // auto pilz_planner_lin = std::make_shared<solvers::PipelinePlanner>("ompl");
-  // pilz_planner_lin->setPlannerId("RRTConect");
+  // pilz_planner_lin->setPlannerId("RRTConnect");
   // pilz_planner_lin->setTimeout(20.0);
 
   /** Struct defining linear and rotational precision */
