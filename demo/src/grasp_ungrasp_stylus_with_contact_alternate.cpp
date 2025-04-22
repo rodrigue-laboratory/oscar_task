@@ -595,7 +595,6 @@ int main(int argc, char** argv)
                                           error_scaling);                 //
   }
 
-  t.compute_stage_id();
   // ----
   try
   {

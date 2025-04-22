@@ -540,10 +540,6 @@ int main(int argc, char** argv)
     t.add(std::move(stage));
   }
 
-  // Populate Stage ID
-  // -----------------
-  t.compute_stage_id();
-
   // Plan
   // ----
   try

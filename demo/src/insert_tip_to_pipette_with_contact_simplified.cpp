@@ -292,7 +292,6 @@ int main(int argc, char** argv)
     sb.setupInContact(*t.stages(), monitoring_stage_ptr, pilz_planner_lin, from, to, to_parent);
   }
 
-  t.compute_stage_id();
   // ----
   try
   {

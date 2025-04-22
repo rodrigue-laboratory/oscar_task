@@ -624,7 +624,6 @@ int main(int argc, char** argv)
                                         "thermocycler");                 //
   }
 
-  t.compute_stage_id();
   // ----
   try
   {

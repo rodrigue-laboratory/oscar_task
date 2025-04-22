@@ -532,7 +532,6 @@ int main(int argc, char** argv)
                                 grasp_force_scaling);  //
   }
 
-  t.compute_stage_id();
   // ----
   try
   {

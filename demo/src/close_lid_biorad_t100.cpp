@@ -249,10 +249,6 @@ int main(int argc, char** argv)
 
   biorad::thermocycler_t100::closeLid(t, monitoring_stage_ptr, "thermocycler", lids, CTRL_ID_ROBOT_JOINT_POSITION);
 
-  // Populate Stage ID
-  // -----------------
-  t.compute_stage_id();
-
   // Plan
   // ----
   try

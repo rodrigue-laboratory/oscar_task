@@ -274,10 +274,6 @@ int main(int argc, char** argv)
   //                  initial_state_ptr, 2 * M_PI / 2, allow_collision_names, attached_object_names,
   //                  mtc::POS_JOINT_TRAJ_CONTROLLER_NAME);
 
-  // Populate Stage ID
-  // -----------------
-  t.compute_stage_id();
-
   // Plan
   // ----
   try

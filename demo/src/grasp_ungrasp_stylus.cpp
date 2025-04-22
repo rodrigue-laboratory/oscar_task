@@ -398,10 +398,6 @@ int main(int argc, char** argv)
                         std::move(retreat_wrapper));      //
   }
 
-  // Populate Stage ID
-  // -----------------
-  t.compute_stage_id();
-
   // Plan
   // ----
   try

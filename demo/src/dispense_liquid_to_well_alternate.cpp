@@ -565,7 +565,6 @@ int main(int argc, char** argv)
     }
   }
 
-  t.compute_stage_id();
   // ----
   try
   {
