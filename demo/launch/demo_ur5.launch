@@ -11,7 +11,7 @@
   </group>
 
   <group unless="$(arg simulation)">
-    <include file="$(find mimik_ur3_setup_bringup)/launch/mimik_ur5_lab3023_bringup_move_group.launch"/>
+    <include file="$(find mimik_robot_setup_bringup)/launch/mimik_ur5_lab3023_bringup_move_group.launch"/>
   </group>
 
   <!-- Run rviz with prepared config -->

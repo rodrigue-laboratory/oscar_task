@@ -29,7 +29,7 @@ Start the UR3 robot.
 
 On the 1st terminal, launch the robot driver:
 ``` sh
-roslaunch mimik_ur3_setup_bringup mimik_ur3_lab3023_bringup.launch
+roslaunch mimik_robot_setup_bringup mimik_ur3_lab3023_bringup.launch
 ```
 Jog the robot to an appropriate starting pose. You can check the simulation starting pose to give you an idea.
 
