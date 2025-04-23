@@ -2338,6 +2338,14 @@ int main(int argc, char** argv)
     }
   }
 
+  // Turn off camera stream, saves CPU cycles
+  {
+    if (!rs.disableStreamingSensors())
+    {
+      return 0;
+    }
+  }
+
   // Turn Off Digital Output 0
   {
     ur_msgs::SetIORequest request;
