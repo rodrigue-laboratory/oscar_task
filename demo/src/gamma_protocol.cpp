@@ -2590,9 +2590,8 @@ int main(int argc, char** argv)
      * Move to First Stop Pipette
      */
     {
-      auto stage = mimik::task_builder::pipette_p200::moveToFirstStop("move to 1st stop", pipette_id.send_command,
-                                                                      volume_offset_1st_stop,
-                                                                      mimik::task_builder::pipette_p200::MAX_SPEED);
+      auto stage = mimik::task_builder::pipette_p200::moveToFirstStop(
+          "move to 1st stop", pipette_id.send_command, 2.0e-06, mimik::task_builder::pipette_p200::MAX_SPEED);
       t2.add(std::move(stage));
     }
 
@@ -2761,13 +2760,13 @@ int main(int argc, char** argv)
                                      "pcr/container/H" + std::to_string(i + 1),             // dispense_to
                                      "tip_C" + std::to_string(i + 6) + "/insert/tip/into",  // eject_from
                                      "tip_bin/top",                                         // eject_to
-                                     volume_offset_1st_stop,                                // volume_offset_1st_stop
-                                     0.0,                                                   // aspirate_volume
-                                     0.0,                                                   // aspirate_speed
+                                     0.0,                           // dummy, already set prior volume_offset_1st_stop
+                                     0.0,                           // aspirate_volume
+                                     0.0,                           // aspirate_speed
                                      0,                             // aspirate_mix_back_and_forth
-                                     20.0e-06,                      // dispense volume
+                                     2.0e-06,                       // dispense volume
                                      0.005,                         // dispense_speed
-                                     20.0e-06,                      // dispense_mix volume
+                                     2.0e-06,                       // dispense_mix volume
                                      0.005,                         // dispense_mix speed
                                      5,                             // dispense_mix_back_and_forth
                                      pipette_seq_petri_to_thermo);  // params
