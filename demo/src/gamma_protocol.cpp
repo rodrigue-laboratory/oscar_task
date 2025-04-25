@@ -2307,9 +2307,15 @@ int main(int argc, char** argv)
     req.cell_min_solidity = 0.85;
     req.cell_max_eccentricity = 0.8;
 
-    req.std_weight_diameter = 1.5;
+    req.std_weight_diameter = 2.5;
 
-    req.send_image_result = true;
+    req.send_image_result = false;
+    req.save_path = "/home/captain-yoshi/ws/Mimik/bio-protocol-data";
+
+    req.save_circle_detection = true;      // subplot of circle detection algorithm [png]
+    req.save_segmentation_process = true;  // subplot of all the segmentation (after circle detection) [png]
+    req.save_cell_annotation = true;       // annotated cell wrt. the cell_quality metric [png]
+    req.save_properties = true;            // metrics of region properties [xlsx]
 
     std::cout << "dish_diameter = " << req.dish_diameter << std::endl;
     std::cout << "dish_offset = " << req.dish_offset << std::endl;
@@ -2320,15 +2326,6 @@ int main(int argc, char** argv)
     // res.image_result
 
     // cv::namedWindow("W1");
-
-    if (req.send_image_result)
-    {
-      // boost::shared_ptr<sensor_msgs::Image> msg_ptr = boost::make_shared<sensor_msgs::Image>(res.image_result);
-
-      // auto cv_ptr = cv_bridge::toCvShare(msg_ptr);
-      // cv::imshow("W1", cv_ptr->image);
-      // cv::waitKey(0);
-    }
 
     if (res.cell_metrics.empty())
       throw std::runtime_error("Failed to find colonies");
