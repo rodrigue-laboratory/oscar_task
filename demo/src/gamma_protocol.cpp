@@ -3168,14 +3168,14 @@ int main(int argc, char** argv)
                                      "pcr/container/H" + std::to_string(i + 1),                  // dispense_to
                                      "tip_D" + std::to_string(i + 1) + "/insert/tip/into",       // eject_from
                                      "tip_bin/top",                                              // eject_to
-                                     volume_offset_1st_stop,       // volume_offset_1st_stop
-                                     25.0e-06,                     // aspirate volume
+                                     1.0e-06,                      // volume_offset_1st_stop
+                                     5.0e-06,                      // aspirate volume
                                      0.001,                        // aspirate speed
-                                     25.0e-06,                     // dispense volume
+                                     5.0e-06,                      // dispense volume
                                      0.001,                        // dispense speed
-                                     10.0e-06,                     // mix dispense volume
-                                     0.005,                        // mix dispense speed
-                                     5,                            // mix dispense back and forth
+                                     20.0e-06,                     // mix dispense volume
+                                     0.01,                         // mix dispense speed
+                                     10,                           // mix dispense back and forth
                                      pipette_seq_tube_to_thermo);  // params
     }
   }
