@@ -1823,9 +1823,20 @@ int main(int argc, char** argv)
   }
 
   /**
-   * Aspirate 120uL from MM
+   * Aspirate enough volume from MM to dispense 5 × 24 µL,
+   * compensating for calibration slope/intercept and avoiding air intake.
    */
   {
+    // Desired total volume to dispense (5 × 24 µL)
+    double dispense_volume = 5 * 24.0e-06;
+
+    // Extra volume aspirated to ensure accuracy due to calibration and to prevent air intake
+    double extra_volume_for_calibration = 10e-06;  // to compensate for slope/intercept errors
+    double safety_offset_volume = 3e-06;           // ensure no air is aspirated
+
+    // Total volume to aspirate
+    double aspirate_volume = dispense_volume + extra_volume_for_calibration + safety_offset_volume;
+
     forward_pipette_sequence.setup(*t1.stages(),                   //
                                    pilz_planner_lin,               //
                                    sodf_map,                       //
@@ -1834,7 +1845,7 @@ int main(int argc, char** argv)
                                    "tip_C5/insert/tip/into",       // aspirate_from
                                    "pcr/container/E3",             // aspirate_to
                                    volume_offset_1st_stop,         // volume_offset_1st_stop
-                                   120.0e-06 + 5.0e-06,            // volume,
+                                   aspirate_volume,                // volume,
                                    0.001,                          // speed,
                                    pipette_seq_on_thermo);         // params
   }
@@ -1854,6 +1865,7 @@ int main(int argc, char** argv)
       double approach = 0.005;
       double pre_retreat = approach;
       double retreat = 0.025;
+      bool dispense_all = false;
 
       if (i == container_ids.size() - 1)
       {
@@ -1902,7 +1914,7 @@ int main(int argc, char** argv)
                                      0.0,                            // mix volume
                                      0.0,                            // mix speed
                                      back_and_forth,                 //
-                                     false);                         //
+                                     dispense_all);                  //
     }
   }
 
