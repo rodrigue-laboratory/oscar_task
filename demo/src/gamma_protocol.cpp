@@ -2198,6 +2198,8 @@ int main(int argc, char** argv)
 
   /// Find best picking colonies
   mimik::vision::RealSenseCamera rs(nh, "/camera");
+  rs.enableStreamingSensors();
+
   std::vector<Eigen::Vector2d> colonies_pixel_coord;
   ros::ServiceClient client = nh.serviceClient<ros_colony_morphology::GetColonyMorphology>("get_colony_morphology");
   {
