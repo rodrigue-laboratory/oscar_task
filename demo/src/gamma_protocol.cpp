@@ -1044,7 +1044,7 @@ int main(int argc, char** argv)
                                                           joint_position_id);
 
   // Params
-  const double volume_offset_1st_stop = 30.0e-06;  // 30 uL
+  const double volume_offset_1st_stop = 5.0e-06;  // 5 uL
 
   const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_tube_to_thermo
   {
