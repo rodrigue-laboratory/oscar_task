@@ -8,7 +8,7 @@ namespace task_builder {
 namespace pipette_p200 {
 
 void sendCommand(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
-                 const ros_robotic_tools::PipetteCommand& command)
+                 const ros_pipette_tool::PipetteCommand& command)
 {
   pmap.set(property_name::CONTROLLER_ID, controller_id);
   pmap.set(property_name::CONTROLLER_GOAL, command);
@@ -17,7 +17,7 @@ void sendCommand(moveit::task_constructor::PropertyMap& pmap, const std::string&
 void aspirateVolume(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id, double volume,
                     double speed, std::size_t back_and_forth)
 {
-  ros_robotic_tools::PipetteCommand command;
+  ros_pipette_tool::PipetteCommand command;
   command.action = command.ACTION_ASPIRATE;
   command.velocity = speed;
   command.volume = volume;
@@ -29,7 +29,7 @@ void aspirateVolume(moveit::task_constructor::PropertyMap& pmap, const std::stri
 void dispenseVolume(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id, double volume,
                     double speed, std::size_t back_and_forth)
 {
-  ros_robotic_tools::PipetteCommand command;
+  ros_pipette_tool::PipetteCommand command;
   command.action = command.ACTION_DISPENSE;
   command.velocity = speed;
   command.volume = volume;
@@ -40,7 +40,7 @@ void dispenseVolume(moveit::task_constructor::PropertyMap& pmap, const std::stri
 
 void ejectTip(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id, double speed)
 {
-  ros_robotic_tools::PipetteCommand command;
+  ros_pipette_tool::PipetteCommand command;
   command.action = command.ACTION_EJECT;
   command.velocity = speed;
 
@@ -51,7 +51,7 @@ void moveToFirstStop(moveit::task_constructor::PropertyMap& pmap, const std::str
                      double upward_volume_offset, double speed)
 
 {
-  ros_robotic_tools::PipetteCommand command;
+  ros_pipette_tool::PipetteCommand command;
   command.action = command.ACTION_MOVE_TO_1ST_STOP;
   command.velocity = speed;
   command.volume = upward_volume_offset;
@@ -61,7 +61,7 @@ void moveToFirstStop(moveit::task_constructor::PropertyMap& pmap, const std::str
 
 void moveToSecondStop(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id, double speed)
 {
-  ros_robotic_tools::PipetteCommand command;
+  ros_pipette_tool::PipetteCommand command;
   command.action = command.ACTION_MOVE_TO_2ND_STOP;
   command.velocity = speed;
 
@@ -69,7 +69,7 @@ void moveToSecondStop(moveit::task_constructor::PropertyMap& pmap, const std::st
 }
 
 void setCommand(moveit::task_constructor::ContainerBase& container, const std::string& stage_name,
-                const std::string& controller_id, const ros_robotic_tools::PipetteCommand& command)
+                const std::string& controller_id, const ros_pipette_tool::PipetteCommand& command)
 {
   auto stage = sendCommand(stage_name, controller_id, command);
 
@@ -123,7 +123,7 @@ sendCommand(const std::string& stage_name, const std::vector<moveit_task_constru
 }
 
 moveit::task_constructor::Stage::pointer sendCommand(const std::string& stage_name, const std::string& controller_id,
-                                                     const ros_robotic_tools::PipetteCommand& command)
+                                                     const ros_pipette_tool::PipetteCommand& command)
 {
   auto stage = std::make_unique<moveit::task_constructor::stages::NoOp>(stage_name);
   sendCommand(stage->properties(), controller_id, command);

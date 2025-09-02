@@ -50,8 +50,8 @@
 
 #include <actionlib/client/simple_action_client.h>
 #include <actionlib/client/terminal_state.h>
-#include <ros_robotic_tools/PipetteCommandAction.h>
-#include <ros_robotic_tools/PipetteCommand.h>
+#include <ros_pipette_tool/PipetteCommandAction.h>
+#include <ros_pipette_tool/PipetteCommand.h>
 
 #include <task_space_feedback/StartFeedback.h>
 #include <std_srvs/Trigger.h>
@@ -61,7 +61,7 @@ typedef cartesian_controller_base::CartesianControllerConfig ControllerConfig;
 typedef cartesian_controller_base::PDGainsConfig PDGainsConfig;
 typedef cartesian_controller_base::SpatialPoseConfig SpatialPoseConfig;
 
-bool validate_pipette_action(actionlib::SimpleActionClient<ros_robotic_tools::PipetteCommandAction>& ac, double timeout)
+bool validate_pipette_action(actionlib::SimpleActionClient<ros_pipette_tool::PipetteCommandAction>& ac, double timeout)
 {
   // wait for the action to return
   if (ac.waitForResult(ros::Duration(timeout)))
@@ -152,7 +152,7 @@ int main(int argc, char** argv)
       ctrl_end_effector_transform_offset_topic);
 
   // Action client
-  actionlib::SimpleActionClient<ros_robotic_tools::PipetteCommandAction> pipette_ac("/robotic_tools/pipette", true);
+  actionlib::SimpleActionClient<ros_pipette_tool::PipetteCommandAction> pipette_ac("/robotic_tools/pipette", true);
 
   // Task Space Feedback
 
@@ -308,7 +308,7 @@ int main(int argc, char** argv)
   }
 
   // 7- Dispense
-  ros_robotic_tools::PipetteCommandGoal goal;
+  ros_pipette_tool::PipetteCommandGoal goal;
   goal.command.action = goal.command.ACTION_MOVE_TO_2ND_STOP;
   goal.command.volume = 0;  // 50 uL
   goal.command.velocity = 0.002;

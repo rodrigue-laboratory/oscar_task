@@ -4,7 +4,7 @@
 
 #include <mimik/task_execution/controller_base.h>
 
-#include <ros_robotic_tools/PipetteCommandAction.h>
+#include <ros_pipette_tool/PipetteCommandAction.h>
 
 namespace mimik {
 namespace task_execution {
@@ -18,12 +18,12 @@ public:
                          planning_scene::PlanningSceneConstPtr planning_scene, std::any& any_params) override;
 
   bool runMtcSolution(const std::any& any_params, ControllerManager& controller_manager) override;
-  bool run(const ros_robotic_tools::PipetteCommandGoal& goal);
+  bool run(const ros_pipette_tool::PipetteCommandGoal& goal);
 
 private:
   const std::string server_name_;
 
-  std::shared_ptr<actionlib::SimpleActionClient<ros_robotic_tools::PipetteCommandAction>> action_client_;
+  std::shared_ptr<actionlib::SimpleActionClient<ros_pipette_tool::PipetteCommandAction>> action_client_;
 };
 
 }  // namespace task_execution

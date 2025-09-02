@@ -15,7 +15,7 @@ find_package(catkin REQUIRED COMPONENTS
   mimik_task_execution
   mimik_vision
   ros_colony_morphology
-  ros_robotic_tools
+  ros_pipette_tool
   task_space_feedback
 )
 
@@ -34,7 +34,7 @@ catkin_package(
     mimik_vision
     moveit_benchmark_suite_mtc
     ros_colony_morphology
-    ros_robotic_tools
+    ros_pipette_tool
     task_space_feedback
   DEPENDS
   google_cloud_cpp_vision
@@ -83,6 +83,7 @@ endfunction()
 # demo(dispense_liquid_to_well_alternate)
 demo(alpha_protocol)
 demo(beta_protocol)
+demo(spread_test)
 demo(beta_protocol_panda)
 demo(gamma_protocol)
 demo(pick_colony)

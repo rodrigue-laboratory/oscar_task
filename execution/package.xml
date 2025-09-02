@@ -16,7 +16,7 @@
     <depend>cartesian_controller_base</depend>
     <depend>cartesian_force_controller</depend>
     <depend>mimik_task_builder</depend>
-    <depend>ros_robotic_tools</depend>
+    <depend>ros_pipette_tool</depend>
     <depend>task_space_feedback</depend>
     <depend>eigen_conversions</depend>
 </package>

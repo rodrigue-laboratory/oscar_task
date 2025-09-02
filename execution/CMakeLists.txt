@@ -10,7 +10,7 @@ find_package(catkin REQUIRED
   cartesian_controller_base
   cartesian_force_controller
   mimik_task_builder
-  ros_robotic_tools
+  ros_pipette_tool
   task_space_feedback
   eigen_conversions
 )
@@ -27,7 +27,7 @@ catkin_package(
     cartesian_controller_base
     cartesian_force_controller
     mimik_task_builder
-    ros_robotic_tools
+    ros_pipette_tool
     task_space_feedback
     eigen_conversions
 )

@@ -15,7 +15,7 @@
     <depend>robotiq_2f_gripper_control</depend>
     <depend>cartesian_controller_base</depend>
     <depend>ros_colony_morphology</depend>
-    <depend>ros_robotic_tools</depend>
+    <depend>ros_pipette_tool</depend>
     <depend>mimik_task_builder</depend>
     <depend>mimik_task_execution</depend>
     <depend>mimik_vision</depend>

@@ -10,7 +10,7 @@ find_package(catkin REQUIRED
   cartesian_controller_base
   mimik_task_msgs
   moveit_task_constructor_core
-  ros_robotic_tools
+  ros_pipette_tool
   task_space_feedback
   sodf
   ur_msgs
@@ -28,7 +28,7 @@ catkin_package(
     cartesian_controller_base
     mimik_task_msgs
     moveit_task_constructor_core
-    ros_robotic_tools
+    ros_pipette_tool
     task_space_feedback
     sodf
     ur_msgs

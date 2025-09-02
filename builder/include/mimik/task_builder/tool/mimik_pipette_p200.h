@@ -2,7 +2,7 @@
 
 #include <moveit/task_constructor/container.h>
 
-#include <ros_robotic_tools/PipetteCommand.h>
+#include <ros_pipette_tool/PipetteCommand.h>
 
 namespace mimik {
 namespace task_builder {
@@ -12,7 +12,7 @@ constexpr double MAX_SPEED = 0;
 
 /// Setup PropertyMap
 void sendCommand(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
-                 const ros_robotic_tools::PipetteCommand& command);
+                 const ros_pipette_tool::PipetteCommand& command);
 
 void aspirateVolume(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id, double volume,
                     double speed, std::size_t back_and_forth);
@@ -30,7 +30,7 @@ void moveToSecondStop(moveit::task_constructor::PropertyMap& pmap, const std::st
 
 /// Setup Container
 void sendCommand(moveit::task_constructor::ContainerBase& mtc_container, const std::string& stage_name,
-                 const std::string& controller_id, const ros_robotic_tools::PipetteCommand& command);
+                 const std::string& controller_id, const ros_pipette_tool::PipetteCommand& command);
 
 void aspirateVolume(moveit::task_constructor::ContainerBase& mtc_container, const std::string& stage_name,
                     const std::string& controller_id, double volume, double speed, std::size_t back_and_forth = 0);
@@ -51,7 +51,7 @@ moveit::task_constructor::Stage::pointer sendCommand(const std::string& stage_na
                                                      const std::vector<moveit_task_constructor_msgs::Property>&);
 
 moveit::task_constructor::Stage::pointer sendCommand(const std::string& stage_name, const std::string& controller_id,
-                                                     const ros_robotic_tools::PipetteCommand& command);
+                                                     const ros_pipette_tool::PipetteCommand& command);
 
 moveit::task_constructor::Stage::pointer aspirateVolume(const std::string& stage_name, const std::string& controller_id,
                                                         double volume, double speed, std::size_t back_and_forth = 0);
