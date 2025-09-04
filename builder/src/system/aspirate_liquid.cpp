@@ -43,12 +43,7 @@ sodf::elements::Container* computeOffsets(sodf::ObjectMap& object_map,          
   if (!to_element_sv.empty())
   {
     to_offset = to_object->second->displayInRootEigen(std::string(to_element_sv)) * to_offset;
-
-    ROS_ERROR_STREAM("to_element_sv = " << to_element_sv);
-    ROS_ERROR_STREAM("\n" << to_offset.matrix());
   }
-
-  ROS_WARN_STREAM("to_offset = \n" << to_offset.matrix());
 
   // get container
   auto container = to_object->second->getElement<sodf::elements::Container>(std::string(to_element_sv));

@@ -595,9 +595,6 @@ void EjectTipToBin::setupNoContact(moveit::task_constructor::ContainerBase& cont
   std::string_view to_object_sv, to_element_sv;
   sodf::splitObjectElement(to, to_object_sv, to_element_sv);
 
-  ROS_ERROR_STREAM("to object = " << to_object_sv);
-  ROS_ERROR_STREAM("to element = " << to_element_sv);
-
   // find objects
   auto from_object = object_map.find(from_object_sv);
   if (from_object == object_map.end() && !from_element_sv.empty())

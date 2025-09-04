@@ -2176,14 +2176,6 @@ int main(int argc, char** argv)
   const auto& world = end_scene->getWorld();
   const auto& obj = world->getObject("thermocycler");
 
-  for (std::size_t i = 0; i < obj->shape_poses_.size(); ++i)
-  {
-    ROS_ERROR_STREAM("shape_pose" << i << ":\n" << obj->shape_poses_[i].matrix());
-  }
-  for (std::size_t i = 0; i < obj->global_shape_poses_.size(); ++i)
-  {
-    ROS_ERROR_STREAM("global shape_pose" << i << ":\n" << obj->global_shape_poses_[i].matrix());
-  }
 
   // Turn ON Digital Output 0
   {
@@ -2433,67 +2425,6 @@ int main(int argc, char** argv)
   }
 
   /**
-   * Grasp Petri Lid
-   */
-  {
-    std::string from = ROBOT_LINK::GRIPPER_TCP_LINK;
-    std::string to = "petri_lid/grasp/head";
-
-    auto to_offset = sodf::RPY(M_PI, 0, 0);
-    to_offset.translate(Eigen::Vector3d(0.0044 / 2.0, 0, 0));
-
-    double approach = 0.06;
-    double retreat = 0.06;
-
-    double grasp_speed = 0.03;
-    double grasp_force_scaling = 0.0;
-
-    grasp_object.setupNoContact(*t1.stages(),          //
-                                pilz_planner_lin,      //
-                                sodf_map,              //
-                                from,                  //
-                                to,                    //
-                                to_offset,             //
-                                approach,              //
-                                retreat,               //
-                                grasp_speed,           //
-                                grasp_force_scaling);  //
-  }
-
-  /**
-   * Replace Petri Lid
-   */
-  {
-    std::string from = "petri_lid/insert/base/into";
-    std::string to = "petri/insert/lid/from";
-
-    auto to_offset = sodf::RPY(-M_PI_2, 0, 0);
-    to_offset.pretranslate(Eigen::Vector3d(0, 0, 0));
-
-    double pre_insert = 0.06;
-    double insert = 0.015;
-    double pre_retreat = insert;
-    double retreat = 0.18;
-
-    // double target_force = 5;
-    // double error_scaling = 0.2;
-
-    ungrasp_release_object.setupNoContact(*t1.stages(),                   //
-                                          pilz_planner_lin,               //
-                                          sodf_map,                       //
-                                          from,                           //
-                                          Eigen::Isometry3d::Identity(),  //
-                                          to,                             //
-                                          to_offset,                      //
-                                          pre_insert,                     //
-                                          insert,                         //
-                                          pre_retreat,                    //
-                                          retreat,                        //
-                                          0.0924 + 0.02,                  //
-                                          0.03);                          //
-  }
-
-  /**
    * Grasp PCR Lid
    */
   {
@@ -2676,9 +2607,6 @@ int main(int argc, char** argv)
       std::string_view to_object_sv, to_element_sv;
       sodf::splitObjectElement(to, to_object_sv, to_element_sv);
 
-      ROS_ERROR_STREAM("from object = " << from_object_sv);
-      ROS_ERROR_STREAM("from element = " << from_element_sv);
-
       // find objects
       auto from_object = sodf_map.find(from_object_sv);
       if (from_object == sodf_map.end() && !from_element_sv.empty())
@@ -2697,32 +2625,17 @@ int main(int argc, char** argv)
 
       if (!to_element_sv.empty())
       {
-        // to_frame_offset = to_object->second->displayInRootEigen(std::string(to_element_sv)) * to_frame_offset;
-
         auto element_frame = to_object->second->displayInRootEigen(std::string(to_element_sv));
         element_frame.translation() =
             Eigen::Vector3d(0, 0, 0);  // remove translation, already contained in the colony offset
 
-        // to_frame_offset.translate(Eigen::Vector3d(0, 0, 0.0005));
-        ROS_WARN_STREAM("to_frame_offset1 (wrt. petri) =\n" << to_frame_offset.matrix());
         to_frame_offset = to_frame_offset * element_frame;
       }
-
-      ROS_WARN_STREAM("from_frame_offset (wrt. pipette_tcp) =\n" << from_frame_offset.matrix());
-      ROS_WARN_STREAM("to_frame_offset2 (wrt. petri) =\n" << to_frame_offset.matrix());
 
       // Apply offset o 2.27mm + 1mm to enter it
       {
         to_frame_offset.pretranslate(Eigen::Vector3d(0, 0, -0.00227 - 0.001));
       }
-      ROS_WARN_STREAM("to_frame_offset3 (wrt. petri) =\n" << to_frame_offset.matrix());
-
-      // std::cout << "from_frame_offset:\n" << from_frame_offset.matrix() << std::endl;
-      // std::cout << "to_frame_offset:\n" << to_frame_offset.matrix() << std::endl;
-
-      // auto to_offset_translation = to_frame_offset.translation();
-      // to_frame_offset.translation() = Eigen::Vector3d(0, 0, 0);
-      // to_frame_offset.pretranslate(to_offset_translation);
 
       approachRetreat(*t2.stages(),                             //
                       pilz_planner_lin,                         //

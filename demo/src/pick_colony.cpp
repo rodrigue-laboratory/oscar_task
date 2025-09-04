@@ -2175,9 +2175,6 @@ int main(int argc, char** argv)
       std::string_view to_object_sv, to_element_sv;
       sodf::splitObjectElement(to, to_object_sv, to_element_sv);
 
-      ROS_ERROR_STREAM("from object = " << from_object_sv);
-      ROS_ERROR_STREAM("from element = " << from_element_sv);
-
       // find objects
       auto from_object = sodf_map.find(from_object_sv);
       if (from_object == sodf_map.end() && !from_element_sv.empty())

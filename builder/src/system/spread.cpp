@@ -49,9 +49,6 @@ void SpreadFromPassiveCellSpreader::setup(moveit::task_constructor::ContainerBas
   std::string from_object_name = std::string(from_object_sv);
   std::string to_object_name = std::string(to_object_sv);
 
-  ROS_ERROR_STREAM("to object = " << to_object_sv);
-  ROS_ERROR_STREAM("to element = " << to_element_sv);
-
   // find objects
   auto from_object = object_map.find(from_object_sv);
   if (from_object == object_map.end() && !from_element_sv.empty())
@@ -166,9 +163,6 @@ void SpreadFromPassiveCellSpreader::setupFromSubstance(
 
   std::string from_object_name = std::string(from_object_sv);
   std::string to_object_name = std::string(to_object_sv);
-
-  ROS_ERROR_STREAM("to object = " << to_object_sv);
-  ROS_ERROR_STREAM("to element = " << to_element_sv);
 
   // find objects
   auto from_object = object_map.find(from_object_sv);
