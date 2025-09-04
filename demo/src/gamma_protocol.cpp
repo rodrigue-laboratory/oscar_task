@@ -2173,220 +2173,232 @@ int main(int argc, char** argv)
   std::cout << "executeSolution = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count()
             << std::endl;
 
-  const auto& world = end_scene->getWorld();
-  const auto& obj = world->getObject("thermocycler");
-
-
-  // Turn ON Digital Output 0
-  {
-    ur_msgs::SetIORequest request;
-    request.fun = request.FUN_SET_DIGITAL_OUT;
-    request.pin = 0;
-    request.state = request.STATE_ON;
-
-    if (!ur_set_io->run(request))
-      return 0;
-  }
-
-  /// Find best picking colonies
-  mimik::vision::RealSenseCamera rs(nh, "/camera");
-  rs.enableStreamingSensors();
-
-  std::vector<Eigen::Vector2d> colonies_pixel_coord;
-  ros::ServiceClient client = nh.serviceClient<ros_colony_morphology::GetColonyMorphology>("get_colony_morphology");
-  {
-    // set ROI
-    double radius = 0.0883 / 2.0;
-    sensor_msgs::CameraInfo::ConstPtr info_msg;
-    std::cout << "before while loop\n";
-    while (info_msg == nullptr)
-    {
-      info_msg = rs.getRGBCameraInfo();
-      ros::Duration(0.01).sleep();
-    }
-
-    // biggest square inside a circle
-    Eigen::Vector3d point1{ -0.707 * radius, -0.707 * radius, picture_depth - (0.015 - 0.00185) };  // upper-lefr
-    Eigen::Vector3d point2{ 0.707 * radius, 0.707 * radius, picture_depth - (0.015 - 0.00185) };    // down-right
-    Eigen::Vector3d point_test{ 0, 0, picture_depth - (0.015 - 0.00185) };                          // down-right
-
-    std::cout << "point1=\n" << point1.matrix() << std::endl;
-    std::cout << "point2=\n" << point2.matrix() << std::endl;
-
-    Eigen::Vector2d pixels1;
-    Eigen::Vector2d pixels2;
-    Eigen::Vector2d pixels_test;
-    mimik::vision::projection(info_msg, point1, pixels1);
-    mimik::vision::projection(info_msg, point2, pixels2);
-    mimik::vision::projection(info_msg, point_test, pixels_test);
-
-    std::cout << "pixels1=\n" << pixels1.matrix() << std::endl;
-    std::cout << "pixels2=\n" << pixels2.matrix() << std::endl;
-    std::cout << "pixels_test=\n" << pixels_test.matrix() << std::endl;
-
-    int left = static_cast<int>(pixels1[0]);
-    int top = static_cast<int>(pixels1[1]);
-    int right = static_cast<int>(pixels2[0]);
-    int bottom = static_cast<int>(pixels2[1]);
-
-    std::cout << "left = " << left << std::endl;
-    std::cout << "top = " << top << std::endl;
-    std::cout << "right = " << right << std::endl;
-    std::cout << "bottom = " << bottom << std::endl;
-
-    std::cout << "pixels1 - pixels2" << (pixels1 - pixels2).matrix() << std::endl;
-    std::cout << "norm(pixels1 - pixels2)" << (pixels1 - pixels2).norm() << std::endl;
-
-    // rs.enableStreamingSensors();
-    // Exposure using ROI
-    rs.setRGBAutoExposureROI(left, right, top, bottom);
-
-    std::cout << "Sleeping for 10 seconds" << std::endl;
-    // Auto Exposure
-    // rs.disableStreamingSensors();
-    // rs.enableStreamingSensors();
-
-    // wait 3 sconds
-
-    ros::Duration(10).sleep();
-
-    // take stream
-    auto image = rs.getRGBImage();
-    if (!image)
-      throw std::runtime_error("no image");
-
-    auto last = image->header.stamp.toNSec();
-
-    auto cv_image = cv_bridge::toCvCopy(image);
-    cv::Mat rgb_mat;
-    cv::cvtColor(cv_image->image, rgb_mat, cv::COLOR_BGR2RGB);
-
-    cv::imwrite("/home/captain-yoshi/ws/Mimik/colony_analysis_image_bank/original_picture.png", rgb_mat);
-
-    // cv::namedWindow("mimik");
-    // cv::imshow("mimik", cv_image->image);
-    // cv::waitKey(0);
-
-    // analyse
-    ros_colony_morphology::GetColonyMorphologyRequest req;
-    ros_colony_morphology::GetColonyMorphologyResponse res;
-    req.max_cells = 15;
-
-    req.image = *image;
-    req.mask_petri_dish = true;
-    req.dish_diameter = static_cast<int>((pixels1 - pixels2).norm());
-    // req.dish_diameter = 882;
-    // req.dish_offset =
-    //     static_cast<int>(static_cast<double>(req.dish_diameter) * 7.0 / 100.0);  // reduce by 15% of dimater
-    double dish_offset = 0.041;  // in meters
-    req.dish_offset =
-        req.dish_diameter / 2.0 - mimik::vision::convertDistanceToPixel(info_msg, picture_depth, dish_offset);
-    std::cout << " convert distance 88.3mm to pixel: "
-              << mimik::vision::convertDistanceToPixel(info_msg, picture_depth, dish_offset) << std::endl;
-
-    req.nn_query_size = 10;
-
-    // req.dish_offset = 134;
-    req.weight_area = 2.0;
-    req.weight_compactness = 1.0;
-    req.weight_eccentricity = 0.25;
-    req.weight_nn_collision_distance = 2.0;
-    req.weight_solidity = 1.0;
-
-    req.cell_min_diameter = 5;
-    req.cell_max_diameter = 0;
-    req.cell_min_compactness = 0.6;
-    req.cell_min_solidity = 0.85;
-    req.cell_max_eccentricity = 0.8;
-
-    req.std_weight_diameter = 2.5;
-
-    req.send_image_result = false;
-    req.save_path = "/home/captain-yoshi/ws/Mimik/bio-protocol-data";
-
-    req.save_circle_detection = true;      // subplot of circle detection algorithm [png]
-    req.save_segmentation_process = true;  // subplot of all the segmentation (after circle detection) [png]
-    req.save_cell_annotation = true;       // annotated cell wrt. the cell_quality metric [png]
-    req.save_properties = true;            // metrics of region properties [xlsx]
-
-    std::cout << "dish_diameter = " << req.dish_diameter << std::endl;
-    std::cout << "dish_offset = " << req.dish_offset << std::endl;
-
-    if (!client.call(req, res))
-      throw std::runtime_error("Call to GetColonyMorphology failed");
-
-    // res.image_result
-
-    // cv::namedWindow("W1");
-
-    if (res.cell_metrics.empty())
-      throw std::runtime_error("Failed to find colonies");
-
-    // Discard if
-    Eigen::Vector2d center_pixels;
-    mimik::vision::projection(info_msg, Eigen::Vector3d(0, 0, picture_depth), center_pixels);
-
-    for (const auto& metric : res.cell_metrics)
-    {
-      Eigen::Vector2d colony_pixels = Eigen::Vector2d(metric.centroid_global[1], metric.centroid_global[0]);
-      Eigen::Vector2d colony_pixels_locals = Eigen::Vector2d(metric.centroid_local[0], metric.centroid_local[1]);
-      std::cout << "colony_pixel global:\n" << colony_pixels.matrix() << std::endl;
-      std::cout << "colony_pixel local:\n" << colony_pixels_locals.matrix() << std::endl;
-
-      // get distance from center
-      double colony_dist_from_center = (center_pixels - colony_pixels).norm();
-
-      // if(colony_dist_from_center < (req.dish_diameter/2.0) - )
-      colonies_pixel_coord.push_back(colony_pixels);
-    }
-  }
-
-  // Turn off camera stream, saves CPU cycles
-  {
-    if (!rs.disableStreamingSensors())
-    {
-      return 0;
-    }
-  }
-
-  // Turn Off Digital Output 0
-  {
-    ur_msgs::SetIORequest request;
-    request.fun = request.FUN_SET_DIGITAL_OUT;
-    request.pin = 0;
-    request.state = request.STATE_OFF;
-
-    if (!ur_set_io->run(request))
-      return 0;
-  }
+  planning_scene::PlanningScenePtr built_scene;  // holds the scene we build in sim
 
   // Transform to point coordinates
   std::vector<Eigen::Vector3d> petri_to_colony_translations;  // wrt petri gel (X axis points towards the gel)
+  if (simulation)
   {
-    auto global_to_petri = end_scene->getFrameTransform("petri");
-    const auto& global_to_camera = end_scene->getFrameTransform("camera_color_optical_frame");
-    auto info_msg = rs.getRGBCameraInfo();
+    // generate fake colonies
+    petri_to_colony_translations = {
+      Eigen::Vector3d(0.0323967, 0.0076627, 0.006), Eigen::Vector3d(-0.0044537, -0.0187127, 0.006),
+      Eigen::Vector3d(-0.0230591, 0.00186748, 0.006), Eigen::Vector3d(-0.00888061, 0.0177163, 0.006),
+      Eigen::Vector3d(0.0038998, 0.00114924, 0.006)
 
-    for (const auto& pixel : colonies_pixel_coord)
+    };
+
+    // Build the planning scene from the MTC solution
+    built_scene.reset(new planning_scene::PlanningScene(t1.getRobotModel()));
+    built_scene->setPlanningSceneMsg(solution_msg.start_scene);
+
+    for (const auto& sub : solution_msg.sub_trajectory)
     {
-      Eigen::Vector3d camera_to_colony_translation;
-      mimik::vision::deprojection(info_msg, pixel, picture_depth, camera_to_colony_translation);
-
-      Eigen::Vector3d petri_to_colony_translation;
-      petri_to_colony_translation = global_to_petri.inverse() * global_to_camera * camera_to_colony_translation;
-
-      petri_to_colony_translations.push_back(petri_to_colony_translation);
-      std::cout << "petri_to_colony_translation:\n" << petri_to_colony_translation.matrix() << std::endl;
+      built_scene->setPlanningSceneDiffMsg(sub.scene_diff);
     }
   }
+  else
+  {
+    // plannig scene is the end_scene
+    const auto& world = end_scene->getWorld();
+    const auto& obj = world->getObject("thermocycler");
 
-  // wrt petri gel (X axis points towards the gel)
-  // std::vector<Eigen::Vector3d> petri_to_colony_translations{
+    // Turn ON Digital Output 0
+    {
+      ur_msgs::SetIORequest request;
+      request.fun = request.FUN_SET_DIGITAL_OUT;
+      request.pin = 0;
+      request.state = request.STATE_ON;
 
-  //   Eigen::Vector3d(0.0323967, 0.0076627, 0.0018497),   Eigen::Vector3d(-0.0044537, -0.0187127, 0.0018497),
-  //   Eigen::Vector3d(-0.0230591, 0.00186748, 0.0018497), Eigen::Vector3d(-0.00888061, 0.0177163, 0.0018497),
-  //   Eigen::Vector3d(0.0038998, 0.00114924, 0.0018497),  Eigen::Vector3d(0.0117797, 0.0196269, 0.0018497),
-  // };
+      if (!ur_set_io->run(request))
+        return 0;
+    }
+
+    /// Find best picking colonies
+    mimik::vision::RealSenseCamera rs(nh, "/camera");
+    rs.enableStreamingSensors();
+
+    std::vector<Eigen::Vector2d> colonies_pixel_coord;
+    ros::ServiceClient client = nh.serviceClient<ros_colony_morphology::GetColonyMorphology>("get_colony_morphology");
+    {
+      // set ROI
+      double radius = 0.0883 / 2.0;
+      sensor_msgs::CameraInfo::ConstPtr info_msg;
+      std::cout << "before while loop\n";
+      while (info_msg == nullptr)
+      {
+        info_msg = rs.getRGBCameraInfo();
+        ros::Duration(0.01).sleep();
+      }
+
+      // biggest square inside a circle
+      Eigen::Vector3d point1{ -0.707 * radius, -0.707 * radius, picture_depth - (0.015 - 0.00185) };  // upper-lefr
+      Eigen::Vector3d point2{ 0.707 * radius, 0.707 * radius, picture_depth - (0.015 - 0.00185) };    // down-right
+      Eigen::Vector3d point_test{ 0, 0, picture_depth - (0.015 - 0.00185) };                          // down-right
+
+      std::cout << "point1=\n" << point1.matrix() << std::endl;
+      std::cout << "point2=\n" << point2.matrix() << std::endl;
+
+      Eigen::Vector2d pixels1;
+      Eigen::Vector2d pixels2;
+      Eigen::Vector2d pixels_test;
+      mimik::vision::projection(info_msg, point1, pixels1);
+      mimik::vision::projection(info_msg, point2, pixels2);
+      mimik::vision::projection(info_msg, point_test, pixels_test);
+
+      std::cout << "pixels1=\n" << pixels1.matrix() << std::endl;
+      std::cout << "pixels2=\n" << pixels2.matrix() << std::endl;
+      std::cout << "pixels_test=\n" << pixels_test.matrix() << std::endl;
+
+      int left = static_cast<int>(pixels1[0]);
+      int top = static_cast<int>(pixels1[1]);
+      int right = static_cast<int>(pixels2[0]);
+      int bottom = static_cast<int>(pixels2[1]);
+
+      std::cout << "left = " << left << std::endl;
+      std::cout << "top = " << top << std::endl;
+      std::cout << "right = " << right << std::endl;
+      std::cout << "bottom = " << bottom << std::endl;
+
+      std::cout << "pixels1 - pixels2" << (pixels1 - pixels2).matrix() << std::endl;
+      std::cout << "norm(pixels1 - pixels2)" << (pixels1 - pixels2).norm() << std::endl;
+
+      // rs.enableStreamingSensors();
+      // Exposure using ROI
+      rs.setRGBAutoExposureROI(left, right, top, bottom);
+
+      std::cout << "Sleeping for 10 seconds" << std::endl;
+      // Auto Exposure
+      // rs.disableStreamingSensors();
+      // rs.enableStreamingSensors();
+
+      // wait 3 sconds
+
+      ros::Duration(10).sleep();
+
+      // take stream
+      auto image = rs.getRGBImage();
+      if (!image)
+        throw std::runtime_error("no image");
+
+      auto last = image->header.stamp.toNSec();
+
+      auto cv_image = cv_bridge::toCvCopy(image);
+      cv::Mat rgb_mat;
+      cv::cvtColor(cv_image->image, rgb_mat, cv::COLOR_BGR2RGB);
+
+      cv::imwrite("/home/captain-yoshi/ws/Mimik/colony_analysis_image_bank/original_picture.png", rgb_mat);
+
+      // cv::namedWindow("mimik");
+      // cv::imshow("mimik", cv_image->image);
+      // cv::waitKey(0);
+
+      // analyse
+      ros_colony_morphology::GetColonyMorphologyRequest req;
+      ros_colony_morphology::GetColonyMorphologyResponse res;
+      req.max_cells = 15;
+
+      req.image = *image;
+      req.mask_petri_dish = true;
+      req.dish_diameter = static_cast<int>((pixels1 - pixels2).norm());
+      // req.dish_diameter = 882;
+      // req.dish_offset =
+      //     static_cast<int>(static_cast<double>(req.dish_diameter) * 7.0 / 100.0);  // reduce by 15% of dimater
+      double dish_offset = 0.041;  // in meters
+      req.dish_offset =
+          req.dish_diameter / 2.0 - mimik::vision::convertDistanceToPixel(info_msg, picture_depth, dish_offset);
+      std::cout << " convert distance 88.3mm to pixel: "
+                << mimik::vision::convertDistanceToPixel(info_msg, picture_depth, dish_offset) << std::endl;
+
+      req.nn_query_size = 10;
+
+      // req.dish_offset = 134;
+      req.weight_area = 2.0;
+      req.weight_compactness = 1.0;
+      req.weight_eccentricity = 0.25;
+      req.weight_nn_collision_distance = 2.0;
+      req.weight_solidity = 1.0;
+
+      req.cell_min_diameter = 5;
+      req.cell_max_diameter = 0;
+      req.cell_min_compactness = 0.6;
+      req.cell_min_solidity = 0.85;
+      req.cell_max_eccentricity = 0.8;
+
+      req.std_weight_diameter = 2.5;
+
+      req.send_image_result = false;
+      req.save_path = "/home/captain-yoshi/ws/Mimik/bio-protocol-data";
+
+      req.save_circle_detection = true;      // subplot of circle detection algorithm [png]
+      req.save_segmentation_process = true;  // subplot of all the segmentation (after circle detection) [png]
+      req.save_cell_annotation = true;       // annotated cell wrt. the cell_quality metric [png]
+      req.save_properties = true;            // metrics of region properties [xlsx]
+
+      std::cout << "dish_diameter = " << req.dish_diameter << std::endl;
+      std::cout << "dish_offset = " << req.dish_offset << std::endl;
+
+      if (!client.call(req, res))
+        throw std::runtime_error("Call to GetColonyMorphology failed");
+
+      if (res.cell_metrics.empty())
+        throw std::runtime_error("Failed to find colonies");
+
+      // Discard if
+      Eigen::Vector2d center_pixels;
+      mimik::vision::projection(info_msg, Eigen::Vector3d(0, 0, picture_depth), center_pixels);
+
+      for (const auto& metric : res.cell_metrics)
+      {
+        Eigen::Vector2d colony_pixels = Eigen::Vector2d(metric.centroid_global[1], metric.centroid_global[0]);
+        Eigen::Vector2d colony_pixels_locals = Eigen::Vector2d(metric.centroid_local[0], metric.centroid_local[1]);
+        std::cout << "colony_pixel global:\n" << colony_pixels.matrix() << std::endl;
+        std::cout << "colony_pixel local:\n" << colony_pixels_locals.matrix() << std::endl;
+
+        // get distance from center
+        double colony_dist_from_center = (center_pixels - colony_pixels).norm();
+
+        // if(colony_dist_from_center < (req.dish_diameter/2.0) - )
+        colonies_pixel_coord.push_back(colony_pixels);
+      }
+    }
+
+    // Turn off camera stream, saves CPU cycles
+    {
+      if (!rs.disableStreamingSensors())
+      {
+        return 0;
+      }
+    }
+
+    // Turn Off Digital Output 0
+    {
+      ur_msgs::SetIORequest request;
+      request.fun = request.FUN_SET_DIGITAL_OUT;
+      request.pin = 0;
+      request.state = request.STATE_OFF;
+
+      if (!ur_set_io->run(request))
+        return 0;
+    }
+
+    {
+      auto global_to_petri = end_scene->getFrameTransform("petri");
+      const auto& global_to_camera = end_scene->getFrameTransform("camera_color_optical_frame");
+      auto info_msg = rs.getRGBCameraInfo();
+
+      for (const auto& pixel : colonies_pixel_coord)
+      {
+        Eigen::Vector3d camera_to_colony_translation;
+        mimik::vision::deprojection(info_msg, pixel, picture_depth, camera_to_colony_translation);
+
+        Eigen::Vector3d petri_to_colony_translation;
+        petri_to_colony_translation = global_to_petri.inverse() * global_to_camera * camera_to_colony_translation;
+
+        petri_to_colony_translations.push_back(petri_to_colony_translation);
+        std::cout << "petri_to_colony_translation:\n" << petri_to_colony_translation.matrix() << std::endl;
+      }
+    }
+  }
 
   // Task Second Phase
   // -----------------
@@ -2401,10 +2413,21 @@ int main(int argc, char** argv)
    * Current state
    */
   {
-    auto stage = std::make_unique<stages::FixedState>("fixed state");
-    stage->setState(std::const_pointer_cast<planning_scene::PlanningScene>(end_scene));
+    // Pick the scene to add: built_scene in sim, end_scene otherwise
+    planning_scene::PlanningSceneConstPtr scene_to_add =
+        simulation ? planning_scene::PlanningSceneConstPtr(built_scene) : end_scene;
 
-    t2.add(std::move(stage));
+    if (!scene_to_add)
+    {
+      ROS_ERROR_STREAM("Cannot add FixedState: no planning scene available (simulation=" << simulation << ")");
+    }
+    else
+    {
+      auto stage = std::make_unique<stages::FixedState>("fixed state");
+      // FixedState::setState expects a non-const PlanningScenePtr
+      stage->setState(std::const_pointer_cast<planning_scene::PlanningScene>(scene_to_add));
+      t2.add(std::move(stage));
+    }
   }
 
   /**
