@@ -2081,7 +2081,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
-    twist.twist.linear.x = 0.0174885 - -0.342901;
+    twist.twist.linear.x = (0.0174885 - -0.342901) - 0.03;
     twist.twist.angular.x = 0;
     twist.twist.angular.y = 0;
     twist.twist.angular.z = M_PI_2;
@@ -2103,6 +2103,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
+      twist.twist.linear.y = -0.01;
     twist.twist.linear.z = 0.0657976 - 0.160013;
     twist.twist.angular.x = 0;
     twist.twist.angular.y = -1.2;
@@ -2124,7 +2125,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = ROBOT_LINK::GRIPPER_TCP_LINK;
-    direction.vector.x = 0.02;
+    direction.vector.x = 0.02+0.01;
     direction.vector.y = 0.0;
     direction.vector.z = 0.0;
     stage->setDirection(direction);
