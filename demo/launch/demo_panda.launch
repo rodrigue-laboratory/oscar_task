@@ -1,12 +1,16 @@
 <?xml version="1.0"?>
 <launch>
+  <arg name="simulation" default="true" doc="run in simulation or for real robot setup"/>
   <arg name="rviz_config" default="$(find mimik_task_demo)/etc/demo.rviz" doc="path to the RViz configuration"/>
 
-  <include file="$(find mimik_panda_lab3023_moveit_config)/launch/demo.launch">
-    <arg name="use_rviz" value="false"/>
-  </include>
-  <param name="move_group/capabilities" value="move_group/ExecuteTaskSolutionCapability"/>
+  <param name="/robot_model" value="Panda"/>
 
+  <group if="$(arg simulation)">
+    <include file="$(find mimik_panda_lab3023_moveit_config)/launch/demo.launch">
+      <arg name="use_rviz" value="false"/>
+    </include>
+    <param name="move_group/capabilities" value="move_group/ExecuteTaskSolutionCapability"/>
+  </group>
 
   <!-- Run rviz with prepared config -->
   <include file="$(find mimik_panda_lab3023_moveit_config)/launch/moveit_rviz.launch">
