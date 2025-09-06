@@ -1658,17 +1658,12 @@ int main(int argc, char** argv)
       throw std::runtime_error("");
     }
 
-    ROS_INFO_STREAM("gel height = " << gel_height);
-
     auto pose = sodf::getRootToElementFrameEigen(sodf_map, goal.header.frame_id, "container");
-    std::cout << "container wrt. petri\n" << pose.matrix() << std::endl;
     pose.translate(Eigen::Vector3d(-picture_depth - gel_height, 0.0, 0.0));
-    std::cout << "pose.translate\n" << pose.matrix() << std::endl;
 
     auto r = sodf::RPY(M_PI, 0, 0);
 
     pose = pose * r;
-    std::cout << "pose * r\n" << pose.matrix() << std::endl;
 
     tf::poseEigenToMsg(pose, goal.pose);
     stage->setGoal(goal);

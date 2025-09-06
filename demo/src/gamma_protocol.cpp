@@ -204,7 +204,6 @@ int main(int argc, char** argv)
 
       for (const auto& object : collision_objects)
       {
-        ROS_INFO_STREAM("Processing: " << object.id);
         if (!initial_scene->processCollisionObjectMsg(object))
         {
           ROS_ERROR_STREAM("Cannot process collision object " << object.id);
@@ -1515,17 +1514,12 @@ int main(int argc, char** argv)
       throw std::runtime_error("");
     }
 
-    ROS_INFO_STREAM("gel height = " << gel_height);
-
     auto pose = sodf::getRootToElementFrameEigen(sodf_map, goal.header.frame_id, "container");
-    std::cout << "container wrt. petri\n" << pose.matrix() << std::endl;
     pose.translate(Eigen::Vector3d(-picture_depth - gel_height, 0.0, 0.0));
-    std::cout << "pose.translate\n" << pose.matrix() << std::endl;
 
     auto r = sodf::RPY(M_PI, 0, 0);
 
     pose = pose * r;
-    std::cout << "pose * r\n" << pose.matrix() << std::endl;
 
     tf::poseEigenToMsg(pose, goal.pose);
     stage->setGoal(goal);
@@ -3385,8 +3379,6 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
                                                    tube_rack_adapter->displayInRootEigen("insert/tube-rack/fit4/from"),
                                                    tube_rack->displayInRootEigen("insert/fit1/into"),
                                                    tube_rack->displayInRootEigen("insert/fit4/into"), 1.0e-03);
-
-    std::cout << "tube rack=\n" << frame.matrix();
 
     tube_rack->setTransform(sodf::geometry::Transform(frame, "", "tube_rack_adapter"));
 

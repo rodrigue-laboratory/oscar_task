@@ -193,15 +193,15 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
         // Create subsequent PlanningScene object
         auto next_scene_ptr = planning_scene::PlanningScene::clone(prev_scene_ptr);
 
-        std::cout << "next scene collision objects size = " << next_scene_ptr->getWorld()->size() << std::endl;
-        std::cout << "collision objects size = " << scene_msg_ptr->world.collision_objects.size() << std::endl;
+        // std::cout << "next scene collision objects size = " << next_scene_ptr->getWorld()->size() << std::endl;
+        // std::cout << "collision objects size = " << scene_msg_ptr->world.collision_objects.size() << std::endl;
 
         auto start = std::chrono::high_resolution_clock::now();
 
         next_scene_ptr->setPlanningSceneDiffMsg(*scene_msg_ptr);
         auto stop = std::chrono::high_resolution_clock::now();
-        std::cout << "setPlanningSceneDiffMsg = "
-                  << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count() << std::endl;
+        // std::cout << "setPlanningSceneDiffMsg = "
+        //          << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count() << std::endl;
 
         // Update previous scene with the next one
         prev_scene_ptr = next_scene_ptr;
@@ -275,12 +275,12 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
           return false;
         }
 
-        std::cout << "controller id = " << controller_id << std::endl;
+        // std::cout << "controller id = " << controller_id << std::endl;
 
         // store trajectory to be merged later
         if (controller_id.compare(merge_controller_id) == 0 && !queue_is_empty)
         {
-          std::cout << "Merging ..." << std::endl;
+          // std::cout << "Merging ..." << std::endl;
           send_current_trajectory = false;
           merge_subtrajectories.push_back(*sub_trajectory_ptr);
 
@@ -313,8 +313,8 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
         // send merged trajectories
         if (!merge_subtrajectories.empty())
         {
-          std::cout << "Merge = " << merge_subtrajectories.size() << std::endl;
-          std::cout << "Sending merged trajectories" << std::endl;
+          // std::cout << "Merge = " << merge_subtrajectories.size() << std::endl;
+          // std::cout << "Sending merged trajectories" << std::endl;
 
           // add to execute queue
           auto execute_params = std::make_shared<ExecuteParams>();
@@ -342,7 +342,7 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
 
         if (send_current_trajectory)
         {
-          std::cout << "Sending current trajectory" << std::endl;
+          // std::cout << "Sending current trajectory" << std::endl;
           auto execute_params = std::make_shared<ExecuteParams>();
           execute_params->controller = it->second;
           execute_params->controller_id = it->first;

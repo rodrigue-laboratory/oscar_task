@@ -248,8 +248,6 @@ int main(int argc, char** argv)
   double gap_size = 0.12375;
   double tcp_frame_offset = Robotiq2f140::compute_tcp_frame_offset(gap_size);  // eef -x axis
 
-  std::cout << "tcp frame offset = " << tcp_frame_offset << std::endl;
-
   Eigen::Isometry3d object_grasp_offset = Eigen::Isometry3d(q);
 
   object_grasp_offset.translation() =

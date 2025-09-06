@@ -21,9 +21,6 @@ bool MtcExecuteTaskSolution::loadMtcParameters(const moveit_task_constructor_msg
   action_goal.solution.task_id = sub_trajectory.info.id;
   action_goal.solution.sub_trajectory.push_back(sub_trajectory);
 
-  std::cout << "waypoints: " << action_goal.solution.sub_trajectory.front().trajectory.joint_trajectory.points.size()
-            << std::endl;
-
   any_params = std::move(action_goal);
   return true;
 }
