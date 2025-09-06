@@ -94,441 +94,15 @@
 
 #include <mimik/task_demo/constants.h>
 #include <moveit_msgs/GetPlanningScene.h>
+#include <mimik/task_demo/robot_profile.h>
 
 constexpr char CONFIG_PARAMETER[] = "config_file";
 constexpr char SIMULATION_PARAMETER[] = "simulation";
-
-/**
- * Execute task on a real robot
- */
-std::shared_ptr<mimik::task_execution::TaskManager> createTaskManager(ros::NodeHandle& nh)
-{
-  using namespace mimik::task_execution;
-  using namespace mimik::task_demo;
-
-  auto manager = std::make_shared<TaskManager>(2);
-
-  // Robot
-  auto joint_position_controller = std::make_shared<MtcExecuteTaskSolution>(ROS_CONTROLLER::JOINT_POSITION_CONTROLLER,
-                                                                            ROS_SERVER::MTC_ACTION_SERVER);
-  auto start_force_controller_pipette = std::make_shared<fzi_cartesian_controllers::StartForceController>(
-      nh, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE);
-  auto send_wrench_pipette =
-      std::make_shared<fzi_cartesian_controllers::SendWrench>(nh, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE);
-  auto stop_force_controller_pipette = std::make_shared<fzi_cartesian_controllers::StopForceController>(
-      ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE);
-
-  auto start_force_controller_gripper = std::make_shared<fzi_cartesian_controllers::StartForceController>(
-      nh, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_GRIPPER);
-  auto send_wrench_gripper =
-      std::make_shared<fzi_cartesian_controllers::SendWrench>(nh, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_GRIPPER);
-  auto stop_force_controller_gripper = std::make_shared<fzi_cartesian_controllers::StopForceController>(
-      ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_GRIPPER);
-
-  auto move_to_end_solution =
-      std::make_shared<move_to_solution::MoveToEndTrajectory>(manager, CONTROLLER_ID::JOINT_POSITION_CONTROLLER);
-
-  geometry_msgs::InertiaStamped current_inertia;
-  current_inertia.header.frame_id = "ur_tool0";
-  current_inertia.inertia.m = 2.45;  // Added 100 grams to theoretical mass: 2.35729
-  current_inertia.inertia.com.x = -0.0292785;
-  current_inertia.inertia.com.y = -0.00277538;
-  current_inertia.inertia.com.z = 0.0922715;
-
-  auto ur_set_payload = std::make_shared<ur_robot_controllers::SetPayload>(
-      nh, ROS_SERVER::ROBOT_SET_PAYLOAD_SERVICE_SERVER, current_inertia);
-
-  // Tools
-  auto gripper_controller = std::make_shared<RobotiqGripper2f140>(ROS_SERVER::GRIPPER_ACTION_SERVER);
-  auto fts_controller = std::make_shared<RobotiqSensorFT300>(nh, ROS_SERVER::FTS_SERVICE_SERVER);
-  auto pipette_controller = std::make_shared<MimikPipetteP200>(ROS_SERVER::PIPETTE_ACTION_SERVER);
-
-  // Feedback
-  auto start_cartesian_feedback =
-      std::make_shared<cartesian_feedback::StartFeedback>(nh, "/task_space_feedback_server/start_feedback");
-  auto stop_cartesian_feedback =
-      std::make_shared<cartesian_feedback::StopFeedback>(nh, "/task_space_feedback_server/stop_feedback");
-  auto goal_cartesian_feedback =
-      std::make_shared<cartesian_feedback::SendGoal>(nh, "/task_space_feedback_server/get_pose_feedback",
-                                                     "/task_space_feedback_server/get_twist_feedback",
-                                                     "/task_space_feedback_server/get_wrench_feedback");
-  // Miscellaneous
-  auto timeout = std::make_shared<timeout::Timeout>();
-  auto pause = std::make_shared<pause::Pause>();
-
-  // Add controllers
-  manager->addController(CONTROLLER_ID::JOINT_POSITION_CONTROLLER, joint_position_controller);
-  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_START, start_force_controller_pipette);
-  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_STOP, stop_force_controller_pipette);
-  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_SEND_WRENCH, send_wrench_pipette);
-  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_GRIPPER_START, start_force_controller_gripper);
-  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_GRIPPER_STOP, stop_force_controller_gripper);
-  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_GRIPPER_SEND_WRENCH, send_wrench_gripper);
-  manager->addController(CONTROLLER_ID::MOVE_TO_SOLUTION_END_TRAJECTORY, move_to_end_solution);
-  manager->addController(CONTROLLER_ID::ROBOT_SET_PAYLOAD, ur_set_payload);
-  manager->addController(CONTROLLER_ID::GRIPPER_SEND_COMMAND, gripper_controller);
-  manager->addController(CONTROLLER_ID::FTS_SEND_COMMAND, fts_controller);
-  manager->addController(CONTROLLER_ID::PIPETTE_SEND_COMMAND, pipette_controller);
-
-  manager->addController(CONTROLLER_ID::CARTESIAN_FEEDBACK_START, start_cartesian_feedback);
-  manager->addController(CONTROLLER_ID::CARTESIAN_FEEDBACK_STOP, stop_cartesian_feedback);
-  manager->addController(CONTROLLER_ID::CARTESIAN_FEEDBACK_SEND_GOAL, goal_cartesian_feedback);
-
-  manager->addController(CONTROLLER_ID::TIMEOUT, timeout);
-  manager->addController(CONTROLLER_ID::PAUSE, pause);
-
-  return manager;
-}
-
-void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::CollisionObject>& collision_objects)
-{
-  using namespace mimik::task_builder;
-
-  // Thermocycler
-  sodf::ObjectPtr thermocycler;
-  {
-    KDL::Frame frame;
-    frame.p = KDL::Vector(0.1129 - 0.0508, 0.2921 + 0.0508, 0);
-    // frame.p = KDL::Vector(0.1129, 0.2667, 0);
-
-    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
-    thermocycler = createBioradThermocyclerT100("thermocycler", tf, ThermocyclerState::CLOSED);
-    object_map.emplace(thermocycler->id(), thermocycler);
-
-    sodfToMoveit(thermocycler, object_map, collision_objects);
-
-    // Set touchscreen to incubate state
-    auto touchscreen = thermocycler->getElement<sodf::elements::Touchscreen>("touchscreen/center");
-    if (!touchscreen)
-      throw std::runtime_error("Cannot find element touchscreen/center");
-
-    sodf::behavior::State state = mimik::task_builder::HMIStates::run;  //
-
-    touchscreen->setCurrentState(state);
-  }
-
-  // PCR
-  sodf::ObjectPtr pcr;
-  {
-    KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
-    frame.p = KDL::Vector(0.0095, 0, 0);
-
-    auto tf = sodf::geometry::Transform(frame, "", "thermocycler/insert/pcr/from");
-
-    pcr = createGilsonPcrPlate96SemiSkirted250("pcr", tf);
-    object_map.emplace(pcr->id(), pcr);
-    sodfToMoveit(pcr, object_map, collision_objects);
-    pcr->addParent(thermocycler);
-    thermocycler->addChildren(pcr);
-
-    // Add 50uL to specific containers
-    std::vector<std::string> containers{ "C1", "C2", "C3", "D1", "D2", "D3" };
-
-    for (const auto& tag : containers)
-    {
-      auto container = pcr->getElement<sodf::elements::Container>("container/" + tag);
-      if (!container)
-        throw std::runtime_error("Cannot find element ");
-
-      double volume = 0.00005;
-
-      double si_volume = volume * 0.001;
-      container->addVolume(si_volume);
-    }
-  }
-
-  // PCR LID
-  sodf::ObjectPtr pcr_lid;
-  {
-    KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
-    frame.p = KDL::Vector(0.00475, 0, 0);
-
-    auto tf = sodf::geometry::Transform(frame, "", "pcr/insert/top/from");
-
-    pcr_lid = createBioradArchedPCRLid96(
-        "pcr_lid", tf, "package://mimik_description/meshes/biorad/arched_pcr_lid_96_well/collision/4k.stl");
-    object_map.emplace(pcr_lid->id(), pcr_lid);
-    sodfToMoveit(pcr_lid, object_map, collision_objects);
-    pcr_lid->addParent(pcr);
-    pcr->addChildren(pcr_lid);
-  }
-
-  // Tip Rack Adapter
-  sodf::ObjectPtr tip_rack_adapter;
-  {
-    KDL::Frame frame;
-    frame.p = KDL::Vector(-0.1905 - 0.0508, 0.2921 + 0.0508, 0);
-    // frame.p = KDL::Vector(-0.2413, 0.2413, 0);
-    // frame.p = KDL::Vector(-0.2413, 0.1143, 0);
-
-    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
-
-    tip_rack_adapter = createTipRackAdapter200("tip_rack_adapter", tf);
-    object_map.emplace(tip_rack_adapter->id(), tip_rack_adapter);
-    sodfToMoveit(tip_rack_adapter, object_map, collision_objects);
-  }
-
-  // Tip Rack
-  sodf::ObjectPtr tip_rack;
-  {
-    KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
-
-    auto tf = sodf::geometry::Transform(frame, "", "tip_rack_adapter/insert/rack/from");
-
-    tip_rack = createSarstedtTipRack200("tip_rack", tf);
-    object_map.emplace(tip_rack->id(), tip_rack);
-    sodfToMoveit(tip_rack, object_map, collision_objects);
-    tip_rack->addParent(tip_rack_adapter);
-    tip_rack_adapter->addChildren(tip_rack);
-  }
-
-  // Tip 96x
-  {
-    char row_name = 'A';
-    for (std::size_t row = 1; row < 9; ++row)
-    {
-      for (std::size_t col = 1; col < 13; ++col)
-      {
-        std::string tag = row_name + std::to_string(col);
-
-        KDL::Frame frame;
-        frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
-        frame.p = KDL::Vector(0.03375, 0, 0);
-
-        // Eigen::Isometry3d eig(Eigen::Quaterniond(0.7071068, 0, -0.7071068, 0));
-        // eig.translate(Eigen::Vector3d(0.03375, 0, 0));
-
-        auto tf = sodf::geometry::Transform(frame, "", "tip_rack/insert/tip/" + tag + "/from");
-
-        auto object = createSarstedtTip200("tip_" + tag, tf);
-        object_map.emplace(object->id(), object);
-        sodfToMoveit(object, object_map, collision_objects);
-
-        object->addParent(tip_rack);
-        tip_rack->addChildren(object);
-      }
-      row_name++;
-    }
-  }
-
-  // Tip Bin
-  {
-    KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0.0, 0, 0);
-    frame.p = KDL::Vector(-9.5 * 0.0254, 22.5 * 0.0254 + 0.096, 0.0);
-
-    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
-
-    auto object = std::make_shared<sodf::Object>("tip_bin", tf);
-    // Element -> Mesh
-    {
-      KDL::Frame frame;
-
-      auto tf = sodf::geometry::Transform(frame, "mesh", "root");
-      std::string url = "package://mimik_description/meshes/empty.stl";
-
-      auto element = std::make_unique<sodf::elements::Mesh>(tf, url);
-
-      if (!object->addElement("mesh", std::move(element)))
-        return;
-    }
-    // Element -> Transform
-    {
-      KDL::Frame frame;
-      frame.M = KDL::Rotation::RPY(0.0, M_PI / 3.0, M_PI_2);
-      frame.p = KDL::Vector(0, 0, 0.052);
-
-      auto tf = sodf::geometry::Transform(frame, "top", "root");
-      std::string element_id = tf.frameId();
-
-      auto element = std::make_unique<sodf::elements::Transform>(tf);
-
-      if (!object->addElement(element_id, std::move(element)))
-        return;
-    }
-    // Element -> Insertion
-    {
-      KDL::Frame frame;
-      frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
-
-      auto tf = sodf::geometry::Transform(frame, "container", "root");
-      std::string element_id = tf.frameId();
-
-      std::vector<sodf::geometry::BaseVolumePtr> shape;
-      shape.emplace_back(std::make_shared<sodf::geometry::RectangularPrismVolume>(0.1, 0.1, 0.4));
-
-      auto element = std::make_unique<sodf::elements::Container>(shape, tf);
-
-      if (!object->addElement(element_id, std::move(element)))
-        return;
-    }
-    object->init();
-
-    object_map.emplace(object->id(), object);
-    sodfToMoveit(object, object_map, collision_objects);
-  }
-
-  // Stylus Adapter
-  sodf::ObjectPtr stylus_adapter;
-  {
-    KDL::Frame frame;
-    frame.p = KDL::Vector(-0.2921 - 0.0508, -0.0127 + 0.0508, 0);
-
-    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
-
-    stylus_adapter = createUdeSStylusAdapter("stylus_adapter", tf);
-    object_map.insert({ stylus_adapter->id(), stylus_adapter });
-    sodfToMoveit(stylus_adapter, object_map, collision_objects);
-  }
-
-  // Stylus
-  sodf::ObjectPtr stylus;
-  {
-    KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
-
-    auto tf = sodf::geometry::Transform(frame, "", "stylus_adapter/insert/stylus/tip/from");
-
-    stylus = createUdeSStylus("stylus", tf);
-    object_map.insert({ stylus->id(), stylus });
-    sodfToMoveit(stylus, object_map, collision_objects);
-    stylus->addParent(stylus_adapter);
-    stylus_adapter->addChildren(stylus);
-  }
-
-  // Tube Rack Adapter
-  sodf::ObjectPtr tube_rack_adapter;
-  {
-    KDL::Frame frame;
-    frame.p = KDL::Vector(-0.2413 - 0.0508 - 0.0254, 0.1143 + 0.0508, 0);
-
-    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
-
-    tube_rack_adapter = createUdeSAluminumTubeRackAdapter("tube_rack_adapter", tf);
-    object_map.insert({ tube_rack_adapter->id(), tube_rack_adapter });
-    sodfToMoveit(tube_rack_adapter, object_map, collision_objects);
-  }
-
-  // Tube Rack
-  sodf::ObjectPtr tube_rack;
-  {
-    KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
-
-    auto tf = sodf::geometry::Transform(frame, "", "tube_rack_adapter/insert/tube_rack/from");
-
-    tube_rack = createUdeSAluminumTubeRack("tube_rack", tf);
-    object_map.insert({ tube_rack->id(), tube_rack });
-    sodfToMoveit(tube_rack, object_map, collision_objects);
-  }
-
-  // Tube 2xMix
-  sodf::ObjectPtr tube_2xmix;
-  {
-    KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0, 0, 0);
-
-    auto tf = sodf::geometry::Transform(frame, "tube_2xmix/insert/into", "tube_rack/container/A1");
-
-    tube_2xmix = createAxygenMicroTube1p7mL("tube_2xmix", tf);
-    object_map.insert({ tube_2xmix->id(), tube_2xmix });
-    sodfToMoveit(tube_2xmix, object_map, collision_objects);
-
-    // Add 500uL
-    auto container = tube_2xmix->getElement<sodf::elements::Container>("container");
-    if (!container)
-      throw std::runtime_error("Cannot find element ");
-
-    double volume = 50e-06;
-
-    double si_volume = volume * 0.001;
-    container->addVolume(si_volume);
-  }
-
-  // Tube sld
-  sodf::ObjectPtr tube_sld;
-  {
-    KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0, 0, 0);
-
-    auto tf = sodf::geometry::Transform(frame, "tube_sld/insert/into", "tube_rack/container/A2");
-
-    tube_sld = createAxygenMicroTube1p7mL("tube_sld", tf);
-    object_map.insert({ tube_sld->id(), tube_sld });
-    sodfToMoveit(tube_sld, object_map, collision_objects);
-
-    // Add 500uL
-    auto container = tube_sld->getElement<sodf::elements::Container>("container");
-    if (!container)
-      throw std::runtime_error("Cannot find element ");
-
-    double volume = 0.000500;
-
-    double si_volume = volume * 0.001;
-    container->addVolume(si_volume);
-  }
-
-  // Tube ladder
-  sodf::ObjectPtr tube_ladder;
-  {
-    KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0, 0, 0);
-
-    auto tf = sodf::geometry::Transform(frame, "tube_ladder/insert/into", "tube_rack/container/A3");
-
-    tube_ladder = createAxygenMicroTube1p7mL("tube_ladder", tf);
-    object_map.insert({ tube_ladder->id(), tube_ladder });
-    sodfToMoveit(tube_ladder, object_map, collision_objects);
-
-    // Add 500uL
-    auto container = tube_ladder->getElement<sodf::elements::Container>("container");
-    if (!container)
-      throw std::runtime_error("Cannot find element ");
-
-    double volume = 0.000500;
-
-    double si_volume = volume * 0.001;
-    container->addVolume(si_volume);
-  }
-  // Tube water
-  sodf::ObjectPtr tube_water;
-  {
-    KDL::Frame frame;
-    frame.M = KDL::Rotation::RPY(0, 0, 0);
-
-    auto tf = sodf::geometry::Transform(frame, "tube_water/insert/into", "tube_rack/container/A4");
-
-    tube_water = createAxygenMicroTube1p7mL("tube_water", tf);
-    object_map.insert({ tube_water->id(), tube_water });
-    sodfToMoveit(tube_water, object_map, collision_objects);
-
-    // Add 500uL
-    auto container = tube_water->getElement<sodf::elements::Container>("container");
-    if (!container)
-      throw std::runtime_error("Cannot find element ");
-
-    double volume = 0.000500;
-
-    double si_volume = volume * 0.001;
-    container->addVolume(si_volume);
-  }
-
-  // Electrophoresis
-  sodf::ObjectPtr electrophoresis;
-  {
-    KDL::Frame frame;
-    frame.p = KDL::Vector(-0.3429, -0.1524, 0);
-
-    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
-    electrophoresis = createBioradMiniSubCellGT("electrophoresis", tf);
-    object_map.emplace(electrophoresis->id(), electrophoresis);
-
-    sodfToMoveit(electrophoresis, object_map, collision_objects);
-  }
-}
+constexpr char ROBOT_MODEL_PARAMETER[] = "/robot_model";  // global
+
+std::shared_ptr<mimik::task_execution::TaskManager> createTaskManager(ros::NodeHandle& nh);
+void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::CollisionObject>& collision_objects,
+                  const mimik::task_demo::RobotProfile& robot_profile);
 
 int main(int argc, char** argv)
 {
@@ -540,27 +114,33 @@ int main(int argc, char** argv)
   spinner.start();
 
   // Get config
-  std::string filename;
   bool simulation;
+  std::string robot;
+  std::string filename;
   pnh.getParam(CONFIG_PARAMETER, filename);
   pnh.getParam(SIMULATION_PARAMETER, simulation);
-
-  // Task Manager
-  auto task_manager = createTaskManager(nh);
 
   // MTC task
   using namespace mimik::task_builder;
   using namespace moveit::task_constructor;
   using namespace mimik::task_demo;
 
+  if (!pnh.getParam(ROBOT_MODEL_PARAMETER, robot))
+    std::runtime_error("The robot parameter must be set (UR3, UR5 or Panda)");
+  // Task Manager
+  auto task_manager = createTaskManager(nh);
+
+  // Robot profile for accomodating different robot models
+  auto profile = makeProfile(robotModelFromString(robot));
+
   sodf::ObjectMap sodf_map;
   std::vector<moveit_msgs::CollisionObject> collision_objects;
-  buildObjects(sodf_map, collision_objects);
+  buildObjects(sodf_map, collision_objects, profile);
 
   // Construct Task
   // --------------
   Task t;
-  t.stages()->setName("Alpha Protocol (UR)");
+  t.stages()->setName("Alpha Protocol (" + profile.robot_name + ")");
 
   t.loadRobotModel();
   t.setProperty("group", MOVEIT_PLANNING::PIPETTE_GROUP);
@@ -570,11 +150,15 @@ int main(int argc, char** argv)
   auto initial_scene = std::make_shared<planning_scene::PlanningScene>(t.getRobotModel());
   auto initial_scene_const = std::const_pointer_cast<planning_scene::PlanningScene>(initial_scene);
   auto& state = initial_scene->getCurrentStateNonConst();
-  std::map<std::string, double> start_joint_constraint = {
-    { "ur_elbow_joint", 1.3243558 },     { "ur_shoulder_lift_joint", -1.4725343 },
-    { "ur_shoulder_pan_joint", 0.45 },   { "ur_wrist_1_joint", 4.13503406 },
-    { "ur_wrist_2_joint", -1.87919601 }, { "ur_wrist_3_joint", -1.2394979635821741 }
-  };
+  std::map<std::string, double> start_joint_constraint;
+  if (profile.model == RobotModel::UR3 || profile.model == RobotModel::UR5)
+    start_joint_constraint = { { "ur_elbow_joint", 1.3243558 },     { "ur_shoulder_lift_joint", -1.4725343 },
+                               { "ur_shoulder_pan_joint", 0.45 },   { "ur_wrist_1_joint", 4.13503406 },
+                               { "ur_wrist_2_joint", -1.87919601 }, { "ur_wrist_3_joint", -1.2394979635821741 } };
+  else if (profile.model == RobotModel::PANDA)
+    start_joint_constraint = { { "panda_joint1", M_PI / 4.0 }, { "panda_joint2", -0.7752 }, { "panda_joint3", -0.3303 },
+                               { "panda_joint4", -2.356 },     { "panda_joint5", -0.9909 }, { "panda_joint6", 1.8245 },
+                               { "panda_joint7", 0 } };
 
   // Base     =  25.78
   // Shoulder = -84.36
@@ -1137,7 +721,7 @@ int main(int argc, char** argv)
         std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
 
     std::map<std::string, double> joint;
-    joint.emplace("ur_wrist_3_joint", -M_PI);
+    joint.emplace(profile.end_joint, -M_PI);
     stage->setDirection(joint);
     stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
     stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
@@ -1472,7 +1056,7 @@ int main(int argc, char** argv)
         std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
 
     std::map<std::string, double> joint;
-    joint.emplace("ur_wrist_3_joint", M_PI);
+    joint.emplace(profile.end_joint, M_PI);
     stage->setDirection(joint);
     stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
     stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
@@ -1764,7 +1348,7 @@ int main(int argc, char** argv)
         std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
 
     std::map<std::string, double> joint;
-    joint.emplace("ur_wrist_3_joint", -M_PI);
+    joint.emplace(profile.end_joint, -M_PI);
     stage->setDirection(joint);
     stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
     stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
@@ -1917,7 +1501,7 @@ int main(int argc, char** argv)
         std::make_unique<moveit::task_constructor::stages::MoveRelative>("reorientate tcp", joint_interpolation);
 
     std::map<std::string, double> joint;
-    joint.emplace("ur_wrist_3_joint", M_PI);
+    joint.emplace(profile.end_joint, M_PI);
     stage->setDirection(joint);
     stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
     stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
@@ -2103,7 +1687,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::TwistStamped twist;
     twist.header.frame_id = "newport_tabletop";
-      twist.twist.linear.y = -0.01;
+    twist.twist.linear.y = -0.01;
     twist.twist.linear.z = 0.0657976 - 0.160013;
     twist.twist.angular.x = 0;
     twist.twist.angular.y = -1.2;
@@ -2125,7 +1709,7 @@ int main(int argc, char** argv)
 
     geometry_msgs::Vector3Stamped direction;
     direction.header.frame_id = ROBOT_LINK::GRIPPER_TCP_LINK;
-    direction.vector.x = 0.02+0.01;
+    direction.vector.x = 0.02 + 0.01;
     direction.vector.y = 0.0;
     direction.vector.z = 0.0;
     stage->setDirection(direction);
@@ -2299,4 +1883,440 @@ int main(int argc, char** argv)
   stop = std::chrono::high_resolution_clock::now();
   std::cout << "executeSolution = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count()
             << std::endl;
+}
+
+/**
+ * Execute task on a real robot
+ */
+std::shared_ptr<mimik::task_execution::TaskManager> createTaskManager(ros::NodeHandle& nh)
+{
+  using namespace mimik::task_execution;
+  using namespace mimik::task_demo;
+
+  auto manager = std::make_shared<TaskManager>(2);
+
+  // Robot
+  auto joint_position_controller = std::make_shared<MtcExecuteTaskSolution>(ROS_CONTROLLER::JOINT_POSITION_CONTROLLER,
+                                                                            ROS_SERVER::MTC_ACTION_SERVER);
+  auto start_force_controller_pipette =
+      std::make_shared<mimik::task_execution::fzi_cartesian_controllers::StartForceController>(
+          nh, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE);
+  auto send_wrench_pipette = std::make_shared<mimik::task_execution::fzi_cartesian_controllers::SendWrench>(
+      nh, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE);
+  auto stop_force_controller_pipette =
+      std::make_shared<mimik::task_execution::fzi_cartesian_controllers::StopForceController>(
+          ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE);
+
+  auto start_force_controller_gripper =
+      std::make_shared<mimik::task_execution::fzi_cartesian_controllers::StartForceController>(
+          nh, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_GRIPPER);
+  auto send_wrench_gripper = std::make_shared<mimik::task_execution::fzi_cartesian_controllers::SendWrench>(
+      nh, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_GRIPPER);
+  auto stop_force_controller_gripper =
+      std::make_shared<mimik::task_execution::fzi_cartesian_controllers::StopForceController>(
+          ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_GRIPPER);
+
+  auto move_to_end_solution =
+      std::make_shared<move_to_solution::MoveToEndTrajectory>(manager, CONTROLLER_ID::JOINT_POSITION_CONTROLLER);
+
+  geometry_msgs::InertiaStamped current_inertia;
+  current_inertia.header.frame_id = "ur_tool0";
+  current_inertia.inertia.m = 2.45;  // Added 100 grams to theoretical mass: 2.35729
+  current_inertia.inertia.com.x = -0.0292785;
+  current_inertia.inertia.com.y = -0.00277538;
+  current_inertia.inertia.com.z = 0.0922715;
+
+  auto ur_set_payload = std::make_shared<mimik::task_execution::ur_robot_controllers::SetPayload>(
+      nh, ROS_SERVER::ROBOT_SET_PAYLOAD_SERVICE_SERVER, current_inertia);
+
+  // Tools
+  auto gripper_controller = std::make_shared<RobotiqGripper2f140>(ROS_SERVER::GRIPPER_ACTION_SERVER);
+  auto fts_controller = std::make_shared<RobotiqSensorFT300>(nh, ROS_SERVER::FTS_SERVICE_SERVER);
+  auto pipette_controller = std::make_shared<MimikPipetteP200>(ROS_SERVER::PIPETTE_ACTION_SERVER);
+
+  // Feedback
+  auto start_cartesian_feedback = std::make_shared<mimik::task_execution::cartesian_feedback::StartFeedback>(
+      nh, "/task_space_feedback_server/start_feedback");
+  auto stop_cartesian_feedback = std::make_shared<mimik::task_execution::cartesian_feedback::StopFeedback>(
+      nh, "/task_space_feedback_server/stop_feedback");
+  auto goal_cartesian_feedback = std::make_shared<mimik::task_execution::cartesian_feedback::SendGoal>(
+      nh, "/task_space_feedback_server/get_pose_feedback", "/task_space_feedback_server/get_twist_feedback",
+      "/task_space_feedback_server/get_wrench_feedback");
+  // Miscellaneous
+  auto timeout = std::make_shared<mimik::task_execution::timeout::Timeout>();
+  auto pause = std::make_shared<mimik::task_execution::pause::Pause>();
+
+  // Add controllers
+  manager->addController(CONTROLLER_ID::JOINT_POSITION_CONTROLLER, joint_position_controller);
+  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_START, start_force_controller_pipette);
+  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_STOP, stop_force_controller_pipette);
+  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_PIPETTE_SEND_WRENCH, send_wrench_pipette);
+  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_GRIPPER_START, start_force_controller_gripper);
+  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_GRIPPER_STOP, stop_force_controller_gripper);
+  manager->addController(CONTROLLER_ID::CARTESIAN_FORCE_CONTROLLER_GRIPPER_SEND_WRENCH, send_wrench_gripper);
+  manager->addController(CONTROLLER_ID::MOVE_TO_SOLUTION_END_TRAJECTORY, move_to_end_solution);
+  manager->addController(CONTROLLER_ID::ROBOT_SET_PAYLOAD, ur_set_payload);
+  manager->addController(CONTROLLER_ID::GRIPPER_SEND_COMMAND, gripper_controller);
+  manager->addController(CONTROLLER_ID::FTS_SEND_COMMAND, fts_controller);
+  manager->addController(CONTROLLER_ID::PIPETTE_SEND_COMMAND, pipette_controller);
+
+  manager->addController(CONTROLLER_ID::CARTESIAN_FEEDBACK_START, start_cartesian_feedback);
+  manager->addController(CONTROLLER_ID::CARTESIAN_FEEDBACK_STOP, stop_cartesian_feedback);
+  manager->addController(CONTROLLER_ID::CARTESIAN_FEEDBACK_SEND_GOAL, goal_cartesian_feedback);
+
+  manager->addController(CONTROLLER_ID::TIMEOUT, timeout);
+  manager->addController(CONTROLLER_ID::PAUSE, pause);
+
+  return manager;
+}
+
+void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::CollisionObject>& collision_objects,
+                  const mimik::task_demo::RobotProfile& profile)
+{
+  using namespace mimik::task_builder;
+
+  // Thermocycler
+  sodf::ObjectPtr thermocycler;
+  {
+    KDL::Frame frame;
+    frame.p = KDL::Vector(0.1129 - 0.0508, 0.2921 + 0.0508, 0);
+    // frame.p = KDL::Vector(0.1129, 0.2667, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
+    thermocycler = createBioradThermocyclerT100("thermocycler", tf, ThermocyclerState::CLOSED);
+    object_map.emplace(thermocycler->id(), thermocycler);
+
+    sodfToMoveit(thermocycler, object_map, collision_objects);
+
+    // Set touchscreen to incubate state
+    auto touchscreen = thermocycler->getElement<sodf::elements::Touchscreen>("touchscreen/center");
+    if (!touchscreen)
+      throw std::runtime_error("Cannot find element touchscreen/center");
+
+    sodf::behavior::State state = mimik::task_builder::HMIStates::run;  //
+
+    touchscreen->setCurrentState(state);
+  }
+
+  // PCR
+  sodf::ObjectPtr pcr;
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
+    frame.p = KDL::Vector(0.0095, 0, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "", "thermocycler/insert/pcr/from");
+
+    pcr = createGilsonPcrPlate96SemiSkirted250("pcr", tf);
+    object_map.emplace(pcr->id(), pcr);
+    sodfToMoveit(pcr, object_map, collision_objects);
+    pcr->addParent(thermocycler);
+    thermocycler->addChildren(pcr);
+
+    // Add 50uL to specific containers
+    std::vector<std::string> containers{ "C1", "C2", "C3", "D1", "D2", "D3" };
+
+    for (const auto& tag : containers)
+    {
+      auto container = pcr->getElement<sodf::elements::Container>("container/" + tag);
+      if (!container)
+        throw std::runtime_error("Cannot find element ");
+
+      double volume = 0.00005;
+
+      double si_volume = volume * 0.001;
+      container->addVolume(si_volume);
+    }
+  }
+
+  // PCR LID
+  sodf::ObjectPtr pcr_lid;
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
+    frame.p = KDL::Vector(0.00475, 0, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "", "pcr/insert/top/from");
+
+    pcr_lid = createBioradArchedPCRLid96(
+        "pcr_lid", tf, "package://mimik_description/meshes/biorad/arched_pcr_lid_96_well/collision/4k.stl");
+    object_map.emplace(pcr_lid->id(), pcr_lid);
+    sodfToMoveit(pcr_lid, object_map, collision_objects);
+    pcr_lid->addParent(pcr);
+    pcr->addChildren(pcr_lid);
+  }
+
+  // Tip Rack Adapter
+  sodf::ObjectPtr tip_rack_adapter;
+  {
+    KDL::Frame frame;
+    frame.p = KDL::Vector(-0.1905 - 0.0508, 0.2921 + 0.0508, 0);
+    // frame.p = KDL::Vector(-0.2413, 0.2413, 0);
+    // frame.p = KDL::Vector(-0.2413, 0.1143, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
+
+    tip_rack_adapter = createTipRackAdapter200("tip_rack_adapter", tf);
+    object_map.emplace(tip_rack_adapter->id(), tip_rack_adapter);
+    sodfToMoveit(tip_rack_adapter, object_map, collision_objects);
+  }
+
+  // Tip Rack
+  sodf::ObjectPtr tip_rack;
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "", "tip_rack_adapter/insert/rack/from");
+
+    tip_rack = createSarstedtTipRack200("tip_rack", tf);
+    object_map.emplace(tip_rack->id(), tip_rack);
+    sodfToMoveit(tip_rack, object_map, collision_objects);
+    tip_rack->addParent(tip_rack_adapter);
+    tip_rack_adapter->addChildren(tip_rack);
+  }
+
+  // Tip 96x
+  {
+    char row_name = 'A';
+    for (std::size_t row = 1; row < 9; ++row)
+    {
+      for (std::size_t col = 1; col < 13; ++col)
+      {
+        std::string tag = row_name + std::to_string(col);
+
+        KDL::Frame frame;
+        frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
+        frame.p = KDL::Vector(0.03375, 0, 0);
+
+        // Eigen::Isometry3d eig(Eigen::Quaterniond(0.7071068, 0, -0.7071068, 0));
+        // eig.translate(Eigen::Vector3d(0.03375, 0, 0));
+
+        auto tf = sodf::geometry::Transform(frame, "", "tip_rack/insert/tip/" + tag + "/from");
+
+        auto object = createSarstedtTip200("tip_" + tag, tf);
+        object_map.emplace(object->id(), object);
+        sodfToMoveit(object, object_map, collision_objects);
+
+        object->addParent(tip_rack);
+        tip_rack->addChildren(object);
+      }
+      row_name++;
+    }
+  }
+
+  // Tip Bin
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0.0, 0, 0);
+    frame.p = KDL::Vector(-9.5 * 0.0254, 22.5 * 0.0254 + 0.096, 0.0);
+
+    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
+
+    auto object = std::make_shared<sodf::Object>("tip_bin", tf);
+    // Element -> Mesh
+    {
+      KDL::Frame frame;
+
+      auto tf = sodf::geometry::Transform(frame, "mesh", "root");
+      std::string url = "package://mimik_description/meshes/empty.stl";
+
+      auto element = std::make_unique<sodf::elements::Mesh>(tf, url);
+
+      if (!object->addElement("mesh", std::move(element)))
+        return;
+    }
+    // Element -> Transform
+    {
+      KDL::Frame frame;
+      frame.M = KDL::Rotation::RPY(0.0, M_PI / 3.0, M_PI_2);
+      frame.p = KDL::Vector(0, 0, 0.052);
+
+      auto tf = sodf::geometry::Transform(frame, "top", "root");
+      std::string element_id = tf.frameId();
+
+      auto element = std::make_unique<sodf::elements::Transform>(tf);
+
+      if (!object->addElement(element_id, std::move(element)))
+        return;
+    }
+    // Element -> Insertion
+    {
+      KDL::Frame frame;
+      frame.M = KDL::Rotation::RPY(0, M_PI_2, 0);
+
+      auto tf = sodf::geometry::Transform(frame, "container", "root");
+      std::string element_id = tf.frameId();
+
+      std::vector<sodf::geometry::BaseVolumePtr> shape;
+      shape.emplace_back(std::make_shared<sodf::geometry::RectangularPrismVolume>(0.1, 0.1, 0.4));
+
+      auto element = std::make_unique<sodf::elements::Container>(shape, tf);
+
+      if (!object->addElement(element_id, std::move(element)))
+        return;
+    }
+    object->init();
+
+    object_map.emplace(object->id(), object);
+    sodfToMoveit(object, object_map, collision_objects);
+  }
+
+  // Stylus Adapter
+  sodf::ObjectPtr stylus_adapter;
+  {
+    KDL::Frame frame;
+    frame.p = KDL::Vector(-0.2921 - 0.0508, -0.0127 + 0.0508, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
+
+    stylus_adapter = createUdeSStylusAdapter("stylus_adapter", tf);
+    object_map.insert({ stylus_adapter->id(), stylus_adapter });
+    sodfToMoveit(stylus_adapter, object_map, collision_objects);
+  }
+
+  // Stylus
+  sodf::ObjectPtr stylus;
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "", "stylus_adapter/insert/stylus/tip/from");
+
+    stylus = createUdeSStylus("stylus", tf);
+    object_map.insert({ stylus->id(), stylus });
+    sodfToMoveit(stylus, object_map, collision_objects);
+    stylus->addParent(stylus_adapter);
+    stylus_adapter->addChildren(stylus);
+  }
+
+  // Tube Rack Adapter
+  sodf::ObjectPtr tube_rack_adapter;
+  {
+    KDL::Frame frame;
+    frame.p = KDL::Vector(-0.2413 - 0.0508 - 0.0254, 0.1143 + 0.0508, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
+
+    tube_rack_adapter = createUdeSAluminumTubeRackAdapter("tube_rack_adapter", tf);
+    object_map.insert({ tube_rack_adapter->id(), tube_rack_adapter });
+    sodfToMoveit(tube_rack_adapter, object_map, collision_objects);
+  }
+
+  // Tube Rack
+  sodf::ObjectPtr tube_rack;
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, -M_PI_2, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "", "tube_rack_adapter/insert/tube_rack/from");
+
+    tube_rack = createUdeSAluminumTubeRack("tube_rack", tf);
+    object_map.insert({ tube_rack->id(), tube_rack });
+    sodfToMoveit(tube_rack, object_map, collision_objects);
+  }
+
+  // Tube 2xMix
+  sodf::ObjectPtr tube_2xmix;
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, 0, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "tube_2xmix/insert/into", "tube_rack/container/A1");
+
+    tube_2xmix = createAxygenMicroTube1p7mL("tube_2xmix", tf);
+    object_map.insert({ tube_2xmix->id(), tube_2xmix });
+    sodfToMoveit(tube_2xmix, object_map, collision_objects);
+
+    // Add 500uL
+    auto container = tube_2xmix->getElement<sodf::elements::Container>("container");
+    if (!container)
+      throw std::runtime_error("Cannot find element ");
+
+    double volume = 50e-06;
+
+    double si_volume = volume * 0.001;
+    container->addVolume(si_volume);
+  }
+
+  // Tube sld
+  sodf::ObjectPtr tube_sld;
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, 0, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "tube_sld/insert/into", "tube_rack/container/A2");
+
+    tube_sld = createAxygenMicroTube1p7mL("tube_sld", tf);
+    object_map.insert({ tube_sld->id(), tube_sld });
+    sodfToMoveit(tube_sld, object_map, collision_objects);
+
+    // Add 500uL
+    auto container = tube_sld->getElement<sodf::elements::Container>("container");
+    if (!container)
+      throw std::runtime_error("Cannot find element ");
+
+    double volume = 0.000500;
+
+    double si_volume = volume * 0.001;
+    container->addVolume(si_volume);
+  }
+
+  // Tube ladder
+  sodf::ObjectPtr tube_ladder;
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, 0, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "tube_ladder/insert/into", "tube_rack/container/A3");
+
+    tube_ladder = createAxygenMicroTube1p7mL("tube_ladder", tf);
+    object_map.insert({ tube_ladder->id(), tube_ladder });
+    sodfToMoveit(tube_ladder, object_map, collision_objects);
+
+    // Add 500uL
+    auto container = tube_ladder->getElement<sodf::elements::Container>("container");
+    if (!container)
+      throw std::runtime_error("Cannot find element ");
+
+    double volume = 0.000500;
+
+    double si_volume = volume * 0.001;
+    container->addVolume(si_volume);
+  }
+  // Tube water
+  sodf::ObjectPtr tube_water;
+  {
+    KDL::Frame frame;
+    frame.M = KDL::Rotation::RPY(0, 0, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "tube_water/insert/into", "tube_rack/container/A4");
+
+    tube_water = createAxygenMicroTube1p7mL("tube_water", tf);
+    object_map.insert({ tube_water->id(), tube_water });
+    sodfToMoveit(tube_water, object_map, collision_objects);
+
+    // Add 500uL
+    auto container = tube_water->getElement<sodf::elements::Container>("container");
+    if (!container)
+      throw std::runtime_error("Cannot find element ");
+
+    double volume = 0.000500;
+
+    double si_volume = volume * 0.001;
+    container->addVolume(si_volume);
+  }
+
+  // Electrophoresis
+  sodf::ObjectPtr electrophoresis;
+  {
+    KDL::Frame frame;
+    frame.p = KDL::Vector(-0.3429, -0.1524, 0);
+
+    auto tf = sodf::geometry::Transform(frame, "", "newport_tabletop");
+    electrophoresis = createBioradMiniSubCellGT("electrophoresis", tf);
+    object_map.emplace(electrophoresis->id(), electrophoresis);
+
+    sodfToMoveit(electrophoresis, object_map, collision_objects);
+  }
 }
