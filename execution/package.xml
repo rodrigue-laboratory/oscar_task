@@ -1,22 +1,23 @@
 <?xml version="1.0"?>
 <package format="2">
-    <name>mimik_task_execution</name>
-    <version>0.0.0</version>
-    <description>Mimik's Task Execution Pipeline</description>
+  <name>mimik_task_execution</name>
+  <version>0.0.0</version>
+  <description>Mimik's Task Execution Pipeline</description>
 
-    <author>Captain Yoshi</author>
-    <maintainer email="captain.yoshisaur@gmail.com">Captain Yoshi</maintainer>
-    <license>BSD</license>
+  <author>Captain Yoshi</author>
+  <maintainer email="captain.yoshisaur@gmail.com">Captain Yoshi</maintainer>
 
-    <buildtool_depend>catkin</buildtool_depend>
+  <license>BSD-3-Clause</license>
 
-    <depend>roscpp</depend>
-    <depend>robotiq_ft_sensor</depend>
-    <depend>robotiq_2f_gripper_control</depend>
-    <depend>cartesian_controller_base</depend>
-    <depend>cartesian_force_controller</depend>
-    <depend>mimik_task_builder</depend>
-    <depend>ros_pipette_tool</depend>
-    <depend>task_space_feedback</depend>
-    <depend>eigen_conversions</depend>
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <depend>roscpp</depend>
+  <depend>robotiq_ft_sensor</depend>
+  <depend>robotiq_2f_gripper_control</depend>
+  <depend>cartesian_controller_base</depend>
+  <depend>cartesian_force_controller</depend>
+  <depend>mimik_task_builder</depend>
+  <depend>ros_pipette_tool</depend>
+  <depend>task_space_feedback</depend>
+  <depend>eigen_conversions</depend>
 </package>
