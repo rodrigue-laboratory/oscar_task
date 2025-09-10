@@ -10,10 +10,10 @@ find_package(catkin REQUIRED COMPONENTS
   robotiq_ft_sensor
   robotiq_2f_gripper_control
   cartesian_controller_base
-  moveit_benchmark_suite_mtc
   mimik_task_builder
   mimik_task_execution
   mimik_vision
+  moveit_ros_planning_interface
   ros_colony_morphology
   ros_pipette_tool
   task_space_feedback
@@ -32,7 +32,7 @@ catkin_package(
     mimik_task_builder
     mimik_task_execution
     mimik_vision
-    moveit_benchmark_suite_mtc
+    moveit_ros_planning_interface
     ros_colony_morphology
     ros_pipette_tool
     task_space_feedback

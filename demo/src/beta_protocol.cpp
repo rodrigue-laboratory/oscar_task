@@ -39,8 +39,6 @@
 // ROS
 #include <ros/ros.h>
 
-#include <moveit_benchmark_suite/utils.h>
-
 #include <moveit/task_constructor/stages/move_to.h>
 #include <moveit/task_constructor/stages/current_state.h>
 #include <moveit/task_constructor/stages/modify_planning_scene.h>
@@ -99,6 +97,7 @@
 #include <mimik/task_execution/tool/mimik_pipette_p200.h>
 
 #include <mimik/task_demo/constants.h>
+#include <mimik/task_demo/utils.h>
 
 #include <moveit_msgs/GetPlanningScene.h>
 #include <mimik/task_demo/robot_profile.h>
@@ -2874,7 +2873,7 @@ int main(int argc, char** argv)
   {
     // Execute in simulation
     ROS_INFO("Executing solution trajectory (Press ENTER)");
-    moveit_benchmark_suite::waitForKeyPress();
+    waitForKeyPress();
 
     moveit_msgs::MoveItErrorCodes execute_result;
 
@@ -2889,7 +2888,7 @@ int main(int argc, char** argv)
   }
 
   ROS_INFO("Prepare Best Solution (Press ENTER)");
-  moveit_benchmark_suite::waitForKeyPress();
+  waitForKeyPress();
 
   // Run Task
   // --------

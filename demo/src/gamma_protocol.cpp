@@ -39,8 +39,6 @@
 // ROS
 #include <ros/ros.h>
 
-#include <moveit_benchmark_suite/utils.h>
-
 #include <moveit/task_constructor/stages/move_to.h>
 #include <moveit/task_constructor/stages/current_state.h>
 #include <moveit/task_constructor/stages/modify_planning_scene.h>
@@ -107,6 +105,7 @@
 #include <ros_colony_morphology/GetColonyMorphology.h>
 
 #include <mimik/task_demo/constants.h>
+#include <mimik/task_demo/utils.h>
 #include <eigen_conversions/eigen_msg.h>
 #include <moveit_msgs/GetPlanningScene.h>
 #include <mimik/task_demo/robot_profile.h>
@@ -1553,7 +1552,7 @@ int main(int argc, char** argv)
   }
 
   // ROS_INFO("Prepare Best Solution (Press ENTER)");
-  // moveit_benchmark_suite::waitForKeyPress();
+  // waitForKeyPress();
 
   // Run Task
   // --------
@@ -2945,7 +2944,7 @@ int main(int argc, char** argv)
   }
 
   // ROS_INFO("Prepare Best Solution (Press ENTER)");
-  // moveit_benchmark_suite::waitForKeyPress();
+  // waitForKeyPress();
 
   // Run Task
   // --------

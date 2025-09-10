@@ -20,7 +20,7 @@
   <depend>mimik_task_builder</depend>
   <depend>mimik_task_execution</depend>
   <depend>mimik_vision</depend>
-  <depend>moveit_benchmark_suite_mtc</depend>
+  <depend>moveit_ros_planning_interface</depend>
   <depend>task_space_feedback</depend>
   <depend>google_cloud_cpp_vision</depend>
 
