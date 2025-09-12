@@ -506,7 +506,6 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
             stage_msg.id = 1;
             stage_msg.name = stage.name();
             stage.properties().fillMsgs(stage_msg.properties);
-            std::cout << stage.name() << std::endl;
             return true;
           };
 
@@ -994,7 +993,6 @@ void AspirateLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
 
   if (target_height < min_distance_above_bottom)
   {
-    ROS_INFO("force control");
     to_element_offset = to_element_offset * to_offset;
 
     // force control
@@ -1016,7 +1014,6 @@ void AspirateLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
   }
   else
   {
-    ROS_INFO("position control");
     // position control
     to_element_offset.translate(Eigen::Vector3d(-target_height, 0, 0));
     to_element_offset = to_element_offset * to_offset;

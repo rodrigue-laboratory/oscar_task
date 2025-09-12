@@ -37,7 +37,7 @@ catkin_package(
     ros_pipette_tool
     task_space_feedback
   DEPENDS
-  google_cloud_cpp_vision
+    google_cloud_cpp_vision
 )
 
 include_directories(include
@@ -61,32 +61,10 @@ function(demo name)
   )
 endfunction()
 
-
-# demo(open_1st_lid_biorad_t100)
-# demo(close_1st_lid_biorad_t100)
-# demo(pickplace_pcr_thermocycler)
-# demo(circ_open_thermocycler)
-# demo(open_lid_biorad_t100)
-# demo(close_lid_biorad_t100)
-# demo(grasp_pcr_from_thermocycler)
-# demo(grasp_pcr_lid_from_thermocycler)
-# demo(grasp_pcr_from_thermocycler_alternate)
-# demo(navigate_touchscreen_ui)
-# demo(insert_tip_to_pipette)
-# demo(insert_tip_to_pipette_with_contact)
-# demo(insert_tip_to_pipette_with_contact_simplified)
-# demo(grasp_ungrasp_stylus)
-# demo(grasp_ungrasp_stylus_with_contact)
-# demo(grasp_ungrasp_stylus_with_contact_simplified)
-# demo(grasp_ungrasp_stylus_with_contact_alternate)
-# demo(dispense_liquid_to_well)
-# demo(dispense_liquid_to_well_alternate)
 demo(alpha_protocol)
 demo(beta_protocol)
 demo(gamma_protocol)
-# demo(pick_colony)
-# demo(grasp_ungrasp_stylus_open_close_thermocycler)
-# demo(dispense_1uL_to_empty_well)
+demo(pick_colony)
 
 install(DIRECTORY launch config
   DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}

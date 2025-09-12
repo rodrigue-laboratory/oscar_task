@@ -106,7 +106,7 @@ constexpr char CONFIG_PARAMETER[] = "config_file";
 constexpr char SIMULATION_PARAMETER[] = "simulation";
 constexpr char ROBOT_MODEL_PARAMETER[] = "/robot_model";  // global
 
-constexpr std::size_t SHAKEOFF_BACK_AND_FORTH = 30;  // to dry out ethanol 70 from the preader
+constexpr std::size_t SHAKEOFF_BACK_AND_FORTH = 30;  // to dry out ethanol 70 from the spreader
 
 std::shared_ptr<mimik::task_execution::TaskManager> createTaskManager(ros::NodeHandle& nh);
 void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::CollisionObject>& collision_objects,
@@ -170,13 +170,6 @@ int main(int argc, char** argv)
     start_joint_constraint = { { "panda_joint1", M_PI / 4.0 }, { "panda_joint2", -0.7752 }, { "panda_joint3", -0.3303 },
                                { "panda_joint4", -2.356 },     { "panda_joint5", -0.9909 }, { "panda_joint6", 1.8245 },
                                { "panda_joint7", 0 } };
-
-  // Base     =  25.78
-  // Shoulder = -84.36
-  // Elbow    =  75.88
-  // Wrist 1  =  236.92
-  // Wrist 2  = -107.67
-  // Wrist 3  = -71.018
 
   if (simulation)
   {  // Fixed state
@@ -259,11 +252,8 @@ int main(int argc, char** argv)
       fixed_state->setState(initial_scene);
 
       t.add(std::move(fixed_state));
-
-      // auto current_state = std::make_unique<stages::CurrentState>("current state");
-
-      // t.add(std::move(current_state));
     }
+
     /**
      * Allow collision newport_base -> every collision objects wrt.
      */
@@ -292,23 +282,6 @@ int main(int argc, char** argv)
       t.add(std::move(stage));
     }
   }
-
-  // Construct MTC Task
-  // ------------------
-
-  // auto pilz_planner_lin = std::make_shared<solvers::PipelinePlanner>("ompl");
-  // pilz_planner_lin->setPlannerId("RRTConnect");
-  // pilz_planner_lin->setTimeout(20.0);
-
-  /** Struct defining linear and rotational precision */
-  /*
-    struct CartesianPrecision
-  {
-    double translational = 0.001;  //< max deviation in translation (meters)
-    double rotational = 0.01;      //< max deviation in rotation (radians)
-    double max_resolution = 1e-5;  //< max resolution for waypoints (fraction of total path)
-  };
-  */
 
   // Cartesian Precision for CartesianPath Solvers
   moveit::core::CartesianPrecision cprecision = {
@@ -1100,7 +1073,6 @@ int main(int argc, char** argv)
    */
   {
     mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 5.0 * 60.0);
-    // mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 10);
   }
 
   /**
@@ -1153,7 +1125,6 @@ int main(int argc, char** argv)
    */
   {
     mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 60.0 * 60.0);
-    // mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 10);
   }
 
   /**
@@ -2084,7 +2055,6 @@ int main(int argc, char** argv)
    */
   {
     mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 1.0 * 60.0);
-    // mimik::task_builder::timeout::setTimeout(*t.stages(), CONTROLLER_ID::TIMEOUT, 10);
   }
 
   /**
@@ -2894,31 +2864,14 @@ int main(int argc, char** argv)
   // --------
   // introspection needed to populate message
   moveit_task_constructor_msgs::Solution solution_msg;
-  auto start = std::chrono::high_resolution_clock::now();
   t.solutions().front()->toMsg(solution_msg, &t.introspection());
-  auto stop = std::chrono::high_resolution_clock::now();
-  std::cout << "toMsg = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count() << std::endl;
 
   std::size_t pool_id = 0;
   planning_scene::PlanningSceneConstPtr end_scene;
 
-  start = std::chrono::high_resolution_clock::now();
   task_manager->setInitialPlanningScene(initial_scene_const, pool_id);
-  stop = std::chrono::high_resolution_clock::now();
-  std::cout << "setInitialPlanningScene = "
-            << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count() << std::endl;
-
-  start = std::chrono::high_resolution_clock::now();
   task_manager->addSolution(solution_msg, pool_id);
-  stop = std::chrono::high_resolution_clock::now();
-  std::cout << "addSolution = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count()
-            << std::endl;
-
-  start = std::chrono::high_resolution_clock::now();
   task_manager->executeSolution(pool_id, end_scene);
-  stop = std::chrono::high_resolution_clock::now();
-  std::cout << "executeSolution = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count()
-            << std::endl;
 
   // ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
   // ros::waitForShutdown();

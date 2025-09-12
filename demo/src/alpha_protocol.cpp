@@ -159,13 +159,6 @@ int main(int argc, char** argv)
                                { "panda_joint4", -2.356 },     { "panda_joint5", -0.9909 }, { "panda_joint6", 1.8245 },
                                { "panda_joint7", 0 } };
 
-  // Base     =  25.78
-  // Shoulder = -84.36
-  // Elbow    =  75.88
-  // Wrist 1  =  236.92
-  // Wrist 2  = -107.67
-  // Wrist 3  = -71.018
-
   if (simulation)
   {
     // Fixed state
@@ -641,7 +634,6 @@ int main(int argc, char** argv)
     auto stage = std::make_unique<moveit::task_constructor::stages::MoveTo>("move to start state", joint_interpolation);
 
     // Set controller id to the post controller id
-
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
 
     stage->setGoal(start_joint_constraint);
@@ -1092,19 +1084,6 @@ int main(int argc, char** argv)
                                           pre_retreat,                    //
                                           retreat);                       //
                                                                           //
-    // ungrasp_release_object.setupInContact(*t.stages(),                    //
-    //                                       pilz_planner_lin,               //
-    //                                       sodf_map,                       //
-    //                                       from,                           //
-    //                                       Eigen::Isometry3d::Identity(),  //
-    //                                       to,                             //
-    //                                       Eigen::Isometry3d::Identity(),  //
-    //                                       pre_insert,                     //
-    //                                       insert,                         //
-    //                                       pre_retreat,                    //
-    //                                       retreat,                        //
-    //                                       target_force,                   //
-    //                                       error_scaling);                 //
   }
 
   /**
@@ -1628,33 +1607,6 @@ int main(int argc, char** argv)
     t.add(std::move(stage));
   }
 
-  // Pose after the previous stage
-  // header:
-  //   seq: 0
-  //   stamp: 0.000000000
-  //   frame_id: newport_tabletop
-  // child_frame_id: stylus
-  // transform:
-  //   translation:
-  //     x: -0.342901
-  //     y: 0.0381396
-  //     z: 0.160013
-  //   rotation:
-  //     x: 2.65536e-05
-  //     y: -1.5553e-05
-  //     z: 0.707065
-  //     w: 0.707148
-
-  // translation:
-  //   x: 0.0174885
-  //   y: -0.244268
-  //   z: 0.0657976
-  // rotation:
-  //   x: -0.479414
-  //   y: 1.05689e-05
-  //   z: 0.877589
-  //   w: 3.71267e-06
-
   /**
    *  Move Relative
    */
@@ -1857,31 +1809,14 @@ int main(int argc, char** argv)
   // --------
   // introspection needed to populate message
   moveit_task_constructor_msgs::Solution solution_msg;
-  auto start = std::chrono::high_resolution_clock::now();
   t.solutions().front()->toMsg(solution_msg, &t.introspection());
-  auto stop = std::chrono::high_resolution_clock::now();
-  std::cout << "toMsg = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count() << std::endl;
 
   std::size_t pool_id = 0;
   planning_scene::PlanningSceneConstPtr end_scene;
 
-  start = std::chrono::high_resolution_clock::now();
   task_manager->setInitialPlanningScene(initial_scene_const, pool_id);
-  stop = std::chrono::high_resolution_clock::now();
-  std::cout << "setInitialPlanningScene = "
-            << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count() << std::endl;
-
-  start = std::chrono::high_resolution_clock::now();
   task_manager->addSolution(solution_msg, pool_id);
-  stop = std::chrono::high_resolution_clock::now();
-  std::cout << "addSolution = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count()
-            << std::endl;
-
-  start = std::chrono::high_resolution_clock::now();
   task_manager->executeSolution(pool_id, end_scene);
-  stop = std::chrono::high_resolution_clock::now();
-  std::cout << "executeSolution = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count()
-            << std::endl;
 }
 
 /**

@@ -130,7 +130,6 @@ int main(int argc, char** argv)
   spinner.start();
 
   // Get config
-  // Get config
   bool simulation;
   std::string robot;
   std::string filename;
@@ -153,11 +152,6 @@ int main(int argc, char** argv)
   auto profile = makeProfile(robotModelFromString(robot));
 
   std::string merge_controller_id = "joint_position_controller";
-
-  // Camera
-  // mimik::vision::RealSenseCamera rs(nh, "/camera");
-  // if (!simulation)
-  //   rs.disableStreamingSensors();
 
   sodf::ObjectMap sodf_map;
   std::vector<moveit_msgs::CollisionObject> collision_objects;
@@ -186,13 +180,6 @@ int main(int argc, char** argv)
     start_joint_constraint = { { "panda_joint1", M_PI / 4.0 }, { "panda_joint2", -0.7752 }, { "panda_joint3", -0.3303 },
                                { "panda_joint4", -2.356 },     { "panda_joint5", -0.9909 }, { "panda_joint6", 1.8245 },
                                { "panda_joint7", 0 } };
-
-  // Base     =  25.78
-  // Shoulder = -84.36
-  // Elbow    =  75.88
-  // Wrist 1  =  236.92
-  // Wrist 2  = -107.67
-  // Wrist 3  = -71.018
 
   if (simulation)
   {
@@ -1561,28 +1548,11 @@ int main(int argc, char** argv)
 
   // introspection needed to populate message
   moveit_task_constructor_msgs::Solution solution_msg;
-  auto start = std::chrono::high_resolution_clock::now();
   t1.solutions().front()->toMsg(solution_msg, &t1.introspection());
-  auto stop = std::chrono::high_resolution_clock::now();
-  std::cout << "toMsg = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count() << std::endl;
 
-  start = std::chrono::high_resolution_clock::now();
   task_manager->setInitialPlanningScene(initial_scene_const, pool_id);
-  stop = std::chrono::high_resolution_clock::now();
-  std::cout << "setInitialPlanningScene = "
-            << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count() << std::endl;
-
-  start = std::chrono::high_resolution_clock::now();
   task_manager->addSolution(solution_msg, pool_id);
-  stop = std::chrono::high_resolution_clock::now();
-  std::cout << "addSolution = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count()
-            << std::endl;
-
-  start = std::chrono::high_resolution_clock::now();
   task_manager->executeSolution(pool_id, end_scene, merge_controller_id);
-  stop = std::chrono::high_resolution_clock::now();
-  std::cout << "executeSolution = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count()
-            << std::endl;
 
   planning_scene::PlanningScenePtr built_scene;  // holds the scene we build in sim
 
@@ -2346,48 +2316,6 @@ int main(int argc, char** argv)
     mimik::task_builder::timeout::setTimeout(*t2.stages(), CONTROLLER_ID::TIMEOUT, 10800);
   }
 
-  // /**
-  //  * Put PCR to 4°C
-  //  */
-  // {
-  //   std::string from = "stylus/insert/tip/into";
-  //   std::string to = "thermocycler/touchscreen/center";
-
-  //   // calibrate wrt touchscreen
-  //   Eigen::Isometry3d from_offset = Eigen::Isometry3d::Identity();
-  //   from_offset.pretranslate(Eigen::Vector3d(0, -0.0008, -0.0021));
-
-  //   Eigen::Isometry3d to_offset = Eigen::Isometry3d::Identity();
-  //   to_offset.translate(Eigen::Vector3d(0.005, 0, 0));
-
-  //   double approach = 0.02;
-  //   double retreat = 0.02;
-
-  //   std::string end_state = "incubate_bloc_temperature_keyboard";
-
-  //   std::vector<std::string> end_actions{ "four",             //
-  //                                         "ok",               //
-  //                                         "hold_time",        //
-  //                                         "infinity",         //
-  //                                         "ok",               //
-  //                                         "lid_temperature",  //
-  //                                         "off",              //
-  //                                         "ok",               //
-  //                                         "run" };            //
-
-  //   push_button.pushTouchscreenButtonSequence(*t2.stages(),      //
-  //                                             pilz_planner_lin,  //
-  //                                             sodf_map,          //
-  //                                             from,              //
-  //                                             from_offset,       //
-  //                                             to,                //
-  //                                             to_offset,         //
-  //                                             end_state,         //
-  //                                             end_actions,       //
-  //                                             approach,          //
-  //                                             retreat);          //
-  // }
-
   /**
    * Replace Stylus
    */
@@ -2952,28 +2880,11 @@ int main(int argc, char** argv)
 
   // introspection needed to populate message
   moveit_task_constructor_msgs::Solution solution_msg2;
-  start = std::chrono::high_resolution_clock::now();
   t2.solutions().front()->toMsg(solution_msg2, &t2.introspection());
-  stop = std::chrono::high_resolution_clock::now();
-  std::cout << "toMsg = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count() << std::endl;
 
-  start = std::chrono::high_resolution_clock::now();
   task_manager->setInitialPlanningScene(end_scene, pool_id);
-  stop = std::chrono::high_resolution_clock::now();
-  std::cout << "setInitialPlanningScene = "
-            << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count() << std::endl;
-
-  start = std::chrono::high_resolution_clock::now();
   task_manager->addSolution(solution_msg2, pool_id);
-  stop = std::chrono::high_resolution_clock::now();
-  std::cout << "addSolution = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count()
-            << std::endl;
-
-  start = std::chrono::high_resolution_clock::now();
   task_manager->executeSolution(pool_id, end_scene2, merge_controller_id);
-  stop = std::chrono::high_resolution_clock::now();
-  std::cout << "executeSolution = " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count()
-            << std::endl;
 
   ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
   ros::waitForShutdown();

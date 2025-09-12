@@ -51,9 +51,6 @@ bool createKinematicChainOffsetsRequest(const std::string& offset_base_name, con
       return false;
     }
 
-    ROS_WARN_STREAM("base_link = " << base_link);
-    ROS_WARN_STREAM("new_base_link = " << offset_base_name);
-
     auto& global_to_base = scene->getFrameTransform(base_link);
     auto& global_to_new_base = scene->getFrameTransform(offset_base_name) * offset_base;
     auto new_base_to_base = global_to_new_base.inverse() * global_to_base;
