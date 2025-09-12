@@ -126,8 +126,11 @@ int main(int argc, char** argv)
 
   if (!pnh.getParam(ROBOT_MODEL_PARAMETER, robot))
     std::runtime_error("The robot parameter must be set (UR3, UR5 or Panda)");
+
   // Task Manager
-  auto task_manager = createTaskManager(nh);
+  mimik::task_execution::TaskManagerPtr task_manager;
+  if (!simulation)
+    task_manager = createTaskManager(nh);
 
   // Robot profile for accomodating different robot models
   auto profile = makeProfile(robotModelFromString(robot));
@@ -1805,18 +1808,20 @@ int main(int argc, char** argv)
   ROS_INFO("Prepare Best Solution (Press ENTER)");
   waitForKeyPress();
 
-  // Run Task
-  // --------
-  // introspection needed to populate message
+  // Prepare Solution
   moveit_task_constructor_msgs::Solution solution_msg;
   t.solutions().front()->toMsg(solution_msg, &t.introspection());
 
   std::size_t pool_id = 0;
   planning_scene::PlanningSceneConstPtr end_scene;
 
-  task_manager->setInitialPlanningScene(initial_scene_const, pool_id);
-  task_manager->addSolution(solution_msg, pool_id);
-  task_manager->executeSolution(pool_id, end_scene);
+  // Run Task
+  if (!simulation)
+  {
+    task_manager->setInitialPlanningScene(initial_scene_const, pool_id);
+    task_manager->addSolution(solution_msg, pool_id);
+    task_manager->executeSolution(pool_id, end_scene);
+  }
 }
 
 /**
