@@ -91,7 +91,7 @@
 #include <mimik/task_execution/tool/mimik_pipette_p200.h>
 
 #include <mimik/task_demo/constants.h>
-#include <mimik/task/utils.h>
+#include <mimik/task/log.h>
 #include <moveit_msgs/GetPlanningScene.h>
 #include <mimik/task_demo/robot_profile.h>
 
@@ -128,6 +128,12 @@ int main(int argc, char** argv)
   if (!pnh.getParam(ROBOT_MODEL_PARAMETER, robot))
     std::runtime_error("The robot parameter must be set (UR3, UR5 or Panda)");
 
+  // Logging
+  logx::banner("Parameters");
+  logx::section("robot      = " + robot);
+  logx::section("protocol   = alpha");
+  logx::section(std::string("simulation = ") + (simulation ? "true" : "false"));
+
   // Task Manager
   mimik::task_execution::TaskManagerPtr task_manager;
   if (!simulation)
@@ -138,16 +144,27 @@ int main(int argc, char** argv)
 
   sodf::ObjectMap sodf_map;
   std::vector<moveit_msgs::CollisionObject> collision_objects;
-  buildObjects(sodf_map, collision_objects, profile);
+  {
+    logx::banner("Building Collision Objects");
+    logx::ScopeTimer t("buildObjects");
+    buildObjects(sodf_map, collision_objects, profile);
+  }
+  logx::section("objects = " + std::to_string(collision_objects.size()));
 
   // Construct Task
   // --------------
+  logx::banner("Constructing Task");
+  logx::Timer ltimer;
+  ltimer.start("MTC");
+
   Task t;
   t.stages()->setName("Alpha Protocol (" + profile.robot_name + ")");
 
   t.loadRobotModel();
   t.setProperty("group", MOVEIT_PLANNING::ARM_GROUP);
   t.setProperty("eef", MOVEIT_PLANNING::ARM_EEF);
+
+  std::size_t max_solutions = 5;
 
   moveit::task_constructor::Stage* monitoring_stage_ptr;
   auto initial_scene = std::make_shared<planning_scene::PlanningScene>(t.getRobotModel());
@@ -1769,46 +1786,51 @@ int main(int argc, char** argv)
                                           error_scaling);                 //
   }
 
+  ltimer.stop();
+
   try
   {
-    if (!t.plan(5))
-    {
-      ROS_WARN("Plan failed");
+    logx::banner("Planning Task");
+    logx::section("max solutions = " + std::to_string(max_solutions));
+    logx::ScopeTimer ltimer("task.plan");
 
-      ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+    if (!t.plan(max_solutions))
+    {
+      logx::fail("Planning failed");
+      logx::info("Waiting for shutdown (Press CTL-C to quit)");
       ros::waitForShutdown();
       return 0;
     }
   }
   catch (moveit::task_constructor::InitStageException e)
   {
-    ROS_ERROR_STREAM(e);
-
-    ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+    logx::fail(e.what());
+    logx::info("Waiting for shutdown (Press CTL-C to quit)");
     ros::waitForShutdown();
     return 0;
   }
 
   if (simulation)
   {
-    // Execute in simulation
-    ROS_INFO("Executing solution trajectory (Press ENTER)");
-    waitForKeyPress();
+    logx::banner("Execution (simulation)");
+    logx::waitForKeyPress("Execute solution (Press ENTER)");
+    {
+      logx::ScopeTimer ltimer("fake controller");
 
-    moveit_msgs::MoveItErrorCodes execute_result;
+      moveit_msgs::MoveItErrorCodes execute_result;
+      execute_result = t.execute(*t.solutions().back());
 
-    execute_result = t.execute(*t.solutions().back());
+      if (execute_result.val != moveit_msgs::MoveItErrorCodes::SUCCESS)
+        logx::fail("execution failed: " + execute_result.val);
+    }
 
-    if (execute_result.val != moveit_msgs::MoveItErrorCodes::SUCCESS)
-      ROS_ERROR_STREAM("Task execution failed and returned: " << execute_result.val);
-
-    ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+    logx::info("Waiting for shutdown (Press CTL-C to quit)");
     ros::waitForShutdown();
     return 0;
   }
 
-  ROS_INFO("Prepare Best Solution (Press ENTER)");
-  waitForKeyPress();
+  logx::banner("Execution (real hardware)");
+  logx::waitForKeyPress("Prepare and execute solution (Press ENTER)");
 
   // Prepare Solution
   moveit_task_constructor_msgs::Solution solution_msg;
@@ -1820,6 +1842,7 @@ int main(int argc, char** argv)
   // Run Task
   if (!simulation)
   {
+    logx::ScopeTimer ltimer("task manager");
     task_manager->setInitialPlanningScene(initial_scene_const, pool_id);
     task_manager->addSolution(solution_msg, pool_id);
     task_manager->executeSolution(pool_id, end_scene);

@@ -105,7 +105,7 @@
 #include <ros_colony_morphology/GetColonyMorphology.h>
 
 #include <mimik/task_demo/constants.h>
-#include <mimik/task/utils.h>
+#include <mimik/task/log.h>
 #include <eigen_conversions/eigen_msg.h>
 #include <moveit_msgs/GetPlanningScene.h>
 #include <mimik/task_demo/robot_profile.h>
@@ -146,6 +146,12 @@ int main(int argc, char** argv)
   using namespace mimik::task_demo;
   using namespace moveit::task_constructor;
 
+  // Logging
+  logx::banner("Parameters");
+  logx::section("robot      = " + robot);
+  logx::section("protocol   = gamma");
+  logx::section(std::string("simulation = ") + (simulation ? "true" : "false"));
+
   // Task Manager
   mimik::task_execution::TaskManagerPtr task_manager;
   if (!simulation)
@@ -158,16 +164,27 @@ int main(int argc, char** argv)
 
   sodf::ObjectMap sodf_map;
   std::vector<moveit_msgs::CollisionObject> collision_objects;
-  buildObjects(sodf_map, collision_objects, profile);
+  {
+    logx::banner("Building Collision Objects");
+    logx::ScopeTimer t("buildObjects");
+    buildObjects(sodf_map, collision_objects, profile);
+  }
+  logx::section("objects = " + std::to_string(collision_objects.size()));
 
   // Construct Task
   // --------------
+  logx::banner("Constructing Task 1");
+  logx::Timer ltimer;
+  ltimer.start("MTC");
+
   Task t1;
   t1.stages()->setName("Gamma Protocol (" + profile.robot_name + ")");
 
   t1.loadRobotModel();
   t1.setProperty("group", MOVEIT_PLANNING::ARM_GROUP);
   t1.setProperty("eef", MOVEIT_PLANNING::ARM_EEF);
+
+  std::size_t max_solutions = 5;
 
   moveit::task_constructor::Stage* monitoring_stage_ptr;
   auto initial_scene = std::make_shared<planning_scene::PlanningScene>(t1.getRobotModel());
@@ -1520,23 +1537,27 @@ int main(int argc, char** argv)
     t1.add(std::move(stage));
   }
 
+  ltimer.stop();
+
   // ----
   try
   {
-    if (!t1.plan(5))
-    {
-      ROS_WARN("Plan failed");
+    logx::banner("Planning Task 1");
+    logx::section("max solutions = " + std::to_string(max_solutions));
+    logx::ScopeTimer ltimer("task.plan");
 
-      ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+    if (!t1.plan(max_solutions))
+    {
+      logx::fail("Planning failed");
+      logx::info("Waiting for shutdown (Press CTL-C to quit)");
       ros::waitForShutdown();
       return 0;
     }
   }
   catch (moveit::task_constructor::InitStageException e)
   {
-    ROS_ERROR_STREAM(e);
-
-    ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+    logx::fail(e.what());
+    logx::info("Waiting for shutdown (Press CTL-C to quit)");
     ros::waitForShutdown();
     return 0;
   }
@@ -1554,6 +1575,8 @@ int main(int argc, char** argv)
   // Run Task
   if (!simulation)
   {
+    logx::banner("Execution Task 1 (real hardware)");
+    logx::ScopeTimer ltimer("task manager");
     task_manager->setInitialPlanningScene(initial_scene_const, pool_id);
     task_manager->addSolution(solution_msg, pool_id);
     task_manager->executeSolution(pool_id, end_scene, merge_controller_id);
@@ -1565,15 +1588,8 @@ int main(int argc, char** argv)
   std::vector<Eigen::Vector3d> petri_to_colony_translations;  // wrt petri gel (X axis points towards the gel)
   if (simulation)
   {
-    // generate fake colonies
-    petri_to_colony_translations = {
-      Eigen::Vector3d(0.0323967, 0.0076627, 0.006), Eigen::Vector3d(-0.0044537, -0.0187127, 0.006),
-      Eigen::Vector3d(-0.0230591, 0.00186748, 0.006), Eigen::Vector3d(-0.00888061, 0.0177163, 0.006),
-      Eigen::Vector3d(0.0038998, 0.00114924, 0.006)
-
-    };
-
     // Build the planning scene from the MTC solution
+    logx::section("Build planning scene (MTC solution)");
     built_scene.reset(new planning_scene::PlanningScene(t1.getRobotModel()));
     built_scene->setPlanningSceneMsg(solution_msg.start_scene);
 
@@ -1581,15 +1597,27 @@ int main(int argc, char** argv)
     {
       built_scene->setPlanningSceneDiffMsg(sub.scene_diff);
     }
+
+    // generate fake colonies
+    logx::banner("Detect Colonies (simulation)");
+    petri_to_colony_translations = {
+      Eigen::Vector3d(0.0323967, 0.0076627, 0.006), Eigen::Vector3d(-0.0044537, -0.0187127, 0.006),
+      Eigen::Vector3d(-0.0230591, 0.00186748, 0.006), Eigen::Vector3d(-0.00888061, 0.0177163, 0.006),
+      Eigen::Vector3d(0.0038998, 0.00114924, 0.006)
+
+    };
   }
   else
   {
+    logx::banner("Detecting colonies (real hardware)");
+
     // plannig scene is the end_scene
     const auto& world = end_scene->getWorld();
     const auto& obj = world->getObject("thermocycler");
 
     // Turn ON Digital Output 0
     {
+      logx::section("Turn ON backlight module");
       ur_msgs::SetIORequest request;
       request.fun = request.FUN_SET_DIGITAL_OUT;
       request.pin = 0;
@@ -1600,6 +1628,7 @@ int main(int argc, char** argv)
     }
 
     /// Find best picking colonies
+    logx::section("Capturing images on /camera topic");
     mimik::vision::RealSenseCamera rs(nh, "/camera");
     rs.enableStreamingSensors();
 
@@ -1652,13 +1681,12 @@ int main(int argc, char** argv)
       // Exposure using ROI
       rs.setRGBAutoExposureROI(left, right, top, bottom);
 
-      std::cout << "Sleeping for 10 seconds" << std::endl;
       // Auto Exposure
       // rs.disableStreamingSensors();
       // rs.enableStreamingSensors();
 
       // wait 3 sconds
-
+      logx::section("Waiting for auto-exposure to stabilize (10 s)");
       ros::Duration(10).sleep();
 
       // take stream
@@ -1673,10 +1701,6 @@ int main(int argc, char** argv)
       cv::cvtColor(cv_image->image, rgb_mat, cv::COLOR_BGR2RGB);
 
       cv::imwrite("/home/captain-yoshi/ws/Mimik/colony_analysis_image_bank/original_picture.png", rgb_mat);
-
-      // cv::namedWindow("mimik");
-      // cv::imshow("mimik", cv_image->image);
-      // cv::waitKey(0);
 
       // analyse
       ros_colony_morphology::GetColonyMorphologyRequest req;
@@ -1720,9 +1744,7 @@ int main(int argc, char** argv)
       req.save_cell_annotation = true;       // annotated cell wrt. the cell_quality metric [png]
       req.save_properties = true;            // metrics of region properties [xlsx]
 
-      std::cout << "dish_diameter = " << req.dish_diameter << std::endl;
-      std::cout << "dish_offset = " << req.dish_offset << std::endl;
-
+      logx::section("Detect colonies through /GetColonyMorphology service");
       if (!client.call(req, res))
         throw std::runtime_error("Call to GetColonyMorphology failed");
 
@@ -1758,6 +1780,7 @@ int main(int argc, char** argv)
 
     // Turn Off Digital Output 0
     {
+      logx::section("Turn OFF backlight module");
       ur_msgs::SetIORequest request;
       request.fun = request.FUN_SET_DIGITAL_OUT;
       request.pin = 0;
@@ -1788,6 +1811,9 @@ int main(int argc, char** argv)
 
   // Task Second Phase
   // -----------------
+  logx::banner("Constructing Task 2");
+  ltimer.start("MTC");
+
   Task t2;
   t2.stages()->setName("Second task");
 
@@ -2855,23 +2881,27 @@ int main(int argc, char** argv)
                                           error_scaling);                 //
   }
 
+  ltimer.stop();
+
   // ----
   try
   {
-    if (!t2.plan(5))
-    {
-      ROS_WARN("Plan failed");
+    logx::banner("Planning Task 2");
+    logx::section("max solutions = " + std::to_string(max_solutions));
+    logx::ScopeTimer ltimer("task.plan");
 
-      ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+    if (!t2.plan(max_solutions))
+    {
+      logx::fail("Planning failed");
+      logx::info("Waiting for shutdown (Press CTL-C to quit)");
       ros::waitForShutdown();
       return 0;
     }
   }
   catch (moveit::task_constructor::InitStageException e)
   {
-    ROS_ERROR_STREAM(e);
-
-    ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+    logx::fail(e.what());
+    logx::info("Waiting for shutdown (Press CTL-C to quit)");
     ros::waitForShutdown();
     return 0;
   }
@@ -2887,12 +2917,13 @@ int main(int argc, char** argv)
   // Run Task
   if (!simulation)
   {
+    logx::ScopeTimer ltimer("task manager");
     task_manager->setInitialPlanningScene(end_scene, pool_id);
     task_manager->addSolution(solution_msg2, pool_id);
     task_manager->executeSolution(pool_id, end_scene2, merge_controller_id);
   }
 
-  ROS_INFO("Waiting for shutdown (Press CTL-C to quit)");
+  logx::info("Waiting for shutdown (Press CTL-C to quit)");
   ros::waitForShutdown();
 }
 
