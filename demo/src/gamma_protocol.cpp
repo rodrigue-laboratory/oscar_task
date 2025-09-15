@@ -1700,7 +1700,7 @@ int main(int argc, char** argv)
       cv::Mat rgb_mat;
       cv::cvtColor(cv_image->image, rgb_mat, cv::COLOR_BGR2RGB);
 
-      cv::imwrite("/home/captain-yoshi/ws/Mimik/colony_analysis_image_bank/original_picture.png", rgb_mat);
+      // cv::imwrite("/tmp/original_picture.png", rgb_mat);
 
       // analyse
       ros_colony_morphology::GetColonyMorphologyRequest req;
@@ -1737,7 +1737,7 @@ int main(int argc, char** argv)
       req.std_weight_diameter = 2.5;
 
       req.send_image_result = false;
-      req.save_path = "/home/captain-yoshi/ws/Mimik/bio-protocol-data";
+      req.save_path = "/tmp/image-data";
 
       req.save_circle_detection = true;      // subplot of circle detection algorithm [png]
       req.save_segmentation_process = true;  // subplot of all the segmentation (after circle detection) [png]
