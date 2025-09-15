@@ -13,6 +13,17 @@ constexpr char PIPETTE_TCP_LINK[] = "pipette_tcp";
 constexpr char GRIPPER_TCP_LINK[] = "robotiq_2f140_tcp";
 constexpr char CAMERA_COLOR_OPTICAL_LINK[] = "camera_color_optical_frame";
 
+// Touch link sets (for collision padding / allowCollisions)
+inline const std::vector<std::string> PIPETTE_TOUCH_LINKS = {
+  "pipette_base",
+};
+
+// Touch link sets (for collision padding / allowCollisions)
+inline const std::vector<std::string> GRIPPER_TOUCH_LINKS = {
+  "robotiq_2f140_left_fingertip_pad",
+  "robotiq_2f140_right_fingertip_pad",
+};
+
 }  // namespace ROBOT_LINK
 
 namespace MOVEIT_PLANNING {

@@ -29,7 +29,9 @@ public:
                      const FZICartesianForceControllerID& cartesian_force_controller_id,  //
                      const RobotiqSensorFT300ID& ft_sensor_id,                            //
                      const CartesianFeedbackID& cartesian_feedback_id,                    //
-                     const MoveToSolutionID& move_to_solution_id);
+                     const MoveToSolutionID& move_to_solution_id,                         //
+                     const std::vector<std::string>& eef_touch_links);                 //
+
 
   void setupInContact(moveit::task_constructor::ContainerBase& container,             //
                       moveit::task_constructor::Stage* monitoring_stage_ptr,          //
@@ -80,6 +82,8 @@ private:
   const RobotiqSensorFT300ID ft_sensor_id_;
   const CartesianFeedbackID cartesian_feedback_id_;
   const MoveToSolutionID move_to_solution_id_;
+  const std::vector<std::string> eef_touch_links_;
+
 
   const fzi_cartesian_controllers::StateFeedbackTopics controller_feedback_topics_;
 };

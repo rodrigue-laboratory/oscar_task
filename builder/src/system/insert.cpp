@@ -28,7 +28,8 @@ InsertTipToPipette::InsertTipToPipette(const std::string& planning_group,       
                                        const FZICartesianForceControllerID& cartesian_force_controller_id,  //
                                        const RobotiqSensorFT300ID& ft_sensor_id,                            //
                                        const CartesianFeedbackID& cartesian_feedback_id,                    //
-                                       const MoveToSolutionID& move_to_solution_id)
+                                       const MoveToSolutionID& move_to_solution_id,
+                                       const std::vector<std::string>& eef_touch_links)
 
   : planning_group_(planning_group)
   , planning_end_effector_(planning_end_effector)
@@ -41,6 +42,7 @@ InsertTipToPipette::InsertTipToPipette(const std::string& planning_group,       
   , cartesian_feedback_id_(cartesian_feedback_id)
   , move_to_solution_id_(move_to_solution_id)
   , controller_feedback_topics_(fzi_cartesian_controllers::fillStateFeedbackTopics(cartesian_force_controller_name_))
+  , eef_touch_links_(eef_touch_links)
 {
 }
 
@@ -59,7 +61,6 @@ void InsertTipToPipette::setupInContact(moveit::task_constructor::ContainerBase&
   double retreat_min_distance = 0.04;
   double retreat_max_distance = 0.1;
 
-  auto jmg = start_state_.getJointModelGroup(planning_group_);
   auto to_offset = Eigen::Isometry3d::Identity();
   auto from_offset = Eigen::Isometry3d::Identity();
 
@@ -72,11 +73,13 @@ void InsertTipToPipette::setupInContact(moveit::task_constructor::ContainerBase&
   NamePairs attached_object_names{
     { to_token, from_token },
   };
-  NamePairs allow_collision_names{
-    { to_parent, to_token }
-    // { "tip_rack", "tip_C1" },
-    // { "tip_rack_adapter", "tip_C1" },
-  };
+  NamePairs allow_collision_names{ { to_parent, to_token } };
+  NamePairs disallow_collision_names = allow_collision_names;
+
+  for (const auto& link : eef_touch_links_)
+  {
+    allow_collision_names.push_back({ to_token, link });
+  }
 
   /// Pre-Approach Wrapper
   auto pre_approach_wrapper = std::make_unique<StageWrapper>();
@@ -205,7 +208,6 @@ void InsertTipToPipette::setupInContact(moveit::task_constructor::ContainerBase&
                      monitoring_stage_ptr,    //
                      solver,                  //
                      "insert object",         //
-                     *jmg,                    //
                      planning_group_,         //
                      planning_end_effector_,  //
                      from,                    //
@@ -220,6 +222,7 @@ void InsertTipToPipette::setupInContact(moveit::task_constructor::ContainerBase&
                      retreat_min_distance,             //
                      retreat_max_distance,             //
                      allow_collision_names,            //
+                     disallow_collision_names,         //
                      attached_object_names,            //
                      nullptr,                          //
                      std::move(pre_approach_wrapper),  //
@@ -243,7 +246,6 @@ void InsertTipToPipette::setupNoContact(moveit::task_constructor::ContainerBase&
   double retreat_min_distance = 0.04;
   double retreat_max_distance = 0.2;
 
-  auto jmg = start_state_.getJointModelGroup(planning_group_);
   auto object_offset = Eigen::Isometry3d::Identity();
 
   // Remove subframe delimiter, if any
@@ -255,11 +257,13 @@ void InsertTipToPipette::setupNoContact(moveit::task_constructor::ContainerBase&
   NamePairs attached_object_names{
     { to_token, from_token },
   };
-  NamePairs allow_collision_names{
-    { to_parent, to_token }
-    // { "tip_rack", "tip_C1" },
-    // { "tip_rack_adapter", "tip_C1" },
-  };
+  NamePairs allow_collision_names{ { to_parent, to_token } };
+  NamePairs disallow_collision_names = allow_collision_names;
+
+  for (const auto& link : eef_touch_links_)
+  {
+    allow_collision_names.push_back({ to_token, link });
+  }
 
   auto move_to_wrapper = std::make_unique<StageWrapper>();
   {
@@ -295,21 +299,21 @@ void InsertTipToPipette::setupNoContact(moveit::task_constructor::ContainerBase&
         passthrough_controllers::executeTrajectory(joint_position_controller_id_.controller));
   }
 
-  insertAttachObject(container,               //
-                     solver,                  //
-                     "insert object",         //
-                     *jmg,                    //
-                     planning_group_,         //
-                     planning_end_effector_,  //
-                     from,                    //
-                     Eigen::Isometry3d::Identity(),
-                     to,  //
-                     Eigen::Isometry3d::Identity(),
+  insertAttachObject(container,                        //
+                     solver,                           //
+                     "insert object",                  //
+                     planning_group_,                  //
+                     planning_end_effector_,           //
+                     from,                             //
+                     Eigen::Isometry3d::Identity(),    //
+                     to,                               //
+                     Eigen::Isometry3d::Identity(),    //
                      pre_approach_max_distance,        //
                      insert_distance,                  //
                      pre_retreat_distance,             //
                      retreat_max_distance,             //
                      allow_collision_names,            //
+                     disallow_collision_names,         //
                      attached_object_names,            //
                      nullptr,                          //
                      std::move(move_to_wrapper),       //
@@ -383,13 +387,19 @@ void InsertTipToPipette::setupNoContact(moveit::task_constructor::ContainerBase&
   if (!to_element_sv.empty())
     to_frame_offset = to_object->second->displayInRootEigen(std::string(to_element_sv)) * to_frame_offset;
 
-  auto jmg = start_state_.getJointModelGroup(planning_group_);
   auto object_offset = Eigen::Isometry3d::Identity();
 
   NamePairs attached_object_names{
     { std::string(to_object_sv), std::string(from_object_sv) },
   };
+
   NamePairs allow_collision_names{ { std::string(to_object_sv), to_object->second->parent()->id() } };
+  NamePairs disallow_collision_names = allow_collision_names;
+
+  for (const auto& link : eef_touch_links_)
+  {
+    allow_collision_names.push_back({ std::string(to_object_sv), link });
+  }
 
   auto move_to_wrapper = std::make_unique<StageWrapper>();
   {
@@ -428,7 +438,6 @@ void InsertTipToPipette::setupNoContact(moveit::task_constructor::ContainerBase&
   insertAttachObject(container,                        //
                      solver,                           //
                      "insert object",                  //
-                     *jmg,                             //
                      planning_group_,                  //
                      planning_end_effector_,           //
                      std::string(from_object_sv),      //
@@ -440,6 +449,7 @@ void InsertTipToPipette::setupNoContact(moveit::task_constructor::ContainerBase&
                      pre_retreat,                      //
                      retreat,                          //
                      allow_collision_names,            //
+                     disallow_collision_names,         //
                      attached_object_names,            //
                      nullptr,                          //
                      std::move(move_to_wrapper),       //
@@ -557,10 +567,10 @@ void EjectTipToBin::setupNoContact(moveit::task_constructor::ContainerBase& cont
                                    moveit::task_constructor::solvers::PlannerInterfacePtr solver,  //
                                    sodf::ObjectMap& object_map,                                    //
                                    const std::string& from,                                        //
-                                   const std::string& to,
-                                   double pre_approach,  //
-                                   double approach,      //
-                                   double pre_retreat,   //
+                                   const std::string& to,                                          //
+                                   double pre_approach,                                            //
+                                   double approach,                                                //
+                                   double pre_retreat,                                             //
                                    double retreat)
 {
   setupNoContact(container,   //

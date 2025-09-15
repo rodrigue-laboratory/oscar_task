@@ -12,7 +12,6 @@ namespace task_builder {
 void insertAttachObject(moveit::task_constructor::ContainerBase& container,                  //
                         moveit::task_constructor::solvers::PlannerInterfacePtr solver,       //
                         const std::string& stage_name,                                       //
-                        const moveit::core::JointModelGroup& jmg,                            //
                         const std::string& group_name,                                       //
                         const std::string& eef_name,                                         //
                         const std::string& from_object,                                      //
@@ -24,6 +23,7 @@ void insertAttachObject(moveit::task_constructor::ContainerBase& container,     
                         double pre_retreat_distance,                                         //
                         double retreat_distance,                                             //
                         NamePairs& allow_collision_names,                                    //
+                        NamePairs& disallow_collision_names,                                 //
                         NamePairs& attached_object_names,                                    //
                         moveit::task_constructor::Stage::pointer&& insert_object_stage_ptr,  //
                         StageWrapper::pointer&& move_to_wrapper,                             //
@@ -65,7 +65,6 @@ void insertAttachObject(moveit::task_constructor::ContainerBase& container,     
                         moveit::task_constructor::Stage* monitoring_stage_ptr,                         //
                         moveit::task_constructor::solvers::PlannerInterfacePtr solver,                 //
                         const std::string& stage_name,                                                 //
-                        const moveit::core::JointModelGroup& jmg,                                      //
                         const std::string& group_name,                                                 //
                         const std::string& eef_name,                                                   //
                         const std::string& from_object,                                                //
@@ -80,6 +79,7 @@ void insertAttachObject(moveit::task_constructor::ContainerBase& container,     
                         double retreat_min_distance,                                                   //
                         double retreat_max_distance,                                                   //
                         NamePairs& allow_collision_names,                                              //
+                        NamePairs& disallow_collision_names,                                           //
                         NamePairs& attached_object_names,                                              //
                         moveit::task_constructor::Stage::pointer&& insert_object_stage_ptr = nullptr,  //
                         StageWrapper::pointer&& pre_approach_wrapper = nullptr,                        //
@@ -120,7 +120,6 @@ void insertReleaseObject(moveit::task_constructor::ContainerBase& container,    
                          moveit::task_constructor::Stage* monitoring_stage_ptr,                          //
                          moveit::task_constructor::solvers::PlannerInterfacePtr solver,                  //
                          const std::string& stage_name,                                                  //
-                         const moveit::core::JointModelGroup& jmg,                                       //
                          const std::string& group_name,                                                  //
                          const std::string& eef_name,                                                    //
                          const std::string& from_object,                                                 //
@@ -134,6 +133,7 @@ void insertReleaseObject(moveit::task_constructor::ContainerBase& container,    
                          double pre_retreat_distance,                                                    //
                          double retreat_min_distance,                                                    //
                          double retreat_max_distance,                                                    //
+                         NamePairs& allow_collision_names,                                               //
                          NamePairs& diallow_collision_names,                                             //
                          NamePairs& detached_object_names,                                               //
                          moveit::task_constructor::Stage::pointer&& release_object_stage_ptr = nullptr,  //

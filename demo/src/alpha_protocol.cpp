@@ -344,7 +344,8 @@ int main(int argc, char** argv)
 
   InsertTipToPipette insert_tip(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::BASE_LINK,
                                 state, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE, joint_position_id,
-                                force_controller_pipette_id, ft_sensor_id, feedback_id, move_to_solution_id);
+                                force_controller_pipette_id, ft_sensor_id, feedback_id, move_to_solution_id,
+                                ROBOT_LINK::PIPETTE_TOUCH_LINKS);
 
   AspirateLiquid aspirate_liquid(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::BASE_LINK,
                                  ROBOT_LINK::PIPETTE_TCP_LINK, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE,
