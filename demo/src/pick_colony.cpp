@@ -39,7 +39,7 @@
 // ROS
 #include <ros/ros.h>
 
-#include <mimik/task_demo/utils.h>
+#include <mimik/task/utils.h>
 
 #include <moveit/task_constructor/stages/move_to.h>
 #include <moveit/task_constructor/stages/current_state.h>
@@ -137,9 +137,10 @@ int main(int argc, char** argv)
   auto task_manager = createTaskManager(nh);
 
   // MTC task
+  using namespace mimik::task;
   using namespace mimik::task_builder;
-  using namespace moveit::task_constructor;
   using namespace mimik::task_demo;
+  using namespace moveit::task_constructor;
 
   sodf::ObjectMap sodf_map;
   std::vector<moveit_msgs::CollisionObject> collision_objects;

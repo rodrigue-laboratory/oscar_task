@@ -16,6 +16,7 @@
   <depend>robotiq_2f_gripper_control</depend>
   <depend>cartesian_controller_base</depend>
   <depend>ros_pipette_tool</depend>
+  <depend>mimik_task_core</depend>
   <depend>mimik_task_msgs</depend>
   <depend>moveit_task_constructor_core</depend>
   <depend>task_space_feedback</depend>

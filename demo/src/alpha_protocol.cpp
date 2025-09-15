@@ -91,7 +91,7 @@
 #include <mimik/task_execution/tool/mimik_pipette_p200.h>
 
 #include <mimik/task_demo/constants.h>
-#include <mimik/task_demo/utils.h>
+#include <mimik/task/utils.h>
 #include <moveit_msgs/GetPlanningScene.h>
 #include <mimik/task_demo/robot_profile.h>
 
@@ -120,9 +120,10 @@ int main(int argc, char** argv)
   pnh.getParam(SIMULATION_PARAMETER, simulation);
 
   // MTC task
+  using namespace mimik::task;
   using namespace mimik::task_builder;
-  using namespace moveit::task_constructor;
   using namespace mimik::task_demo;
+  using namespace moveit::task_constructor;
 
   if (!pnh.getParam(ROBOT_MODEL_PARAMETER, robot))
     std::runtime_error("The robot parameter must be set (UR3, UR5 or Panda)");

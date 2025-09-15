@@ -40,7 +40,7 @@
 #include <ros/ros.h>
 
 namespace mimik {
-namespace task_demo {
+namespace task {
 
 // blocks untill the return key is pressed, consumes input
 // exit quicky when sending a SIGINT (CTL-C)
@@ -81,5 +81,5 @@ static void waitForKeyPress()
     std::abort();
 }
 
-}  // namespace task_demo
+}  // namespace task
 }  // namespace mimik

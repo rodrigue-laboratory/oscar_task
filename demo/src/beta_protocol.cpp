@@ -97,7 +97,7 @@
 #include <mimik/task_execution/tool/mimik_pipette_p200.h>
 
 #include <mimik/task_demo/constants.h>
-#include <mimik/task_demo/utils.h>
+#include <mimik/task/utils.h>
 
 #include <moveit_msgs/GetPlanningScene.h>
 #include <mimik/task_demo/robot_profile.h>
@@ -132,9 +132,10 @@ int main(int argc, char** argv)
     std::runtime_error("The robot parameter must be set (UR3, UR5 or Panda)");
 
   // MTC task
+  using namespace mimik::task;
   using namespace mimik::task_builder;
-  using namespace moveit::task_constructor;
   using namespace mimik::task_demo;
+  using namespace moveit::task_constructor;
 
   // Task Manager
   mimik::task_execution::TaskManagerPtr task_manager;

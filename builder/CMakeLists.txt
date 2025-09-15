@@ -8,6 +8,7 @@ find_package(catkin REQUIRED
   robotiq_ft_sensor
   robotiq_2f_gripper_control
   cartesian_controller_base
+  mimik_task_core
   mimik_task_msgs
   moveit_task_constructor_core
   ros_pipette_tool
@@ -26,6 +27,7 @@ catkin_package(
     robotiq_ft_sensor
     robotiq_2f_gripper_control
     cartesian_controller_base
+    mimik_task_core
     mimik_task_msgs
     moveit_task_constructor_core
     ros_pipette_tool
