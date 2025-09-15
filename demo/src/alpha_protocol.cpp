@@ -145,8 +145,8 @@ int main(int argc, char** argv)
   t.stages()->setName("Alpha Protocol (" + profile.robot_name + ")");
 
   t.loadRobotModel();
-  t.setProperty("group", MOVEIT_PLANNING::PIPETTE_GROUP);
-  t.setProperty("eef", MOVEIT_PLANNING::PIPETTE_EEF);
+  t.setProperty("group", MOVEIT_PLANNING::ARM_GROUP);
+  t.setProperty("eef", MOVEIT_PLANNING::ARM_EEF);
 
   moveit::task_constructor::Stage* monitoring_stage_ptr;
   auto initial_scene = std::make_shared<planning_scene::PlanningScene>(t.getRobotModel());
@@ -342,30 +342,30 @@ int main(int argc, char** argv)
 
   const RobotSetPayloadID robot_set_payload_id{ .send_command = CONTROLLER_ID::ROBOT_SET_PAYLOAD };
 
-  InsertTipToPipette insert_tip(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::BASE_LINK,
-                                state, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE, joint_position_id,
+  InsertTipToPipette insert_tip(MOVEIT_PLANNING::ARM_GROUP, MOVEIT_PLANNING::ARM_EEF, ROBOT_LINK::BASE_LINK, state,
+                                ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE, joint_position_id,
                                 force_controller_pipette_id, ft_sensor_id, feedback_id, move_to_solution_id,
                                 ROBOT_LINK::PIPETTE_TOUCH_LINKS);
 
-  AspirateLiquid aspirate_liquid(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::BASE_LINK,
+  AspirateLiquid aspirate_liquid(MOVEIT_PLANNING::ARM_GROUP, MOVEIT_PLANNING::ARM_EEF, ROBOT_LINK::BASE_LINK,
                                  ROBOT_LINK::PIPETTE_TCP_LINK, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE,
                                  joint_position_id, force_controller_pipette_id, ft_sensor_id, pipette_id, feedback_id,
                                  move_to_solution_id);
-  DispenseLiquid dispense_liquid(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::BASE_LINK,
+  DispenseLiquid dispense_liquid(MOVEIT_PLANNING::ARM_GROUP, MOVEIT_PLANNING::ARM_EEF, ROBOT_LINK::BASE_LINK,
                                  ROBOT_LINK::PIPETTE_TCP_LINK, ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_PIPETTE,
                                  joint_position_id, force_controller_pipette_id, ft_sensor_id, pipette_id, feedback_id,
                                  move_to_solution_id);
 
-  EjectTipToBin eject_tip(MOVEIT_PLANNING::PIPETTE_GROUP, MOVEIT_PLANNING::PIPETTE_EEF, ROBOT_LINK::PIPETTE_TCP_LINK,
+  EjectTipToBin eject_tip(MOVEIT_PLANNING::ARM_GROUP, MOVEIT_PLANNING::ARM_EEF, ROBOT_LINK::PIPETTE_TCP_LINK,
                           joint_position_id, pipette_id);
 
   ForwardPipetteSequence forward_pipette_sequence(insert_tip, aspirate_liquid, dispense_liquid, eject_tip, pipette_id);
 
-  GraspObjectFromGripper grasp_object(MOVEIT_PLANNING::GRIPPER_GROUP, MOVEIT_PLANNING::GRIPPER_EEF, joint_position_id,
+  GraspObjectFromGripper grasp_object(MOVEIT_PLANNING::ARM_GROUP, MOVEIT_PLANNING::ARM_EEF, joint_position_id,
                                       gripper_id, robot_set_payload_id);
 
-  UngraspObjectFromGripper ungrasp_release_object(MOVEIT_PLANNING::GRIPPER_GROUP,                      //
-                                                  MOVEIT_PLANNING::GRIPPER_EEF,                        //
+  UngraspObjectFromGripper ungrasp_release_object(MOVEIT_PLANNING::ARM_GROUP,                          //
+                                                  MOVEIT_PLANNING::ARM_EEF,                            //
                                                   ROBOT_LINK::BASE_LINK,                               //
                                                   ROBOT_LINK::GRIPPER_TCP_LINK,                        //
                                                   ROS_CONTROLLER::CARTESIAN_FORCE_CONTROLLER_GRIPPER,  //
@@ -377,8 +377,8 @@ int main(int argc, char** argv)
                                                   move_to_solution_id,                                 //
                                                   robot_set_payload_id);                               //
 
-  PushButtonFromStylus push_button = PushButtonFromStylus(MOVEIT_PLANNING::GRIPPER_GROUP,  //
-                                                          MOVEIT_PLANNING::GRIPPER_EEF,    //
+  PushButtonFromStylus push_button = PushButtonFromStylus(MOVEIT_PLANNING::ARM_GROUP,  //
+                                                          MOVEIT_PLANNING::ARM_EEF,    //
                                                           joint_position_id);
 
   // Params
@@ -641,7 +641,7 @@ int main(int argc, char** argv)
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
 
     stage->setGoal(start_joint_constraint);
-    stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
+    stage->setGroup(MOVEIT_PLANNING::ARM_GROUP);
 
     t.add(std::move(stage));
   }
@@ -650,15 +650,15 @@ int main(int argc, char** argv)
    * Open Thermocycler
    */
   {
-    biorad::thermocycler_t100::openLid(*t.stages(),                     //
-                                       MOVEIT_PLANNING::GRIPPER_GROUP,  //
-                                       ROBOT_LINK::GRIPPER_TCP_LINK,    //
-                                       pilz_planner_lin,                //
-                                       pilz_planner_circ,               //
-                                       joint_position_id,               //
-                                       gripper_id,                      //
-                                       sodf_map,                        //
-                                       "thermocycler");                 //
+    biorad::thermocycler_t100::openLid(*t.stages(),                   //
+                                       MOVEIT_PLANNING::ARM_GROUP,    //
+                                       ROBOT_LINK::GRIPPER_TCP_LINK,  //
+                                       pilz_planner_lin,              //
+                                       pilz_planner_circ,             //
+                                       joint_position_id,             //
+                                       gripper_id,                    //
+                                       sodf_map,                      //
+                                       "thermocycler");               //
   }
 
   /**
@@ -699,7 +699,7 @@ int main(int argc, char** argv)
     direction.vector.x = -0.2;
     direction.vector.z = 0.05;
     stage->setDirection(direction);
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setGroup(MOVEIT_PLANNING::ARM_GROUP);
     stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
 
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
@@ -718,7 +718,7 @@ int main(int argc, char** argv)
     std::map<std::string, double> joint;
     joint.emplace(profile.end_joint, -M_PI);
     stage->setDirection(joint);
-    stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
+    stage->setGroup(MOVEIT_PLANNING::ARM_GROUP);
     stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
 
     stage->properties().set(property_name::CONTROLLER_ID, joint_position_id.controller);
@@ -1053,7 +1053,7 @@ int main(int argc, char** argv)
     std::map<std::string, double> joint;
     joint.emplace(profile.end_joint, M_PI);
     stage->setDirection(joint);
-    stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
+    stage->setGroup(MOVEIT_PLANNING::ARM_GROUP);
     stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
 
     stage->properties().set(property_name::CONTROLLER_ID, joint_position_id.controller);
@@ -1101,7 +1101,7 @@ int main(int argc, char** argv)
     direction.vector.x = -0.2;
     direction.vector.z = 0.05;
     stage->setDirection(direction);
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setGroup(MOVEIT_PLANNING::ARM_GROUP);
     stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
 
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
@@ -1112,15 +1112,15 @@ int main(int argc, char** argv)
    * Close Thermocycler
    */
   {
-    biorad::thermocycler_t100::closeLid(*t.stages(),                     //
-                                        MOVEIT_PLANNING::GRIPPER_GROUP,  //
-                                        MOVEIT_PLANNING::GRIPPER_EEF,    //
-                                        ROBOT_LINK::GRIPPER_TCP_LINK,    //
-                                        pilz_planner_lin,                //
-                                        joint_position_id,               //
-                                        gripper_id,                      //
-                                        sodf_map,                        //
-                                        "thermocycler");                 //
+    biorad::thermocycler_t100::closeLid(*t.stages(),                   //
+                                        MOVEIT_PLANNING::ARM_GROUP,    //
+                                        MOVEIT_PLANNING::ARM_EEF,      //
+                                        ROBOT_LINK::GRIPPER_TCP_LINK,  //
+                                        pilz_planner_lin,              //
+                                        joint_position_id,             //
+                                        gripper_id,                    //
+                                        sodf_map,                      //
+                                        "thermocycler");               //
   }
 
   /**
@@ -1264,15 +1264,15 @@ int main(int argc, char** argv)
    * Open Thermocycler
    */
   {
-    biorad::thermocycler_t100::openLid(*t.stages(),                     //
-                                       MOVEIT_PLANNING::GRIPPER_GROUP,  //
-                                       ROBOT_LINK::GRIPPER_TCP_LINK,    //
-                                       pilz_planner_lin,                //
-                                       pilz_planner_circ,               //
-                                       joint_position_id,               //
-                                       gripper_id,                      //
-                                       sodf_map,                        //
-                                       "thermocycler");                 //
+    biorad::thermocycler_t100::openLid(*t.stages(),                   //
+                                       MOVEIT_PLANNING::ARM_GROUP,    //
+                                       ROBOT_LINK::GRIPPER_TCP_LINK,  //
+                                       pilz_planner_lin,              //
+                                       pilz_planner_circ,             //
+                                       joint_position_id,             //
+                                       gripper_id,                    //
+                                       sodf_map,                      //
+                                       "thermocycler");               //
   }
 
   /**
@@ -1313,7 +1313,7 @@ int main(int argc, char** argv)
     direction.vector.x = -0.2;
     direction.vector.z = 0.05;
     stage->setDirection(direction);
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setGroup(MOVEIT_PLANNING::ARM_GROUP);
     stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
 
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
@@ -1332,7 +1332,7 @@ int main(int argc, char** argv)
     std::map<std::string, double> joint;
     joint.emplace(profile.end_joint, -M_PI);
     stage->setDirection(joint);
-    stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
+    stage->setGroup(MOVEIT_PLANNING::ARM_GROUP);
     stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
 
     stage->properties().set(property_name::CONTROLLER_ID, joint_position_id.controller);
@@ -1485,7 +1485,7 @@ int main(int argc, char** argv)
     std::map<std::string, double> joint;
     joint.emplace(profile.end_joint, M_PI);
     stage->setDirection(joint);
-    stage->setGroup(MOVEIT_PLANNING::PIPETTE_GROUP);
+    stage->setGroup(MOVEIT_PLANNING::ARM_GROUP);
     stage->setIKFrame(ROBOT_LINK::PIPETTE_TCP_LINK);
 
     stage->properties().set(property_name::CONTROLLER_ID, joint_position_id.controller);
@@ -1525,15 +1525,15 @@ int main(int argc, char** argv)
    * Close Thermocycler
    */
   {
-    biorad::thermocycler_t100::closeLid(*t.stages(),                     //
-                                        MOVEIT_PLANNING::GRIPPER_GROUP,  //
-                                        MOVEIT_PLANNING::GRIPPER_EEF,    //
-                                        ROBOT_LINK::GRIPPER_TCP_LINK,    //
-                                        pilz_planner_lin,                //
-                                        joint_position_id,               //
-                                        gripper_id,                      //
-                                        sodf_map,                        //
-                                        "thermocycler");                 //
+    biorad::thermocycler_t100::closeLid(*t.stages(),                   //
+                                        MOVEIT_PLANNING::ARM_GROUP,    //
+                                        MOVEIT_PLANNING::ARM_EEF,      //
+                                        ROBOT_LINK::GRIPPER_TCP_LINK,  //
+                                        pilz_planner_lin,              //
+                                        joint_position_id,             //
+                                        gripper_id,                    //
+                                        sodf_map,                      //
+                                        "thermocycler");               //
   }
 
   /**
@@ -1547,7 +1547,7 @@ int main(int argc, char** argv)
     direction.vector.x = -0.2;
     direction.vector.z = 0.05;
     stage->setDirection(direction);
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setGroup(MOVEIT_PLANNING::ARM_GROUP);
     stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
 
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
@@ -1604,7 +1604,7 @@ int main(int argc, char** argv)
     twist.twist.angular.z = M_PI_2;
     stage->setDirection(twist);
 
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setGroup(MOVEIT_PLANNING::ARM_GROUP);
     stage->setIKFrame("stylus");
 
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
@@ -1626,7 +1626,7 @@ int main(int argc, char** argv)
     twist.twist.angular.z = M_PI_2;
     stage->setDirection(twist);
 
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setGroup(MOVEIT_PLANNING::ARM_GROUP);
     stage->setIKFrame("stylus");
 
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
@@ -1649,7 +1649,7 @@ int main(int argc, char** argv)
     twist.twist.angular.z = 0.0;
     stage->setDirection(twist);
 
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setGroup(MOVEIT_PLANNING::ARM_GROUP);
     stage->setIKFrame("stylus");
 
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
@@ -1668,7 +1668,7 @@ int main(int argc, char** argv)
     direction.vector.y = 0.0;
     direction.vector.z = 0.0;
     stage->setDirection(direction);
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setGroup(MOVEIT_PLANNING::ARM_GROUP);
     stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
 
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
@@ -1687,7 +1687,7 @@ int main(int argc, char** argv)
     direction.vector.y = 0.0;
     direction.vector.z = 0.0;
     stage->setDirection(direction);
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setGroup(MOVEIT_PLANNING::ARM_GROUP);
     stage->setIKFrame(ROBOT_LINK::GRIPPER_TCP_LINK);
 
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
@@ -1709,7 +1709,7 @@ int main(int argc, char** argv)
     twist.twist.angular.z = 0.0;
     stage->setDirection(twist);
 
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setGroup(MOVEIT_PLANNING::ARM_GROUP);
     stage->setIKFrame("stylus");
 
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);
@@ -1731,7 +1731,7 @@ int main(int argc, char** argv)
     twist.twist.angular.z = -M_PI_2;
     stage->setDirection(twist);
 
-    stage->setGroup(MOVEIT_PLANNING::GRIPPER_GROUP);
+    stage->setGroup(MOVEIT_PLANNING::ARM_GROUP);
     stage->setIKFrame("stylus");
 
     passthrough_controllers::executeTrajectory(stage->properties(), joint_position_id.controller);

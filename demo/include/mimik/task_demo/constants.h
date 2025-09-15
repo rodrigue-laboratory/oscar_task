@@ -28,11 +28,8 @@ inline const std::vector<std::string> GRIPPER_TOUCH_LINKS = {
 
 namespace MOVEIT_PLANNING {
 
-constexpr char GRIPPER_GROUP[] = "eef_gripper";
-constexpr char GRIPPER_EEF[] = "gripper";
-
-constexpr char PIPETTE_GROUP[] = "eef_pipette";
-constexpr char PIPETTE_EEF[] = "pipette";
+constexpr char ARM_GROUP[] = "manipulator";
+constexpr char ARM_EEF[] = "gripper_eef";
 
 }  // namespace MOVEIT_PLANNING
 
