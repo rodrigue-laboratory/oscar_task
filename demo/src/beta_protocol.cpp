@@ -82,7 +82,7 @@
 #include <sodf/elements/touchscreen.h>
 #include <sodf/elements/transform.h>
 #include <sodf/conversion.h>
-#include <sodf/geometry/utilities.h>
+#include <sodf/geometry/alignment.h>
 
 #include <mimik/task_execution/pause.h>
 #include <mimik/task_execution/task_manager.h>

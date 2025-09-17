@@ -81,7 +81,7 @@
 #include <moveit/planning_scene_interface/planning_scene_interface.h>
 
 #include <sodf/geometry/transform.h>
-#include <sodf/geometry/utilities.h>
+#include <sodf/geometry/alignment.h>
 #include <sodf/elements/mesh.h>
 #include <sodf/elements/container.h>
 #include <sodf/elements/touchscreen.h>
