@@ -39,7 +39,7 @@
 // ROS
 #include <ros/ros.h>
 
-#include <mimik/task/utils.h>
+#include <oscar/task/utils.h>
 
 #include <moveit/task_constructor/stages/move_to.h>
 #include <moveit/task_constructor/stages/current_state.h>
@@ -48,34 +48,34 @@
 #include <moveit/task_constructor/stages/generate_insertion_pose.h>
 #include <moveit/task_constructor/stages/noop.h>
 
-#include <mimik/task_builder/pause.h>
-#include <mimik/task_builder/timeout.h>
-#include <mimik/task_builder/primitive/approach_retreat_simple.h>
-#include <mimik/task_builder/property_names.h>
-#include <mimik/task_builder/system/push_button.h>
-#include <mimik/task_builder/system/grasp.h>
-#include <mimik/task_builder/system/insert.h>
-#include <mimik/task_builder/system/aspirate_liquid.h>
-#include <mimik/task_builder/system/forward_pipette_sequence.h>
-#include <mimik/task_builder/system/utilities.h>
-#include <mimik/task_builder/robot/passthrough_controllers.h>
-#include <mimik/task_builder/robot/cartesian_feedback.h>
-#include <mimik/task_builder/robot/ur_robot_controllers.h>
-#include <mimik/task_builder/tool/biorad_thermocycler_t100.h>
-#include <mimik/task_builder/tool/mimik_pipette_p200.h>
-#include <mimik/task_builder/tool/robotiq_gripper_2f140.h>
+#include <oscar/task_builder/pause.h>
+#include <oscar/task_builder/timeout.h>
+#include <oscar/task_builder/primitive/approach_retreat_simple.h>
+#include <oscar/task_builder/property_names.h>
+#include <oscar/task_builder/system/push_button.h>
+#include <oscar/task_builder/system/grasp.h>
+#include <oscar/task_builder/system/insert.h>
+#include <oscar/task_builder/system/aspirate_liquid.h>
+#include <oscar/task_builder/system/forward_pipette_sequence.h>
+#include <oscar/task_builder/system/utilities.h>
+#include <oscar/task_builder/robot/passthrough_controllers.h>
+#include <oscar/task_builder/robot/cartesian_feedback.h>
+#include <oscar/task_builder/robot/ur_robot_controllers.h>
+#include <oscar/task_builder/tool/biorad_thermocycler_t100.h>
+#include <oscar/task_builder/tool/udes_pipette_p200.h>
+#include <oscar/task_builder/tool/robotiq_gripper_2f140.h>
 
-#include <mimik/task_builder/sodf/sodf_to_moveit.h>
+#include <oscar/task_builder/sodf/sodf_to_moveit.h>
 
-#include <mimik/task_builder/sodf/backligh_module.h>
-#include <mimik/task_builder/sodf/electrophoresis.h>
-#include <mimik/task_builder/sodf/newport.h>
-#include <mimik/task_builder/sodf/pcr.h>
-#include <mimik/task_builder/sodf/petri.h>
-#include <mimik/task_builder/sodf/stylus.h>
-#include <mimik/task_builder/sodf/thermocycler.h>
-#include <mimik/task_builder/sodf/tip.h>
-#include <mimik/task_builder/sodf/tube.h>
+#include <oscar/task_builder/sodf/backligh_module.h>
+#include <oscar/task_builder/sodf/electrophoresis.h>
+#include <oscar/task_builder/sodf/newport.h>
+#include <oscar/task_builder/sodf/pcr.h>
+#include <oscar/task_builder/sodf/petri.h>
+#include <oscar/task_builder/sodf/stylus.h>
+#include <oscar/task_builder/sodf/thermocycler.h>
+#include <oscar/task_builder/sodf/tip.h>
+#include <oscar/task_builder/sodf/tube.h>
 
 #include <moveit/task_constructor/stages/move_relative.h>
 #include <moveit/planning_scene_interface/planning_scene_interface.h>
@@ -88,39 +88,39 @@
 #include <sodf/elements/transform.h>
 #include <sodf/conversion.h>
 
-#include <mimik/task_execution/pause.h>
-#include <mimik/task_execution/task_manager.h>
-#include <mimik/task_execution/timeout.h>
-#include <mimik/task_execution/robot/mtc_execute_task_solution.h>
-#include <mimik/task_execution/robot/fzi_cartesian_controllers.h>
-#include <mimik/task_execution/robot/move_to_solution.h>
-#include <mimik/task_execution/robot/cartesian_feedback.h>
-#include <mimik/task_execution/robot/ur_robot_controllers.h>
-#include <mimik/task_execution/tool/robotiq_gripper_2f140.h>
-#include <mimik/task_execution/tool/robotiq_sensor_ft300.h>
-#include <mimik/task_execution/tool/mimik_pipette_p200.h>
+#include <oscar/task_execution/pause.h>
+#include <oscar/task_execution/task_manager.h>
+#include <oscar/task_execution/timeout.h>
+#include <oscar/task_execution/robot/mtc_execute_task_solution.h>
+#include <oscar/task_execution/robot/fzi_cartesian_controllers.h>
+#include <oscar/task_execution/robot/move_to_solution.h>
+#include <oscar/task_execution/robot/cartesian_feedback.h>
+#include <oscar/task_execution/robot/ur_robot_controllers.h>
+#include <oscar/task_execution/tool/robotiq_gripper_2f140.h>
+#include <oscar/task_execution/tool/robotiq_sensor_ft300.h>
+#include <oscar/task_execution/tool/udes_pipette_p200.h>
 
 #include <opencv2/highgui/highgui.hpp>
 
-#include <mimik/vision/realsense.h>
-#include <mimik/vision/opencv.h>
+#include <oscar/vision/realsense.h>
+#include <oscar/vision/opencv.h>
 #include <ros_colony_morphology/GetColonyMorphology.h>
 
-#include <mimik/task_demo/constants.h>
+#include <oscar/task_demo/constants.h>
 #include <eigen_conversions/eigen_msg.h>
 #include <moveit_msgs/GetPlanningScene.h>
 
 constexpr char CONFIG_PARAMETER[] = "config_file";
 constexpr char SIMULATION_PARAMETER[] = "simulation";
 
-std::shared_ptr<mimik::task_execution::ur_robot_controllers::SetIO> ur_set_io;
+std::shared_ptr<oscar::task_execution::ur_robot_controllers::SetIO> ur_set_io;
 
-std::shared_ptr<mimik::task_execution::TaskManager> createTaskManager(ros::NodeHandle& nh);
+std::shared_ptr<oscar::task_execution::TaskManager> createTaskManager(ros::NodeHandle& nh);
 void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::CollisionObject>& collision_objects);
 
 int main(int argc, char** argv)
 {
-  ros::init(argc, argv, "mimik_demo");
+  ros::init(argc, argv, "oscar_demo");
   ros::NodeHandle nh, pnh("~");
 
   // Handle Task introspection requests from RViz & feedback during execution
@@ -137,9 +137,9 @@ int main(int argc, char** argv)
   auto task_manager = createTaskManager(nh);
 
   // MTC task
-  using namespace mimik::task;
-  using namespace mimik::task_builder;
-  using namespace mimik::task_demo;
+  using namespace oscar::task;
+  using namespace oscar::task_builder;
+  using namespace oscar::task_demo;
   using namespace moveit::task_constructor;
 
   sodf::ObjectMap sodf_map;
@@ -367,7 +367,7 @@ int main(int argc, char** argv)
                                          .send_goal = CONTROLLER_ID::CARTESIAN_FEEDBACK_SEND_GOAL,
                                          .stop = CONTROLLER_ID::CARTESIAN_FEEDBACK_STOP };
   const MoveToSolutionID move_to_solution_id{ .end_trajectory = CONTROLLER_ID::MOVE_TO_SOLUTION_END_TRAJECTORY };
-  const MimikPipetteP200ControllerID pipette_id{ .send_command = CONTROLLER_ID::PIPETTE_SEND_COMMAND };
+  const UdeSPipetteP200ControllerID pipette_id{ .send_command = CONTROLLER_ID::PIPETTE_SEND_COMMAND };
 
   const RobotiqGripper2f140ID gripper_id{ .send_command = CONTROLLER_ID::GRIPPER_SEND_COMMAND };
 
@@ -415,7 +415,7 @@ int main(int argc, char** argv)
   // Params
   const double volume_offset_1st_stop = 30e-06;  // 30 uL
 
-  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_tube_to_thermo
+  const oscar::task_builder::ForwardPipetteSequence::Parameters pipette_seq_tube_to_thermo
   {
     // insert phase
     .insert_distance = {
@@ -425,7 +425,7 @@ int main(int argc, char** argv)
       .retreat = 0.1,        //
     },
 
-    .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
+    .insert_approach_contact = oscar::task_builder::ApproachContactType::NO_CONTACT,
     .insert_contact_force = {
       .target_force = 20,
       .error_scale = 0.4,
@@ -439,7 +439,7 @@ int main(int argc, char** argv)
       .retreat = 0.2,
     },
 
-    .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
+    .aspirate_approach_contact = oscar::task_builder::ApproachContactType::ALTERNATE,  //
     .aspirate_contact_force = {
       .target_force = 3.5,
       .target_force_feedback = 3,
@@ -459,7 +459,7 @@ int main(int argc, char** argv)
       .retreat = 0.1,
     },
 
-    .dispense_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
+    .dispense_approach_contact = oscar::task_builder::ApproachContactType::ALTERNATE,  //
     .dispense_contact_force = {
       .target_force = 5.5,
       .target_force_feedback = 4.5,
@@ -480,7 +480,7 @@ int main(int argc, char** argv)
     },
   };
 
-  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_on_thermo{
+  const oscar::task_builder::ForwardPipetteSequence::Parameters pipette_seq_on_thermo{
     // insert phase
     .insert_distance = {
       .pre_approach = 0.06,  //
@@ -489,7 +489,7 @@ int main(int argc, char** argv)
       .retreat = 0.2,        //
     },
 
-    .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
+    .insert_approach_contact = oscar::task_builder::ApproachContactType::NO_CONTACT,
     .insert_contact_force = {
       .target_force = 20,
       .error_scale = 0.4,
@@ -503,7 +503,7 @@ int main(int argc, char** argv)
       .retreat = 0.03,
     },
 
-    .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
+    .aspirate_approach_contact = oscar::task_builder::ApproachContactType::ALTERNATE,  //
     .aspirate_contact_force = {
       .target_force = 5.5,
       .target_force_feedback = 4.5,
@@ -524,7 +524,7 @@ int main(int argc, char** argv)
       .retreat = 0.1,
     },
 
-    .dispense_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
+    .dispense_approach_contact = oscar::task_builder::ApproachContactType::ALTERNATE,  //
     .dispense_contact_force = {
       .target_force = 5.5,
       .target_force_feedback = 4.5,
@@ -546,7 +546,7 @@ int main(int argc, char** argv)
     },
   };
 
-  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_thermo_to_electrophoresis{
+  const oscar::task_builder::ForwardPipetteSequence::Parameters pipette_seq_thermo_to_electrophoresis{
     // insert phase
     .insert_distance = {
       .pre_approach = 0.06,  //
@@ -555,7 +555,7 @@ int main(int argc, char** argv)
       .retreat = 0.2,        //
     },
 
-    .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
+    .insert_approach_contact = oscar::task_builder::ApproachContactType::NO_CONTACT,
     .insert_contact_force = {
       .target_force = 20,
       .error_scale = 0.4,
@@ -569,7 +569,7 @@ int main(int argc, char** argv)
       .retreat = 0.1,
     },
 
-    .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
+    .aspirate_approach_contact = oscar::task_builder::ApproachContactType::ALTERNATE,  //
     .aspirate_contact_force = {
       .target_force = 5.5,
       .target_force_feedback = 4.5,
@@ -589,7 +589,7 @@ int main(int argc, char** argv)
       .retreat = 0.15,
     },
 
-    .dispense_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,  //
+    .dispense_approach_contact = oscar::task_builder::ApproachContactType::NO_CONTACT,  //
     .dispense_contact_force = {
       .target_force = 5.5,
       .target_force_feedback = 4.5,
@@ -610,7 +610,7 @@ int main(int argc, char** argv)
     },
   };
 
-  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_tube_to_electrophoresis{
+  const oscar::task_builder::ForwardPipetteSequence::Parameters pipette_seq_tube_to_electrophoresis{
     // insert phase
     .insert_distance = {
       .pre_approach = 0.06,  //
@@ -619,7 +619,7 @@ int main(int argc, char** argv)
       .retreat = 0.1,        //
     },
 
-    .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
+    .insert_approach_contact = oscar::task_builder::ApproachContactType::NO_CONTACT,
     .insert_contact_force = {
       .target_force = 20,
       .error_scale = 0.4,
@@ -633,7 +633,7 @@ int main(int argc, char** argv)
       .retreat = 0.15,
     },
 
-    .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
+    .aspirate_approach_contact = oscar::task_builder::ApproachContactType::ALTERNATE,  //
     .aspirate_contact_force = {
       .target_force = 5.5,
       .target_force_feedback = 4.5,
@@ -653,7 +653,7 @@ int main(int argc, char** argv)
       .retreat = 0.1,
     },
 
-    .dispense_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,  //
+    .dispense_approach_contact = oscar::task_builder::ApproachContactType::NO_CONTACT,  //
     .dispense_contact_force = {
       .target_force = 5.5,
       .target_force_feedback = 4.5,
@@ -673,7 +673,7 @@ int main(int argc, char** argv)
       .retreat = 0.1,
     },
   };
-  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_thermo_to_petri{
+  const oscar::task_builder::ForwardPipetteSequence::Parameters pipette_seq_thermo_to_petri{
     // insert phase
     .insert_distance = {
       .pre_approach = 0.06,  //
@@ -682,7 +682,7 @@ int main(int argc, char** argv)
       .retreat = 0.2,        //
     },
 
-    .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
+    .insert_approach_contact = oscar::task_builder::ApproachContactType::NO_CONTACT,
     .insert_contact_force = {
       .target_force = 20,
       .error_scale = 0.4,
@@ -696,7 +696,7 @@ int main(int argc, char** argv)
       .retreat = 0.1,
     },
 
-    .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
+    .aspirate_approach_contact = oscar::task_builder::ApproachContactType::ALTERNATE,  //
     .aspirate_contact_force = {
       .target_force = 5.5,
       .target_force_feedback = 4.5,
@@ -717,7 +717,7 @@ int main(int argc, char** argv)
       .retreat = 0.15,
     },
 
-    .dispense_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,  //
+    .dispense_approach_contact = oscar::task_builder::ApproachContactType::NO_CONTACT,  //
     .dispense_contact_force = {
       .target_force = 5.5,
       .target_force_feedback = 4.5,
@@ -740,7 +740,7 @@ int main(int argc, char** argv)
     },
   };
 
-  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_tube_to_petri{
+  const oscar::task_builder::ForwardPipetteSequence::Parameters pipette_seq_tube_to_petri{
     // insert phase
     .insert_distance = {
       .pre_approach = 0.06,  //
@@ -749,7 +749,7 @@ int main(int argc, char** argv)
       .retreat = 0.2,        //
     },
 
-    .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
+    .insert_approach_contact = oscar::task_builder::ApproachContactType::NO_CONTACT,
     .insert_contact_force = {
       .target_force = 20,
       .error_scale = 0.4,
@@ -763,7 +763,7 @@ int main(int argc, char** argv)
       .retreat = 0.1,
     },
 
-    .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
+    .aspirate_approach_contact = oscar::task_builder::ApproachContactType::ALTERNATE,  //
     .aspirate_contact_force = {
       .target_force = 5.5,
       .target_force_feedback = 4.5,
@@ -784,7 +784,7 @@ int main(int argc, char** argv)
       .retreat = 0.15,
     },
 
-    .dispense_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,  //
+    .dispense_approach_contact = oscar::task_builder::ApproachContactType::NO_CONTACT,  //
     .dispense_contact_force = {
       .target_force = 5.5,
       .target_force_feedback = 4.5,
@@ -806,7 +806,7 @@ int main(int argc, char** argv)
       .retreat = 0.1,
     },
   };
-  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_petri_to_thermo{
+  const oscar::task_builder::ForwardPipetteSequence::Parameters pipette_seq_petri_to_thermo{
     // insert phase
     .insert_distance = {
       .pre_approach = 0.06,  //
@@ -815,7 +815,7 @@ int main(int argc, char** argv)
       .retreat = 0.2,        //
     },
 
-    .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
+    .insert_approach_contact = oscar::task_builder::ApproachContactType::NO_CONTACT,
     .insert_contact_force = {
       .target_force = 20,
       .error_scale = 0.4,
@@ -829,7 +829,7 @@ int main(int argc, char** argv)
       .retreat = 0.1,
     },
 
-    .aspirate_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,  //
+    .aspirate_approach_contact = oscar::task_builder::ApproachContactType::NO_CONTACT,  //
     .aspirate_contact_force = {
       .target_force = 5.5,
       .target_force_feedback = 4.5,
@@ -850,7 +850,7 @@ int main(int argc, char** argv)
       .retreat = 0.1,
     },
 
-    .dispense_approach_contact = mimik::task_builder::ApproachContactType::WITH_CONTACT,  //
+    .dispense_approach_contact = oscar::task_builder::ApproachContactType::WITH_CONTACT,  //
     .dispense_contact_force = {
       .target_force = 5.5,
       .target_force_feedback = 4.5,
@@ -873,7 +873,7 @@ int main(int argc, char** argv)
     },
   };
 
-  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_thermo_to_gel{
+  const oscar::task_builder::ForwardPipetteSequence::Parameters pipette_seq_thermo_to_gel{
     // insert phase
     .insert_distance = {
       .pre_approach = 0.06,  //
@@ -882,7 +882,7 @@ int main(int argc, char** argv)
       .retreat = 0.2,        //
     },
 
-    .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
+    .insert_approach_contact = oscar::task_builder::ApproachContactType::NO_CONTACT,
     .insert_contact_force = {
       .target_force = 20,
       .error_scale = 0.4,
@@ -896,7 +896,7 @@ int main(int argc, char** argv)
       .retreat = 0.1,
     },
 
-    .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
+    .aspirate_approach_contact = oscar::task_builder::ApproachContactType::ALTERNATE,  //
     .aspirate_contact_force = {
       .target_force = 5.5,
       .target_force_feedback = 4.5,
@@ -916,7 +916,7 @@ int main(int argc, char** argv)
       .retreat = 0.15,
     },
 
-    .dispense_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,  //
+    .dispense_approach_contact = oscar::task_builder::ApproachContactType::NO_CONTACT,  //
     .dispense_contact_force = {
       .target_force = 5.5,
       .target_force_feedback = 4.5,
@@ -937,7 +937,7 @@ int main(int argc, char** argv)
     },
   };
 
-  const mimik::task_builder::ForwardPipetteSequence::Parameters pipette_seq_tube_to_gel{
+  const oscar::task_builder::ForwardPipetteSequence::Parameters pipette_seq_tube_to_gel{
     // insert phase
     .insert_distance = {
       .pre_approach = 0.06,  //
@@ -946,7 +946,7 @@ int main(int argc, char** argv)
       .retreat = 0.1,        //
     },
 
-    .insert_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,
+    .insert_approach_contact = oscar::task_builder::ApproachContactType::NO_CONTACT,
     .insert_contact_force = {
       .target_force = 20,
       .error_scale = 0.4,
@@ -960,7 +960,7 @@ int main(int argc, char** argv)
       .retreat = 0.15,
     },
 
-    .aspirate_approach_contact = mimik::task_builder::ApproachContactType::ALTERNATE,  //
+    .aspirate_approach_contact = oscar::task_builder::ApproachContactType::ALTERNATE,  //
     .aspirate_contact_force = {
       .target_force = 5.5,
       .target_force_feedback = 4.5,
@@ -980,7 +980,7 @@ int main(int argc, char** argv)
       .retreat = 0.1,
     },
 
-    .dispense_approach_contact = mimik::task_builder::ApproachContactType::NO_CONTACT,  //
+    .dispense_approach_contact = oscar::task_builder::ApproachContactType::NO_CONTACT,  //
     .dispense_contact_force = {
       .target_force = 5.5,
       .target_force_feedback = 4.5,
@@ -1027,8 +1027,8 @@ int main(int argc, char** argv)
    * Open Gripper (Full)
    */
   {
-    mimik::task_builder::robotiq::gripper_2f140::openGripper(
-        *t1.stages(), gripper_id.send_command, mimik::task_builder::robotiq::gripper_2f140::MAX_SPEED, 0.0);
+    oscar::task_builder::robotiq::gripper_2f140::openGripper(
+        *t1.stages(), gripper_id.send_command, oscar::task_builder::robotiq::gripper_2f140::MAX_SPEED, 0.0);
   }
 
   /**
@@ -1137,7 +1137,7 @@ int main(int argc, char** argv)
   }
 
   /// Find best picking colonies
-  mimik::vision::RealSenseCamera rs(nh, "/camera");
+  oscar::vision::RealSenseCamera rs(nh, "/camera");
   std::vector<Eigen::Vector2d> colonies_pixel_coord;
   ros::ServiceClient client = nh.serviceClient<ros_colony_morphology::GetColonyMorphology>("get_colony_morphology");
   {
@@ -1162,9 +1162,9 @@ int main(int argc, char** argv)
     Eigen::Vector2d pixels1;
     Eigen::Vector2d pixels2;
     Eigen::Vector2d pixels_test;
-    mimik::vision::projection(info_msg, point1, pixels1);
-    mimik::vision::projection(info_msg, point2, pixels2);
-    mimik::vision::projection(info_msg, point_test, pixels_test);
+    oscar::vision::projection(info_msg, point1, pixels1);
+    oscar::vision::projection(info_msg, point2, pixels2);
+    oscar::vision::projection(info_msg, point_test, pixels_test);
 
     std::cout << "pixels1=\n" << pixels1.matrix() << std::endl;
     std::cout << "pixels2=\n" << pixels2.matrix() << std::endl;
@@ -1207,10 +1207,10 @@ int main(int argc, char** argv)
     cv::Mat rgb_mat;
     cv::cvtColor(cv_image->image, rgb_mat, cv::COLOR_BGR2RGB);
 
-    cv::imwrite("/home/captain-yoshi/ws/Mimik/colony_analysis_image_bank/original_picture.png", rgb_mat);
+    // cv::imwrite("/home/captain-yoshi/ws/Oscar/colony_analysis_image_bank/original_picture.png", rgb_mat);
 
-    // cv::namedWindow("mimik");
-    // cv::imshow("mimik", cv_image->image);
+    // cv::namedWindow("oscar");
+    // cv::imshow("oscar", cv_image->image);
     // cv::waitKey(0);
 
     // analyse
@@ -1226,9 +1226,9 @@ int main(int argc, char** argv)
     //     static_cast<int>(static_cast<double>(req.dish_diameter) * 7.0 / 100.0);  // reduce by 15% of dimater
     double dish_offset = 0.041;  // in meters
     req.dish_offset =
-        req.dish_diameter / 2.0 - mimik::vision::convertDistanceToPixel(info_msg, picture_depth, dish_offset);
+        req.dish_diameter / 2.0 - oscar::vision::convertDistanceToPixel(info_msg, picture_depth, dish_offset);
     std::cout << " convert distance 88.3mm to pixel: "
-              << mimik::vision::convertDistanceToPixel(info_msg, picture_depth, dish_offset) << std::endl;
+              << oscar::vision::convertDistanceToPixel(info_msg, picture_depth, dish_offset) << std::endl;
 
     req.nn_query_size = 10;
 
@@ -1273,7 +1273,7 @@ int main(int argc, char** argv)
 
     // Discard if
     Eigen::Vector2d center_pixels;
-    mimik::vision::projection(info_msg, Eigen::Vector3d(0, 0, picture_depth), center_pixels);
+    oscar::vision::projection(info_msg, Eigen::Vector3d(0, 0, picture_depth), center_pixels);
 
     for (const auto& metric : res.cell_metrics)
     {
@@ -1311,7 +1311,7 @@ int main(int argc, char** argv)
     for (const auto& pixel : colonies_pixel_coord)
     {
       Eigen::Vector3d camera_to_colony_translation;
-      mimik::vision::deprojection(info_msg, pixel, picture_depth, camera_to_colony_translation);
+      oscar::vision::deprojection(info_msg, pixel, picture_depth, camera_to_colony_translation);
 
       Eigen::Vector3d petri_to_colony_translation;
       petri_to_colony_translation = global_to_petri.inverse() * global_to_camera * camera_to_colony_translation;
@@ -1476,9 +1476,9 @@ int main(int argc, char** argv)
      * Move to First Stop Pipette
      */
     {
-      auto stage = mimik::task_builder::pipette_p200::moveToFirstStop("move to 1st stop", pipette_id.send_command,
+      auto stage = oscar::task_builder::pipette_p200::moveToFirstStop("move to 1st stop", pipette_id.send_command,
                                                                       volume_offset_1st_stop,
-                                                                      mimik::task_builder::pipette_p200::MAX_SPEED);
+                                                                      oscar::task_builder::pipette_p200::MAX_SPEED);
       t2.add(std::move(stage));
     }
 
@@ -1512,7 +1512,7 @@ int main(int argc, char** argv)
       {
         pre_approach_wrapper->insertCallback(passthrough_controllers::executeTrajectory(joint_position_id.controller));
 
-        auto stage = mimik::task_builder::pause::setPause("pause execution", CONTROLLER_ID::PAUSE);
+        auto stage = oscar::task_builder::pause::setPause("pause execution", CONTROLLER_ID::PAUSE);
 
         // pre_approach_wrapper->insertStageAfter(std::move(stage));
       }
@@ -1521,7 +1521,7 @@ int main(int argc, char** argv)
       {
         approach_wrapper->insertCallback(passthrough_controllers::executeTrajectory(joint_position_id.controller));
 
-        auto stage = mimik::task_builder::pause::setPause("pause execution", CONTROLLER_ID::PAUSE);
+        auto stage = oscar::task_builder::pause::setPause("pause execution", CONTROLLER_ID::PAUSE);
 
         // approach_wrapper->insertStageAfter(std::move(stage));
       }
@@ -1813,7 +1813,7 @@ int main(int argc, char** argv)
    * Wait for a time period
    */
   {
-    // mimik::task_builder::timeout::setTimeout(*t2.stages(), CONTROLLER_ID::TIMEOUT, 9300);
+    // oscar::task_builder::timeout::setTimeout(*t2.stages(), CONTROLLER_ID::TIMEOUT, 9300);
   }
 
   /**
@@ -2222,7 +2222,7 @@ int main(int argc, char** argv)
    * Pause the system
    */
   {
-    mimik::task_builder::pause::setPause(*t2.stages(), CONTROLLER_ID::PAUSE);
+    oscar::task_builder::pause::setPause(*t2.stages(), CONTROLLER_ID::PAUSE);
   }
 
   /**
@@ -2490,10 +2490,10 @@ int main(int argc, char** argv)
 /**
  * Execute task on a real robot
  */
-std::shared_ptr<mimik::task_execution::TaskManager> createTaskManager(ros::NodeHandle& nh)
+std::shared_ptr<oscar::task_execution::TaskManager> createTaskManager(ros::NodeHandle& nh)
 {
-  using namespace mimik::task_execution;
-  using namespace mimik::task_demo;
+  using namespace oscar::task_execution;
+  using namespace oscar::task_demo;
 
   auto manager = std::make_shared<TaskManager>(2);
 
@@ -2532,7 +2532,7 @@ std::shared_ptr<mimik::task_execution::TaskManager> createTaskManager(ros::NodeH
   // Tools
   auto gripper_controller = std::make_shared<RobotiqGripper2f140>(ROS_SERVER::GRIPPER_ACTION_SERVER);
   auto fts_controller = std::make_shared<RobotiqSensorFT300>(nh, ROS_SERVER::FTS_SERVICE_SERVER);
-  auto pipette_controller = std::make_shared<MimikPipetteP200>(ROS_SERVER::PIPETTE_ACTION_SERVER);
+  auto pipette_controller = std::make_shared<UdeSPipetteP200>(ROS_SERVER::PIPETTE_ACTION_SERVER);
 
   // Feedback
   auto start_cartesian_feedback =
@@ -2574,7 +2574,7 @@ std::shared_ptr<mimik::task_execution::TaskManager> createTaskManager(ros::NodeH
 
 void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::CollisionObject>& collision_objects)
 {
-  using namespace mimik::task_builder;
+  using namespace oscar::task_builder;
 
   // Tabletop
   sodf::ObjectPtr newport_tabletop;
@@ -2626,7 +2626,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     if (!touchscreen)
       throw std::runtime_error("Cannot find element touchscreen/center");
 
-    sodf::behavior::State state = mimik::task_builder::HMIStates::run;  //
+    sodf::behavior::State state = oscar::task_builder::HMIStates::run;  //
 
     touchscreen->setCurrentState(state);
   }
@@ -2689,7 +2689,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
     auto tf = sodf::geometry::Transform(frame, "", "pcr/insert/top/from");
 
     pcr_lid = createBioradArchedPCRLid96(
-        "pcr_lid", tf, "package://mimik_description/meshes/biorad/arched_pcr_lid_96_well/collision/4k.stl");
+        "pcr_lid", tf, "package://oscar_description/meshes/biorad/arched_pcr_lid_96_well/collision/4k.stl");
     object_map.emplace(pcr_lid->id(), pcr_lid);
     sodfToMoveit(pcr_lid, object_map, collision_objects);
     pcr_lid->addParent(pcr);
@@ -2773,7 +2773,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
       KDL::Frame frame;
 
       auto tf = sodf::geometry::Transform(frame, "mesh", "root");
-      std::string url = "package://mimik_description/meshes/empty.stl";
+      std::string url = "package://oscar_description/meshes/empty.stl";
 
       auto element = std::make_unique<sodf::elements::Mesh>(tf, url);
 
@@ -3020,7 +3020,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
   sodf::ObjectPtr backlight_base;
   {
     auto tf = sodf::geometry::Transform(KDL::Frame(), "", "");
-    backlight_base = createMimikBacklightModuleBase("backlight_base", tf);
+    backlight_base = createUdeSBacklightModuleBase("backlight_base", tf);
 
     // constraint on 2 points
     auto frame = sodf::geometry::alignCenterFrames(newport_tabletop->displayInRootEigen("insert/II19/from"),
@@ -3043,7 +3043,7 @@ void buildObjects(sodf::ObjectMap& object_map, std::vector<moveit_msgs::Collisio
 
     auto tf = sodf::geometry::Transform(frame, "backlight_cover/insert/base/into", "backlight_base/insert/cover/from");
 
-    backlight_cover = createMimikBacklightModuleCover("backlight_cover", tf);
+    backlight_cover = createUdeSBacklightModuleCover("backlight_cover", tf);
     object_map.emplace(backlight_cover->id(), backlight_cover);
     sodfToMoveit(backlight_cover, object_map, collision_objects);
   }

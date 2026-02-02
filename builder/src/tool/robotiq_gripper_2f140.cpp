@@ -1,6 +1,6 @@
 
-#include <mimik/task_builder/tool/robotiq_gripper_2f140.h>
-#include <mimik/task_builder/property_names.h>
+#include <oscar/task_builder/tool/robotiq_gripper_2f140.h>
+#include <oscar/task_builder/property_names.h>
 
 // moveit_task_constructor
 #include <moveit/task_constructor/solvers/joint_interpolation.h>
@@ -13,7 +13,7 @@
 #include <control_msgs/Robotiq2fGripperCommand.h>
 #include <moveit_msgs/RobotState.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 namespace robotiq {
 namespace gripper_2f140 {
@@ -125,4 +125,4 @@ void openGripper(moveit::task_constructor::ContainerBase& task, const std::strin
 }  // namespace gripper_2f140
 }  // namespace robotiq
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

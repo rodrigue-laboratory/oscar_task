@@ -1,10 +1,10 @@
-#include <mimik/task_execution/robot/move_to_solution.h>
-#include <mimik/task_builder/robot/move_to_solution.h>
+#include <oscar/task_execution/robot/move_to_solution.h>
+#include <oscar/task_builder/robot/move_to_solution.h>
 
-#include <mimik/task_builder/tool/mimik_pipette_p200.h>
+#include <oscar/task_builder/tool/udes_pipette_p200.h>
 
-#include <mimik/task_builder/property_helper.h>
-#include <mimik/task_builder/property_names.h>
+#include <oscar/task_builder/property_helper.h>
+#include <oscar/task_builder/property_names.h>
 
 #include <moveit/task_constructor/task.h>
 #include <moveit/task_constructor/stages/fixed_state.h>
@@ -19,7 +19,7 @@
 
 #include <ros/ros.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_execution {
 namespace move_to_solution {
 
@@ -39,7 +39,7 @@ bool MoveToEndTrajectory::loadMtcParameters(const moveit_task_constructor_msgs::
   double max_distance;
   std::string group_name;
   std::string move_to_controller_id;
-  mimik_task_msgs::MtcTask pre_stage_msg;
+  oscar_task_msgs::MtcTask pre_stage_msg;
 
   bool success = true;
   success &=
@@ -135,7 +135,7 @@ bool MoveToEndTrajectory::loadMtcParameters(const moveit_task_constructor_msgs::
 
           else if (stage_msg.id == stage_msg.PIPETTE_CMD)
           {
-            auto stage = mimik::task_builder::pipette_p200::sendCommand(stage_msg.name, stage_msg.properties);
+            auto stage = oscar::task_builder::pipette_p200::sendCommand(stage_msg.name, stage_msg.properties);
             task->add(std::move(stage));
           }
           else
@@ -328,4 +328,4 @@ bool MoveToEndTrajectory::run(moveit::task_constructor::TaskPtr task, planning_s
 
 }  // namespace move_to_solution
 }  // namespace task_execution
-}  // namespace mimik
+}  // namespace oscar

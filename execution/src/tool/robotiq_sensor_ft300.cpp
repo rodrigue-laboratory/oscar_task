@@ -1,9 +1,9 @@
-#include <mimik/task_execution/tool/robotiq_sensor_ft300.h>
+#include <oscar/task_execution/tool/robotiq_sensor_ft300.h>
 
-#include <mimik/task_builder/property_helper.h>
-#include <mimik/task_builder/property_names.h>
+#include <oscar/task_builder/property_helper.h>
+#include <oscar/task_builder/property_names.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_execution {
 
 RobotiqSensorFT300::RobotiqSensorFT300(ros::NodeHandle& nh, const std::string& server_name)
@@ -60,4 +60,4 @@ bool RobotiqSensorFT300::run(const robotiq_ft_sensor::sensor_accessorRequest& re
 }
 
 }  // namespace task_execution
-}  // namespace mimik
+}  // namespace oscar

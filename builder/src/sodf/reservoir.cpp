@@ -1,4 +1,4 @@
-#include <mimik/task_builder/sodf/reservoir.h>
+#include <oscar/task_builder/sodf/reservoir.h>
 #include <sodf/elements/insertion.h>
 #include <sodf/elements/container.h>
 #include <sodf/elements/mesh.h>
@@ -6,7 +6,7 @@
 
 using namespace sodf;
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 sodf::ObjectPtr createJVLABReagentReservoir50ml(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
@@ -18,7 +18,7 @@ sodf::ObjectPtr createJVLABReagentReservoir50ml(const sodf::ObjectID& id, const 
     KDL::Frame frame;
 
     auto tf = geometry::Transform(frame, "mesh", "root");
-    std::string url = "package://mimik_description/meshes/jvlab/reagent_reservoir/collision/reagent_reservoir_50ml.stl";
+    std::string url = "package://oscar_description/meshes/jvlab/reagent_reservoir/collision/reagent_reservoir_50ml.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
@@ -58,4 +58,4 @@ sodf::ObjectPtr createJVLABReagentReservoir50ml(const sodf::ObjectID& id, const 
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

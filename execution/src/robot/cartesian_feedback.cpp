@@ -1,7 +1,7 @@
-#include <mimik/task_execution/robot/cartesian_feedback.h>
+#include <oscar/task_execution/robot/cartesian_feedback.h>
 
-#include <mimik/task_builder/property_helper.h>
-#include <mimik/task_builder/robot/cartesian_feedback.h>
+#include <oscar/task_builder/property_helper.h>
+#include <oscar/task_builder/robot/cartesian_feedback.h>
 
 #include <task_space_feedback/StartFeedback.h>
 #include <std_srvs/Trigger.h>
@@ -11,7 +11,7 @@
 
 // #include <cstdlib>
 // #include <string>
-namespace mimik {
+namespace oscar {
 namespace task_execution {
 namespace cartesian_feedback {
 
@@ -548,4 +548,4 @@ bool SendGoal::run(const task_space_feedback::RelativePoseGoal& relative_pose,
 
 }  // namespace cartesian_feedback
 }  // namespace task_execution
-}  // namespace mimik
+}  // namespace oscar

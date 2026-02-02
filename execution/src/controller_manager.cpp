@@ -1,9 +1,9 @@
-#include <mimik/task_execution/controller_manager.h>
+#include <oscar/task_execution/controller_manager.h>
 
 #include <controller_manager_msgs/SwitchController.h>
 #include <controller_manager_msgs/ListControllers.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_execution {
 
 ControllerManager::ControllerManager(ros::NodeHandle& nh, const std::string& switch_controller_topic,
@@ -146,4 +146,4 @@ bool ControllerManager::stopControllers(const std::vector<std::string>& controll
 }
 
 }  // namespace task_execution
-}  // namespace mimik
+}  // namespace oscar

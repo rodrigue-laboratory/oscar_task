@@ -1,10 +1,10 @@
-#include <mimik/task_builder/tool/robotiq_sensor_ft300.h>
-#include <mimik/task_builder/property_names.h>
+#include <oscar/task_builder/tool/robotiq_sensor_ft300.h>
+#include <oscar/task_builder/property_names.h>
 
 #include <moveit/task_constructor/stages/noop.h>
 #include <moveit/task_constructor/container.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 namespace robotiq {
 namespace sensor_ft300 {
@@ -78,4 +78,4 @@ StageCallback tareSensor(const std::string& controller_id)
 }  // namespace sensor_ft300
 }  // namespace robotiq
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

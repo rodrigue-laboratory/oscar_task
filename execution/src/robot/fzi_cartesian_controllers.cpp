@@ -1,19 +1,19 @@
-#include <mimik/task_execution/robot/fzi_cartesian_controllers.h>
-#include <mimik/task_builder/robot/fzi_cartesian_controllers.h>
+#include <oscar/task_execution/robot/fzi_cartesian_controllers.h>
+#include <oscar/task_builder/robot/fzi_cartesian_controllers.h>
 
-#include <mimik/task_builder/property_helper.h>
-#include <mimik/task_builder/property_names.h>
+#include <oscar/task_builder/property_helper.h>
+#include <oscar/task_builder/property_names.h>
 
 #include <task_space_feedback/StartFeedback.h>
 #include <task_space_feedback/GetWrenchFeedback.h>
 
 #include <tf2_eigen/tf2_eigen.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_execution {
 namespace fzi_cartesian_controllers {
 
-void convertCartesianPDGains(const mimik_task_msgs::CartesianPDGains& pd_gains_msg,
+void convertCartesianPDGains(const oscar_task_msgs::CartesianPDGains& pd_gains_msg,
                              std::array<cartesian_controller_base::PDGainsConfig, 6>& pd_gains)
 {
   pd_gains[0].p = pd_gains_msg.trans_x.p;
@@ -134,8 +134,8 @@ bool StartForceController::loadMtcParameters(const moveit_task_constructor_msgs:
   std::string eef_offset_name;
   geometry_msgs::Pose offset_base_msg;
   geometry_msgs::Pose eef_offset_msg;
-  mimik_task_msgs::CartesianPDGains pd_gains_msg;
-  mimik_task_msgs::FziCartesianControllerConfig fzi_controller_config;
+  oscar_task_msgs::CartesianPDGains pd_gains_msg;
+  oscar_task_msgs::FziCartesianControllerConfig fzi_controller_config;
 
   bool success = true;
   success &= getPropertyValueReverse(properties, CARTESIAN_CONTROLLER_CONFIG, fzi_controller_config);
@@ -304,4 +304,4 @@ bool StopForceController::run(ControllerManager& controller_manager)
 
 }  // namespace fzi_cartesian_controllers
 }  // namespace task_execution
-}  // namespace mimik
+}  // namespace oscar

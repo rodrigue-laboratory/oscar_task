@@ -1,4 +1,4 @@
-# Mimik Task Demo
+# Oscar Task Demo
 Task demonstration.
 
 ## Open/Close Thermocycler Lid (Biorad T100)
@@ -8,19 +8,19 @@ On the 1st terminal, launch:
 
 ``` sh
 # open
-roslaunch mimik_task_demo mtc_open_lid_biorad_t100.launch
+roslaunch oscar_task_demo mtc_open_lid_biorad_t100.launch
 
 # close
-roslaunch mimik_task_demo mtc_close_lid_biorad_t100.launch
+roslaunch oscar_task_demo mtc_close_lid_biorad_t100.launch
 ```
 
 On the 2nd terminal, launch the task node:
 ``` sh
 # open
-roslaunch mimik_task_demo open_lid_biorad_t100.launch
+roslaunch oscar_task_demo open_lid_biorad_t100.launch
 
 # close
-roslaunch mimik_task_demo close_lid_biorad_t100.launch
+roslaunch oscar_task_demo close_lid_biorad_t100.launch
 ```
 
 ### Real Hardware
@@ -29,7 +29,7 @@ Start the UR3 robot.
 
 On the 1st terminal, launch the robot driver:
 ``` sh
-roslaunch mimik_robot_setup_bringup mimik_ur3_lab3023_bringup.launch
+roslaunch oscar_robot_setup_bringup oscar_ur3_lab3023_bringup.launch
 ```
 Jog the robot to an appropriate starting pose. You can check the simulation starting pose to give you an idea.
 
@@ -37,20 +37,20 @@ Jog the robot to an appropriate starting pose. You can check the simulation star
 On the 2nd terminal, launch RViz + MTC plugin + `move_group.launch`:
 ``` sh
 # open
-roslaunch mimik_task_demo mtc_open_lid_biorad_t100.launch simulation:=false
+roslaunch oscar_task_demo mtc_open_lid_biorad_t100.launch simulation:=false
 
 # close
-roslaunch mimik_task_demo mtc_close_lid_biorad_t100.launch simulation:=false
+roslaunch oscar_task_demo mtc_close_lid_biorad_t100.launch simulation:=false
 ```
 
 
 On the 3rd terminal, launch the task node:
 ``` sh
 # open
-roslaunch mimik_task_demo open_lid_biorad_t100.launch simulation:=false
+roslaunch oscar_task_demo open_lid_biorad_t100.launch simulation:=false
 
 # close
-roslaunch mimik_task_demo close_lid_biorad_t100.launch simulation:=false
+roslaunch oscar_task_demo close_lid_biorad_t100.launch simulation:=false
 ```
 You can vizualize the task with RViz.
 

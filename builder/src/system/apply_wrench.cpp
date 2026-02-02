@@ -1,10 +1,10 @@
-#include <mimik/task_builder/system/apply_wrench.h>
+#include <oscar/task_builder/system/apply_wrench.h>
 
-#include <mimik/task_builder/robot/fzi_cartesian_controllers.h>
-#include <mimik/task_builder/robot/cartesian_feedback.h>
-#include <mimik/task_builder/tool/robotiq_sensor_ft300.h>
+#include <oscar/task_builder/robot/fzi_cartesian_controllers.h>
+#include <oscar/task_builder/robot/cartesian_feedback.h>
+#include <oscar/task_builder/tool/robotiq_sensor_ft300.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 ApplyWrenchParameters::ApplyWrenchParameters(
@@ -60,8 +60,8 @@ ApplyWrenchParameters::ApplyWrenchParameters(
     const Eigen::Isometry3d controller_robot_eef_offset_extra,
 
     const fzi_cartesian_controllers::StateFeedbackTopics& controller_feedback_topics,
-    const mimik_task_msgs::CartesianPDGains& controller_spatial_pd_gains,
-    const mimik_task_msgs::FziCartesianControllerConfig& controller_config,
+    const oscar_task_msgs::CartesianPDGains& controller_spatial_pd_gains,
+    const oscar_task_msgs::FziCartesianControllerConfig& controller_config,
     const geometry_msgs::WrenchStamped& controller_target_wrench,
     const task_space_feedback::RelativePoseGoal& feedback_relative_pose_goal,
     const task_space_feedback::TwistGoal& feedback_twist_goal,
@@ -178,4 +178,4 @@ void stopWrench(StageWrapper* wrapper, const std::string& id_stop_controller,
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

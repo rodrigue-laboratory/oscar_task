@@ -1,11 +1,11 @@
-#include <mimik/task_builder/sodf/tip.h>
+#include <oscar/task_builder/sodf/tip.h>
 
 #include <sodf/elements/insertion.h>
 #include <sodf/elements/mesh.h>
 
 using namespace sodf;
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 sodf::ObjectPtr createSarstedtTipRack200(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
@@ -18,7 +18,7 @@ sodf::ObjectPtr createSarstedtTipRack200(const sodf::ObjectID& id, const sodf::g
 
     auto tf = geometry::Transform(frame, "mesh", "root");
     std::string url =
-        "package://mimik_description/meshes/sarstedt/tip_rack_200ul/collision/sarstedt_tip_rack_200ul.stl";
+        "package://oscar_description/meshes/sarstedt/tip_rack_200ul/collision/sarstedt_tip_rack_200ul.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
@@ -110,7 +110,7 @@ sodf::ObjectPtr createSarstedtTip200(const sodf::ObjectID& id, const sodf::geome
     KDL::Frame frame;
 
     auto tf = geometry::Transform(frame, "mesh", "root");
-    std::string url = "package://mimik_description/meshes/sarstedt/tip_200ul/collision/coarse_70p3030_vB.stl";
+    std::string url = "package://oscar_description/meshes/sarstedt/tip_200ul/collision/coarse_70p3030_vB.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
@@ -195,7 +195,7 @@ sodf::ObjectPtr createTipRackAdapter200(const sodf::ObjectID& id, const sodf::ge
     KDL::Frame frame;
 
     auto tf = geometry::Transform(frame, "mesh", "root");
-    std::string url = "package://mimik_description/meshes/mimik/sarstedt_tip_rack_200ul_adapter/collision/"
+    std::string url = "package://oscar_description/meshes/udes/sarstedt_tip_rack_200ul_adapter/collision/"
                       "sarstedt_tip_rack_200ul_adapter.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
@@ -262,4 +262,4 @@ sodf::ObjectPtr createTipRackAdapter200(const sodf::ObjectID& id, const sodf::ge
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

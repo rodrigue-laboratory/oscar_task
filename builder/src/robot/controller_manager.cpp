@@ -1,10 +1,10 @@
-#include <mimik/task_builder/robot/controller_manager.h>
-#include <mimik/task_builder/property_names.h>
+#include <oscar/task_builder/robot/controller_manager.h>
+#include <oscar/task_builder/property_names.h>
 
 #include <moveit/task_constructor/stages/noop.h>
 #include <moveit/task_constructor/container.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 namespace controller_manager {
 
@@ -27,4 +27,4 @@ switchController(const std::string& stage_name, const std::string& controller_id
 
 }  // namespace controller_manager
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

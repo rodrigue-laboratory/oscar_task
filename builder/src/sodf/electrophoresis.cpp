@@ -1,11 +1,11 @@
-#include <mimik/task_builder/sodf/electrophoresis.h>
+#include <oscar/task_builder/sodf/electrophoresis.h>
 #include <sodf/elements/insertion.h>
 #include <sodf/elements/container.h>
 #include <sodf/elements/mesh.h>
 
 using namespace sodf;
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 sodf::ObjectPtr createBioradMiniSubCellGT(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
@@ -18,7 +18,7 @@ sodf::ObjectPtr createBioradMiniSubCellGT(const sodf::ObjectID& id, const sodf::
     frame.p = KDL::Vector(0.0, 0.003, 0.0);
 
     auto tf = geometry::Transform(frame, "mesh", "root");
-    std::string url = "package://mimik_description/meshes/biorad/mini_sub_cell_gt/collision/60.stl";
+    std::string url = "package://oscar_description/meshes/biorad/mini_sub_cell_gt/collision/60.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
@@ -65,4 +65,4 @@ sodf::ObjectPtr createBioradMiniSubCellGT(const sodf::ObjectID& id, const sodf::
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

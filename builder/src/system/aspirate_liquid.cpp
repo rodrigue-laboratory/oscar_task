@@ -1,22 +1,22 @@
-#include <mimik/task_builder/system/aspirate_liquid.h>
+#include <oscar/task_builder/system/aspirate_liquid.h>
 
-#include <mimik/task_builder/tool/mimik_pipette_p200.h>
-#include <mimik/task_builder/definitions.h>
-#include <mimik/task_builder/shared_to_unique.h>
+#include <oscar/task_builder/tool/udes_pipette_p200.h>
+#include <oscar/task_builder/definitions.h>
+#include <oscar/task_builder/shared_to_unique.h>
 
-#include <mimik/task_builder/primitive/approach_retreat_simple.h>
-#include <mimik/task_builder/robot/move_to_solution.h>
-#include <mimik/task_builder/robot/passthrough_controllers.h>
-#include <mimik/task_builder/system/apply_wrench.h>
+#include <oscar/task_builder/primitive/approach_retreat_simple.h>
+#include <oscar/task_builder/robot/move_to_solution.h>
+#include <oscar/task_builder/robot/passthrough_controllers.h>
+#include <oscar/task_builder/system/apply_wrench.h>
 
-#include <mimik_task_msgs/MtcTask.h>
+#include <oscar_task_msgs/MtcTask.h>
 
 #include <moveit/task_constructor/stages/modify_planning_scene.h>
 #include <moveit/task_constructor/stages/move_relative.h>
 
 #include <sodf/elements/container.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 sodf::elements::Container* computeOffsets(sodf::ObjectMap& object_map,              //
@@ -61,7 +61,7 @@ AspirateDispenseBase::AspirateDispenseBase(const std::string& planning_group,   
                                            const JointPositionControllerID& joint_position_controller_id,       //
                                            const FZICartesianForceControllerID& cartesian_force_controller_id,  //
                                            const RobotiqSensorFT300ID& ft_sensor_id,                            //
-                                           const MimikPipetteP200ControllerID& pipette_id,                      //
+                                           const UdeSPipetteP200ControllerID& pipette_id,                      //
                                            const CartesianFeedbackID& cartesian_feedback_id,                    //
                                            const MoveToSolutionID& move_to_solution_id)
 
@@ -462,7 +462,7 @@ void AspirateDispenseBase::setupInContact(moveit::task_constructor::ContainerBas
 
     /// Post end-trajectory Move to Joint Constraint
     {
-      mimik_task_msgs::MtcTask task_msg;
+      oscar_task_msgs::MtcTask task_msg;
       task_msg.containers.emplace_back();
 
       auto& serial_msg = task_msg.containers.back();
@@ -605,7 +605,7 @@ AspirateLiquid::AspirateLiquid(const std::string& planning_group,               
                                const JointPositionControllerID& joint_position_controller_id,       //
                                const FZICartesianForceControllerID& cartesian_force_controller_id,  //
                                const RobotiqSensorFT300ID& ft_sensor_id,                            //
-                               const MimikPipetteP200ControllerID& pipette_id,                      //
+                               const UdeSPipetteP200ControllerID& pipette_id,                      //
                                const CartesianFeedbackID& cartesian_feedback_id,                    //
                                const MoveToSolutionID& move_to_solution_id)
 
@@ -1045,7 +1045,7 @@ DispenseLiquid::DispenseLiquid(const std::string& planning_group,               
                                const JointPositionControllerID& joint_position_controller_id,       //
                                const FZICartesianForceControllerID& cartesian_force_controller_id,  //
                                const RobotiqSensorFT300ID& ft_sensor_id,                            //
-                               const MimikPipetteP200ControllerID& pipette_id,                      //
+                               const UdeSPipetteP200ControllerID& pipette_id,                      //
                                const CartesianFeedbackID& cartesian_feedback_id,                    //
                                const MoveToSolutionID& move_to_solution_id)
 
@@ -1551,4 +1551,4 @@ void DispenseLiquid::setupAlternate(moveit::task_constructor::ContainerBase& con
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

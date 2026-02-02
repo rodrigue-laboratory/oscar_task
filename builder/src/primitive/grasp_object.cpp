@@ -1,7 +1,7 @@
 
-#include <mimik/task_builder/primitive/grasp_object.h>
-#include <mimik/task_builder/primitive/approach_retreat.h>
-#include <mimik/task_builder/primitive/approach_retreat_simple.h>
+#include <oscar/task_builder/primitive/grasp_object.h>
+#include <oscar/task_builder/primitive/approach_retreat.h>
+#include <oscar/task_builder/primitive/approach_retreat_simple.h>
 
 // moveit_task_constructor
 #include <moveit/task_constructor/solvers/joint_interpolation.h>
@@ -16,7 +16,7 @@
 
 #include <eigen_conversions/eigen_msg.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 void graspObject(moveit::task_constructor::ContainerBase& container,             //
@@ -211,4 +211,4 @@ void graspObject(moveit::task_constructor::ContainerBase& container,            
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

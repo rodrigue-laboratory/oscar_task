@@ -1,9 +1,9 @@
-#include <mimik/task_execution/tool/robotiq_gripper_2f140.h>
+#include <oscar/task_execution/tool/robotiq_gripper_2f140.h>
 
-#include <mimik/task_builder/property_helper.h>
-#include <mimik/task_builder/property_names.h>
+#include <oscar/task_builder/property_helper.h>
+#include <oscar/task_builder/property_names.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_execution {
 
 RobotiqGripper2f140::RobotiqGripper2f140(const std::string& server_name) : server_name_(server_name), ControllerBase()
@@ -87,4 +87,4 @@ bool RobotiqGripper2f140::run(const control_msgs::Robotiq2fGripperCommandGoal& g
 }
 
 }  // namespace task_execution
-}  // namespace mimik
+}  // namespace oscar

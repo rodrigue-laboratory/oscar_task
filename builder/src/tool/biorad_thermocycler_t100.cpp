@@ -1,5 +1,5 @@
-#include <mimik/task_builder/tool/biorad_thermocycler_t100.h>
-#include <mimik/task_builder/property_names.h>
+#include <oscar/task_builder/tool/biorad_thermocycler_t100.h>
+#include <oscar/task_builder/property_names.h>
 
 // moveit_task_constructor
 #include <moveit/task_constructor/solvers/pipeline_planner.h>
@@ -10,14 +10,14 @@
 #include <moveit/task_constructor/stages/generate_pose.h>
 
 #include <moveit/task_constructor/solvers/pipeline_planner.h>
-#include <mimik/task_builder/robot/passthrough_controllers.h>
+#include <oscar/task_builder/robot/passthrough_controllers.h>
 
 #include <sodf/elements/mesh.h>
 
-#include <mimik/task_builder/tool/robotiq_gripper_2f140.h>
-#include <mimik/task_builder/sodf/sodf_to_moveit.h>
+#include <oscar/task_builder/tool/robotiq_gripper_2f140.h>
+#include <oscar/task_builder/sodf/sodf_to_moveit.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 namespace biorad {
 namespace thermocycler_t100 {
@@ -27,11 +27,11 @@ constexpr char CONTROLLER_NAME_PROPERTY[] = "controller_name";
 
 constexpr char GRIPPER_EEF_LINK[] = "robotiq_2f140_tcp";
 
-constexpr char LID_CLOSED_MESH_RESOURCE[] = "package://mimik_description/meshes/biorad/thermocycler_t100/collision/"
+constexpr char LID_CLOSED_MESH_RESOURCE[] = "package://oscar_description/meshes/biorad/thermocycler_t100/collision/"
                                             "lid_closed_620.stl";
-constexpr char LID_OPEN1_MESH_RESOURCE[] = "package://mimik_description/meshes/biorad/thermocycler_t100/"
+constexpr char LID_OPEN1_MESH_RESOURCE[] = "package://oscar_description/meshes/biorad/thermocycler_t100/"
                                            "collision/lid1_open_1k.stl";
-constexpr char LID_OPEN2_MESH_RESOURCE[] = "package://mimik_description/meshes/biorad/thermocycler_t100/"
+constexpr char LID_OPEN2_MESH_RESOURCE[] = "package://oscar_description/meshes/biorad/thermocycler_t100/"
                                            "collision/lid2_open_1k.stl";
 
 void openLid(moveit::task_constructor::ContainerBase& container, const std::string& planning_group,
@@ -999,4 +999,4 @@ void closeLid(moveit::task_constructor::Task& task, moveit::task_constructor::St
 }  // namespace thermocycler_t100
 }  // namespace biorad
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

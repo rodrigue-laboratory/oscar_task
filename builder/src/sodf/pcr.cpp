@@ -1,4 +1,4 @@
-#include <mimik/task_builder/sodf/pcr.h>
+#include <oscar/task_builder/sodf/pcr.h>
 #include <sodf/elements/container.h>
 #include <sodf/elements/insertion.h>
 #include <sodf/elements/grasp.h>
@@ -6,7 +6,7 @@
 
 using namespace sodf;
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 sodf::ObjectPtr createGilsonPcrPlate96SemiSkirted250(const sodf::ObjectID& id, const geometry::Transform& tf)
@@ -18,7 +18,7 @@ sodf::ObjectPtr createGilsonPcrPlate96SemiSkirted250(const sodf::ObjectID& id, c
     KDL::Frame frame;
 
     auto tf = geometry::Transform(frame, "mesh", "root");
-    std::string url = "package://mimik_description/meshes/eppendorf/pcr_plate_96_250ul_hs/collision/coarse.stl";
+    std::string url = "package://oscar_description/meshes/eppendorf/pcr_plate_96_250ul_hs/collision/coarse.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
@@ -229,4 +229,4 @@ sodf::ObjectPtr createBioradArchedPCRLid96(const sodf::ObjectID& id, const sodf:
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

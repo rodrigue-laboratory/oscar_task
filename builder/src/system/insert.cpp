@@ -1,18 +1,18 @@
-#include <mimik/task_builder/system/insert.h>
+#include <oscar/task_builder/system/insert.h>
 
-#include <mimik/task_builder/definitions.h>
+#include <oscar/task_builder/definitions.h>
 
-#include <mimik/task_builder/primitive/insert_object.h>
-#include <mimik/task_builder/primitive/approach_retreat_simple.h>
-#include <mimik/task_builder/robot/move_to_solution.h>
-#include <mimik/task_builder/robot/passthrough_controllers.h>
-#include <mimik/task_builder/tool/mimik_pipette_p200.h>
-#include <mimik/task_builder/system/apply_wrench.h>
+#include <oscar/task_builder/primitive/insert_object.h>
+#include <oscar/task_builder/primitive/approach_retreat_simple.h>
+#include <oscar/task_builder/robot/move_to_solution.h>
+#include <oscar/task_builder/robot/passthrough_controllers.h>
+#include <oscar/task_builder/tool/udes_pipette_p200.h>
+#include <oscar/task_builder/system/apply_wrench.h>
 
 #include <moveit/task_constructor/stages/move_to.h>
 #include <moveit/task_constructor/stages/modify_planning_scene.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 /// Position only control
@@ -463,7 +463,7 @@ EjectTipToBin::EjectTipToBin(const std::string& planning_group,                 
                              const std::string& planning_end_effector,                       //
                              const std::string& robot_eef_link,                              //
                              const JointPositionControllerID& joint_position_controller_id,  //
-                             const MimikPipetteP200ControllerID& pipette_id)                 //
+                             const UdeSPipetteP200ControllerID& pipette_id)                 //
   : planning_group_(planning_group)
   , planning_end_effector_(planning_end_effector)
   , robot_eef_link_(robot_eef_link)
@@ -706,4 +706,4 @@ void EjectTipToBin::setupNoContact(moveit::task_constructor::ContainerBase& cont
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

@@ -1,4 +1,4 @@
-#include <mimik/task_builder/sodf/thermocycler.h>
+#include <oscar/task_builder/sodf/thermocycler.h>
 #include <sodf/elements/touchscreen.h>
 #include <sodf/elements/insertion.h>
 #include <sodf/elements/joint.h>
@@ -7,7 +7,7 @@
 
 using namespace sodf;
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 namespace {
@@ -255,7 +255,7 @@ sodf::ObjectPtr createBioradThermocyclerT100(const sodf::ObjectID& id, const sod
     KDL::Frame frame;
 
     auto tf = geometry::Transform(frame, "mesh/base", "root");
-    std::string url = "package://mimik_description/meshes/biorad/thermocycler_t100/collision/base_161k.stl";
+    std::string url = "package://oscar_description/meshes/biorad/thermocycler_t100/collision/base_161k.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
@@ -293,8 +293,8 @@ sodf::ObjectPtr createBioradThermocyclerT100(const sodf::ObjectID& id, const sod
     // frame = frame.Inverse();
 
     auto tf = geometry::Transform(frame, "mesh/lid", "joint/lid");
-    std::string url = "package://mimik_description/meshes/biorad/thermocycler_t100/collision/lid_25k.stl";
-    // std::string url = "package://mimik_description/meshes/biorad/arched_pcr_lid_96_well/collision/bb12.stl";
+    std::string url = "package://oscar_description/meshes/biorad/thermocycler_t100/collision/lid_25k.stl";
+    // std::string url = "package://oscar_description/meshes/biorad/arched_pcr_lid_96_well/collision/bb12.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
@@ -340,8 +340,8 @@ sodf::ObjectPtr createBioradThermocyclerT100(const sodf::ObjectID& id, const sod
     // frame = frame.Inverse();
 
     auto tf = geometry::Transform(frame, "mesh/handle", "joint/handle");
-    std::string url = "package://mimik_description/meshes/biorad/thermocycler_t100/collision/handle_22k.stl";
-    // std::string url = "package://mimik_description/meshes/biorad/arched_pcr_lid_96_well/collision/bb12.stl";
+    std::string url = "package://oscar_description/meshes/biorad/thermocycler_t100/collision/handle_22k.stl";
+    // std::string url = "package://oscar_description/meshes/biorad/arched_pcr_lid_96_well/collision/bb12.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
@@ -568,7 +568,7 @@ sodf::ObjectPtr createBioradThermocyclerT100Adapter(const sodf::ObjectID& id, co
     KDL::Frame frame;
 
     auto tf = geometry::Transform(frame, "mesh", "root");
-    std::string url = "package://mimik_description/meshes/mimik/biorad_t100_adapter/collision/bb12.stl";
+    std::string url = "package://oscar_description/meshes/udes/biorad_t100_adapter/collision/bb12.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
@@ -651,4 +651,4 @@ sodf::ObjectPtr createBioradThermocyclerT100Adapter(const sodf::ObjectID& id, co
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

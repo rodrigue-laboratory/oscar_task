@@ -1,4 +1,4 @@
-#include <mimik/task_builder/sodf/spreader.h>
+#include <oscar/task_builder/sodf/spreader.h>
 #include <sodf/elements/insertion.h>
 #include <sodf/elements/grasp.h>
 #include <sodf/elements/mesh.h>
@@ -7,7 +7,7 @@
 
 using namespace sodf;
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 sodf::ObjectPtr createUdeSSpreader(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
@@ -20,7 +20,7 @@ sodf::ObjectPtr createUdeSSpreader(const sodf::ObjectID& id, const sodf::geometr
 
     auto tf = geometry::Transform(frame, "mesh/handle", "root");
     std::string url =
-        "package://mimik_description/meshes/mimik/spreader_robot_tool/collision/cell_spreader_handle_coarse.stl";
+        "package://oscar_description/meshes/udes/spreader_robot_tool/collision/cell_spreader_handle_coarse.stl";
     geometry_msgs::Inertia inertia;
     inertia.m = 0.02578;
     inertia.com.x = 0;
@@ -57,7 +57,7 @@ sodf::ObjectPtr createUdeSSpreader(const sodf::ObjectID& id, const sodf::geometr
     KDL::Frame frame;
 
     auto tf = geometry::Transform(frame, "mesh/spreader", "joint/spreader");
-    std::string url = "package://mimik_description/meshes/mimik/spreader_robot_tool/collision/cell_spreader_coarse.stl";
+    std::string url = "package://oscar_description/meshes/udes/spreader_robot_tool/collision/cell_spreader_coarse.stl";
     geometry_msgs::Inertia inertia;
     inertia.m = 0.04762938 + 0.00161423 + 0.0027;
     inertia.com.x = 0.10799804;  // CoM spreader only
@@ -129,7 +129,7 @@ sodf::ObjectPtr createUdeSSpreaderAdapter(const sodf::ObjectID& id, const sodf::
 
     auto tf = geometry::Transform(frame, "mesh", "root");
     std::string url =
-        "package://mimik_description/meshes/mimik/mimik_spreader_adapter/collision/mimik_spreader_adapter_coarse.stl";
+        "package://oscar_description/meshes/udes/spreader_adapter/collision/spreader_adapter_coarse.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
@@ -213,4 +213,4 @@ sodf::ObjectPtr createUdeSSpreaderAdapter(const sodf::ObjectID& id, const sodf::
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

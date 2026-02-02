@@ -1,4 +1,4 @@
-#include <mimik/task_builder/sodf/pcr.h>
+#include <oscar/task_builder/sodf/pcr.h>
 #include <sodf/elements/container.h>
 #include <sodf/elements/insertion.h>
 #include <sodf/elements/grasp.h>
@@ -6,7 +6,7 @@
 
 using namespace sodf;
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 sodf::ObjectPtr createUdeSStylus(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
@@ -18,7 +18,7 @@ sodf::ObjectPtr createUdeSStylus(const sodf::ObjectID& id, const sodf::geometry:
     KDL::Frame frame;
 
     auto tf = geometry::Transform(frame, "mesh", "root");
-    std::string url = "package://mimik_description/meshes/mimik/stylus_robot_tool/collision/60.stl";
+    std::string url = "package://oscar_description/meshes/udes/stylus_robot_tool/collision/60.stl";
     geometry_msgs::Inertia inertia;
     inertia.m = 0.03337;
     inertia.com.x = 0;
@@ -73,7 +73,7 @@ sodf::ObjectPtr createUdeSStylusAdapter(const sodf::ObjectID& id, const sodf::ge
     KDL::Frame frame;
 
     auto tf = geometry::Transform(frame, "mesh", "root");
-    std::string url = "package://mimik_description/meshes/mimik/stylus_adapter/collision/44.stl";
+    std::string url = "package://oscar_description/meshes/udes/stylus_adapter/collision/44.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
@@ -157,4 +157,4 @@ sodf::ObjectPtr createUdeSStylusAdapter(const sodf::ObjectID& id, const sodf::ge
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

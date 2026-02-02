@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 2.8.3)
-project(mimik_task_core)
+project(oscar_task_core)
 
 set(CMAKE_CXX_STANDARD 17)
 

@@ -1,13 +1,13 @@
-#include <mimik/task_execution/robot/ur_robot_controllers.h>
+#include <oscar/task_execution/robot/ur_robot_controllers.h>
 
-#include <mimik/task_builder/property_helper.h>
-#include <mimik/task_builder/robot/ur_robot_controllers.h>
+#include <oscar/task_builder/property_helper.h>
+#include <oscar/task_builder/robot/ur_robot_controllers.h>
 
 #include <ur_msgs/SetIO.h>
 #include <ur_msgs/SetPayload.h>
 #include <ur_msgs/SetSpeedSliderFraction.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_execution {
 namespace ur_robot_controllers {
 
@@ -73,7 +73,7 @@ bool SetPayload::loadMtcParameters(const moveit_task_constructor_msgs::SubTrajec
 {
   auto& properties = sub_trajectory.info.properties;
 
-  mimik_task_msgs::Payload payload;
+  oscar_task_msgs::Payload payload;
 
   bool success = true;
   success &=
@@ -240,4 +240,4 @@ bool SetSpeedSliderFraction::run(const ur_msgs::SetSpeedSliderFractionRequest& r
 
 }  // namespace ur_robot_controllers
 }  // namespace task_execution
-}  // namespace mimik
+}  // namespace oscar

@@ -1,15 +1,15 @@
-#include <mimik/task_builder/system/push_button.h>
+#include <oscar/task_builder/system/push_button.h>
 
-#include <mimik/task_builder/primitive/approach_retreat_simple.h>
-#include <mimik/task_builder/stage_wrapper.h>
-#include <mimik/task_builder/robot/passthrough_controllers.h>
+#include <oscar/task_builder/primitive/approach_retreat_simple.h>
+#include <oscar/task_builder/stage_wrapper.h>
+#include <oscar/task_builder/robot/passthrough_controllers.h>
 
 #include <sodf/elements/button.h>
 #include <sodf/elements/touchscreen.h>
 
 #include <moveit/task_constructor/stages/modify_planning_scene.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 PushButtonFromStylus::PushButtonFromStylus(const std::string& planning_group,         //
@@ -164,4 +164,4 @@ void PushButtonFromStylus::pushTouchscreenButtonSequence(moveit::task_constructo
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

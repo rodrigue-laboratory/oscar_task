@@ -1,4 +1,4 @@
-#include <mimik/task_builder/sodf/pcr.h>
+#include <oscar/task_builder/sodf/pcr.h>
 #include <sodf/elements/container.h>
 #include <sodf/elements/insertion.h>
 #include <sodf/elements/grasp.h>
@@ -6,10 +6,10 @@
 
 using namespace sodf;
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
-sodf::ObjectPtr createMimikBacklightModuleBase(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
+sodf::ObjectPtr createUdeSBacklightModuleBase(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
 {
   auto object = std::make_shared<sodf::Object>(id, tf);
 
@@ -18,7 +18,7 @@ sodf::ObjectPtr createMimikBacklightModuleBase(const sodf::ObjectID& id, const s
     KDL::Frame frame;
 
     auto tf = geometry::Transform(frame, "mesh", "root");
-    std::string url = "package://mimik_description/meshes/mimik/backlight_module/collision/base_566.stl";
+    std::string url = "package://oscar_description/meshes/udes/backlight_module/collision/base_566.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
@@ -101,7 +101,7 @@ sodf::ObjectPtr createMimikBacklightModuleBase(const sodf::ObjectID& id, const s
   return object;
 }
 
-sodf::ObjectPtr createMimikBacklightModuleCover(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
+sodf::ObjectPtr createUdeSBacklightModuleCover(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
 {
   auto object = std::make_shared<sodf::Object>(id, tf);
 
@@ -110,7 +110,7 @@ sodf::ObjectPtr createMimikBacklightModuleCover(const sodf::ObjectID& id, const 
     KDL::Frame frame;
 
     auto tf = geometry::Transform(frame, "mesh", "root");
-    std::string url = "package://mimik_description/meshes/mimik/backlight_module/collision/cover_654.stl";
+    std::string url = "package://oscar_description/meshes/udes/backlight_module/collision/cover_654.stl";
     geometry_msgs::Inertia inertia;
     inertia.m = 0.0;
     inertia.com.x = 0;
@@ -156,4 +156,4 @@ sodf::ObjectPtr createMimikBacklightModuleCover(const sodf::ObjectID& id, const 
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

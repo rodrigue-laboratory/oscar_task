@@ -1,9 +1,9 @@
-#include <mimik/task_builder/system/spread.h>
+#include <oscar/task_builder/system/spread.h>
 
-#include <mimik/task_builder/definitions.h>
+#include <oscar/task_builder/definitions.h>
 
-#include <mimik/task_builder/primitive/approach_retreat_simple.h>
-#include <mimik/task_builder/robot/passthrough_controllers.h>
+#include <oscar/task_builder/primitive/approach_retreat_simple.h>
+#include <oscar/task_builder/robot/passthrough_controllers.h>
 
 #include <moveit/task_constructor/stages/move_relative.h>
 #include <moveit/task_constructor/stages/modify_planning_scene.h>
@@ -13,7 +13,7 @@
 #include <sodf/elements/container.h>
 #include <robotiq_2f_gripper_control/conversion.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 SpreadFromPassiveCellSpreader::SpreadFromPassiveCellSpreader(
@@ -351,4 +351,4 @@ void SpreadFromPassiveCellSpreader::setupFromSubstance(
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

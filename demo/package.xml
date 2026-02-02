@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <package format="2">
-  <name>mimik_task_demo</name>
+  <name>oscar_task_demo</name>
   <version>0.0.0</version>
-  <description>Mimik's Task Demo</description>
+  <description>Oscar's Task Demo</description>
 
   <author>Captain Yoshi</author>
   <maintainer email="captain.yoshisaur@gmail.com">Captain Yoshi</maintainer>
@@ -17,9 +17,9 @@
   <depend>cartesian_controller_base</depend>
   <depend>ros_colony_morphology</depend>
   <depend>ros_pipette_tool</depend>
-  <depend>mimik_task_builder</depend>
-  <depend>mimik_task_execution</depend>
-  <depend>mimik_vision</depend>
+  <depend>oscar_task_builder</depend>
+  <depend>oscar_task_execution</depend>
+  <depend>oscar_vision</depend>
   <depend>moveit_ros_planning_interface</depend>
   <depend>task_space_feedback</depend>
   <depend>google_cloud_cpp_vision</depend>

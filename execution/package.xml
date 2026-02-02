@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <package format="2">
-  <name>mimik_task_execution</name>
+  <name>oscar_task_execution</name>
   <version>0.0.0</version>
-  <description>Mimik's Task Execution Pipeline</description>
+  <description>OSCAR's Task Execution Pipeline</description>
 
   <author>Captain Yoshi</author>
   <maintainer email="captain.yoshisaur@gmail.com">Captain Yoshi</maintainer>
@@ -16,7 +16,7 @@
   <depend>robotiq_2f_gripper_control</depend>
   <depend>cartesian_controller_base</depend>
   <depend>cartesian_force_controller</depend>
-  <depend>mimik_task_builder</depend>
+  <depend>oscar_task_builder</depend>
   <depend>ros_pipette_tool</depend>
   <depend>task_space_feedback</depend>
   <depend>eigen_conversions</depend>

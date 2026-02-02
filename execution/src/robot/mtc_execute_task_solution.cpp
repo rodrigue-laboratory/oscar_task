@@ -1,8 +1,8 @@
-#include <mimik/task_execution/robot/mtc_execute_task_solution.h>
+#include <oscar/task_execution/robot/mtc_execute_task_solution.h>
 
-#include <mimik/task_builder/property_helper.h>
+#include <oscar/task_builder/property_helper.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_execution {
 
 MtcExecuteTaskSolution::MtcExecuteTaskSolution(const std::string& controller_name, const std::string& server_name)
@@ -51,4 +51,4 @@ bool MtcExecuteTaskSolution::run(const moveit_task_constructor_msgs::ExecuteTask
 }
 
 }  // namespace task_execution
-}  // namespace mimik
+}  // namespace oscar

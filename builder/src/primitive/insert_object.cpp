@@ -1,6 +1,6 @@
-#include <mimik/task_builder/primitive/insert_object.h>
-#include <mimik/task_builder/primitive/approach_retreat.h>
-#include <mimik/task_builder/primitive/approach_retreat_simple.h>
+#include <oscar/task_builder/primitive/insert_object.h>
+#include <oscar/task_builder/primitive/approach_retreat.h>
+#include <oscar/task_builder/primitive/approach_retreat_simple.h>
 
 // moveit_task_constructor
 #include <moveit/task_constructor/solvers/joint_interpolation.h>
@@ -19,7 +19,7 @@
 
 using namespace moveit::task_constructor;
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 void insertAttachObject(moveit::task_constructor::ContainerBase& container,                  //
@@ -538,4 +538,4 @@ void insertReleaseObject(moveit::task_constructor::ContainerBase& container,    
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

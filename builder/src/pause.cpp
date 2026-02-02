@@ -1,10 +1,10 @@
-#include <mimik/task_builder/pause.h>
-#include <mimik/task_builder/property_names.h>
+#include <oscar/task_builder/pause.h>
+#include <oscar/task_builder/property_names.h>
 
 #include <moveit/task_constructor/stages/noop.h>
 using namespace moveit::task_constructor;
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 namespace pause {
 
@@ -29,4 +29,4 @@ void setPause(moveit::task_constructor::ContainerBase& container, const std::str
 
 }  // namespace pause
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

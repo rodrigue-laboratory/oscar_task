@@ -1,11 +1,11 @@
-#include <mimik/task_builder/sodf/tube.h>
+#include <oscar/task_builder/sodf/tube.h>
 #include <sodf/elements/insertion.h>
 #include <sodf/elements/container.h>
 #include <sodf/elements/mesh.h>
 
 using namespace sodf;
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 sodf::ObjectPtr createAxygenMicroTube1p7mL(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
@@ -17,7 +17,7 @@ sodf::ObjectPtr createAxygenMicroTube1p7mL(const sodf::ObjectID& id, const sodf:
     KDL::Frame frame;
 
     auto tf = geometry::Transform(frame, "mesh", "root");
-    std::string url = "package://mimik_description/meshes/axygen/microtube_mct175c/collision/44.stl";
+    std::string url = "package://oscar_description/meshes/axygen/microtube_mct175c/collision/44.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
@@ -74,7 +74,7 @@ sodf::ObjectPtr createAxygenPCRTube200uL(const sodf::ObjectID& id, const sodf::g
 
     auto tf = geometry::Transform(frame, "mesh", "root");
     std::string url =
-        "package://mimik_description/meshes/axygen/pcrtube_pcr02c/collision/axygen_pcrtube_pcr02c_coarse.stl";
+        "package://oscar_description/meshes/axygen/pcrtube_pcr02c/collision/axygen_pcrtube_pcr02c_coarse.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
@@ -130,7 +130,7 @@ sodf::ObjectPtr createUdeSAluminumTubeRack(const sodf::ObjectID& id, const sodf:
 
     auto tf = geometry::Transform(frame, "mesh", "root");
     std::string url =
-        "package://mimik_description/meshes/udes/aluminium_tube_rack/collision/aluminum_bloc_tube_coarse_3k.stl";
+        "package://oscar_description/meshes/udes/aluminium_tube_rack/collision/aluminum_bloc_tube_coarse_3k.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
@@ -315,7 +315,7 @@ sodf::ObjectPtr createUdeSAluminumTubeRackAdapter(const sodf::ObjectID& id, cons
     KDL::Frame frame;
 
     auto tf = geometry::Transform(frame, "mesh", "root");
-    std::string url = "package://mimik_description/meshes/mimik/udes_aluminium_tube_rack_adapter/collision/500.stl";
+    std::string url = "package://oscar_description/meshes/udes/aluminium_tube_rack_adapter/collision/500.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
@@ -449,4 +449,4 @@ sodf::ObjectPtr createUdeSAluminumTubeRackAdapter(const sodf::ObjectID& id, cons
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

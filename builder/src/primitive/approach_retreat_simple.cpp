@@ -1,6 +1,6 @@
 
-#include <mimik/task_builder/primitive/approach_retreat_simple.h>
-#include <mimik/task_builder/predicates.h>
+#include <oscar/task_builder/primitive/approach_retreat_simple.h>
+#include <oscar/task_builder/predicates.h>
 
 // moveit_task_constructor
 #include <moveit/task_constructor/solvers/joint_interpolation.h>
@@ -21,7 +21,7 @@
 
 using namespace moveit::task_constructor;
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 void approach(moveit::task_constructor::ContainerBase& container,             //
@@ -626,4 +626,4 @@ void approachRetreat(moveit::task_constructor::ContainerBase& container,        
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

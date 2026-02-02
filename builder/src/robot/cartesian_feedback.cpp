@@ -1,10 +1,10 @@
-#include <mimik/task_builder/robot/cartesian_feedback.h>
-#include <mimik/task_builder/property_names.h>
+#include <oscar/task_builder/robot/cartesian_feedback.h>
+#include <oscar/task_builder/property_names.h>
 
 #include <moveit/task_constructor/stages/noop.h>
 #include <moveit/task_constructor/container.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 namespace cartesian_feedback {
 
@@ -96,4 +96,4 @@ void sendGoal(moveit::task_constructor::ContainerBase& container, const std::str
 
 }  // namespace cartesian_feedback
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

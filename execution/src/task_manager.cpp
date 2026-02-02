@@ -1,7 +1,7 @@
-#include <mimik/task_execution/task_manager.h>
+#include <oscar/task_execution/task_manager.h>
 
-#include <mimik/task_builder/property_names.h>
-#include <mimik/task_builder/property_helper.h>
+#include <oscar/task_builder/property_names.h>
+#include <oscar/task_builder/property_helper.h>
 
 #include <moveit/planning_scene/planning_scene.h>
 
@@ -9,7 +9,7 @@
 
 #include <thread>
 
-namespace mimik {
+namespace oscar {
 namespace task_execution {
 
 // merge subtrajectories and fix timestamp
@@ -437,4 +437,4 @@ bool TaskManager::executeSolution(PoolID id, planning_scene::PlanningSceneConstP
 }
 
 }  // namespace task_execution
-}  // namespace mimik
+}  // namespace oscar

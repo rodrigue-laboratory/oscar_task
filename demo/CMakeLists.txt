@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.1.3)
-project(mimik_task_demo)
+project(oscar_task_demo)
 
 set(CMAKE_CXX_STANDARD 17)
 
@@ -10,9 +10,9 @@ find_package(catkin REQUIRED COMPONENTS
   robotiq_ft_sensor
   robotiq_2f_gripper_control
   cartesian_controller_base
-  mimik_task_builder
-  mimik_task_execution
-  mimik_vision
+  oscar_task_builder
+  oscar_task_execution
+  oscar_vision
   moveit_ros_planning_interface
   ros_colony_morphology
   ros_pipette_tool
@@ -29,9 +29,9 @@ catkin_package(
     robotiq_ft_sensor
     robotiq_2f_gripper_control
     cartesian_controller_base
-    mimik_task_builder
-    mimik_task_execution
-    mimik_vision
+    oscar_task_builder
+    oscar_task_execution
+    oscar_vision
     moveit_ros_planning_interface
     ros_colony_morphology
     ros_pipette_tool

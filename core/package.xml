@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <package format="2">
-  <name>mimik_task_core</name>
+  <name>oscar_task_core</name>
   <version>0.0.0</version>
-  <description>Mimik's Task Builder Core</description>
+  <description>OSCAR's Task Builder Core</description>
 
   <author>Captain Yoshi</author>
   <maintainer email="captain.yoshisaur@gmail.com">Captain Yoshi</maintainer>

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 2.8.3)
-project(mimik_task_execution)
+project(oscar_task_execution)
 
 set(CMAKE_CXX_STANDARD 17)
 
@@ -9,7 +9,7 @@ find_package(catkin REQUIRED
   robotiq_2f_gripper_control
   cartesian_controller_base
   cartesian_force_controller
-  mimik_task_builder
+  oscar_task_builder
   ros_pipette_tool
   task_space_feedback
   eigen_conversions
@@ -26,7 +26,7 @@ catkin_package(
     robotiq_2f_gripper_control
     cartesian_controller_base
     cartesian_force_controller
-    mimik_task_builder
+    oscar_task_builder
     ros_pipette_tool
     task_space_feedback
     eigen_conversions
@@ -49,7 +49,7 @@ add_library(${PROJECT_NAME}
   src/robot/ur_robot_controllers.cpp
   src/tool/robotiq_gripper_2f140.cpp
   src/tool/robotiq_sensor_ft300.cpp
-  src/tool/mimik_pipette_p200.cpp
+  src/tool/udes_pipette_p200.cpp
 )
 
 install(TARGETS

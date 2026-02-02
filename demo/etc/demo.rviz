@@ -351,7 +351,7 @@ Visualization Manager:
         Voxel Rendering: Occupied Voxels
       Show Trail: false
       State Display Time: REALTIME
-      Task Solution Topic: /mimik_demo/solution
+      Task Solution Topic: /oscar_demo/solution
       Tasks:
         Alpha Protocol (Panda): 1
       Trail Step Size: 1

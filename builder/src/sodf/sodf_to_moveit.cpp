@@ -1,4 +1,4 @@
-#include <mimik/task_builder/sodf/sodf_to_moveit.h>
+#include <oscar/task_builder/sodf/sodf_to_moveit.h>
 
 #include <geometric_shapes/mesh_operations.h>
 #include <geometric_shapes/shape_operations.h>
@@ -7,7 +7,7 @@
 
 #include <kdl_conversions/kdl_msg.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 bool sodfToMoveit(const sodf::ObjectPtr object, const sodf::ObjectMap& sodf_map,
@@ -123,4 +123,4 @@ bool sodfToMoveit(const sodf::ObjectMap& sodf_map, std::vector<moveit_msgs::Coll
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

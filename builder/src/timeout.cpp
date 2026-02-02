@@ -1,10 +1,10 @@
-#include <mimik/task_builder/timeout.h>
-#include <mimik/task_builder/property_names.h>
+#include <oscar/task_builder/timeout.h>
+#include <oscar/task_builder/property_names.h>
 
 #include <moveit/task_constructor/stages/noop.h>
 using namespace moveit::task_constructor;
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 namespace timeout {
 
@@ -19,4 +19,4 @@ void setTimeout(moveit::task_constructor::ContainerBase& container, const std::s
 
 }  // namespace timeout
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

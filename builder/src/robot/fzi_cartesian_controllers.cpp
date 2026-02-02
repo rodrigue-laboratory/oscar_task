@@ -1,5 +1,5 @@
-#include <mimik/task_builder/robot/fzi_cartesian_controllers.h>
-#include <mimik/task_builder/property_names.h>
+#include <oscar/task_builder/robot/fzi_cartesian_controllers.h>
+#include <oscar/task_builder/property_names.h>
 
 #include <moveit/task_constructor/stages/noop.h>
 #include <moveit/task_constructor/container.h>
@@ -8,7 +8,7 @@
 
 #include <tf2_eigen/tf2_eigen.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 namespace fzi_cartesian_controllers {
 
@@ -24,8 +24,8 @@ StateFeedbackTopics fillStateFeedbackTopics(const std::string& controller_name)
 }
 
 void startForceController(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
-                          const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
-                          const mimik_task_msgs::FziCartesianControllerConfig& controller_config,
+                          const ::oscar_task_msgs::CartesianPDGains& cartesian_pd,
+                          const oscar_task_msgs::FziCartesianControllerConfig& controller_config,
                           const std::string& offset_base_name, const std::string& base_link,
                           const std::string& eef_link, const std::string& eef_offset_name,
                           const Eigen::Isometry3d& offset_base, const Eigen::Isometry3d& eef_offset)
@@ -58,8 +58,8 @@ void sendWrench(moveit::task_constructor::PropertyMap& pmap, const std::string& 
 
 moveit::task_constructor::Stage::pointer
 startForceController(const std::string& stage_name, const std::string& controller_id,
-                     const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
-                     const mimik_task_msgs::FziCartesianControllerConfig& controller_config,
+                     const ::oscar_task_msgs::CartesianPDGains& cartesian_pd,
+                     const oscar_task_msgs::FziCartesianControllerConfig& controller_config,
                      const std::string& offset_base_name, const std::string& base_link, const std::string& eef_link,
                      const std::string& eef_offset_name, const Eigen::Isometry3d& offset_base,
                      const Eigen::Isometry3d& eef_offset)
@@ -90,8 +90,8 @@ moveit::task_constructor::Stage::pointer sendWrench(const std::string& stage_nam
 }
 
 void startForceController(moveit::task_constructor::ContainerBase& container, const std::string& stage_name,
-                          const std::string& controller_id, const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
-                          const mimik_task_msgs::FziCartesianControllerConfig& controller_config,
+                          const std::string& controller_id, const ::oscar_task_msgs::CartesianPDGains& cartesian_pd,
+                          const oscar_task_msgs::FziCartesianControllerConfig& controller_config,
                           const std::string& offset_base_name, const std::string& base_link,
                           const std::string& eef_link, const std::string& eef_offset_name,
                           const Eigen::Isometry3d& offset_base, const Eigen::Isometry3d& eef_offset)
@@ -117,8 +117,8 @@ void sendWrench(moveit::task_constructor::ContainerBase& container, const std::s
 }
 
 StageCallback startForceController(const std::string& controller_id,
-                                   const ::mimik_task_msgs::CartesianPDGains& cartesian_pd,
-                                   const mimik_task_msgs::FziCartesianControllerConfig& controller_config,
+                                   const ::oscar_task_msgs::CartesianPDGains& cartesian_pd,
+                                   const oscar_task_msgs::FziCartesianControllerConfig& controller_config,
                                    const std::string& offset_base_name, const std::string& base_link,
                                    const std::string& eef_link, const std::string& eef_offset_name,
                                    const Eigen::Isometry3d& offset_base, const Eigen::Isometry3d& eef_offset)
@@ -135,4 +135,4 @@ StageCallback startForceController(const std::string& controller_id,
 }
 }  // namespace fzi_cartesian_controllers
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

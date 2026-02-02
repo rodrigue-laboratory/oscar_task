@@ -1,8 +1,8 @@
-#include <mimik/task_builder/robot/passthrough_controllers.h>
+#include <oscar/task_builder/robot/passthrough_controllers.h>
 
-#include <mimik/task_builder/property_names.h>
+#include <oscar/task_builder/property_names.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 namespace passthrough_controllers {
 
@@ -23,4 +23,4 @@ StageCallback executeTrajectory(const std::string& controller_id)
 
 }  // namespace passthrough_controllers
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

@@ -1,15 +1,15 @@
-#include <mimik/task_builder/system/forward_pipette_sequence.h>
+#include <oscar/task_builder/system/forward_pipette_sequence.h>
 
-#include <mimik/task_builder/tool/mimik_pipette_p200.h>
+#include <oscar/task_builder/tool/udes_pipette_p200.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
-ForwardPipetteSequence::ForwardPipetteSequence(mimik::task_builder::InsertTipToPipette& insert,  //
-                                               mimik::task_builder::AspirateLiquid& aspirate,    //
-                                               mimik::task_builder::DispenseLiquid& dispense,    //
-                                               mimik::task_builder::EjectTipToBin& eject,        //
-                                               mimik::task_builder::MimikPipetteP200ControllerID pipette_id)
+ForwardPipetteSequence::ForwardPipetteSequence(oscar::task_builder::InsertTipToPipette& insert,  //
+                                               oscar::task_builder::AspirateLiquid& aspirate,    //
+                                               oscar::task_builder::DispenseLiquid& dispense,    //
+                                               oscar::task_builder::EjectTipToBin& eject,        //
+                                               oscar::task_builder::UdeSPipetteP200ControllerID pipette_id)
   : insert_(insert), aspirate_(aspirate), dispense_(dispense), eject_(eject), pipette_id_(pipette_id)
 {
 }
@@ -515,9 +515,9 @@ void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& cont
      * Move to First Stop Pipette
      */
     {
-      auto stage = mimik::task_builder::pipette_p200::moveToFirstStop("move to 1st stop", pipette_id_.send_command,
+      auto stage = oscar::task_builder::pipette_p200::moveToFirstStop("move to 1st stop", pipette_id_.send_command,
                                                                       volume_offset_1st_stop,
-                                                                      mimik::task_builder::pipette_p200::MAX_SPEED);
+                                                                      oscar::task_builder::pipette_p200::MAX_SPEED);
       container.add(std::move(stage));
     }
   }
@@ -684,4 +684,4 @@ void ForwardPipetteSequence::setup(moveit::task_constructor::ContainerBase& cont
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

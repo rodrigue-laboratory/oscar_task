@@ -1,4 +1,4 @@
-#include <mimik/task_builder/sodf/newport.h>
+#include <oscar/task_builder/sodf/newport.h>
 #include <sodf/elements/container.h>
 #include <sodf/elements/insertion.h>
 #include <sodf/elements/grasp.h>
@@ -6,7 +6,7 @@
 
 using namespace sodf;
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 sodf::ObjectPtr createNewportOpticalTableVH3660(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
@@ -19,7 +19,7 @@ sodf::ObjectPtr createNewportOpticalTableVH3660(const sodf::ObjectID& id, const 
 
     auto tf = geometry::Transform(frame, "mesh", "root");
 
-    auto element = std::make_unique<elements::Mesh>(tf, "package://mimik_description/meshes/empty.stl");
+    auto element = std::make_unique<elements::Mesh>(tf, "package://oscar_description/meshes/empty.stl");
 
     if (!object->addElement("mesh", std::move(element)))
       return nullptr;
@@ -160,4 +160,4 @@ sodf::ObjectPtr createNewportOpticalTableVH3660(const sodf::ObjectID& id, const 
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

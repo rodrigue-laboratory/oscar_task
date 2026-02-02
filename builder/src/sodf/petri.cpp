@@ -1,4 +1,4 @@
-#include <mimik/task_builder/sodf/petri.h>
+#include <oscar/task_builder/sodf/petri.h>
 #include <sodf/elements/container.h>
 #include <sodf/elements/insertion.h>
 #include <sodf/elements/grasp.h>
@@ -6,7 +6,7 @@
 
 using namespace sodf;
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 sodf::ObjectPtr createSarstedtPetriDish82p1473(const sodf::ObjectID& id, const sodf::geometry::Transform& tf)
@@ -18,7 +18,7 @@ sodf::ObjectPtr createSarstedtPetriDish82p1473(const sodf::ObjectID& id, const s
     KDL::Frame frame;
 
     auto tf = geometry::Transform(frame, "mesh", "root");
-    std::string url = "package://mimik_description/meshes/sarstedt/petri_dish/sarstedt_petri_dish_82p1473_coarse.stl";
+    std::string url = "package://oscar_description/meshes/sarstedt/petri_dish/sarstedt_petri_dish_82p1473_coarse.stl";
     geometry_msgs::Inertia inertia;
     inertia.m = 0.00839;
     inertia.com.x = 0;
@@ -108,7 +108,7 @@ sodf::ObjectPtr createSarstedtPetriDishLid82p1473(const sodf::ObjectID& id, cons
 
     auto tf = geometry::Transform(frame, "mesh", "root");
     std::string url =
-        "package://mimik_description/meshes/sarstedt/petri_dish/sarstedt_petri_dish_lid_82p1473_coarse.stl";
+        "package://oscar_description/meshes/sarstedt/petri_dish/sarstedt_petri_dish_lid_82p1473_coarse.stl";
     geometry_msgs::Inertia inertia;
     inertia.m = 0.00724;
     inertia.com.x = 0;
@@ -179,7 +179,7 @@ sodf::ObjectPtr createSarstedtPetriDishAdapter(const sodf::ObjectID& id, const s
 
     auto tf = geometry::Transform(frame, "mesh", "root");
     std::string url =
-        "package://mimik_description/meshes/mimik/sarstedt_petri_dish_adapter/sarstedt_petri_dish_adapter_simple.stl";
+        "package://oscar_description/meshes/udes/sarstedt_petri_dish_adapter/sarstedt_petri_dish_adapter_simple.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
 
@@ -284,7 +284,7 @@ sodf::ObjectPtr createSarstedtPetriDishLidAdapter(const sodf::ObjectID& id, cons
     KDL::Frame frame;
 
     auto tf = geometry::Transform(frame, "mesh", "root");
-    std::string url = "package://mimik_description/meshes/mimik/sarstedt_petri_dish_adapter/"
+    std::string url = "package://oscar_description/meshes/udes/sarstedt_petri_dish_adapter/"
                       "sarstedt_petri_dish_lid_adapter_coarse_688.stl";
 
     auto element = std::make_unique<elements::Mesh>(tf, url);
@@ -383,4 +383,4 @@ sodf::ObjectPtr createSarstedtPetriDishLidAdapter(const sodf::ObjectID& id, cons
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

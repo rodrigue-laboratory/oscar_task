@@ -1,10 +1,10 @@
-#include <mimik/task_builder/stage_wrapper.h>
+#include <oscar/task_builder/stage_wrapper.h>
 
 #include <ros/ros.h>
 
 #include <moveit/task_constructor/container.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 StageWrapper::StageWrapper(){};
@@ -71,4 +71,4 @@ void StageWrapper::wrapStage(moveit::task_constructor::ContainerBase& container,
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

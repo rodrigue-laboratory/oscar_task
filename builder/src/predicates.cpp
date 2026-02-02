@@ -1,7 +1,7 @@
-#include <mimik/task_builder/predicates.h>
+#include <oscar/task_builder/predicates.h>
 #include <moveit/planning_scene/planning_scene.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 namespace predicate {
 
@@ -31,4 +31,4 @@ moveit::task_constructor::stages::PredicateFilter::Predicate objectIsAttachedToR
 
 }  // namespace predicate
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

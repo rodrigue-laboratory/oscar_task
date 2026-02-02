@@ -1,15 +1,15 @@
-#include <mimik/task_builder/system/grasp.h>
+#include <oscar/task_builder/system/grasp.h>
 
-#include <mimik/task_builder/definitions.h>
+#include <oscar/task_builder/definitions.h>
 
-#include <mimik/task_builder/primitive/insert_object.h>
-#include <mimik/task_builder/primitive/grasp_object.h>
-#include <mimik/task_builder/primitive/approach_retreat_simple.h>
-#include <mimik/task_builder/robot/move_to_solution.h>
-#include <mimik/task_builder/robot/passthrough_controllers.h>
-#include <mimik/task_builder/robot/ur_robot_controllers.h>
-#include <mimik/task_builder/tool/mimik_pipette_p200.h>
-#include <mimik/task_builder/system/apply_wrench.h>
+#include <oscar/task_builder/primitive/insert_object.h>
+#include <oscar/task_builder/primitive/grasp_object.h>
+#include <oscar/task_builder/primitive/approach_retreat_simple.h>
+#include <oscar/task_builder/robot/move_to_solution.h>
+#include <oscar/task_builder/robot/passthrough_controllers.h>
+#include <oscar/task_builder/robot/ur_robot_controllers.h>
+#include <oscar/task_builder/tool/udes_pipette_p200.h>
+#include <oscar/task_builder/system/apply_wrench.h>
 
 #include <moveit/task_constructor/stages/move_to.h>
 #include <moveit/task_constructor/stages/modify_planning_scene.h>
@@ -18,9 +18,9 @@
 #include <sodf/elements/grasp.h>
 #include <sodf/elements/mesh.h>
 #include <robotiq_2f_gripper_control/conversion.h>
-#include <mimik/task_builder/tool/robotiq_gripper_2f140.h>
+#include <oscar/task_builder/tool/robotiq_gripper_2f140.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 
 GraspObjectFromGripper::GraspObjectFromGripper(const std::string& planning_group,                              //
@@ -192,7 +192,7 @@ void GraspObjectFromGripper::setupNoContact(moveit::task_constructor::ContainerB
     grasp_container->add(std::move(grasp_stage));
 
     // compute COG
-    mimik_task_msgs::Payload payload;
+    oscar_task_msgs::Payload payload;
     payload.operation = payload.ADD;
 
     for (const auto& pair : attached_object_names)
@@ -398,7 +398,7 @@ void UngraspObjectFromGripper::setupInContact(moveit::task_constructor::Containe
     release_container->add(std::move(release_object_stage));
 
     // compute COG
-    mimik_task_msgs::Payload payload;
+    oscar_task_msgs::Payload payload;
     payload.operation = payload.SUBSTRACT;
 
     for (const auto& pair : detach_object_names)
@@ -624,7 +624,7 @@ void UngraspObjectFromGripper::setupNoContact(moveit::task_constructor::Containe
     release_container->add(std::move(release_object_stage));
 
     // compute COG
-    mimik_task_msgs::Payload payload;
+    oscar_task_msgs::Payload payload;
     payload.operation = payload.SUBSTRACT;
 
     for (const auto& pair : detach_object_names)
@@ -688,4 +688,4 @@ void UngraspObjectFromGripper::setupNoContact(moveit::task_constructor::Containe
 }
 
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

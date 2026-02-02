@@ -1,14 +1,14 @@
-#include <mimik/task_builder/robot/move_to_solution.h>
+#include <oscar/task_builder/robot/move_to_solution.h>
 
-#include <mimik/task_builder/property_names.h>
+#include <oscar/task_builder/property_names.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_builder {
 namespace move_to_solution {
 
 void moveToEndTrajectory(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
                          const std::string& group_name, double max_distance,
-                         const mimik_task_msgs::MtcTask& pre_stage_msg)
+                         const oscar_task_msgs::MtcTask& pre_stage_msg)
 {
   pmap.set(property_name::CONTROLLER_ID, controller_id);
   pmap.set(GROUP_NAME, group_name);
@@ -19,11 +19,11 @@ void moveToEndTrajectory(moveit::task_constructor::PropertyMap& pmap, const std:
 void moveToEndTrajectory(moveit::task_constructor::PropertyMap& pmap, const std::string& controller_id,
                          const std::string& group_name, double max_distance)
 {
-  moveToEndTrajectory(controller_id, group_name, max_distance, mimik_task_msgs::MtcTask());
+  moveToEndTrajectory(controller_id, group_name, max_distance, oscar_task_msgs::MtcTask());
 }
 
 StageCallback moveToEndTrajectory(const std::string& controller_id, const std::string& group_name, double max_distance,
-                                  const mimik_task_msgs::MtcTask& pre_stage_msg)
+                                  const oscar_task_msgs::MtcTask& pre_stage_msg)
 {
   return [controller_id, group_name, max_distance, pre_stage_msg](moveit::task_constructor::Stage& stage) {
     auto& p = stage.properties();
@@ -36,9 +36,9 @@ StageCallback moveToEndTrajectory(const std::string& controller_id, const std::s
 
 StageCallback moveToEndTrajectory(const std::string& controller_id, const std::string& group_name, double max_distance)
 {
-  return moveToEndTrajectory(controller_id, group_name, max_distance, mimik_task_msgs::MtcTask());
+  return moveToEndTrajectory(controller_id, group_name, max_distance, oscar_task_msgs::MtcTask());
 }
 
 }  // namespace move_to_solution
 }  // namespace task_builder
-}  // namespace mimik
+}  // namespace oscar

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 2.8.3)
-project(mimik_task_builder)
+project(oscar_task_builder)
 
 set(CMAKE_CXX_STANDARD 17)
 
@@ -8,8 +8,8 @@ find_package(catkin REQUIRED
   robotiq_ft_sensor
   robotiq_2f_gripper_control
   cartesian_controller_base
-  mimik_task_core
-  mimik_task_msgs
+  oscar_task_core
+  oscar_task_msgs
   moveit_task_constructor_core
   ros_pipette_tool
   task_space_feedback
@@ -27,8 +27,8 @@ catkin_package(
     robotiq_ft_sensor
     robotiq_2f_gripper_control
     cartesian_controller_base
-    mimik_task_core
-    mimik_task_msgs
+    oscar_task_core
+    oscar_task_msgs
     moveit_task_constructor_core
     ros_pipette_tool
     task_space_feedback
@@ -63,7 +63,7 @@ add_library(${PROJECT_NAME}
   src/tool/biorad_thermocycler_t100.cpp
   src/tool/robotiq_gripper_2f140.cpp
   src/tool/robotiq_sensor_ft300.cpp
-  src/tool/mimik_pipette_p200.cpp
+  src/tool/udes_pipette_p200.cpp
 
   src/system/apply_wrench.cpp
   src/system/aspirate_liquid.cpp

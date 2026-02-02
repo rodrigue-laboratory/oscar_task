@@ -1,10 +1,10 @@
-#include <mimik/task_execution/pause.h>
+#include <oscar/task_execution/pause.h>
 
 #include <thread>
 
-#include <mimik/task_builder/property_helper.h>
+#include <oscar/task_builder/property_helper.h>
 
-namespace mimik {
+namespace oscar {
 namespace task_execution {
 namespace pause {
 
@@ -32,4 +32,4 @@ bool Pause::run()
 
 }  // namespace pause
 }  // namespace task_execution
-}  // namespace mimik
+}  // namespace oscar
