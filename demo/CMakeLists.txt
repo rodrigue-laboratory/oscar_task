@@ -64,7 +64,6 @@ endfunction()
 demo(alpha_protocol)
 demo(beta_protocol)
 demo(gamma_protocol)
-demo(pick_colony)
 
 install(DIRECTORY launch config
   DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
