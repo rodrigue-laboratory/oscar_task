@@ -231,7 +231,7 @@ void GraspObjectFromGripper::setupNoContact(moveit::task_constructor::ContainerB
   if (to_object->second->parent())
   {
     auto parent = to_object->second->parent();
-    sodf::removeChildParentRelationship(to_object->second, parent);
+    sodf::detach(to_object->second);
   }
 }
 
@@ -527,7 +527,7 @@ void UngraspObjectFromGripper::setupInContact(moveit::task_constructor::Containe
                       std::move(pre_retreat_wrapper),    //
                       std::move(retreat_wrapper));       //
 
-  sodf::addChildParentRelationship(from_object->second, to_object->second);
+  sodf::detach(from_object->second);
 }
 
 void UngraspObjectFromGripper::setupNoContact(moveit::task_constructor::ContainerBase& container,             //
@@ -684,7 +684,7 @@ void UngraspObjectFromGripper::setupNoContact(moveit::task_constructor::Containe
                       std::move(pre_retreat_wrapper),    //
                       std::move(retreat_wrapper));       //
 
-  sodf::addChildParentRelationship(from_object->second, to_object->second);
+  sodf::detach(from_object->second);
 }
 
 }  // namespace task_builder

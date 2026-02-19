@@ -61,9 +61,10 @@ function(demo name)
   )
 endfunction()
 
-demo(alpha_protocol)
-demo(beta_protocol)
-demo(gamma_protocol)
+# demo(alpha_protocol)
+# demo(beta_protocol)
+# demo(gamma_protocol)
+demo(gamma_protocol_sampled)
 
 install(DIRECTORY launch config
   DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}

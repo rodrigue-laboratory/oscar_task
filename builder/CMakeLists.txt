@@ -85,6 +85,16 @@ add_library(${PROJECT_NAME}
   src/sodf/sodf_to_moveit.cpp
   src/sodf/spreader.cpp
   src/sodf/stylus.cpp
+
+
+  src/controllers/fzi_force_backend.cpp
+  src/interaction/approach_retreat.cpp
+  src/motion/approach_retreat.cpp
+  src/semantic/insert_tip.cpp
+  src/semantic/aspirate_liquid.cpp
+  src/semantic/dispense_liquid.cpp
+  src/semantic/eject_tip.cpp
+  src/semantic/forward_pipette_sequence.cpp
 )
 
 install(TARGETS
